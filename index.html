@@ -338,7 +338,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
         <div class="sensRow"><input type="range" id="sensSlider" min="0.1" max="3" step="0.05" value="1" aria-label="感度スライダー"><span class="sensVal" id="sensVal">1.00</span></div></div>
       <button id="startBtn">▶ バトル開始</button>
     </div>
-    <div id="howto">PC：WASD移動 ／ マウス視点（カーソルは自動で隠れます） ／ クリック射撃 ／ 右クリック照準 ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1・2・3・ホイール武器切替 ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点 ／ 射撃・しゃがみ・スライドボタン<br>準備フェーズ（30秒）：Bキー／ボタンでショップ（武器・シールドセル・回復キット購入）／ Iキー インベントリ ／ Tキー エモート ／ 4キー シールドセル使用 ／ 5キー 回復キット使用</div>
+    <div id="howto">PC：WASD移動 ／ マウス視点（カーソルは自動で隠れます） ／ クリック射撃 ／ 右クリック照準 ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1・2・3・ホイール武器切替 ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点 ／ 射撃・しゃがみ・スライドボタン<br>準備フェーズ（30秒）：Bキー／ボタンでショップ（武器・シールドセル・回復キット購入）／ Eキー インベントリ ／ Tキー エモート ／ 4キー シールドセル使用 ／ 5キー 回復キット使用<br>クレジットは対戦ごとに1000からスタート。木製の障害物（木箱・木のバリケード）は弾が貫通します（ダメージ約半分、スナイパーは減衰少なめ）</div>
   </div>
 </div>
 
@@ -361,7 +361,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
   <div id="emoteBubble"></div>
   <div id="actionBar">
     <button class="actBtn" id="shopBtn">🛒 ショップ</button>
-    <button class="actBtn" id="invBtn">🎒 バッグ</button>
+    <button class="actBtn" id="invBtn">🎒 バッグ（E）</button>
     <button class="actBtn" id="emoteBtn">😀 エモート</button>
   </div>
   <div id="centerMsg"></div><div id="subMsg"></div>
@@ -401,7 +401,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
 <div class="overlay" id="shopOv" style="z-index:40"><div class="card panelCard">
   <h2>🛒 ショップ</h2>
   <p>所持クレジット　<b id="shopCredits" style="color:#ffd23f;font-size:19px">💰 1000</b><br>
-  <span class="panelNote">キル +200 ／ 勝利 +500 ／ 対戦終了 +100 で増えます。武器は一度買えばずっと使えます。</span></p>
+  <span class="panelNote">クレジットは対戦ごとに1000からスタート（前の対戦分はリセット）。キル +200 ／ 勝利 +500 ／ 対戦終了 +100 で増えます。武器は一度買えばずっと使えます。</span></p>
   <div class="shopGrid" id="shopGrid"></div>
   <button class="subBtn" id="shopCloseBtn">閉じる（Bキー）</button>
 </div></div>
@@ -412,7 +412,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
   <p>所持クレジット　<b id="invCredits" style="color:#ffd23f;font-size:19px">💰 1000</b></p>
   <div id="invList"></div>
   <p class="panelNote" style="margin-top:10px">対戦中も開けます（ゲームは止まりません）。4キー：シールドセル使用 ／ 5キー：回復キット使用</p>
-  <button class="subBtn" id="invCloseBtn">閉じる（Iキー）</button>
+  <button class="subBtn" id="invCloseBtn">閉じる（Eキー）</button>
 </div></div>
 
 <!-- EMOTE -->
@@ -542,7 +542,7 @@ var BOT_COLORS=[0xff5c8a,0xb06bff,0xffd23f,0x3fd68f,0xff7043,0x4fc3f7,0xf06292,0
 /* ================= STATE ================= */
 var sel={char:0,map:0,view:"fps",bots:5,diff:1,sens:1};
 var game={state:"lobby",phase:"lobby",prepT:0,countT:0,lastPrepSec:-1,lastCount:-1,ready:false,creditsEarned:0,time:180,kills:0,deaths:0,shots:0,hits:0,over:false};
-var player={pos:new THREE.Vector3(0,0,38),velY:0,yaw:0,pitch:0,hp:100,maxHp:100,alive:true,respawnT:0,
+var player={pos:new THREE.Vector3(0,0,52),velY:0,yaw:0,pitch:0,hp:100,maxHp:100,alive:true,respawnT:0,
   weapon:0,ammo:[30,6,5],reloading:0,fireCd:0,skillCd:0,shieldT:0,shield:0,emote:null,dashT:0,ads:false,firing:false,spreadKick:0,walkCycle:0,lastHurtT:99,regenFxT:0,movingNow:false,
   crouchToggle:false,crouching:false,lowAmt:0,pose:"stand",slideT:0,slideCd:0,slideDirX:0,slideDirZ:-1,slideSpeed0:12};
 var bots=[],colliders=[],obstacleMeshes=[],tracers=[],particles=[],floaters=[];
@@ -570,7 +570,7 @@ function playerName(id){
   return "プレイヤー";
 }
 var keys={},joy={x:0,y:0,active:false,id:-1},lookTouch={id:-1,lx:0,ly:0};
-var ARENA=44; /* マップ拡大：68m四方 → 88m四方 */
+var ARENA=60; /* マップ拡大：88m四方 → 120m四方 */
 
 /* ================= THREE SETUP ================= */
 var renderer=new THREE.WebGLRenderer({antialias:true});
@@ -586,8 +586,8 @@ var camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,0.08,520);
 var hemi=new THREE.HemisphereLight(0xd8ecff,0x44503c,0.85);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,1.5);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-64;sun.shadow.camera.right=64;sun.shadow.camera.top=64;sun.shadow.camera.bottom=-64;
-sun.shadow.camera.far=200;sun.position.set(48,68,28);scene.add(sun);
+sun.shadow.camera.left=-88;sun.shadow.camera.right=88;sun.shadow.camera.top=88;sun.shadow.camera.bottom=-88;
+sun.shadow.camera.far=280;sun.position.set(64,92,38);scene.add(sun);
 var muzzleLight=new THREE.PointLight(0xffc266,0,18,1.4);scene.add(muzzleLight);
 var muzzleDecay=26; /* ライトの減衰速度（発射時は約50msで消える） */
 /* マズルフラッシュ用スプライト（プールで使い回し） */
@@ -651,94 +651,155 @@ function groundTexture(base,line){
   g.fillStyle=base;g.fillRect(0,0,256,256);
   for(var i=0;i<900;i++){g.fillStyle="rgba("+(Math.random()<0.5?"0,0,0":"255,255,255")+","+(Math.random()*0.09)+")";g.fillRect(Math.random()*256,Math.random()*256,3,3);}
   g.strokeStyle=line;g.lineWidth=3;g.strokeRect(0,0,256,256);
-  var t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(24,24);return t;
+  var t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(36,36);return t;
+}
+/* 木製障害物（木箱・木のバリケード）：板張りの質感で見分けがつき、弾が貫通する */
+var woodMatCache=null;
+function woodMaterial(){
+  if(woodMatCache)return woodMatCache;
+  var cv=document.createElement("canvas");cv.width=cv.height=256;var g=cv.getContext("2d");
+  g.fillStyle="#9a6b3f";g.fillRect(0,0,256,256);
+  for(var row=0;row<4;row++){ /* 横板 */
+    var y=row*64;
+    g.fillStyle=["#a4743f","#96652f","#ad7c46","#8f5f30"][row];g.fillRect(0,y,256,64);
+    for(var i=0;i<26;i++){ /* 木目 */
+      g.strokeStyle="rgba(70,42,16,"+(0.12+Math.random()*0.22)+")";g.lineWidth=1+Math.random()*1.6;
+      var gy=y+6+Math.random()*52;g.beginPath();g.moveTo(0,gy);
+      g.bezierCurveTo(80,gy+rand(-3,3),170,gy+rand(-3,3),256,gy+rand(-2,2));g.stroke();
+    }
+    g.fillStyle="rgba(40,24,8,0.85)";g.fillRect(0,y+61,256,3); /* 板の継ぎ目 */
+    g.fillStyle="rgba(255,220,170,0.18)";g.fillRect(0,y,256,2);
+  }
+  g.strokeStyle="rgba(52,32,12,0.9)";g.lineWidth=14;g.strokeRect(0,0,256,256); /* 枠 */
+  g.fillStyle="#3a2a18";
+  [[18,18],[238,18],[18,238],[238,238]].forEach(function(p){g.beginPath();g.arc(p[0],p[1],5,0,7);g.fill();}); /* 釘 */
+  var tex=new THREE.CanvasTexture(cv);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.encoding=THREE.sRGBEncoding;
+  woodMatCache=new THREE.MeshStandardMaterial({map:tex,roughness:0.92,metalness:0});
+  return woodMatCache;
 }
 var worldGroup=null;
 function nearSpawn(x,z){
-  for(var i=0;i<SPAWNS.length;i++){var dx=x-SPAWNS[i][0],dz=z-SPAWNS[i][1];if(dx*dx+dz*dz<30)return true;}
-  return Math.abs(x)<4&&z>26; /* ロビープレビュー位置も空ける */
+  for(var i=0;i<SPAWNS.length;i++){var dx=x-SPAWNS[i][0],dz=z-SPAWNS[i][1];if(dx*dx+dz*dz<46)return true;}
+  var pdx=x,pdz=z-30;
+  return pdx*pdx+pdz*pdz<72; /* ロビープレビュー位置（0,30）周辺も空ける */
 }
-function addObstacle(w,h,d,c,x,z,rough){
-  var m=box(w,h,d,c,x,h/2,z,worldGroup,rough);
-  colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,h:h});
+function addObstacle(w,h,d,c,x,z,rough,wood){
+  var m;
+  if(wood){
+    m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),woodMaterial());
+    m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;worldGroup.add(m);
+    m.userData.wood=true; /* 弾が貫通する */
+  }else{
+    m=box(w,h,d,c,x,h/2,z,worldGroup,rough);
+  }
+  colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,h:h,wood:!!wood});
   obstacleMeshes.push(m);return m;
+}
+/* 木のバリケード（板壁＋支柱）。vertical=trueで縦向き */
+function addWoodBarricade(x,z,vertical){
+  var w=vertical?0.34:3.8,d=vertical?3.8:0.34;
+  addObstacle(w,1.5,d,0,x,z,0.92,true);
+  [-1.55,1.55].forEach(function(off){
+    var px=vertical?x:x+off,pz=vertical?z+off:z;
+    var post=new THREE.Mesh(new THREE.BoxGeometry(0.22,1.78,0.22),woodMaterial());
+    post.position.set(px,0.89,pz);post.castShadow=true;post.receiveShadow=true;worldGroup.add(post);
+  });
+  var top=new THREE.Mesh(new THREE.BoxGeometry(vertical?0.46:4.0,0.14,vertical?4.0:0.46),woodMaterial());
+  top.position.set(x,1.57,z);top.castShadow=true;worldGroup.add(top);
 }
 function buildMap(idx){
   if(worldGroup){scene.remove(worldGroup);}
   worldGroup=new THREE.Group();scene.add(worldGroup);
   colliders=[];obstacleMeshes=[];
   var M=MAPS[idx];
+  var K=ARENA/44; /* 88m四方→120m四方：障害物の配置を拡大 */
   scene.background=new THREE.Color(M.sky);
-  scene.fog=new THREE.Fog(M.fog,70,215);
+  scene.fog=new THREE.Fog(M.fog,95,300);
   sun.color.setHex(M.sun);
   sun.intensity=idx===2?0.85:1.5;hemi.intensity=idx===2?0.55:0.85;
   var gcol="#"+new THREE.Color(M.ground).getHexString();
-  var ground=new THREE.Mesh(new THREE.PlaneGeometry(340,340),
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),
     new THREE.MeshStandardMaterial({map:groundTexture(gcol,"rgba(0,0,0,0.28)"),roughness:0.95}));
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;worldGroup.add(ground);
   // arena floor plate
   var plate=new THREE.Mesh(new THREE.BoxGeometry(ARENA*2+4,0.18,ARENA*2+4),mat(M.ground,0.9));
   plate.position.y=-0.09;plate.receiveShadow=true;worldGroup.add(plate);
-  // perimeter walls
+  // perimeter walls（コンクリート：弾は貫通しない）
   var wallC=idx===0?0x707a86:idx===1?0xb08d55:0x39466b;
   [[0,-ARENA-1,ARENA*2+4,2],[0,ARENA+1,ARENA*2+4,2],[-ARENA-1,0,2,ARENA*2+4],[ARENA+1,0,2,ARENA*2+4]].forEach(function(w){
     addObstacle(w[2],4.2,w[3],wallC,w[0],w[1],0.9);
   });
-  var i,x,z;
+  var i,x,z,R=ARENA-4;
   if(idx===0){ // city
     var bc=[0x8a93a1,0x767f8c,0x9aa0a8,0x6d7684,0xa39a8c];
     var blocks=[[-23,-23,12,15,12],[21,-26,14,19,11],[-26,18,11,12,14],[25,21,13,16,12],[0,-5,10,8,10],[-15,33,12,10,8],[14,3,7,6,7],[-17,-3,7,7,7],
-      [-34,-34,10,11,10],[35,-8,9,13,12],[-36,2,8,9,10],[14,36,11,8,7],[-6,-35,12,12,8],[34,34,10,10,10]];
+      [-34,-34,10,11,10],[35,-8,9,13,12],[-33,6,8,9,10],[14,36,11,8,7],[-6,-35,12,12,8],[34,34,10,10,10]];
     blocks.forEach(function(b,i2){
-      addObstacle(b[2],b[3],b[4],bc[i2%bc.length],b[0],b[1],0.9);
+      var bx=b[0]*K,bz=b[1]*K,bw=b[2]*1.18,bd=b[4]*1.18;
+      addObstacle(bw,b[3],bd,bc[i2%bc.length],bx,bz,0.9);
       // windows
-      for(var wy=2;wy<b[3]-1;wy+=2.4)for(var wx=-b[2]/2+1.4;wx<b[2]/2-0.8;wx+=2.2){
+      for(var wy=2;wy<b[3]-1;wy+=2.4)for(var wx=-bw/2+1.4;wx<bw/2-0.8;wx+=2.2){
         if(Math.random()<0.35)continue;
-        var win=box(1.1,1.3,0.08,Math.random()<0.3?0xffe9a8:0x2c3e55,b[0]+wx,wy,b[1]+b[4]/2+0.05,worldGroup,0.3);
+        var win=box(1.1,1.3,0.08,Math.random()<0.3?0xffe9a8:0x2c3e55,bx+wx,wy,bz+bd/2+0.05,worldGroup,0.3);
         win.castShadow=false;
       }
     });
-    for(i=0;i<24;i++){x=rand(-40,40);z=rand(-40,40);if(nearSpawn(x,z))continue;
-      addObstacle(rand(1.4,2.6),rand(1,1.9),rand(1.4,2.6),Math.random()<0.5?0x9a7b4f:0x5f6b78,x,z,0.9);}
+    for(i=0;i<40;i++){x=rand(-R,R);z=rand(-R,R);if(nearSpawn(x,z))continue;
+      var wood=Math.random()<0.62; /* 木箱は弾が貫通／金属箱は止める */
+      addObstacle(rand(1.6,3),rand(1.1,2.2),rand(1.6,3),wood?0:0x5f6b78,x,z,wood?0.92:0.55,wood);}
     // broken pillars
-    [[-5,-21],[8,18],[-31,-8],[31,-10],[-20,34],[22,-36],[36,12],[-38,-20]].forEach(function(p){addObstacle(1.7,rand(3,6),1.7,0x848e9c,p[0],p[1],0.95);});
+    [[-5,-21],[8,18],[-31,-8],[31,-10],[-20,34],[22,-36],[36,12],[-38,-20],[0,14],[-12,-38],[40,-34],[-40,30]].forEach(function(p){
+      addObstacle(1.9,rand(3,6.5),1.9,0x848e9c,p[0]*K,p[1]*K,0.95);});
+    [[-12,-18,0],[14,-20,1],[-14,14,1],[12,38,0],[-38,-14,0],[38,8,1],[2,20,0],[-4,-34,1],[26,-46,0],[-44,38,1]].forEach(function(p){
+      addWoodBarricade(p[0],p[1],!!p[2]);});
   }else if(idx===1){ // desert base
     var tc=[0xc2a06b,0xa9854f,0x8f9a6a,0x7d8a5f];
-    [[-21,-21],[21,-21],[-21,21],[21,21],[-35,0],[35,0]].forEach(function(p){ // watch towers
-      addObstacle(3.6,7.5,3.6,0xa9854f,p[0],p[1],0.9);
-      box(5.4,0.5,5.4,0x7d6238,p[0],7.7,p[1],worldGroup,0.9);
-      box(5.4,1,0.3,0x7d6238,p[0],8.4,p[1]-2.6,worldGroup);box(5.4,1,0.3,0x7d6238,p[0],8.4,p[1]+2.6,worldGroup);
+    [[-21,-21],[21,-21],[-21,21],[21,21],[-35,0],[35,0]].forEach(function(p){ // watch towers（石造り：貫通しない）
+      var tx=p[0]*K,tz=p[1]*K;
+      addObstacle(4.2,7.5,4.2,0xc9ad77,tx,tz,0.95);
+      box(6.4,0.5,6.4,0xa8643c,tx,7.7,tz,worldGroup,0.9);
+      box(6.4,1,0.3,0xa8643c,tx,8.4,tz-3,worldGroup);box(6.4,1,0.3,0xa8643c,tx,8.4,tz+3,worldGroup);
     });
-    var cont=[[-8,-29,10,3.2,3.5,0],[10,-10,10,3.2,3.5,0],[-16,5,3.5,3.2,10,0],[18,13,10,3.2,3.5,0],[0,24,13,3.2,3.5,0],[-31,-5,3.5,3.2,10,0],[31,-31,10,3.2,3.5,0],[3,-18,6,2.4,6,0],
-      [-30,30,10,3.2,3.5,0],[28,28,3.5,3.2,10,0],[-14,-36,10,3.2,3.5,0],[16,34,10,3.2,3.5,0],[0,6,6,2.4,6,0]];
-    cont.forEach(function(c,i2){addObstacle(c[2],c[3],c[4],tc[i2%tc.length],c[0],c[1],0.7);});
-    for(i=0;i<28;i++){x=rand(-41,41);z=rand(-41,41);if(nearSpawn(x,z))continue;
-      var s=rand(0.9,2.4);var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),mat(0xb59a6e,1));
+    var cont=[[-8,-29,10,3.2,3.5],[10,-10,10,3.2,3.5],[-16,5,3.5,3.2,10],[18,13,10,3.2,3.5],[0,24,13,3.2,3.5],[-31,-5,3.5,3.2,10],[29,-33,10,3.2,3.5],[3,-18,6,2.4,6],
+      [-32,26,10,3.2,3.5],[31,24,3.5,3.2,10],[-14,-36,10,3.2,3.5],[16,34,10,3.2,3.5],[0,6,6,2.4,6]];
+    cont.forEach(function(c,i2){addObstacle(c[2]*1.15,c[3],c[4]*1.15,tc[i2%tc.length],c[0]*K,c[1]*K,0.7);}); /* 金属コンテナ：貫通しない */
+    for(i=0;i<44;i++){x=rand(-R,R);z=rand(-R,R);if(nearSpawn(x,z))continue;
+      var s=rand(0.9,2.6);var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),mat(0xb59a6e,1));
       rock.position.set(x,s*0.45,z);rock.rotation.set(rand(0,3),rand(0,3),0);rock.castShadow=rock.receiveShadow=true;worldGroup.add(rock);
       colliders.push({minX:x-s*0.8,maxX:x+s*0.8,minZ:z-s*0.8,maxZ:z+s*0.8,h:s});obstacleMeshes.push(rock);}
-    for(i=0;i<16;i++){x=rand(-40,40);z=rand(-40,40);if(nearSpawn(x,z))continue;addObstacle(1.4,1.4,1.4,0x8a6f42,x,z,0.9);}
+    for(i=0;i<28;i++){x=rand(-R,R);z=rand(-R,R);if(nearSpawn(x,z))continue;
+      var cs=Math.random()<0.3?2.4:1.7;addObstacle(cs,cs,cs,0,x,z,0.92,true);} /* 木箱：弾が貫通 */
+    [[-14,-24,0],[16,2,1],[-30,22,0],[34,-24,1],[-6,44,0],[8,-44,1],[-46,-30,0],[46,20,0],[-24,-38,1],[28,34,0]].forEach(function(p){
+      addWoodBarricade(p[0],p[1],!!p[2]);});
   }else{ // neon warehouse night
     var nc=[0x2e4a7a,0x7a2e4f,0x2e7a66,0x6b5a2e,0x4a2e7a];
     var rows=[[-18,-24,21,4.8,4.5],[18,-24,21,4.8,4.5],[-18,0,21,4.8,4.5],[18,0,21,4.8,4.5],[-18,24,21,4.8,4.5],[18,24,21,4.8,4.5],[0,-12,4.5,4.8,13],[0,12,4.5,4.8,13],
       [-36,-12,4.5,4.8,13],[36,12,4.5,4.8,13],[-12,-37,14,4.8,4.5],[14,37,14,4.8,4.5]];
     rows.forEach(function(c,i2){
-      addObstacle(c[2],c[3],c[4],nc[i2%nc.length],c[0],c[1],0.55);
-      var strip=new THREE.Mesh(new THREE.BoxGeometry(c[2]*0.96,0.16,0.1),
+      var cx=c[0]*K,cz=c[1]*K,cw=c[2]*1.18,cd=c[4]*1.15;
+      addObstacle(cw,c[3],cd,nc[i2%nc.length],cx,cz,0.55); /* 金属倉庫：貫通しない */
+      var strip=new THREE.Mesh(new THREE.BoxGeometry(cw*0.96,0.16,0.1),
         new THREE.MeshBasicMaterial({color:[0x22e6ff,0xff3fa4,0x7CFC00,0xffd23f][i2%4]}));
-      strip.position.set(c[0],c[3]-0.4,c[1]+c[4]/2+0.06);worldGroup.add(strip);
-      var strip2=strip.clone();strip2.position.z=c[1]-c[4]/2-0.06;worldGroup.add(strip2);
+      strip.position.set(cx,c[3]-0.4,cz+cd/2+0.06);worldGroup.add(strip);
+      var strip2=strip.clone();strip2.position.z=cz-cd/2-0.06;worldGroup.add(strip2);
     });
-    for(i=0;i<20;i++){x=rand(-40,40);z=rand(-40,40);if(nearSpawn(x,z))continue;addObstacle(1.7,1.7,1.7,nc[i%nc.length],x,z,0.7);}
-    [[-34,-34],[34,-34],[-34,34],[34,34],[0,0],[-34,0],[34,0]].forEach(function(p){
-      var lamp=new THREE.PointLight(0x66ccff,0.9,32);lamp.position.set(p[0],6,p[1]);worldGroup.add(lamp);
-      box(0.25,6,0.25,0x222a3d,p[0],3,p[1],worldGroup);
+    for(i=0;i<32;i++){x=rand(-R,R);z=rand(-R,R);if(nearSpawn(x,z))continue;
+      var wood2=Math.random()<0.45; /* 木箱は弾が貫通／金属箱は止める */
+      addObstacle(1.9,1.9,1.9,wood2?0:nc[i%nc.length],x,z,wood2?0.92:0.7,wood2);}
+    [[-12,-16,0],[12,16,0],[-12,16,1],[12,-16,1],[0,-38,0],[0,40,0],[-38,-32,1],[38,32,1],[-38,14,0],[38,-14,0]].forEach(function(p){
+      addWoodBarricade(p[0],p[1],!!p[2]);});
+    [[-34,-34],[34,-34],[-34,34],[34,34],[0,0],[-34,0],[34,0],[0,-34],[0,34]].forEach(function(p){
+      var lx=p[0]*K,lz=p[1]*K;
+      var lamp=new THREE.PointLight(0x66ccff,0.9,44);lamp.position.set(lx,6,lz);worldGroup.add(lamp);
+      box(0.25,6,0.25,0x222a3d,lx,3,lz,worldGroup);
       var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.32,12,10),new THREE.MeshBasicMaterial({color:0xbdf3ff}));
-      bulb.position.set(p[0],6.1,p[1]);worldGroup.add(bulb);
+      bulb.position.set(lx,6.1,lz);worldGroup.add(bulb);
     });
   }
   // distant silhouettes
   for(i=0;i<30;i++){
-    var a=i/30*Math.PI*2,r=rand(102,150),h=rand(12,42);
+    var a=i/30*Math.PI*2,r=rand(145,205),h=rand(12,42);
     var sil=box(rand(10,22),h,rand(10,22),idx===2?0x10182e:idx===1?0xc7a873:0x7e97ad,Math.cos(a)*r,h/2-1,Math.sin(a)*r,worldGroup,1);
     sil.castShadow=false;
   }
@@ -959,7 +1020,7 @@ function segWire(id,cur,fn){
 
 /* ================= ENTITIES ================= */
 var playerModel=null,viewGun=null,shieldMesh=null,playerLabel=null;
-var SPAWNS=[[0,38],[0,-38],[-38,0],[38,0],[-32,-32],[32,-32],[-32,32],[32,32],[0,0],[-18,18],[18,-18],[-18,-18],[18,18]];
+var SPAWNS=[[0,52],[0,-52],[-52,0],[52,0],[-40,-40],[40,-40],[-40,40],[40,40],[0,0],[-21,21],[21,-21],[-21,-21],[21,21]]; /* 120m四方に合わせたスポーン（障害物と重ならない位置） */
 function clearBots(){bots.forEach(function(b){scene.remove(b.model);scene.remove(b.label);});bots=[];}
 function spawnBot(i){
   var color=BOT_COLORS[i%BOT_COLORS.length];
@@ -1062,10 +1123,48 @@ function collide(pos,radius){
     }
   }
 }
-function losBlocked(a,b){
+/* 木製障害物は弾が貫通する（ダメージ減衰）。コンクリート・金属・岩は弾を止める */
+function penFactor(weapon,woodCount){ /* 木1枚ごとに約半分、スナイパーは減衰少なめ */
+  return Math.pow(weapon===2?0.75:0.5,Math.min(woodCount,3));
+}
+function rayObstacles(origin,dir,maxDist){
+  /* 戻り値：blockDist=弾を止める障害物までの距離、woodHits=その手前にある木製障害物への命中（1個につき1件） */
+  var rc=new THREE.Raycaster(origin,dir,0.3,maxDist);
+  var hits=rc.intersectObjects(obstacleMeshes,false);
+  var woodHits=[],seen={},blockHit=null;
+  for(var i=0;i<hits.length;i++){
+    if(hits[i].object.userData.wood){
+      if(!seen[hits[i].object.uuid]){seen[hits[i].object.uuid]=1;woodHits.push(hits[i]);}
+    }else{blockHit=hits[i];break;}
+  }
+  return {blockDist:blockHit?blockHit.distance:maxDist,blockHit:blockHit,woodHits:woodHits};
+}
+function losInfo(a,b){
+  /* 視線：木製障害物だけなら見通せる（貫通射撃できる）。それ以外があれば blocked */
   var dir=new THREE.Vector3().subVectors(b,a),dist=dir.length();dir.normalize();
-  var rc=new THREE.Raycaster(a,dir,0.5,dist-0.6);
-  return rc.intersectObjects(obstacleMeshes,false).length>0;
+  var rc=new THREE.Raycaster(a,dir,0.5,Math.max(0.1,dist-0.6));
+  var hits=rc.intersectObjects(obstacleMeshes,false);
+  var wood=[],seen={};
+  for(var i=0;i<hits.length;i++){
+    if(hits[i].object.userData.wood){
+      if(!seen[hits[i].object.uuid]){seen[hits[i].object.uuid]=1;wood.push(hits[i]);}
+    }else return {blocked:true,wood:wood};
+  }
+  return {blocked:false,wood:wood};
+}
+function woodHitFx(hit){ /* 木片＋弾痕 */
+  burst(hit.point,0xc98d4e,7,3,0.045);
+  burst(hit.point,0x8a5a2e,4,2,0.035);
+  var hole=new THREE.Mesh(new THREE.CircleGeometry(0.09,10),
+    new THREE.MeshBasicMaterial({color:0x2e1c0d,transparent:true,opacity:0.92,depthWrite:false}));
+  hole.position.copy(hit.point);
+  if(hit.face&&hit.face.normal){
+    var n=hit.face.normal.clone(); /* 木製障害物は回転なしなので法線はそのまま世界座標 */
+    hole.position.add(n.clone().multiplyScalar(0.02));
+    hole.lookAt(hit.point.clone().add(n));
+  }
+  hole.renderOrder=3;scene.add(hole);
+  particles.push({m:hole,v:new THREE.Vector3(),t:5,grav:0});
 }
 
 /* ================= EFFECTS ================= */
@@ -1169,9 +1268,8 @@ function tryFire(){
   for(var p=0;p<w.pellets;p++){
     var spread=w.spread*(player.ads?0.35:1)*(player.crouching?0.55:1)*(player.slideT>0?0.85:1)*(player.weapon===2&&!player.ads?14:1); /* しゃがみでブレ減少 */
     var dir=aimDir(spread);
-    var rc=new THREE.Raycaster(origin,dir,0.3,w.range);
-    var obs=rc.intersectObjects(obstacleMeshes,false);
-    var obsDist=obs.length?obs[0].distance:w.range;
+    var ro=rayObstacles(origin,dir,w.range); /* 木製障害物は貫通、それ以外で止まる */
+    var obsDist=ro.blockDist;
     var bestTarget=null,bestDist=obsDist,bestPoint=null,headshot=false;
     var targets=[];
     bots.forEach(function(b){if(b.alive)targets.push({bot:b,pos:b.pos});});
@@ -1191,14 +1289,17 @@ function tryFire(){
     });
     var end=origin.clone().add(dir.multiplyScalar(bestDist));
     addTracer(muzzle,end,player.weapon===2?0x9be8ff:0xffd98a);
+    var woodBefore=ro.woodHits.filter(function(h){return h.distance<bestDist;});
+    woodBefore.forEach(function(h){woodHitFx(h);}); /* 貫通した木に木片と弾痕 */
     if(bestTarget){
       hitAny=true;
       var dmg=w.dmg*(headshot?1.8:1);
       if(player.weapon===1){var dd=bestDist;dmg*=dd<7?1:dd<16?0.55:0.25;}
-      if(bestTarget.bot)damageBot(bestTarget.bot,Math.round(dmg),headshot,bestPoint||end);
-      else damagePeer(bestTarget.peer,Math.round(dmg),headshot,bestPoint||end);
-    }else if(obs.length){
-      burst(obs[0].point,0xffcf8a,4,2.4,0.035);
+      dmg*=penFactor(player.weapon,woodBefore.length); /* 木を貫通するとダメージ減衰 */
+      if(bestTarget.bot)damageBot(bestTarget.bot,Math.max(1,Math.round(dmg)),headshot,bestPoint||end);
+      else damagePeer(bestTarget.peer,Math.max(1,Math.round(dmg)),headshot,bestPoint||end);
+    }else if(ro.blockHit){
+      burst(ro.blockHit.point,0xffcf8a,4,2.4,0.035);
     }
   }
   if(hitAny)game.hits++;
@@ -1325,9 +1426,9 @@ function useSkill(){
     centerMsg("ヒールパルス！","HP +55");
   }else{ // kai blast at aim point
     var origin=camera.position.clone(),dir=aimDir(0);
-    var rc=new THREE.Raycaster(origin,dir,0.5,60);
-    var obs=rc.intersectObjects(obstacleMeshes,false);
-    var point=obs.length?obs[0].point:origin.clone().add(dir.multiplyScalar(26));
+    var ro=rayObstacles(origin,dir,60); /* 木製障害物は貫通してその先で爆発 */
+    ro.woodHits.forEach(function(h){woodHitFx(h);});
+    var point=ro.blockHit?ro.blockHit.point:origin.clone().add(dir.multiplyScalar(26));
     if(isOnline())netSend({type:"skill",skill:c.id,pos:[point.x,point.y,point.z]});
     burst(point,0xff7733,64,12,0.12);burst(point,0xffd23f,36,8.5,0.09); /* パッシブ「爆発物専門」で強化 */
     ring(point,0xff7733,9.5);
@@ -1390,9 +1491,9 @@ function drawMinimap(){
   function X(v){return (v+ARENA+3)*sc;}function Y(v){return (v+ARENA+3)*sc;}
   g.clearRect(0,0,S,S);
   g.fillStyle="rgba(16,28,46,0.9)";g.fillRect(0,0,S,S);
-  g.fillStyle="rgba(160,190,225,0.5)";
   colliders.forEach(function(c){
     if(c.maxX-c.minX>ARENA) return;
+    g.fillStyle=c.wood?"rgba(205,150,80,0.85)":"rgba(160,190,225,0.5)"; /* 木製は茶色 */
     g.fillRect(X(c.minX),Y(c.minZ),(c.maxX-c.minX)*sc,(c.maxZ-c.minZ)*sc);
   });
   bots.forEach(function(b){
@@ -1663,7 +1764,7 @@ function startGame(opts){
   buildMap(sel.map);
   if(previewChar){scene.remove(previewChar);previewChar=null;}
   clearBots();clearPeers();
-  var spawnPos=[0,38];
+  var spawnPos=[0,52];
   if(online){
     net.players.forEach(function(info,i){ /* スポーン位置をプレイヤーごとに分散 */
       if(info.id===net.id)spawnPos=SPAWNS[i%SPAWNS.length];
@@ -1682,6 +1783,7 @@ function startGame(opts){
   player.pos.set(spawnPos[0],0,spawnPos[1]);player.velY=0;
   player.yaw=Math.atan2(spawnPos[0],spawnPos[1]);player.pitch=0;player.movingNow=false;
   game.state="play";game.phase="prep";game.prepT=30;game.countT=0;game.lastPrepSec=-1;game.lastCount=-1;game.ready=false;game.creditsEarned=0;net.readyMap={};game.time=180;game.kills=0;game.deaths=0;game.shots=0;game.hits=0;game.over=false;
+  profile.credits=1000;saveProfile(); /* クレジットは対戦開始（準備フェーズ開始）ごとに1000へリセット。前の対戦分は持ち越さない（所有武器・アイテムは維持） */
   setupPlayerModel();
   $("lobby").style.display="none";
   $("hud").className="on";
@@ -1716,7 +1818,7 @@ function endGame(result,descOverride){
     desc+="<br><br>"+rows.map(function(r,i){
       return (i+1)+"位　"+esc(r.name)+"　"+r.kills+"キル";}).join("<br>");
   }
-  desc+="<br><br>獲得クレジット <b style='color:#ffd23f'>+"+game.creditsEarned+"💰</b>（キル報酬含む）／ 所持 💰"+profile.credits;
+  desc+="<br><br>獲得クレジット <b style='color:#ffd23f'>+"+game.creditsEarned+"💰</b>（キル報酬含む）／ 所持 💰"+profile.credits+"<br><span style='font-size:12px;opacity:.8'>次の対戦は1000クレジットからスタートします</span>";
   $("resultDesc").innerHTML=desc;
   $("againBtn").textContent=isOnline()?(net.host?"↻ もう一度対戦開始（ホスト）":"ホストの開始を待っています…"):"↻ もう一度プレイ";
   $("againBtn").disabled=isOnline()&&!net.host;
@@ -1834,7 +1936,7 @@ addEventListener("keydown",function(e){
   if(game.state!=="play")return;
   if(e.code==="Enter"&&game.phase==="prep"){pressReady();return;}
   if(e.code==="KeyB"){togglePanel("shop");return;}
-  if(e.code==="KeyI"){togglePanel("inv");return;}
+  if(e.code==="KeyE"||e.code==="KeyI"){togglePanel("inv");return;} /* インベントリはEキー（Iキーも可） */
   if(e.code==="KeyT"){togglePanel("emote");return;}
   if(uiOpen){
     if(e.code==="Escape")closePanel(true);
@@ -2198,7 +2300,8 @@ function updateBots(dt){
     var toP=new THREE.Vector3().subVectors(player.pos,b.pos);toP.y=0;
     var dist=toP.length(),dir=toP.clone().normalize();
     var eye=new THREE.Vector3(b.pos.x,eyeH(b.lowAmt),b.pos.z);
-    var canSee=player.alive&&dist<82&&!losBlocked(eye,eyePos());
+    var los=losInfo(eye,eyePos()); /* 木製障害物越しでも見えて貫通射撃してくる */
+    var canSee=player.alive&&dist<105&&!los.blocked;
     b.seenT=canSee?b.seenT+dt:0;
     b.poseT-=dt; /* ボットも時々しゃがんで撃つ（当たり判定も低くなる） */
     if(b.poseT<=0){
@@ -2211,14 +2314,14 @@ function updateBots(dt){
     if(b.strafeT<=0){b.strafeT=rand(0.7,1.7);b.strafeDir=Math.random()<0.5?-1:1;}
     var pref=[15,7,30][b.weapon];
     var mvx=0,mvz=0;
-    if(game.phase==="play"&&(canSee||dist<34)){ /* 準備中はうろうろするだけ */
+    if(game.phase==="play"&&(canSee||dist<48)){ /* 準備中はうろうろするだけ。広いマップでも敵に寄っていく */
       var radial=dist>pref+2?1:dist<pref-4?-0.8:0;
       mvx=dir.x*radial+(-dir.z)*b.strafeDir*0.75;
       mvz=dir.z*radial+(dir.x)*b.strafeDir*0.75;
       b.yaw=Math.atan2(-dir.x,-dir.z);
     }else{
       b.wanderT-=dt;
-      if(b.wanderT<=0){b.wanderT=rand(2,4);b.tx=rand(-37,37);b.tz=rand(-37,37);}
+      if(b.wanderT<=0){b.wanderT=rand(2,4);b.tx=rand(-52,52);b.tz=rand(-52,52);}
       var wd=new THREE.Vector3(b.tx-b.pos.x,0,b.tz-b.pos.z);
       if(wd.length()>1.5){wd.normalize();mvx=wd.x;mvz=wd.z;b.yaw=Math.atan2(-wd.x,-wd.z);}
     }
@@ -2252,16 +2355,19 @@ function updateBots(dt){
       var target=eyePos();target.y-=0.15;
       var hitChance=hitBase*clamp(1.25-dist/range,0.25,1.1)*(player.dashT>0?0.35:1)
         *(b.pose==="crouch"?1.25:1)                 /* しゃがみ撃ちは精度アップ */
+        *(los.wood.length?0.75:1)                  /* 木越しは少し当たりにくい */
         *(player.slideT>0?0.6:player.crouching?0.82:1); /* スライド/しゃがみは当たりにくい */
       var willHit=Math.random()<hitChance;
       var end=target.clone();
       if(!willHit){end.x+=rand(-1.6,1.6);end.y+=rand(-0.5,0.9);end.z+=rand(-1.6,1.6);}
       addTracer(from,end,0xff9a7a);
+      los.wood.forEach(function(h){woodHitFx(h);}); /* 貫通した木に木片と弾痕 */
       sfxShot(b.weapon,dist);
       flashMuzzle(from,b.weapon); /* ボットの発射も光る */
       if(willHit){
         var dmg=[7,17,34][b.weapon]*[0.75,1,1.3][diff];
-        damagePlayer(Math.round(dmg*rand(0.8,1.2)),b.name);
+        dmg*=penFactor(b.weapon,los.wood.length); /* 木を貫通するとダメージ減衰 */
+        damagePlayer(Math.max(1,Math.round(dmg*rand(0.8,1.2))),b.name);
       }
     }
   });
@@ -2568,11 +2674,11 @@ function onPeerShoot(msg){
   var dir=new THREE.Vector3(+msg.dir[0]||0,+msg.dir[1]||0,+msg.dir[2]||0);
   if(dir.lengthSq()<0.0001)return;
   dir.normalize();
-  var rc=new THREE.Raycaster(from,dir,0.3,220);
-  var obs=rc.intersectObjects(obstacleMeshes,false);
-  var dist=obs.length?obs[0].distance:80;
+  var ro=rayObstacles(from,dir,220); /* 木製障害物は貫通（ダメージ減衰は撃った側で計算済み） */
+  var dist=ro.blockHit?ro.blockDist:80;
   addTracer(from,from.clone().add(dir.multiplyScalar(dist)),msg.weapon===2?0x9be8ff:0xffb08a);
-  if(obs.length)burst(obs[0].point,0xffcf8a,3,2,0.03);
+  ro.woodHits.forEach(function(h){if(h.distance<dist)woodHitFx(h);});
+  if(ro.blockHit)burst(ro.blockHit.point,0xffcf8a,3,2,0.03);
   sfxShot(clamp(msg.weapon|0,0,2),from.distanceTo(player.pos));
   flashMuzzle(from,clamp(msg.weapon|0,0,2)); /* オンラインプレイヤーの発射も光る */
   var p=net.peers[msg.id];
