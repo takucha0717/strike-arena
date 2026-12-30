@@ -155,6 +155,10 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
 #adsBtn{right:122px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:56px;height:56px;font-size:11px}
 #adsBtn.on{background:rgba(255,210,63,.7);color:#1a1400}
 #reloadBtn{right:196px;bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:52px;height:52px;font-size:11px}
+#crouchBtn{right:196px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:56px;height:56px;font-size:11px}
+#crouchBtn.on{background:rgba(124,231,255,.75);color:#04263d;border-color:#7ce7ff}
+#slideBtn{right:118px;bottom:calc(268px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:58px;height:58px;font-size:11px;border-color:rgba(124,231,255,.8)}
+#poseTxt{margin-top:6px;display:none;font-size:11px;font-weight:900;color:#7ce7ff;background:rgba(8,14,26,.62);border:1px solid rgba(124,231,255,.45);border-radius:9px;padding:4px 9px;text-shadow:0 1px 4px #000}
 #viewBtn{position:absolute;top:calc(136px + env(safe-area-inset-top,0px));right:10px;pointer-events:auto;background:rgba(8,14,26,.68);border:1.5px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 12px;font-weight:900;font-size:12px;min-height:40px}
 #pauseBtn{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:10px;pointer-events:auto;background:rgba(8,14,26,.68);border:1.5px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 13px;font-weight:900;font-size:13px;min-height:40px}
 /* overlays */
@@ -334,7 +338,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
         <div class="sensRow"><input type="range" id="sensSlider" min="0.1" max="3" step="0.05" value="1" aria-label="感度スライダー"><span class="sensVal" id="sensVal">1.00</span></div></div>
       <button id="startBtn">▶ バトル開始</button>
     </div>
-    <div id="howto">PC：WASD移動 ／ マウス視点（カーソルは自動で隠れます） ／ クリック射撃 ／ 右クリック照準 ／ Shiftダッシュ ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1・2・3・ホイール武器切替 ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動 ／ 右側ドラッグ視点 ／ 射撃ボタン<br>準備フェーズ（30秒）：Bキー／ボタンでショップ（武器・シールドセル・回復キット購入）／ Iキー インベントリ ／ Tキー エモート ／ 4キー シールドセル使用 ／ 5キー 回復キット使用</div>
+    <div id="howto">PC：WASD移動 ／ マウス視点（カーソルは自動で隠れます） ／ クリック射撃 ／ 右クリック照準 ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1・2・3・ホイール武器切替 ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点 ／ 射撃・しゃがみ・スライドボタン<br>準備フェーズ（30秒）：Bキー／ボタンでショップ（武器・シールドセル・回復キット購入）／ Iキー インベントリ ／ Tキー エモート ／ 4キー シールドセル使用 ／ 5キー 回復キット使用</div>
   </div>
 </div>
 
@@ -372,6 +376,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
     <div id="skillWrap"><div id="skillIcon"><span id="skillGlyph">疾</span><div id="skillCd"></div></div>
       <div id="skillTxt">スキル準備OK<br><span style="color:#8fb4d8">Qキー / スキルボタン</span></div></div>
     <div id="passiveTxt">✦ パッシブ</div>
+    <div id="poseTxt"></div>
   </div>
   <div id="ammoWrap">
     <div id="reloadTxt"></div>
@@ -386,6 +391,8 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
     <button class="tbtn" id="skillBtn">スキル</button>
     <button class="tbtn" id="adsBtn">照準</button>
     <button class="tbtn" id="reloadBtn">リロード</button>
+    <button class="tbtn" id="crouchBtn">しゃがみ</button>
+    <button class="tbtn" id="slideBtn">スライド</button>
   </div>
 </div>
 
@@ -536,7 +543,8 @@ var BOT_COLORS=[0xff5c8a,0xb06bff,0xffd23f,0x3fd68f,0xff7043,0x4fc3f7,0xf06292,0
 var sel={char:0,map:0,view:"fps",bots:5,diff:1,sens:1};
 var game={state:"lobby",phase:"lobby",prepT:0,countT:0,lastPrepSec:-1,lastCount:-1,ready:false,creditsEarned:0,time:180,kills:0,deaths:0,shots:0,hits:0,over:false};
 var player={pos:new THREE.Vector3(0,0,38),velY:0,yaw:0,pitch:0,hp:100,maxHp:100,alive:true,respawnT:0,
-  weapon:0,ammo:[30,6,5],reloading:0,fireCd:0,skillCd:0,shieldT:0,shield:0,emote:null,dashT:0,ads:false,firing:false,spreadKick:0,walkCycle:0,lastHurtT:99,regenFxT:0,movingNow:false};
+  weapon:0,ammo:[30,6,5],reloading:0,fireCd:0,skillCd:0,shieldT:0,shield:0,emote:null,dashT:0,ads:false,firing:false,spreadKick:0,walkCycle:0,lastHurtT:99,regenFxT:0,movingNow:false,
+  crouchToggle:false,crouching:false,lowAmt:0,pose:"stand",slideT:0,slideCd:0,slideDirX:0,slideDirZ:-1,slideSpeed0:12};
 var bots=[],colliders=[],obstacleMeshes=[],tracers=[],particles=[],floaters=[];
 /* オンライン対戦の状態（ボット対戦では使わない） */
 var net={mode:"bot",ws:null,connecting:false,connected:false,inRoom:false,host:false,code:null,id:null,
@@ -580,7 +588,57 @@ var sun=new THREE.DirectionalLight(0xfff2d8,1.5);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-64;sun.shadow.camera.right=64;sun.shadow.camera.top=64;sun.shadow.camera.bottom=-64;
 sun.shadow.camera.far=200;sun.position.set(48,68,28);scene.add(sun);
-var muzzleLight=new THREE.PointLight(0xffc266,0,14);scene.add(muzzleLight);
+var muzzleLight=new THREE.PointLight(0xffc266,0,18,1.4);scene.add(muzzleLight);
+var muzzleDecay=26; /* ライトの減衰速度（発射時は約50msで消える） */
+/* マズルフラッシュ用スプライト（プールで使い回し） */
+var flashPool=[];
+(function(){
+  var cv=document.createElement("canvas");cv.width=cv.height=128;
+  var g=cv.getContext("2d");
+  var grad=g.createRadialGradient(64,64,2,64,64,62);
+  grad.addColorStop(0,"rgba(255,255,240,1)");
+  grad.addColorStop(0.25,"rgba(255,220,120,0.95)");
+  grad.addColorStop(0.55,"rgba(255,140,40,0.55)");
+  grad.addColorStop(1,"rgba(255,90,20,0)");
+  g.fillStyle=grad;g.fillRect(0,0,128,128);
+  g.globalCompositeOperation="lighter";
+  for(var i=0;i<4;i++){ /* 十字のスパイク */
+    g.save();g.translate(64,64);g.rotate(i*Math.PI/2+0.4);
+    var lg=g.createLinearGradient(0,0,62,0);
+    lg.addColorStop(0,"rgba(255,240,190,0.95)");lg.addColorStop(1,"rgba(255,140,40,0)");
+    g.fillStyle=lg;g.beginPath();g.moveTo(0,-5);g.lineTo(62,0);g.lineTo(0,5);g.closePath();g.fill();g.restore();
+  }
+  var tex=new THREE.CanvasTexture(cv);
+  for(var j=0;j<10;j++){
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:0,
+      blending:THREE.AdditiveBlending,depthWrite:false}));
+    sp.visible=false;sp.renderOrder=8;scene.add(sp);
+    flashPool.push({sp:sp,t:0,life:0.055,scale:0.5});
+  }
+})();
+/* 発射時の光：銃口フラッシュ＋周囲を照らすポイントライト（武器で強さが変わる） */
+function flashMuzzle(pos,weapon){
+  var w=clamp(weapon|0,0,2);
+  var scale=[0.5,0.88,1.18][w]*rand(0.9,1.15);       /* AR中 / SG大 / SR最大 */
+  var intensity=[3.4,5.6,7.2][w],life=[0.055,0.07,0.08][w];
+  var f=null;
+  for(var i=0;i<flashPool.length;i++)if(flashPool[i].t<=0){f=flashPool[i];break;}
+  if(!f)f=flashPool[0];
+  f.t=life;f.life=life;f.scale=scale;
+  f.sp.position.copy(pos);
+  f.sp.scale.set(scale,scale,1);
+  f.sp.material.rotation=rand(0,Math.PI*2);
+  f.sp.material.opacity=1;f.sp.visible=true;
+  muzzleLight.position.copy(pos);
+  muzzleLight.color.setHex(w===2?0xffd9a0:0xffc266);
+  muzzleLight.distance=[16,20,24][w];
+  muzzleLight.intensity=Math.max(muzzleLight.intensity,intensity);
+  muzzleDecay=muzzleLight.intensity/life; /* 約50msで消灯 */
+}
+function explosionLight(pos,intensity){
+  muzzleLight.position.copy(pos);muzzleLight.color.setHex(0xffa050);
+  muzzleLight.distance=26;muzzleLight.intensity=intensity;muzzleDecay=13;
+}
 addEventListener("resize",function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 
 function mat(c,rough,metal){return new THREE.MeshStandardMaterial({color:c,roughness:rough==null?0.75:rough,metalness:metal||0});}
@@ -723,8 +781,9 @@ function makeGun(type,scale){
 }
 function makeCharacter(colorHex,isPlayer){
   var g=new THREE.Group();
+  var upper=new THREE.Group();g.add(upper); /* しゃがみ/スライドで上半身を下げる用 */
   var suit=mat(colorHex,0.55),dark=mat(0x232b38,0.6),skin=mat(0xf2c9a0,0.65);
-  function part(geo,m,x,y,z){var o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;}
+  function part(geo,m,x,y,z){var o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;upper.add(o);return o;}
   // legs (pivot groups for walk anim)
   function leg(side){
     var pivot=new THREE.Group();pivot.position.set(0.16*side,0.92,0);g.add(pivot);
@@ -738,14 +797,14 @@ function makeCharacter(colorHex,isPlayer){
   var torso=part(new THREE.CylinderGeometry(0.3,0.24,0.72,14),suit,0,1.28,0);torso.scale.z=0.72;
   var chest=part(new THREE.BoxGeometry(0.52,0.42,0.16),dark,0,1.38,-0.17);
   var core=new THREE.Mesh(new THREE.CircleGeometry(0.09,16),new THREE.MeshBasicMaterial({color:colorHex}));
-  core.position.set(0,1.42,-0.26);core.rotation.y=Math.PI;g.add(core);
+  core.position.set(0,1.42,-0.26);core.rotation.y=Math.PI;upper.add(core);
   part(new THREE.BoxGeometry(0.44,0.14,0.3),dark,0,0.95,0); // belt
   // shoulders + arms holding gun forward (-z)
   function arm(side){
-    var pivot=new THREE.Group();pivot.position.set(0.36*side,1.56,0);g.add(pivot);
+    var pivot=new THREE.Group();pivot.position.set(0.36*side,1.56,0);upper.add(pivot);
     var pad=new THREE.Mesh(new THREE.SphereGeometry(0.17,12,10),suit);pad.castShadow=true;pivot.add(pad);
-    var upper=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.09,0.42,10),dark);
-    upper.position.set(0.03*side,-0.14,-0.14);upper.rotation.x=-0.9;upper.castShadow=true;pivot.add(upper);
+    var upperArm=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.09,0.42,10),dark);
+    upperArm.position.set(0.03*side,-0.14,-0.14);upperArm.rotation.x=-0.9;upperArm.castShadow=true;pivot.add(upperArm);
     var fore=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.08,0.4,10),skin);
     fore.position.set(-0.1*side,-0.26,-0.42);fore.rotation.x=-1.25;fore.rotation.z=0.35*side;fore.castShadow=true;pivot.add(fore);
     return pivot;
@@ -756,15 +815,15 @@ function makeCharacter(colorHex,isPlayer){
   var helm=part(new THREE.SphereGeometry(0.27,18,12,0,Math.PI*2,0,Math.PI*0.55),suit,0,1.93,0);
   var visor=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.11,0.06),
     new THREE.MeshStandardMaterial({color:0x0c1420,roughness:0.15,metalness:0.6,emissive:colorHex,emissiveIntensity:0.35}));
-  visor.position.set(0,1.9,-0.22);g.add(visor);
+  visor.position.set(0,1.9,-0.22);upper.add(visor);
   part(new THREE.BoxGeometry(0.08,0.16,0.3),dark,0,2.16,0.02); // crest
   // backpack
   part(new THREE.BoxGeometry(0.42,0.55,0.2),dark,0,1.32,0.27);
   var glow=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.08,0.03),new THREE.MeshBasicMaterial({color:colorHex}));
-  glow.position.set(0,1.45,0.38);g.add(glow);
+  glow.position.set(0,1.45,0.38);upper.add(glow);
   // gun in hands
-  var gunHolder=new THREE.Group();gunHolder.position.set(0.08,1.42,-0.55);g.add(gunHolder);
-  g.userData={legL:legL,legR:legR,armL:armL,armR:armR,gunHolder:gunHolder,torso:torso};
+  var gunHolder=new THREE.Group();gunHolder.position.set(0.08,1.42,-0.55);upper.add(gunHolder);
+  g.userData={legL:legL,legR:legR,armL:armL,armR:armR,gunHolder:gunHolder,torso:torso,upper:upper};
   return g;
 }
 function setCharGun(charGroup,type){
@@ -910,7 +969,7 @@ function spawnBot(i){
   var bot={name:BOT_NAMES[i%BOT_NAMES.length],model:model,color:color,weapon:wtype,
     pos:new THREE.Vector3(sp[0]+rand(-3,3),0,sp[1]+rand(-3,3)),yaw:rand(0,6.28),hp:100,maxHp:100,alive:true,
     shield:[0,25,50][sel.diff],emoteCd:rand(5,14),
-    respawnT:0,fireCd:rand(0.6,1.6),strafeDir:1,strafeT:rand(0.5,1.5),wanderT:0,tx:0,tz:0,walkCycle:rand(0,6),flashT:0,seenT:0};
+    respawnT:0,fireCd:rand(0.6,1.6),strafeDir:1,strafeT:rand(0.5,1.5),wanderT:0,tx:0,tz:0,walkCycle:rand(0,6),flashT:0,seenT:0,pose:"stand",poseT:rand(1,2.5),lowAmt:0};
   var css="#"+new THREE.Color(color).getHexString();
   bot.label=nameSprite(bot.name,css);bot.label.position.copy(bot.pos).y=2.75;
   updateNameSprite(bot.label,1,bot.shield/100);
@@ -930,7 +989,7 @@ function makePeer(info,spawnIdx){
   var peer={id:info.id,name:info.name||"プレイヤー",charIdx:ci,model:model,color:c.color,
     pos:new THREE.Vector3(sp[0],0,sp[1]),targetPos:new THREE.Vector3(sp[0],0,sp[1]),
     yaw:Math.atan2(sp[0],sp[1]),targetYaw:Math.atan2(sp[0],sp[1]),pitch:0,weapon:0,view:"fps",
-    hp:c.hp,maxHp:c.hp,shield:0,alive:true,moving:false,walkCycle:rand(0,6),flashT:0,kills:0,shieldT:0,seenState:false};
+    hp:c.hp,maxHp:c.hp,shield:0,alive:true,moving:false,walkCycle:rand(0,6),flashT:0,kills:0,shieldT:0,seenState:false,pose:"stand",lowAmt:0};
   peer.label=nameSprite(String(peer.name).slice(0,10),c.css);
   peer.label.position.set(sp[0],2.68,sp[1]);
   peer.shieldMesh=new THREE.Mesh(new THREE.SphereGeometry(1.35,24,18),
@@ -953,15 +1012,16 @@ function updatePeers(dt){
     while(dy>Math.PI)dy-=Math.PI*2;
     while(dy<-Math.PI)dy+=Math.PI*2;
     p.yaw+=dy*k;
-    if(p.moving&&p.alive)p.walkCycle+=dt*8.5;
+    if(p.moving&&p.alive&&p.pose!=="slide")p.walkCycle+=dt*8.5;
+    p.lowAmt+=(lowTarget(p.pose)-p.lowAmt)*Math.min(1,dt*14); /* 姿勢を滑らかに反映 */
     p.model.position.copy(p.pos);p.model.rotation.y=p.yaw;
-    animateChar(p.model,p.walkCycle,p.moving&&p.alive,p.pitch);
-    p.label.position.set(p.pos.x,p.pos.y+2.82,p.pos.z);
+    animateChar(p.model,p.walkCycle,p.moving&&p.alive&&p.pose!=="slide",p.pitch,p.lowAmt);
+    p.label.position.set(p.pos.x,p.pos.y+2.82-0.55*Math.min(p.lowAmt,1.5),p.pos.z);
     var vis=p.alive&&p.hp>0;
     p.model.visible=vis;p.label.visible=vis;
     if(p.shieldT>0)p.shieldT-=dt;
     p.shieldMesh.visible=vis&&p.shieldT>0;
-    p.shieldMesh.position.set(p.pos.x,p.pos.y+1.15,p.pos.z);
+    p.shieldMesh.position.set(p.pos.x,p.pos.y+bodyH(p.lowAmt),p.pos.z);
     if(p.flashT>0){p.flashT-=dt;
       p.model.traverse(function(o){if(o.material&&o.material.emissive)
         o.material.emissive.setHex(p.flashT>0?0x881122:0x000000);});}
@@ -1056,7 +1116,19 @@ function centerMsg(main,sub){
 }
 
 /* ================= COMBAT ================= */
-function eyePos(){return new THREE.Vector3(player.pos.x,player.pos.y+1.62,player.pos.z);}
+/* 姿勢：lowAmt 0=立ち / 1=しゃがみ / 1.5=スライド。視点・当たり判定の高さに使う */
+function lowTarget(pose){return pose==="slide"?1.5:pose==="crouch"?1:0;}
+function eyeH(low){return 1.62-0.58*Math.min(low||0,1.5);}
+function bodyH(low){return 1.15-0.42*Math.min(low||0,1.5);}
+function headH(low){return 1.88-0.58*Math.min(low||0,1.5);}
+function gunH(low){return 1.42-0.52*Math.min(low||0,1.5);}
+function resetPose(){
+  player.crouchToggle=false;player.crouching=false;player.lowAmt=0;player.pose="stand";
+  player.slideT=0;player.slideCd=0;
+  var b=$("crouchBtn");if(b)b.className="tbtn";
+  var pt=$("poseTxt");if(pt)pt.style.display="none";
+}
+function eyePos(){return new THREE.Vector3(player.pos.x,player.pos.y+eyeH(player.lowAmt),player.pos.z);}
 function aimDir(spread){
   var d=new THREE.Vector3();camera.getWorldDirection(d);
   if(spread>0){
@@ -1088,11 +1160,14 @@ function tryFire(){
   player.fireCd=w.rate;player.ammo[player.weapon]--;game.shots++;
   var origin=camera.position.clone(),hitAny=false;
   var centerDir=aimDir(0);
-  var muzzle=origin.clone().add(centerDir.clone().multiplyScalar(0.7));muzzle.y-=0.12;
+  var rightV=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
+  var muzzle=eyePos().add(centerDir.clone().multiplyScalar(0.85))
+    .add(rightV.multiplyScalar(player.ads?0:0.16));
+  muzzle.y-=0.22; /* 銃口の位置（TPSでもキャラの銃先から光る） */
   if(isOnline())netSend({type:"shoot",weapon:player.weapon,
     origin:[muzzle.x,muzzle.y,muzzle.z],dir:[centerDir.x,centerDir.y,centerDir.z]});
   for(var p=0;p<w.pellets;p++){
-    var spread=w.spread*(player.ads?0.35:1)*(player.weapon===2&&!player.ads?14:1);
+    var spread=w.spread*(player.ads?0.35:1)*(player.crouching?0.55:1)*(player.slideT>0?0.85:1)*(player.weapon===2&&!player.ads?14:1); /* しゃがみでブレ減少 */
     var dir=aimDir(spread);
     var rc=new THREE.Raycaster(origin,dir,0.3,w.range);
     var obs=rc.intersectObjects(obstacleMeshes,false);
@@ -1104,8 +1179,9 @@ function tryFire(){
       var p=net.peers[id];if(p.alive&&p.hp>0)targets.push({peer:p,pos:p.pos});});
     targets.forEach(function(tg){
       // body sphere + head sphere test（ヘッドショット判定あり）
-      var tests=[{c:new THREE.Vector3(tg.pos.x,tg.pos.y+1.15,tg.pos.z),r:0.52,head:false},
-                 {c:new THREE.Vector3(tg.pos.x,tg.pos.y+1.88,tg.pos.z),r:0.3,head:true}];
+      var tgLow=tg.bot?tg.bot.lowAmt:(tg.peer?tg.peer.lowAmt:0);
+      var tests=[{c:new THREE.Vector3(tg.pos.x,tg.pos.y+bodyH(tgLow),tg.pos.z),r:0.52,head:false},
+                 {c:new THREE.Vector3(tg.pos.x,tg.pos.y+headH(tgLow),tg.pos.z),r:0.3,head:true}]; /* しゃがみ/スライドで頭が下がる */
       tests.forEach(function(t){
         var toC=new THREE.Vector3().subVectors(t.c,origin);
         var proj=toC.dot(dir);if(proj<0||proj>bestDist)return;
@@ -1127,7 +1203,7 @@ function tryFire(){
   }
   if(hitAny)game.hits++;
   sfxShot(player.weapon,0);
-  muzzleLight.position.copy(muzzle);muzzleLight.intensity=2.4;
+  flashMuzzle(muzzle,player.weapon); /* 銃発射時の光 */
   player.spreadKick=Math.min(1,player.spreadKick+w.kick*7);
   player.pitch=clamp(player.pitch+w.kick*(player.ads?0.55:1),-1.45,1.45);
   if(viewGun)viewGun.position.z=-0.45+w.kick*1.5;
@@ -1140,7 +1216,7 @@ function damageBot(bot,dmg,headshot,point){
   bot.shield=(bot.shield||0)-absorbed;dmg-=absorbed;
   bot.hp-=dmg;bot.flashT=0.12;
   burst(point||new THREE.Vector3(bot.pos.x,1.3,bot.pos.z),absorbed&&!dmg?0x54d8ff:0xff5566,headshot?12:7,4,0.055);
-  dmgFloater(new THREE.Vector3(bot.pos.x,2.45,bot.pos.z),String(dmg+absorbed),
+  dmgFloater(new THREE.Vector3(bot.pos.x,headH(bot.lowAmt)+0.55,bot.pos.z),String(dmg+absorbed),
     absorbed&&!dmg?"#54d8ff":headshot?"#ff4757":"#ffd23f");
   updateNameSprite(bot.label,bot.hp/bot.maxHp,bot.shield/100);
   var hm=$("hitmark");hm.className=bot.hp<=0?"kill":"";hm.id="hitmark";hm.style.opacity=1;
@@ -1168,7 +1244,7 @@ function damagePeer(peer,dmg,headshot,point){
   peer.shield=(peer.shield||0)-absorbed;dmg-=absorbed;
   peer.hp=Math.max(0,peer.hp-dmg);peer.flashT=0.12; /* 正確なHP/シールドは相手のstateで上書き */
   burst(point||new THREE.Vector3(peer.pos.x,1.3,peer.pos.z),absorbed&&!dmg?0x54d8ff:0xff5566,headshot?12:7,4,0.055);
-  dmgFloater(new THREE.Vector3(peer.pos.x,2.45,peer.pos.z),String(total),
+  dmgFloater(new THREE.Vector3(peer.pos.x,headH(peer.lowAmt)+0.55,peer.pos.z),String(total),
     absorbed&&!dmg?"#54d8ff":headshot?"#ff4757":"#ffd23f");
   updateNameSprite(peer.label,peer.hp/peer.maxHp,peer.shield/100);
   var hm=$("hitmark");hm.className=peer.hp<=0?"kill":"";hm.id="hitmark";hm.style.opacity=1;
@@ -1198,6 +1274,7 @@ function damagePlayer(dmg,fromName,killerId,force){
     burst(eyePos(),CHARS[sel.char].color,34,6,0.08);
     feed('<span style="color:#ff8fa0">'+esc(fromName)+'</span> ▸ '+esc(profile.name));
     if(isOnline()&&!force)netSend({type:"died",killerId:killerId==null?null:killerId});
+    resetPose();
     centerMsg("やられた…","3秒後に復活");
     if(playerModel)playerModel.visible=false;
     if(playerLabel)playerLabel.visible=false;
@@ -1222,6 +1299,7 @@ function respawnPlayer(){
   player.yaw=Math.atan2(sp[0],sp[1]);
   player.hp=player.maxHp;player.shield=0;player.alive=true;player.shieldT=1.2;player.lastHurtT=99; /* リスポーン時シールド0 */
   player.ammo=WEAPONS.map(function(w){return w.mag;});player.reloading=0;
+  resetPose();
   if(playerModel)playerModel.visible=true;
   $("dmgVin").style.opacity=0;updateHUD();
   if(isOnline())sendStateNow();
@@ -1253,18 +1331,18 @@ function useSkill(){
     if(isOnline())netSend({type:"skill",skill:c.id,pos:[point.x,point.y,point.z]});
     burst(point,0xff7733,64,12,0.12);burst(point,0xffd23f,36,8.5,0.09); /* パッシブ「爆発物専門」で強化 */
     ring(point,0xff7733,9.5);
-    muzzleLight.position.copy(point);muzzleLight.intensity=5;
+    explosionLight(point,5);
     player.spreadKick=1;
     bots.forEach(function(b){
       if(!b.alive)return;
       var d=b.pos.distanceTo(new THREE.Vector3(point.x,0,point.z));
-      var dy=Math.abs((b.pos.y+1.1)-point.y);
+      var dy=Math.abs((b.pos.y+bodyH(b.lowAmt))-point.y);
       if(d<8.5&&dy<5)damageBot(b,Math.round(110*(1-d/12)),false,new THREE.Vector3(b.pos.x,1.4,b.pos.z));
     });
     if(isOnline())Object.keys(net.peers).forEach(function(id){
       var p=net.peers[id];if(!p.alive||p.hp<=0)return;
       var d=p.pos.distanceTo(new THREE.Vector3(point.x,0,point.z));
-      var dy=Math.abs((p.pos.y+1.1)-point.y);
+      var dy=Math.abs((p.pos.y+bodyH(p.lowAmt))-point.y);
       if(d<8.5&&dy<5)damagePeer(p,Math.round(110*(1-d/12)),false,new THREE.Vector3(p.pos.x,1.4,p.pos.z));
     });
     procPassive();
@@ -1600,6 +1678,7 @@ function startGame(opts){
   player.ammo=WEAPONS.map(function(w){return w.mag;});
   player.reloading=0;player.fireCd=0;player.skillCd=0;player.shieldT=0;player.dashT=0;
   player.alive=true;player.ads=false;player.firing=false;player.lastHurtT=99;player.regenFxT=0;
+  resetPose();
   player.pos.set(spawnPos[0],0,spawnPos[1]);player.velY=0;
   player.yaw=Math.atan2(spawnPos[0],spawnPos[1]);player.pitch=0;player.movingNow=false;
   game.state="play";game.phase="prep";game.prepT=30;game.countT=0;game.lastPrepSec=-1;game.lastCount=-1;game.ready=false;game.creditsEarned=0;net.readyMap={};game.time=180;game.kills=0;game.deaths=0;game.shots=0;game.hits=0;game.over=false;
@@ -1619,7 +1698,7 @@ function startGame(opts){
   if(!IS_TOUCH)lockPointer();
 }
 function endGame(result,descOverride){
-  if(game.over)return;game.over=true;game.state="over";game.phase="over";player.firing=false;player.ads=false;
+  if(game.over)return;game.over=true;game.state="over";game.phase="over";player.firing=false;player.ads=false;resetPose();
   closePanel(false);$("prepBanner").className="";$("emoteBubble").className="";
   setCursorHidden(false);
   if(document.exitPointerLock)document.exitPointerLock();
@@ -1659,7 +1738,7 @@ function endByTimeOnline(){ /* 時間切れ：キル数トップが勝利、同�
   else endGame(true,"時間切れ。キル数トップで勝利！");
 }
 function toLobby(keepRoom){
-  game.state="lobby";game.phase="lobby";game.over=false;player.firing=false;player.ads=false;
+  game.state="lobby";game.phase="lobby";game.over=false;player.firing=false;player.ads=false;resetPose();
   closePanel(false);$("prepBanner").className="";$("emoteBubble").className="";
   setCursorHidden(false);
   if(document.exitPointerLock)document.exitPointerLock();
@@ -1763,6 +1842,8 @@ addEventListener("keydown",function(e){
       doEmote(EMOTES[parseInt(e.code.slice(5),10)-1].id);
     return;
   }
+  if(e.code==="KeyC"&&!e.repeat){pressCrouchKey(true);return;}
+  if((e.code==="ControlLeft"||e.code==="ControlRight")&&!e.repeat){e.preventDefault();pressCrouchKey(false);return;}
   if(e.code==="Digit4"){useShieldCell();return;}
   if(e.code==="Digit5"){useHealKit();return;}
   if(e.code==="Space")jump();
@@ -1775,7 +1856,38 @@ addEventListener("keydown",function(e){
   if(e.code==="Escape")pauseGame(true);
 });
 addEventListener("keyup",function(e){keys[e.code]=false;});
-function jump(){if(player.alive&&player.pos.y<=0.01){player.velY=CHARS[sel.char].id==="rei"?8:6.4;tone(400,0.07,0.07,"sine",640);}} /* レイはパッシブでジャンプ力+25% */
+addEventListener("blur",function(){keys={};player.firing=false;player.ads=false;}); /* キー押しっぱなし防止 */
+/* しゃがみキー（C=トグル / Ctrl=押しっぱなし）。ダッシュ前進中に押すとスライディング */
+function pressCrouchKey(isToggle){
+  if(!player.alive||game.state!=="play")return;
+  if(player.slideT>0){if(isToggle)player.crouchToggle=!player.crouchToggle;return;}
+  var dashing=(keys.ShiftLeft||keys.ShiftRight)&&(keys.KeyW||keys.ArrowUp)&&!player.ads&&player.pos.y<=0.01;
+  if(dashing&&startSlide(-Math.sin(player.yaw),-Math.cos(player.yaw))){
+    if(isToggle)player.crouchToggle=true; /* Cで滑ったら終了後はしゃがみ、Ctrlは離せば立つ */
+    return;
+  }
+  if(isToggle){
+    player.crouchToggle=!player.crouchToggle;
+    tone(player.crouchToggle?520:680,0.05,0.07,"sine");
+  }
+}
+function startSlide(dirX,dirZ){
+  if(!player.alive||player.slideT>0||player.slideCd>0||player.pos.y>0.01)return false;
+  var d=Math.hypot(dirX,dirZ);if(d<0.01)return false;
+  player.slideDirX=dirX/d;player.slideDirZ=dirZ/d;
+  player.slideT=0.7;player.slideCd=1.5; /* 約0.7秒滑る／クールダウン約1.5秒 */
+  var c=CHARS[sel.char];
+  player.slideSpeed0=clamp(c.speed*(c.id==="rei"?1.15:1)*1.32*1.45,11,15.5);
+  noiseBurst(0.38,900,0.2,"bandpass");tone(300,0.25,0.1,"sine",150);
+  if(isOnline())sendStateNow(); /* 姿勢をすぐ同期 */
+  return true;
+}
+function jump(){
+  if(!player.alive||player.pos.y>0.01)return;
+  if(player.slideT>0){player.slideT=0;player.crouchToggle=false;} /* スライドジャンプでキャンセル */
+  player.velY=CHARS[sel.char].id==="rei"?8:6.4; /* レイはパッシブでジャンプ力+25% */
+  tone(400,0.07,0.07,"sine",640);
+}
 document.addEventListener("mousemove",function(e){
   if(game.state!=="play"||IS_TOUCH||uiOpen)return;
   var dx=(typeof e.movementX==="number"&&e.movementX!==0)?e.movementX:(lastMouse.x<0?0:e.clientX-lastMouse.x);
@@ -1865,6 +1977,18 @@ bindBtn("reloadBtn",function(){startReload();});
 bindBtn("adsBtn",function(){
   player.ads=!player.ads;$("adsBtn").className="tbtn"+(player.ads?" on":"");
 });
+bindBtn("crouchBtn",function(){ /* スマホ：しゃがみトグル */
+  if(!player.alive)return;
+  player.crouchToggle=!player.crouchToggle;
+  $("crouchBtn").className="tbtn"+(player.crouchToggle?" on":"");
+  tone(player.crouchToggle?520:680,0.05,0.07,"sine");
+});
+bindBtn("slideBtn",function(){ /* スマホ：移動中に押すとスライド */
+  if(!joy.active||Math.hypot(joy.x,joy.y)<0.3)return;
+  var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
+  var rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
+  startSlide(fx*(-joy.y)+rx*joy.x,fz*(-joy.y)+rz*joy.x);
+});
 /* ショップ / バッグ / エモート / 準備OK / アイテムチップ */
 $("shopBtn").onclick=function(e){e.stopPropagation();togglePanel("shop");};
 $("invBtn").onclick=function(e){e.stopPropagation();togglePanel("inv");};
@@ -1880,9 +2004,16 @@ Array.prototype.forEach.call(document.querySelectorAll(".emoteBtn"),function(b){
 });
 
 /* ================= UPDATE ================= */
-function animateChar(model,cycle,moving,pitch){
+function animateChar(model,cycle,moving,pitch,lowAmt){
   var u=model.userData,sw=moving?Math.sin(cycle)*0.75:0;
-  u.legL.rotation.x=sw;u.legR.rotation.x=-sw;
+  var low=clamp(lowAmt||0,0,1.5),crouch=Math.min(low,1),slide=Math.max(0,low-1)*2; /* slide:0〜1 */
+  if(u.upper){
+    u.upper.position.y=-0.52*crouch-0.3*slide;             /* 上半身を下げる */
+    u.upper.rotation.x=-0.3*crouch+0.62*slide;            /* しゃがみ=前傾 / スライド=後傾 */
+    u.upper.position.z=0.1*crouch+0.22*slide;
+  }
+  u.legL.rotation.x=sw*(1-crouch)-1.0*crouch-0.35*slide;  /* しゃがみ：片膝を立てる */
+  u.legR.rotation.x=-sw*(1-crouch)+0.55*crouch-1.15*slide;/* スライド：脚を前に伸ばす */
   u.armL.rotation.x=moving?Math.sin(cycle)*0.12:0;
   u.armR.rotation.x=moving?-Math.sin(cycle)*0.12:0;
   u.armL.rotation.z=0;u.armR.rotation.z=0;
@@ -1918,6 +2049,7 @@ function animateChar(model,cycle,moving,pitch){
 function updatePlayer(dt){
   var c=CHARS[sel.char];
   player.fireCd-=dt;player.skillCd-=dt;player.shieldT-=dt;player.dashT-=dt;player.lastHurtT+=dt;
+  player.slideCd-=dt;
   player.spreadKick=Math.max(0,player.spreadKick-dt*5);
   if(player.reloading>0){player.reloading-=dt;
     if(player.reloading<=0){player.ammo[player.weapon]=WEAPONS[player.weapon].mag;updateHUD();}}
@@ -1943,20 +2075,33 @@ function updatePlayer(dt){
   if(keys.KeyD||keys.ArrowRight)ix+=1;
   if(joy.active){ix+=joy.x;iz-=joy.y;}
   var len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;len=1;}
-  var sprint=(keys.ShiftLeft||keys.ShiftRight||len>0.92&&IS_TOUCH)&&!player.ads;
-  var speed=c.speed*(c.id==="rei"?1.15:1)*(sprint?1.32:1)*(player.ads?0.55:1); /* レイはパッシブで速度+15% */
+  var crouchHeld=!!(keys.ControlLeft||keys.ControlRight);
+  player.crouching=(crouchHeld||player.crouchToggle)&&player.slideT<=0;
+  var sprint=(keys.ShiftLeft||keys.ShiftRight||len>0.92&&IS_TOUCH)&&!player.ads&&!player.crouching&&player.slideT<=0;
+  var speed=c.speed*(c.id==="rei"?1.15:1)*(sprint?1.32:1)*(player.ads?0.55:1)*(player.crouching?0.45:1); /* レイ速度+15% / しゃがみは速度低下 */
   var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   var rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
   var mx=(fx*iz+rx*ix)*speed,mz=(fz*iz+rz*ix)*speed;
+  if(player.slideT>0){ /* スライディング：前方向に勢いよく滑って減速（射撃可能） */
+    player.slideT-=dt;
+    var sp=1-Math.max(0,player.slideT)/0.7;
+    var slideSpeed=player.slideSpeed0+(5.2-player.slideSpeed0)*sp*sp;
+    mx=player.slideDirX*slideSpeed;mz=player.slideDirZ*slideSpeed;
+    if(player.pos.y<=0.01&&Math.random()<0.85)
+      burst(new THREE.Vector3(player.pos.x,0.16,player.pos.z),0xcfd8e3,2,1.6,0.05,0.35);
+    if(player.slideT<=0&&isOnline())sendStateNow();
+  }
+  player.pose=player.slideT>0?"slide":player.crouching?"crouch":"stand";
+  player.lowAmt+=(lowTarget(player.pose)-player.lowAmt)*Math.min(1,dt*(player.slideT>0?18:13));
   if(player.dashT>0){mx+=fx*27;mz+=fz*27;
     if(Math.random()<0.7)burst(new THREE.Vector3(player.pos.x,0.7,player.pos.z),0x22c8ff,2,1,0.07,0.2);}
   player.pos.x+=mx*dt;player.pos.z+=mz*dt;
   player.velY-=17*dt;player.pos.y+=player.velY*dt;
   if(player.pos.y<=0){player.pos.y=0;player.velY=0;}
   collide(player.pos,0.55);
-  var moving=len>0.12||player.dashT>0;
+  var moving=len>0.12||player.dashT>0||player.slideT>0;
   player.movingNow=moving;
-  if(moving)player.walkCycle+=dt*speed*1.55;
+  if(moving&&player.slideT<=0)player.walkCycle+=dt*speed*1.55;
   if(c.id==="rei"&&sprint&&moving&&player.pos.y===0&&Math.random()<0.55)
     burst(new THREE.Vector3(player.pos.x,0.5,player.pos.z),0x22c8ff,1,0.7,0.06,0.25);
   if(player.firing&&WEAPONS[player.weapon].auto)tryFire();
@@ -1965,15 +2110,15 @@ function updatePlayer(dt){
     playerModel.visible=sel.view==="tps";
     playerModel.position.copy(player.pos);
     playerModel.rotation.y=player.yaw;
-    animateChar(playerModel,player.walkCycle,moving&&player.pos.y===0,player.pitch);
+    animateChar(playerModel,player.walkCycle,moving&&player.pos.y===0&&player.slideT<=0,player.pitch,player.lowAmt);
   }
   if(playerLabel){
     playerLabel.visible=sel.view==="tps"&&player.alive;
-    playerLabel.position.set(player.pos.x,player.pos.y+2.82,player.pos.z);
+    playerLabel.position.set(player.pos.x,player.pos.y+2.82-0.55*Math.min(player.lowAmt,1.5),player.pos.z);
   }
   if(shieldMesh){
     shieldMesh.visible=player.shieldT>0;
-    shieldMesh.position.set(player.pos.x,player.pos.y+1.15,player.pos.z);
+    shieldMesh.position.set(player.pos.x,player.pos.y+bodyH(player.lowAmt),player.pos.z);
     var s=1+Math.sin(performance.now()*0.012)*0.05;shieldMesh.scale.setScalar(s);
   }
   // camera
@@ -1992,19 +2137,20 @@ function updatePlayer(dt){
     camera.position.copy(hit.length?eye.clone().add(toCam.multiplyScalar(Math.max(0.6,hit[0].distance-0.3))):desired);
     camera.position.y=Math.max(camera.position.y,0.45);
   }
-  camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;camera.rotation.z=0;
+  camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+  camera.rotation.z=player.slideT>0?Math.sin((1-player.slideT/0.7)*Math.PI)*0.045:0; /* スライド時の傾き */
   // fov
-  var targetFov=player.ads?WEAPONS[player.weapon].zoom:(player.dashT>0?84:sprint&&moving?79:74);
+  var targetFov=player.ads?WEAPONS[player.weapon].zoom:(player.slideT>0?86:player.dashT>0?84:sprint&&moving?79:74); /* スライドでFOVが広がる */
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*11);camera.updateProjectionMatrix();
   // view gun
   if(viewGun){
     viewGun.visible=sel.view==="fps"&&!(player.ads&&player.weapon===2);
     var bob=moving&&player.pos.y===0?Math.sin(player.walkCycle*2)*0.012:0;
-    var gx=player.ads?0:0.24,gy=(player.ads?-0.148:-0.22)+bob;
+    var gx=player.ads?0:0.24,gy=(player.ads?-0.148:-0.22)+bob-(player.crouching?0.025:0)-(player.slideT>0?0.05:0);
     viewGun.position.x+=(gx-viewGun.position.x)*Math.min(1,dt*14);
     viewGun.position.y+=(gy-viewGun.position.y)*Math.min(1,dt*14);
     viewGun.position.z+=(-0.45-viewGun.position.z)*Math.min(1,dt*16);
-    viewGun.rotation.x=player.reloading>0?-0.7:0;
+    viewGun.rotation.x=player.reloading>0?-0.7:(player.slideT>0?0.14:0);
   }
   $("scope").style.display=(player.ads&&player.weapon===2&&sel.view==="fps")?"block":"none";
   /* FPSでもエモートが分かるようカメラ／銃を動かす */
@@ -2021,12 +2167,17 @@ function updatePlayer(dt){
     }
   }
   // crosshair spread
-  var sp=6+player.spreadKick*20+(moving?5:0)-(player.ads?3:0);
+  var sp=6+player.spreadKick*20+(moving&&player.slideT<=0?5:0)-(player.ads?3:0)-(player.crouching?3:0);
   var ch=$("crosshair").children;
   ch[0].style.top=(-11-sp)+"px";ch[1].style.top=sp+"px";
   ch[2].style.left=(-11-sp)+"px";ch[3].style.left=sp+"px";
   var hideCh=player.ads&&player.weapon===2;
   $("crosshair").style.opacity=hideCh?0:1;
+  var poseLabel=player.slideT>0?"💨 スライディング中":player.crouching?"🧎 しゃがみ中（精度アップ）":"";
+  if(player._poseLabel!==poseLabel){
+    player._poseLabel=poseLabel;
+    var pt=$("poseTxt");pt.textContent=poseLabel;pt.style.display=poseLabel?"inline-block":"none";
+  }
 }
 function updateBots(dt){
   var diff=sel.diff;
@@ -2037,6 +2188,7 @@ function updateBots(dt){
       if(b.respawnT<=0){
         var sp=SPAWNS[Math.floor(rand(1,SPAWNS.length))];
         b.pos.set(sp[0]+rand(-3,3),0,sp[1]+rand(-3,3));b.hp=b.maxHp;b.alive=true;b.seenT=0;
+        b.pose="stand";b.lowAmt=0;b.poseT=rand(1,2.5);
         b.shield=[0,25,50][sel.diff]; /* ボットは難易度に応じたシールドで復活 */
         b.model.visible=true;b.label.visible=true;updateNameSprite(b.label,1,b.shield/100);
         ring(b.pos,b.color,2.4);
@@ -2045,9 +2197,16 @@ function updateBots(dt){
     }
     var toP=new THREE.Vector3().subVectors(player.pos,b.pos);toP.y=0;
     var dist=toP.length(),dir=toP.clone().normalize();
-    var eye=new THREE.Vector3(b.pos.x,1.62,b.pos.z);
+    var eye=new THREE.Vector3(b.pos.x,eyeH(b.lowAmt),b.pos.z);
     var canSee=player.alive&&dist<82&&!losBlocked(eye,eyePos());
     b.seenT=canSee?b.seenT+dt:0;
+    b.poseT-=dt; /* ボットも時々しゃがんで撃つ（当たり判定も低くなる） */
+    if(b.poseT<=0){
+      if(game.phase==="play"&&canSee&&dist>6&&Math.random()<0.5){b.pose="crouch";b.poseT=rand(1.2,2.4);}
+      else{b.pose="stand";b.poseT=rand(1.4,3.2);}
+    }
+    if(!canSee||game.phase!=="play")b.pose="stand";
+    b.lowAmt+=(lowTarget(b.pose)-b.lowAmt)*Math.min(1,dt*11);
     b.strafeT-=dt;
     if(b.strafeT<=0){b.strafeT=rand(0.7,1.7);b.strafeDir=Math.random()<0.5?-1:1;}
     var pref=[15,7,30][b.weapon];
@@ -2064,17 +2223,18 @@ function updateBots(dt){
       if(wd.length()>1.5){wd.normalize();mvx=wd.x;mvz=wd.z;b.yaw=Math.atan2(-wd.x,-wd.z);}
     }
     var ml=Math.hypot(mvx,mvz);
+    var bSpeed=botSpeed*(b.pose==="crouch"?0.35:1); /* しゃがみ中はゆっくり動く */
     if(ml>0.05){
-      b.pos.x+=mvx/ml*botSpeed*dt;b.pos.z+=mvz/ml*botSpeed*dt;
-      b.walkCycle+=dt*botSpeed*1.55;
+      b.pos.x+=mvx/ml*bSpeed*dt;b.pos.z+=mvz/ml*bSpeed*dt;
+      if(b.pose!=="crouch")b.walkCycle+=dt*botSpeed*1.55;
     }
     collide(b.pos,0.55);
     // keep bots apart
     bots.forEach(function(o){if(o!==b&&o.alive){var d=b.pos.distanceTo(o.pos);
       if(d<1.2&&d>0.01){b.pos.x+=(b.pos.x-o.pos.x)/d*dt*2;b.pos.z+=(b.pos.z-o.pos.z)/d*dt*2;}}});
     b.model.position.copy(b.pos);b.model.rotation.y=b.yaw;
-    animateChar(b.model,b.walkCycle,ml>0.05,canSee?clamp((1.62-1.62),0,0):0);
-    b.label.position.set(b.pos.x,2.82,b.pos.z);
+    animateChar(b.model,b.walkCycle,ml>0.05&&b.pose!=="crouch",0,b.lowAmt);
+    b.label.position.set(b.pos.x,2.82-0.55*Math.min(b.lowAmt,1.5),b.pos.z);
     b.emoteCd-=dt; /* ボットもたまにエモートする */
     if(b.emoteCd<=0){
       b.emoteCd=rand(7,16);
@@ -2088,15 +2248,17 @@ function updateBots(dt){
     var range=[50,20,85][b.weapon];
     if(game.phase==="play"&&canSee&&b.seenT>react&&dist<range&&b.fireCd<=0){
       b.fireCd=[0.6,1.35,2.1][b.weapon]*rand(0.85,1.25)/[0.8,1,1.25][diff];
-      var from=new THREE.Vector3(b.pos.x,1.45,b.pos.z).add(dir.clone().multiplyScalar(0.7));
+      var from=new THREE.Vector3(b.pos.x,gunH(b.lowAmt),b.pos.z).add(dir.clone().multiplyScalar(0.75));
       var target=eyePos();target.y-=0.15;
-      var hitChance=hitBase*clamp(1.25-dist/range,0.25,1.1)*(player.dashT>0?0.35:1);
+      var hitChance=hitBase*clamp(1.25-dist/range,0.25,1.1)*(player.dashT>0?0.35:1)
+        *(b.pose==="crouch"?1.25:1)                 /* しゃがみ撃ちは精度アップ */
+        *(player.slideT>0?0.6:player.crouching?0.82:1); /* スライド/しゃがみは当たりにくい */
       var willHit=Math.random()<hitChance;
       var end=target.clone();
       if(!willHit){end.x+=rand(-1.6,1.6);end.y+=rand(-0.5,0.9);end.z+=rand(-1.6,1.6);}
       addTracer(from,end,0xff9a7a);
       sfxShot(b.weapon,dist);
-      muzzleLight.position.copy(from);muzzleLight.intensity=Math.max(muzzleLight.intensity,1.4);
+      flashMuzzle(from,b.weapon); /* ボットの発射も光る */
       if(willHit){
         var dmg=[7,17,34][b.weapon]*[0.75,1,1.3][diff];
         damagePlayer(Math.round(dmg*rand(0.8,1.2)),b.name);
@@ -2105,7 +2267,15 @@ function updateBots(dt){
   });
 }
 function updateFx(dt){
-  muzzleLight.intensity=Math.max(0,muzzleLight.intensity-dt*26);
+  muzzleLight.intensity=Math.max(0,muzzleLight.intensity-dt*muzzleDecay);
+  for(var fi=0;fi<flashPool.length;fi++){var fl=flashPool[fi];
+    if(fl.t>0){fl.t-=dt;
+      var frac=Math.max(0,fl.t/fl.life);
+      fl.sp.material.opacity=frac;
+      var fs=fl.scale*(1+(1-frac)*0.4);
+      fl.sp.scale.set(fs,fs,1);
+      if(fl.t<=0)fl.sp.visible=false;
+    }}
   for(var i=tracers.length-1;i>=0;i--){var t=tracers[i];t.t-=dt;
     t.line.material.opacity=Math.max(0,t.t/0.07)*0.95;
     if(t.t<=0){scene.remove(t.line);t.line.geometry.dispose();tracers.splice(i,1);}}
@@ -2276,7 +2446,8 @@ function sendStateNow(){
   netSend({type:"state",
     pos:[Math.round(player.pos.x*100)/100,Math.round(player.pos.y*100)/100,Math.round(player.pos.z*100)/100],
     yaw:player.yaw,pitch:player.pitch,weapon:player.weapon,view:sel.view,
-    hp:Math.ceil(player.hp),shield:Math.ceil(player.shield),moving:!!player.movingNow});
+    hp:Math.ceil(player.hp),shield:Math.ceil(player.shield),moving:!!player.movingNow,
+    pose:player.pose||"stand"}); /* 姿勢（stand/crouch/slide）を同期 */
 }
 function syncReadyFromPlayers(){
   net.players.forEach(function(p){
@@ -2387,6 +2558,7 @@ function onPeerState(msg){
     updateNameSprite(p.label,p.hp/p.maxHp,(p.shield||0)/100);
   }
   p.moving=!!msg.moving;
+  if(msg.pose==="stand"||msg.pose==="crouch"||msg.pose==="slide")p.pose=msg.pose;
   if(!p.seenState){p.seenState=true;p.pos.copy(p.targetPos);p.yaw=p.targetYaw;}
 }
 function onPeerShoot(msg){
@@ -2402,8 +2574,7 @@ function onPeerShoot(msg){
   addTracer(from,from.clone().add(dir.multiplyScalar(dist)),msg.weapon===2?0x9be8ff:0xffb08a);
   if(obs.length)burst(obs[0].point,0xffcf8a,3,2,0.03);
   sfxShot(clamp(msg.weapon|0,0,2),from.distanceTo(player.pos));
-  muzzleLight.position.copy(from);
-  muzzleLight.intensity=Math.max(muzzleLight.intensity,1.4);
+  flashMuzzle(from,clamp(msg.weapon|0,0,2)); /* オンラインプレイヤーの発射も光る */
   var p=net.peers[msg.id];
   if(p&&typeof msg.weapon==="number"&&clamp(msg.weapon|0,0,2)!==p.weapon){
     p.weapon=clamp(msg.weapon|0,0,2);setCharGun(p.model,p.weapon);
@@ -2462,7 +2633,7 @@ function onPeerSkill(msg){
   }else{
     burst(pos,0xff7733,64,12,0.12);burst(pos,0xffd23f,36,8.5,0.09);
     ring(pos,0xff7733,9.5);
-    muzzleLight.position.copy(pos);muzzleLight.intensity=5;
+    explosionLight(pos,5);
   }
   if(dist<55)sfxSkill(c.id);
 }
