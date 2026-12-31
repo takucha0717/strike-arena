@@ -30,7 +30,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
 #lobbyPanel{margin:0 auto;width:min(1240px,100%);padding:8px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:calc(100dvh - 64px);overflow-y:auto;touch-action:pan-y;scrollbar-width:none}
 #lobbyPanel::-webkit-scrollbar{display:none}
 .secLabel{font-size:11px;font-weight:800;letter-spacing:.3em;color:#9fd8ff;margin:7px 2px 4px;text-shadow:0 1px 6px #000}
-#charRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#charRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .charCard{background:rgba(13,22,38,.82);border:2px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 10px 9px;text-align:left;backdrop-filter:blur(6px);transition:border-color .15s,transform .15s}
 .charCard.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 8px 24px rgba(0,0,0,.5);transform:translateY(-3px)}
 .charFace{height:34px;border-radius:10px;background:linear-gradient(160deg,var(--c),rgba(0,0,0,.55));position:relative;overflow:hidden;margin-bottom:7px}
@@ -45,7 +45,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
 .statBar{display:flex;align-items:center;gap:5px;font-size:9px;color:#8fb4d8;margin-top:3px}
 .statBar i{flex:1;height:4px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
 .statBar i b{display:block;height:100%;background:var(--c);border-radius:2px}
-#mapRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#mapRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .mapCard{border:2px solid rgba(255,255,255,.14);border-radius:14px;padding:0;overflow:hidden;text-align:left;background:rgba(13,22,38,.85);backdrop-filter:blur(6px)}
 .mapCard.sel{border-color:var(--accent,#ffd23f);box-shadow:0 0 0 1px var(--accent,#ffd23f)}
 .mapThumb{height:28px;position:relative}
@@ -305,7 +305,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
   .charPassive{font-size:10px;margin-top:3px}
   .charPassive span{font-size:9.5px}
   .charDesc,.statBar{display:none}
-  #mapRow{grid-template-columns:repeat(3,1fr);gap:6px}
+  #mapRow{grid-template-columns:repeat(2,1fr);gap:6px}
   .mapThumb{height:22px}.mapDesc{display:none}
   .mapMeta{padding:5px 8px 6px}.mapName{font-size:12.5px}
   .optGroup{padding:5px 7px}
@@ -329,7 +329,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
 }
 
 /* ---------- v8 additions ---------- */
-#charRow{grid-template-columns:repeat(5,1fr)}
+#charRow{grid-template-columns:repeat(3,1fr)}
 @media(max-width:900px){#charRow{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){#charRow{grid-template-columns:repeat(2,1fr)}}
 .skinRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 2px}
@@ -489,7 +489,7 @@ body.touchMode #slideBtn{bottom:calc(284px + max(var(--sab),var(--bottom-padding
   .setupGroup .seg button,.seg button{min-height:38px;padding:6px 10px;font-size:12px}
   .stepper button{width:38px;height:38px}
   #matchesVal{min-width:54px;font-size:15px}.timeVal{min-width:60px;font-size:14px}
-  #charRow{grid-template-columns:repeat(5,1fr);gap:6px}
+  #charRow{grid-template-columns:repeat(3,1fr);gap:6px}
   .charCard{padding:6px 7px}
   .charFace{height:20px;margin-bottom:3px}
   .charFace::before{top:2px;width:16px;height:16px;margin-left:-8px}
@@ -931,7 +931,7 @@ body.maintenanceBlocked{cursor:default}
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v20</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v22</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -944,7 +944,7 @@ body.maintenanceBlocked{cursor:default}
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v20</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v22</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1071,7 +1071,7 @@ body.maintenanceBlocked{cursor:default}
       <span class="friendNote">移動・射撃・しゃがみ・スライド・ショップ・エモートを順に練習できます</span></div>
     </div>
     <div id="startBar"><div id="setupSummary"></div><button id="startBtn">▶ バトル開始</button></div>
-    <div id="howto">PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整／ナイフ装備中は強化構え：威力100・攻撃間隔+0.3秒） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜6・ホイール武器切替 ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点（射撃ボタンを押しながらスライドでも視点移動） ／ 射撃・しゃがみ・スライド・ピンボタン<br>コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準・ナイフ構え／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者<br>試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG400／SG450／SR550／スコープ・マズルフラッシュ等の アタッチメント／セル120／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット<br>2〜10試合のシリーズでは試合間で所持金・武器・アイテム・アタッチメントを引き継ぎます（リセットはシリーズ開始時のみ）。チーム戦は青vs赤・味方へのダメージ無効。BGMはMキーでミュート。木製の障害物は弾が貫通します。ミニマップに敵は表示されず、ダメージを与えた敵だけ1秒間表示されます。建物は入口から中に入れて階段で屋上へ行けます。箱・コンテナ・バリケードはジャンプ＋前進で登れます。落ちている武器は近づくと移動しながら自動で拾えます。マップは170m四方です。</div>
+    <div id="howto">PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整／ナイフ装備中は強化構え：威力85・攻撃間隔+0.3秒） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜3・6・ホイール武器切替（4=シールドセル／5=回復キット） ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点（射撃ボタンを押しながらスライドでも視点移動） ／ 射撃・しゃがみ・スライド・ピンボタン<br>コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準・ナイフ構え／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者<br>試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG450／SG500／SR550／スコープ・マズルフラッシュ等の アタッチメント／セル100／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット<br>2〜10試合のシリーズでは試合間で所持金・武器・アイテム・アタッチメントを引き継ぎます（リセットはシリーズ開始時のみ）。チーム戦は青vs赤・味方へのダメージ無効。BGMはMキーでミュート。木製の障害物は弾が貫通します。ミニマップに敵は表示されず、ダメージを与えた敵だけ1秒間表示されます。建物は入口から中に入れて階段で屋上へ行けます。箱・コンテナ・バリケードはジャンプ＋前進で登れます。落ちている武器は近づくと移動しながら自動で拾えます。マップは170m四方です。</div>
   </div>
 </div>
 
@@ -1158,7 +1158,7 @@ body.maintenanceBlocked{cursor:default}
 <div class="overlay" id="shopOv" style="z-index:40"><div class="card panelCard">
   <h2>🛒 ショップ</h2>
   <p>所持クレジット　<b id="shopCredits" style="color:#ffd23f;font-size:19px">💰 600</b><br>
-  <span class="panelNote">初期装備はピストル＋ナイフ、初期所持金600。キル +120 ／ 勝利 +300 ／ 試合終了 +100。2〜10試合のシリーズでは所持金・武器・アイテム・アタッチメントを次の試合へ引き継ぎます。アタッチメントは購入後、インベントリ（Eキー）で武器に装着してください。</span></p>
+  <span class="panelNote">初期装備はピストル＋ナイフ、初期所持金600。キル +100 ／ 勝利 +200 ／ 敗北挽回 +100 ／ 試合終了 +100。2〜10試合のシリーズでは所持金・武器・アイテム・アタッチメントを次の試合へ引き継ぎます。アタッチメントは購入後、インベントリ（Eキー）で武器に装着してください。</span></p>
   <div class="shopGrid" id="shopGrid"></div>
   <button class="subBtn" id="shopCloseBtn">閉じる</button>
 </div></div>
@@ -1219,7 +1219,7 @@ body.maintenanceBlocked{cursor:default}
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v20 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v22 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -1258,7 +1258,7 @@ body.maintenanceBlocked{cursor:default}
     <div class="setRow"><label for="setSensVert">縦感度（上下）</label><input type="range" id="setSensVert" min="10" max="200" step="5"><output id="setSensVertVal"></output></div>
     <div class="setRow"><label for="setSensTouch">タッチ視点感度</label><input type="range" id="setSensTouch" min="10" max="250" step="5"><output id="setSensTouchVal"></output></div>
     <div class="setRow"><label for="setSensPad">コントローラー右スティック感度</label><input type="range" id="setSensPad" min="10" max="250" step="5"><output id="setSensPadVal"></output></div>
-    <div class="setRow"><label for="setPadDz">右スティック デッドゾーン</label><input type="range" id="setPadDz" min="0" max="40" step="1"><output id="setPadDzVal"></output></div>
+    <div class="setRow"><label for="setPadDz">スティック デッドゾーン（左右共通）</label><input type="range" id="setPadDz" min="0" max="40" step="1"><output id="setPadDzVal"></output></div>
     <div class="setSec">感度加速（速く動かすほど視点が大きく回る）</div>
     <div class="setRow"><label>感度加速</label><button class="setToggle" id="setAccelBtn">OFF</button></div>
     <div class="setRow"><label for="setAccelStr">加速の強さ</label><input type="range" id="setAccelStr" min="0" max="200" step="10"><output id="setAccelStrVal"></output></div>
@@ -1385,23 +1385,23 @@ document.body.classList.toggle("touchMode",IS_TOUCH);
 /* ================= DATA ================= */
 var CHARS=[
  {id:"rei", name:"レイ", role:"スピード", color:0x22c8ff, css:"#22c8ff", hp:100, speed:8.6, glyph:"疾",
-  skill:"ライトニングダッシュ", cd:7, desc:"前方へ高速ダッシュ。敵の射線を一瞬で切る。",
+  skill:"ライトニングダッシュ", cd:8, desc:"前方へ高速ダッシュ。敵の射線を一瞬で切る。",
   passive:"疾風の加護", passiveDesc:"移動速度+15%・ジャンプ力+25%",
   stats:[["HP",45],["速さ",95],["火力",60]]},
- {id:"gard", name:"ガルド", role:"タンク", color:0xff8a2a, css:"#ff8a2a", hp:165, speed:6.4, glyph:"盾",
+ {id:"gard", name:"ガルド", role:"タンク", color:0xff8a2a, css:"#ff8a2a", hp:155, speed:6.4, glyph:"盾",
   skill:"バリアシールド", cd:14, desc:"3.5秒間ダメージ無効のバリアを展開する。",
-  passive:"重装甲", passiveDesc:"受けるダメージを常時25%軽減",
+  passive:"重装甲", passiveDesc:"受けるダメージを常時20%軽減",
   stats:[["HP",88],["速さ",38],["火力",65]]},
  {id:"mia", name:"ミア", role:"メディック", color:0x2ee66b, css:"#2ee66b", hp:115, speed:7.4, glyph:"癒",
-  skill:"ヒールパルス", cd:13, desc:"HPを40回復し、周囲に回復波を放つ。",
+  skill:"ヒールパルス", cd:14, desc:"HPを40回復し、周囲に回復波を放つ。",
   passive:"再生", passiveDesc:"被弾後5秒たつとHPが毎秒5回復",
   stats:[["HP",60],["速さ",65],["火力",55]]},
  {id:"kai", name:"カイ", role:"ボマー", color:0xff4757, css:"#ff4757", hp:120, speed:7.2, glyph:"爆",
-  skill:"ブラストショット", cd:14, desc:"照準地点で大爆発。範囲内の敵に大ダメージ。",
+  skill:"ブラストショット", cd:15, desc:"照準地点で大爆発。範囲内の敵に大ダメージ。",
   passive:"爆発物専門", passiveDesc:"爆発の威力+40%・範囲拡大／キルでスキルCD-2.5秒",
   stats:[["HP",65],["速さ",60],["火力",100]]},
  {id:"polter", name:"ポルター", role:"ポータル", color:0x9b5cff, css:"#9b5cff", hp:110, speed:7.6, glyph:"門",
-  skill:"ポータル設置", cd:18, desc:"1回目で入口、2回目で出口を設置。設置した本人と味方だけが入れて、もう一方へテレポート。",
+  skill:"ポータル設置", cd:20, desc:"1回目で入口、2回目で出口を設置。設置した本人と味方だけが入れて、もう一方へテレポート。",
   passive:"警告", passiveDesc:"敵の視界に自分が入ると「見られてしまった👀」と表示",
   stats:[["HP",55],["速さ",70],["火力",60]]}
 ];
@@ -1455,19 +1455,19 @@ var MAPS=[
 var WEAPONS=[
  {id:"ar", name:"アサルトライフル", short:"AR", icon:"🔫", dmg:12, rate:0.105, mag:30, reload:1.45, spread:0.016, pellets:1, auto:true, kick:0.011, range:120, zoom:52,
   desc:"万能型の自動小銃。中距離で安定した火力。威力12／連射ふつう／射程120m"},
- {id:"sg", name:"ショットガン", short:"SG", icon:"💥", dmg:10, rate:0.8, mag:6, reload:2.0, spread:0.055, pellets:8, auto:false, kick:0.05, range:45, zoom:55,
-  desc:"近距離で絶大な火力。8発の散弾を一度に撃つ。威力10×8／連射おそい／射程45m（距離で減衰）"},
- {id:"sr", name:"スナイパーライフル", short:"SR", icon:"🎯", dmg:90, rate:1.15, mag:5, reload:2.2, spread:0.0006, pellets:1, auto:false, kick:0.07, range:220, zoom:16,
+ {id:"sg", name:"ショットガン", short:"SG", icon:"💥", dmg:11, rate:0.8, mag:6, reload:2.0, spread:0.055, pellets:8, auto:false, kick:0.05, range:45, zoom:55,
+  desc:"近距離で絶大な火力。8発の散弾を一度に撃つ。威力11×8／連射おそい／射程45m（距離で減衰）"},
+ {id:"sr", name:"スナイパーライフル", short:"SR", icon:"🎯", dmg:90, rate:1.3, mag:4, reload:2.4, spread:0.0006, pellets:1, auto:false, kick:0.07, range:220, zoom:16,
   desc:"一撃90ダメージ＋スコープ付き（覗いても周りが見える）。威力90／連射おそい／射程220m"},
- {id:"smg", name:"サブマシンガン", short:"SMG", icon:"⚡", dmg:7, rate:0.058, mag:36, reload:1.2, spread:0.028, pellets:1, auto:true, kick:0.007, range:70, zoom:54,
-  desc:"超高速連射で近距離が強い。腰だめでも当てやすい。威力7／連射はやい／射程70m（遠距離は減衰）"},
- {id:"pistol", name:"ピストル", short:"PST", icon:"🔫", dmg:18, rate:0.21, mag:12, reload:1.0, spread:0.012, pellets:1, auto:false, kick:0.016, range:90, zoom:54,
-  desc:"初期装備のハンドガン。1発18ダメージで扱いやすい。威力18／連射ふつう／射程90m"},
- {id:"knife", name:"ナイフ", short:"KNIFE", icon:"🗡", dmg:50, rate:0.42, mag:1, reload:0, spread:0, pellets:1, auto:false, kick:0, range:2.6, zoom:62, melee:true,
-  desc:"初期装備の近接武器。クリックで振る。威力50（背後120）。右クリック長押しの強化構えで威力100（背後160）になるが攻撃間隔が0.3秒遅くなる（0.72秒）"}
+ {id:"smg", name:"サブマシンガン", short:"SMG", icon:"⚡", dmg:8, rate:0.058, mag:32, reload:1.3, spread:0.028, pellets:1, auto:true, kick:0.007, range:70, zoom:54,
+  desc:"超高速連射で近距離が強い。腰だめでも当てやすい。威力8／連射はやい／射程70m（遠距離は減衰）"},
+ {id:"pistol", name:"ピストル", short:"PST", icon:"🔫", dmg:16, rate:0.21, mag:12, reload:1.0, spread:0.012, pellets:1, auto:false, kick:0.016, range:75, zoom:54,
+  desc:"初期装備のハンドガン。1発16ダメージで扱いやすい。威力16／連射ふつう／射程75m"},
+ {id:"knife", name:"ナイフ", short:"KNIFE", icon:"🗡", dmg:50, rate:0.42, mag:1, reload:0, spread:0, pellets:1, auto:false, kick:0, range:2.7, zoom:62, melee:true,
+  desc:"初期装備の近接武器。クリックで振る。威力50（背後120）。右クリック長押しの強化構えで威力85（背後140）になるが攻撃間隔が0.3秒遅くなる（0.72秒）"}
 ];
-var WEAPON_PRICES=[500,450,550,400,0,0]; /* AR500／SG450／SR550／SMG400。ピストル・ナイフは初期装備 */
-var ITEM_PRICES={shield:120,heal:100};
+var WEAPON_PRICES=[500,500,550,450,0,0]; /* AR500／SG500／SR550／SMG450。ピストル・ナイフは初期装備 */
+var ITEM_PRICES={shield:100,heal:100};
 /* アタッチメント（ショップ購入→インベントリで武器に装着） */
 var ATTACHMENTS=[
  {id:"scope12",icon:"🔭",name:"1〜2倍スコープ",price:200,desc:"照準（右クリック）で可変ズーム。照準中にホイールで1〜2倍を調整できる。"},
@@ -1567,7 +1567,7 @@ function teamCss(team){return TEAM_CSS[teamDisplayIdx(team)];}
 function teamHex(team){return TEAM_HEX[teamDisplayIdx(team)];}
 function teamLabel(team){return team===player.team?"青チーム":"赤チーム";}
 var player={pos:new THREE.Vector3(0,0,52),velY:0,yaw:0,pitch:0,hp:100,maxHp:100,alive:true,respawnT:0,
-  weapon:4,ammo:[30,6,5,36,12,1],reloading:0,reloadTotal:0,fireCd:0,skillCd:0,shieldT:0,shield:0,emote:null,dashT:0,ads:false,firing:false,spreadKick:0,walkCycle:0,lastHurtT:99,regenFxT:0,movingNow:false,
+  weapon:4,ammo:[30,6,4,32,12,1],reloading:0,reloadTotal:0,fireCd:0,skillCd:0,shieldT:0,shield:0,emote:null,dashT:0,ads:false,firing:false,spreadKick:0,walkCycle:0,lastHurtT:99,regenFxT:0,movingNow:false,
   crouchToggle:false,crouching:false,lowAmt:0,pose:"stand",slideT:0,slideCd:0,slideDirX:0,slideDirZ:-1,slideSpeed0:12,team:0,
   faceYaw:0,zoomLevel:1.5,knifeT:0,portalCd:0,portalStage:0,seenWarn:false,moveDist:0,lookTurn:0,grounded:true,groundY:0,coyoteT:0,jumpBufT:0};
 var bots=[],colliders=[],obstacleMeshes=[],tracers=[],particles=[],floaters=[];
@@ -2884,7 +2884,7 @@ var GFX_PRESETS={
 };
 var gfx=loadJsonCfg("strikeArenaGfx",{preset:"auto",res:1,shadow:"mid",fx:1,aa:"on",fps:0});
 if(!GFX_PRESETS[gfx.preset]&&gfx.preset!=="auto"&&gfx.preset!=="custom")gfx.preset="auto";
-gfx.res=clamp(+gfx.res||1,0.5,1.5);gfx.fx=clamp(+gfx.fx==null?1:+gfx.fx,0,1.3);
+gfx.res=clamp(+gfx.res||1,0.5,1.5);gfx.fx=isFinite(+gfx.fx)?clamp(+gfx.fx,0,1.3):1;
 if(["off","low","mid","high"].indexOf(gfx.shadow)<0)gfx.shadow="mid";
 if(["off","on","high"].indexOf(gfx.aa)<0)gfx.aa="on";
 gfx.fps=[0,30,60,120].indexOf(+gfx.fps)>=0?+gfx.fps:0;
@@ -2964,6 +2964,12 @@ var CB_PRESETS={
   rg:{teamSelf:"#3fa9ff",teamFoe:"#ff9f1a",enemy:"#ffd23f",hp:"#37e0ff",pin:"#ffe93f"},
   by:{teamSelf:"#ff5c5c",teamFoe:"#2ee66b",enemy:"#ffffff",hp:"#ffd23f",pin:"#ff7ad9"}
 };
+[["bright",50,150,100],["contrast",50,150,100],["sat",0,200,100],["temp",-100,100,0],["hue",-180,180,0]]
+ .forEach(function(c){colCfg[c[0]]=isFinite(+colCfg[c[0]])?clamp(+colCfg[c[0]],c[1],c[2]):c[3];});
+["accent","hp","shield","enemy","teamSelf","teamFoe","pin"].forEach(function(k){
+  if(!/^#[0-9a-fA-F]{6}$/.test(colCfg[k]||""))colCfg[k]="#ffffff";});
+if(!COL_PRESETS[colCfg.preset])colCfg.preset="std";
+if(!CB_PRESETS[colCfg.cb])colCfg.cb="std";
 function hexToInt(css){var n=parseInt(String(css).replace("#",""),16);return isFinite(n)?n:0xffffff;}
 function applyColors(saveIt){
   if(saveIt!==false)lsSet("strikeArenaColors",JSON.stringify(colCfg));
@@ -3662,7 +3668,7 @@ function spawnBot(i,team){
   var bot={name:BOT_NAMES[i%BOT_NAMES.length],model:model,color:color,weapon:wtype,team:team,kills:0,
     pos:new THREE.Vector3(sp[0]+rand(-2,2),42+rand(0,6),sp[1]+rand(-2,2)),yaw:rand(0,6.28),hp:100,maxHp:100,alive:true,
     chute:makeParachute(color),markT:0,
-    shield:[0,25,40][sel.diff],emoteCd:rand(5,14),
+    shield:[0,15,30][sel.diff],emoteCd:rand(5,14),
     respawnT:0,fireCd:rand(0.6,1.6),strafeDir:1,strafeT:rand(0.5,1.5),wanderT:0,tx:0,tz:0,walkCycle:rand(0,6),flashT:0,seenT:0,pose:"stand",poseT:rand(1,2.5),lowAmt:0,
     skillType:i%4,skillCd:rand(6,13),shieldT:0,speedBoostT:0,
     lastSeenX:0,lastSeenZ:0,lastSeenY:0,lastSeenT:0,stuckT:0,stuckX:0,stuckZ:0,detourT:0,detourDir:1,portalCd:0,velY:0,grounded:false,routeKey:"",routeIdx:0};
@@ -3946,7 +3952,7 @@ function burst(pos,color,count,speed,size,up){
 function ring(pos,color,maxR){
   var m=new THREE.Mesh(new THREE.RingGeometry(0.85,1,40),
     new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false}));
-  m.rotation.x=-Math.PI/2;m.position.set(pos.x,0.12,pos.z);scene.add(m);
+  m.rotation.x=-Math.PI/2;m.position.set(pos.x,(pos.y||0)+0.12,pos.z);scene.add(m);
   particles.push({m:m,v:new THREE.Vector3(),t:0.55,grav:0,ring:maxR||6});
 }
 function dmgFloater(pos,text,color){
@@ -4106,7 +4112,8 @@ function tryFire(){
   player.pitch=clamp(player.pitch+w.kick*(player.ads?0.55:1),-1.45,1.45);
   if(viewGun)viewGun.position.z=-0.45+w.kick*1.5;
   player.recoilT=Math.min(0.16,(player.recoilT||0)+w.kick*1.6);
-  if(player.ammo[player.weapon]<=0)setTimeout(startReload,220);
+  if(player.ammo[player.weapon]<=0){var firedWeapon=player.weapon;
+    setTimeout(function(){if(player.weapon===firedWeapon&&player.alive)startReload();},220);}
   updateHUD();
 }
 function knifeStance(){return player.weapon===5&&player.ads;} /* 右クリック長押し＝強化構え */
@@ -4132,7 +4139,7 @@ function swingKnife(){
     if(!b.alive||(isTeam()&&b.team===player.team))return;
     var r=knifeHit(b.pos,b.lowAmt);if(!r)return;
     var behind=(-Math.sin(b.yaw))*fx+(-Math.cos(b.yaw))*fz; /* 背後判定 */
-    var dmg=stance?(behind>0.45?160:100):Math.round(50*(behind>0.45?2.4:1)); /* 構え:威力100/背後160、通常50/背後120 */
+    var dmg=stance?(behind>0.45?140:85):Math.round(50*(behind>0.45?2.4:1)); /* 構え:威力85/背後140、通常50/背後120 */
     hitAny=true;
     damageBot(b,dmg,behind>0.45,new THREE.Vector3(b.pos.x,1.3,b.pos.z));
     if(behind>0.45)centerMsg("🗡 背後からの一撃！","大ダメージ "+dmg);
@@ -4142,7 +4149,7 @@ function swingKnife(){
     if(!p.alive||p.hp<=0||(isTeam()&&p.team===player.team))return;
     var r=knifeHit(p.pos,p.lowAmt);if(!r)return;
     var behind=(-Math.sin(p.yaw))*fx+(-Math.cos(p.yaw))*fz;
-    var dmg=stance?(behind>0.45?160:100):Math.round(50*(behind>0.45?2.4:1));
+    var dmg=stance?(behind>0.45?140:85):Math.round(50*(behind>0.45?2.4:1));
     hitAny=true;
     damagePeer(p,dmg,behind>0.45,new THREE.Vector3(p.pos.x,1.3,p.pos.z));
     if(behind>0.45)centerMsg("🗡 背後からの一撃！","大ダメージ "+dmg);
@@ -4164,13 +4171,13 @@ function checkTeamWin(){
 }
 function damageBot(bot,dmg,headshot,point){
   if(!bot.alive||game.phase!=="play")return;
+  if(isTeam()&&bot.team===player.team)return; /* 味方へのダメージ無効 */
   bot.markT=1; /* ダメージを与えた敵だけ1秒間ミニマップに表示 */
   if(bot.shieldT>0){ /* ガルド型ボットのバリア */
     burst(point||new THREE.Vector3(bot.pos.x,1.3,bot.pos.z),0xffb03a,7,3,0.05);
     dmgFloater(new THREE.Vector3(bot.pos.x,headH(bot.lowAmt)+0.55,bot.pos.z),"無効","#ffb03a");
     tone(1200,0.06,0.1,"sine");return;
   }
-  if(isTeam()&&bot.team===player.team)return; /* 味方へのダメージ無効 */
   var absorbed=Math.min(bot.shield||0,dmg); /* シールドから先に減る */
   bot.shield=(bot.shield||0)-absorbed;dmg-=absorbed;
   bot.hp-=dmg;bot.flashT=0.12;
@@ -4182,7 +4189,7 @@ function damageBot(bot,dmg,headshot,point){
   clearTimeout(hm._t);hm._t=setTimeout(function(){hm.style.opacity=0;},130);
   sfxHit(bot.hp<=0,headshot);
   if(bot.hp<=0){
-    bot.alive=false;bot.respawnT=3.2;game.kills++;addCredits(120); /* キル報酬 */
+    bot.alive=false;bot.respawnT=3.2;game.kills++;addCredits(100); /* キル報酬 */
     padVibrate(80,0.35,0.2);
     questProgress("kill",1);if(headshot)questProgress("headshot",1);
     if(isTeam())game.teamKills[player.team]++;
@@ -4194,7 +4201,7 @@ function damageBot(bot,dmg,headshot,point){
     ring(bot.pos,bot.color,3.2);
     bot.model.userData.deadAt=performance.now();bot.label.visible=false; /* 倒れるアニメ後に消える */
     if(window.__dropWeaponAt)window.__dropWeaponAt(bot.pos,bot.weapon);
-    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+bot.name+(headshot?' <span style="color:#ff4757">ヘッドショット</span>':"")+' <span style="color:#ffd23f">+120💰</span>');
+    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+bot.name+(headshot?' <span style="color:#ff4757">ヘッドショット</span>':"")+' <span style="color:#ffd23f">+100💰</span>');
     centerMsg(game.kills+" キル！",isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
     tone(990,0.12,0.16,"square");
@@ -4245,7 +4252,7 @@ function damagePlayer(dmg,fromName,killerId,force,killerBot,fromPos){
   if(game.phase!=="play"&&!force)return; /* 準備フェーズはダメージ無効 */
   if(player.shieldT>0&&!force){tone(1200,0.06,0.1,"sine");return;}
   var reduced=false;
-  if(!force&&CHARS[sel.char].id==="gard"){dmg=Math.max(1,Math.round(dmg*0.75));reduced=true;} /* パッシブ「重装甲」 */
+  if(!force&&CHARS[sel.char].id==="gard"){dmg=Math.max(1,Math.round(dmg*0.8));reduced=true;} /* パッシブ「重装甲」 */
   if(!force&&player.shield>0){ /* シールドから先に減る */
     var absorbed=Math.min(player.shield,dmg);
     player.shield-=absorbed;dmg-=absorbed;
@@ -4260,6 +4267,7 @@ function damagePlayer(dmg,fromName,killerId,force,killerBot,fromPos){
   setTimeout(function(){v.style.opacity=player.hp<32?0.45:0;},160);
   if(player.hp<=0){
     player.hp=0;player.shield=0;player.alive=false;player.respawnT=3;game.deaths++;
+    player.ads=false;player.firing=false;player.reloading=0;
     if(window.__dropWeaponAt&&player.weapon<5)window.__dropWeaponAt(player.pos,player.weapon);
     var botWon=false;
     if(killerBot){killerBot.kills++;
@@ -4297,6 +4305,8 @@ function chooseSpawn(){ /* オンライン：他のプレイヤーから離れ�
     var m=1e9;
     Object.keys(net.peers).forEach(function(id){var p=net.peers[id];if(!p.alive)return;
       var d=Math.hypot(sp[0]-p.pos.x,sp[1]-p.pos.z);if(d<m)m=d;});
+    bots.forEach(function(b){if(!b.alive)return;
+      var d=Math.hypot(sp[0]-b.pos.x,sp[1]-b.pos.z);if(d<m)m=d;});
     var score=m+rand(0,6);
     if(score>bestScore){bestScore=score;best=sp;}
   });
@@ -4327,7 +4337,7 @@ function useSkill(){
   player.skillCd=c.cd;sfxSkill(c.id);
   if(c.id==="rei"||c.id==="sora"){
     if(isOnline())netSend({type:"skill",skill:c.id,pos:[player.pos.x,player.pos.y,player.pos.z]});
-    player.dashT=0.32;
+    player.dashT=(c.id==="sora"?0.45:0.32); /* ソラはダッシュが長い */
     burst(eyePos(),c.color,22,3,0.06,0.3);
     centerMsg(c.skill+"！","");
   }else if(c.id==="gard"){
@@ -4523,7 +4533,7 @@ function renderShop(){
   });
 }
 function buyItem(it){
-  if(it.kind==="weapon"&&typeof specialMode!=="undefined"&&specialMode!=="normal"&&!game.tutorial){
+  if(it.kind==="weapon"&&window.__specialActive&&window.__specialActive()&&!game.tutorial){
     centerMsg("🔒 特殊モード中は武器を購入できません","モードの武器で戦ってください");return;}
   if(profile.credits<it.price)return;
   if(it.kind==="weapon"&&profile.owned[it.i])return;
@@ -4927,7 +4937,7 @@ function endGame(result,descOverride){
     series.wins[winner.key]=(series.wins[winner.key]||0)+1;
     if(!series.names[winner.key])series.names[winner.key]=winner.name+(win&&!isTeam()?"（あなた）":"");
   }
-  addCredits(100+(win?300:0)); /* 試合終了+100、勝利+300（キル報酬は都度加算済み） */
+  addCredits(100+(win?200:draw?50:100)); /* 試合終了+100、勝利+200／引き分け+50／敗北は挽回+100（キル報酬は都度加算済み） */
   if(win)questProgress("win",1);
   var isFinal=series.current>=series.total;
   if(isFinal)clearMatchState();else saveMatchState();
@@ -5151,7 +5161,7 @@ addEventListener("keydown",function(e){
   if(code===null)return; /* 割り当てを外した既定キー */
   var origEv=e;e={code:code,repeat:origEv.repeat,preventDefault:function(){origEv.preventDefault();}};
   if(orientationBlocked){ /* 縦画面では全画面キーだけ受け付ける */
-    if(e.code==="KeyF")toggleFullscreen();
+    if(e.code==="KeyF"&&!e.repeat)toggleFullscreen();
     return;
   }
   keys[e.code]=true;
@@ -5159,7 +5169,7 @@ addEventListener("keydown",function(e){
   if(e.code==="Weapon:weapon4"){switchWeapon(3);return;}
   if(e.code==="Weapon:weapon5"){switchWeapon(4);return;}
   if(e.code==="KeyM"&&!e.repeat){toggleBgmMute();return;} /* BGMミュート */
-  if(e.code==="KeyF"){toggleFullscreen();return;}
+  if(e.code==="KeyF"){if(!e.repeat)toggleFullscreen();return;}
   if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Tab"].indexOf(e.code)>=0)e.preventDefault();
   if(e.code==="Tab"){if(game.state==="play"||game.state==="paused"||spectate.on)showTab(true);return;}
   if(spectate.on){
@@ -5169,12 +5179,12 @@ addEventListener("keydown",function(e){
     return; /* 観戦中は射撃・スキル・チャット送信不可（移動キーはkeysで処理） */
   }
   if(game.state!=="play")return;
-  if(e.code==="KeyY"&&(game.phase==="prep"||game.phase==="countdown")){pressReady();return;} /* Yキーで準備OK */
-  if(e.code==="Enter"){openChatInput();return;} /* Enterでチャット入力 */
-  if(e.code==="KeyB"){togglePanel("shop");return;}
-  if(e.code==="KeyE"){togglePanel("inv");return;} /* インベントリはEキー（Iキーは武器インスペクト） */
-  if(e.code==="KeyT"){togglePanel("emote");return;}
-  if(e.code==="KeyG"){placePin();return;}
+  if(e.code==="KeyY"&&(game.phase==="prep"||game.phase==="countdown")){if(!e.repeat)pressReady();return;} /* Yキーで準備OK */
+  if(e.code==="Enter"){if(!e.repeat)openChatInput();return;} /* Enterでチャット入力 */
+  if(e.code==="KeyB"){if(!e.repeat)togglePanel("shop");return;}
+  if(e.code==="KeyE"){if(!e.repeat)togglePanel("inv");return;} /* インベントリはEキー（Iキーは武器インスペクト） */
+  if(e.code==="KeyT"){if(!e.repeat)togglePanel("emote");return;}
+  if(e.code==="KeyG"){if(!e.repeat)placePin();return;}
   if(uiOpen){
     if(e.code==="Escape")closePanel(true);
     else if(uiOpen==="emote"&&/^Digit[1-4]$/.test(e.code))
@@ -5185,14 +5195,14 @@ addEventListener("keydown",function(e){
   }
   if(e.code==="KeyC"&&!e.repeat){pressCrouchKey(true);return;}
   if((e.code==="ControlLeft"||e.code==="ControlRight")&&!e.repeat){e.preventDefault();pressCrouchKey(false);return;}
-  if(e.code==="Digit4"){useShieldCell();return;}
-  if(e.code==="Digit5"){useHealKit();return;}
+  if(e.code==="Digit4"){if(!e.repeat)useShieldCell();return;}
+  if(e.code==="Digit5"){if(!e.repeat)useHealKit();return;}
   if(e.code==="Space")jump();
   if(e.code==="KeyQ")useSkill();
   if(e.code==="KeyR")startReload();
-  if(e.code==="KeyV")toggleView();
+  if(e.code==="KeyV"&&!e.repeat)toggleView();
   if(/^Digit[1-6]$/.test(e.code))switchWeapon(parseInt(e.code.slice(5),10)-1);
-  if(e.code==="Escape")pauseGame(true);
+  if(e.code==="Escape"&&!e.repeat)pauseGame(true);
 });
 addEventListener("keyup",function(e){
   var code=typeof canonKey==="function"?canonKey(e.code):e.code;
@@ -5224,7 +5234,7 @@ function startSlide(dirX,dirZ){
   questProgress("slide",1);
   if(game.tutorial)tutorialEvent("slide");
   var c=CHARS[sel.char];
-  player.slideSpeed0=clamp(c.speed*((c.id==="rei"||c.id==="sora")?1.15:1)*1.32*1.45,11,15.5);
+  player.slideSpeed0=clamp(c.speed*((c.id==="rei"||c.id==="sora")?1.15:1)*1.32*1.35,11,15.5);
   noiseBurst(0.38,900,0.2,"bandpass");tone(300,0.25,0.1,"sine",150);
   if(isOnline())sendStateNow(); /* 姿勢をすぐ同期 */
   return true;
@@ -5266,7 +5276,7 @@ document.addEventListener("mousedown",function(e){
     else{player.firing=true;tryFire();}
   }
   if(e.button===1){e.preventDefault();placePin();} /* ホイールクリックでピン */
-  if(e.button===2){player.ads=true;if(player.weapon===5)centerMsg("🗡 強化構え","威力100（背後160）／攻撃間隔0.72秒");}
+  if(e.button===2){player.ads=true;if(player.weapon===5)centerMsg("🗡 強化構え","威力85（背後140）／攻撃間隔0.72秒");}
 });
 document.addEventListener("mouseup",function(e){
   if(e.button===0)player.firing=false;
@@ -5275,6 +5285,8 @@ document.addEventListener("mouseup",function(e){
 document.addEventListener("contextmenu",function(e){e.preventDefault();});
 document.addEventListener("wheel",function(e){
   if(orientationBlocked||game.state!=="play"||chatOpen)return; /* パネル表示中もホイール切替可 */
+  if(!e.deltaY)return;
+  if(e.target&&e.target.closest&&e.target.closest(".overlay,.card,#globalChatOv,#lobbyPanel"))return;
   /* 1〜2倍スコープ照準中はホイールで倍率調整 */
   if(player.ads&&attachOnWeapon("scope12",player.weapon)){
     player.zoomLevel=clamp(player.zoomLevel+(e.deltaY<0?0.2:-0.2),1,2);
@@ -5767,7 +5779,7 @@ function updatePlayerStep(dt){
   var crouchHeld=!!(keys.ControlLeft||keys.ControlRight);
   player.crouching=(crouchHeld||player.crouchToggle)&&player.slideT<=0;
   var sprint=(keys.ShiftLeft||keys.ShiftRight||len>0.92&&IS_TOUCH||pad.moveLen>0.92||pad.sprintToggle&&len>0.3)&&!player.ads&&!player.crouching&&player.slideT<=0;
-  var speed=c.speed*1.08*((c.id==="rei"||c.id==="sora")?1.15:1)*(sprint?1.45:1)*(player.ads?0.55:1)*(player.crouching?0.45:1); /* レイ速度+15% / しゃがみは速度低下 */
+  var speed=c.speed*1.08*((c.id==="rei"||c.id==="sora")?1.15:1)*(sprint?1.35:1)*(player.ads?0.55:1)*(player.crouching?0.45:1); /* レイ速度+15% / しゃがみは速度低下 */
   var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   var rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
   var mx=(fx*iz+rx*ix)*speed,mz=(fz*iz+rz*ix)*speed;
@@ -5995,7 +6007,7 @@ function botRouteGoal(b,tx,tz,ty){
 }
 function updateBots(dt){
   var diff=sel.diff;
-  var react=[0.95,0.6,0.45][diff],hitBase=[0.14,0.25,0.36][diff],botSpeed=[5.0,6.0,6.8][diff];
+  var react=[0.95,0.6,0.45][diff],hitBase=[0.14,0.23,0.34][diff],botSpeed=[5.0,6.0,6.8][diff];
   bots.forEach(function(b){
     if(b.markT>0)b.markT-=dt;
     if(b.alive&&b.pos.y>0.01){ /* パラシュート降下中 */
@@ -6024,8 +6036,8 @@ function updateBots(dt){
         var sp=isTeam()?randomTeamSpawn(b.team):SPAWNS[Math.floor(rand(1,SPAWNS.length))];
         b.pos.set(sp[0]+rand(-2,2),0,sp[1]+rand(-2,2));b.hp=b.maxHp;b.alive=true;b.seenT=0;b.markT=0;b.velY=0;b.grounded=true;b.routeKey="";
         b.pose="stand";b.lowAmt=0;b.poseT=rand(1,2.5);
-        b.shieldT=0;b.speedBoostT=0;b.lastSeenT=0;b.skillCd=rand(6,13);b.detourT=0;
-        b.shield=[0,25,40][sel.diff]; /* ボットは難易度に応じたシールドで復活 */
+        b.shieldT=0.8;b.speedBoostT=0;b.lastSeenT=0;b.skillCd=rand(6,13);b.detourT=0; /* 復活直後0.8秒はスポーン保護 */
+        b.shield=[0,15,30][sel.diff]; /* ボットは難易度に応じたシールドで復活 */
         b.model.visible=true;b.label.visible=true;updateNameSprite(b.label,1,b.shield/100);
         ring(b.pos,b.color,2.4);
       }
@@ -6763,8 +6775,8 @@ function pollGamepad(dt){
     }
   }
   /* 左スティック（移動） */
-  pad.moveX=padDead(axis(0),0.14);
-  pad.moveY=padDead(axis(1),0.14);
+  pad.moveX=padDead(axis(0),sensCfg.dz);
+  pad.moveY=padDead(axis(1),sensCfg.dz);
   pad.moveLen=Math.min(1,Math.hypot(pad.moveX,pad.moveY));
   if(pad.moveLen<0.15)pad.sprintToggle=false;
   var menuCtx=padMenuContext();
@@ -7119,7 +7131,10 @@ function handleClose(ws){
     renderRoom();renderFriends();renderWorld();return;
   }
   if(wasPlaying){
+    var keepResume=resumeInfo; /* toLobby→leaveRoomで消える再接続情報を退避 */
     toLobby(false);
+    if(keepResume){resumeInfo=keepResume;
+      try{localStorage.setItem("strikeArenaMatchResume",JSON.stringify(keepResume));}catch(e){}}
     setNetStatus("接続が切れたためロビーに戻りました。ボット対戦はそのまま遊べます。","err");
   }else if(game.state==="lobby"){
     buildLobby();
@@ -7255,7 +7270,7 @@ function handleNet(msg){
     var attacker=net.peers[msg.fromId];
     if(isTeam()&&attacker&&attacker.team===player.team)return; /* 味方へのダメージ無効 */
     if(game.state==="play"||game.state==="paused")
-      damagePlayer(Math.round(msg.damage||0),playerName(msg.fromId),msg.fromId,false,null,
+      damagePlayer(clamp(Math.round(msg.damage||0),0,200),playerName(msg.fromId),msg.fromId,false,null,
         attacker?attacker.pos:null);
   }else if(msg.type==="died"){
     onNetDied(msg);
@@ -7377,7 +7392,7 @@ function onPeerState(msg){
   if(typeof msg.shield==="number")p.shield=clamp(msg.shield,0,100);
   if(typeof msg.hp==="number"){
     var wasAlive=p.alive;
-    p.hp=msg.hp;p.alive=msg.hp>0;
+    p.hp=clamp(msg.hp,0,p.maxHp||200);p.alive=p.hp>0;
     if(!p.alive)p.shield=0;
     updateNameSprite(p.label,p.hp/p.maxHp,(p.shield||0)/100);
     if(!wasAlive&&p.alive)ring(p.targetPos,CHARS[p.charIdx].color,2.4); /* 復活 */
@@ -7445,7 +7460,7 @@ function onNetDied(msg){
     ring(victim.pos,victim.color,3.2);
   }
   if(killerId!=null&&killerId===net.id&&victimId!==net.id){
-    game.kills++;addCredits(120);padVibrate(80,0.35,0.2);
+    game.kills++;addCredits(100);padVibrate(80,0.35,0.2);
     if(isTeam())game.teamKills[player.team]++;
     updateHUD(); /* キル報酬 */
     var passiveNote="";
@@ -7456,7 +7471,7 @@ function onNetDied(msg){
     questProgress("kill",1);
     if(player.lastHeadshotId===victimId&&Date.now()-(player.lastHeadshotAt||0)<2500)
       questProgress("headshot",1);
-    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+esc(playerName(victimId))+' <span style="color:#ffd23f">+120💰</span>');
+    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+esc(playerName(victimId))+' <span style="color:#ffd23f">+100💰</span>');
     centerMsg(game.kills+" キル！",isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
     tone(990,0.12,0.16,"square");
@@ -7477,6 +7492,14 @@ function onNetDied(msg){
 }
 function onPeerSkill(msg){
   var p=net.peers[msg.id];
+  if(msg.skill==="grenade"){
+    if(msg.pos&&msg.pos.length>=3){
+      var gp=new THREE.Vector3(+msg.pos[0]||0,+msg.pos[1]||0,+msg.pos[2]||0);
+      burst(gp,0xff7733,54,11,0.11);burst(gp,0xffd23f,30,8,0.09);
+      ring(gp,0xff7733,7.5);explosionLight(gp,4.5);
+    }
+    return;
+  }
   if(msg.skill==="flash"||msg.skill==="smoke"){
     if(msg.pos&&msg.pos.length>=3){
       var fp=new THREE.Vector3(+msg.pos[0]||0,+msg.pos[1]||0,+msg.pos[2]||0);
@@ -7627,10 +7650,10 @@ function addPortalMesh(pos,stage,owner,ownerTeam){
   var mesh=portalMesh(color,usable?(stage===0?"🌀":"✨"):"🔒");
   if(!usable)mesh.traverse(function(o){
     if(o.material&&o.material.transparent)o.material.opacity*=0.55;});
-  mesh.position.set(pos.x,0,pos.z);
+  mesh.position.set(pos.x,pos.y||0,pos.z);
   scene.add(mesh);
-  portals.push({pos:new THREE.Vector3(pos.x,0,pos.z),stage:stage,owner:owner,ownerTeam:ownerTeam,mesh:mesh,cd:0});
-  ring(new THREE.Vector3(pos.x,0,pos.z),color,2.6);
+  portals.push({pos:new THREE.Vector3(pos.x,pos.y||0,pos.z),stage:stage,owner:owner,ownerTeam:ownerTeam,mesh:mesh,cd:0});
+  ring(new THREE.Vector3(pos.x,pos.y||0,pos.z),color,2.6);
 }
 function clearPortals(){
   portals.forEach(function(pt){scene.remove(pt.mesh);});
@@ -7638,15 +7661,15 @@ function clearPortals(){
 }
 function placePortal(){
   var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
-  var pos=new THREE.Vector3(player.pos.x+fx*1.6,0,player.pos.z+fz*1.6);
-  collide(pos,0.7);
+  var pos=new THREE.Vector3(player.pos.x+fx*1.6,player.pos.y,player.pos.z+fz*1.6);
+  collide(pos,0.7,player.pos.y);
   var stage=player.portalStage;
   addPortalMesh(pos,stage,"me",player.team);
-  if(isOnline())netSend({type:"skill",skill:"polter",stage:stage,pos:[pos.x,0,pos.z]});
-  burst(new THREE.Vector3(pos.x,1.35,pos.z),stage===0?0x9b5cff:0x22e6ff,26,3.4,0.07,1.2);
+  if(isOnline())netSend({type:"skill",skill:"polter",stage:stage,pos:[pos.x,pos.y,pos.z]});
+  burst(new THREE.Vector3(pos.x,pos.y+1.35,pos.z),stage===0?0x9b5cff:0x22e6ff,26,3.4,0.07,1.2);
   if(stage===0){
     player.portalStage=1;
-    centerMsg("🌀 ポータル入口を設置","もう一度Qキーで出口を設置（CD18秒）");
+    centerMsg("🌀 ポータル入口を設置","もう一度Qキーで出口を設置（CD20秒）");
   }else{
     player.portalStage=0;
     centerMsg("✨ ポータル完成！","入れるのは本人と味方だけ。もう一方へテレポート");
@@ -7674,10 +7697,11 @@ function checkPortalTeleport(pos,entity){
     var pair=portalPair(owner);if(!pair)continue;
     for(var i=0;i<2;i++){
       var from=pair[i],to=pair[1-i];
-      if(Math.hypot(pos.x-from.pos.x,pos.z-from.pos.z)<1.15&&pos.y<2.2){
-        pos.x=to.pos.x;pos.z=to.pos.z;
+      if(Math.hypot(pos.x-from.pos.x,pos.z-from.pos.z)<1.15&&Math.abs(pos.y-from.pos.y)<2.2){
+        pos.x=to.pos.x;pos.y=to.pos.y;pos.z=to.pos.z;
+        if(entity){entity.velY=0;entity.grounded=true;entity.groundY=to.pos.y;}
         if(entity)entity.portalCd=1.2;
-        burst(new THREE.Vector3(to.pos.x,1.35,to.pos.z),0x9b5cff,30,4,0.08,1.4);
+        burst(new THREE.Vector3(to.pos.x,to.pos.y+1.35,to.pos.z),0x9b5cff,30,4,0.08,1.4);
         ring(to.pos,0x9b5cff,2.8);
         tone(700,0.22,0.16,"sine",1400);
         return true;
@@ -7696,7 +7720,7 @@ function updatePortals(dt){
     var s=1+Math.sin(performance.now()*0.005+pt.stage*2)*0.06;
     pt.mesh.scale.set(s,s,s);
     if(Math.random()<0.25)
-      burst(new THREE.Vector3(pt.pos.x+rand(-0.8,0.8),rand(0.3,2.3),pt.pos.z+rand(-0.8,0.8)),
+      burst(new THREE.Vector3(pt.pos.x+rand(-0.8,0.8),pt.pos.y+rand(0.3,2.3),pt.pos.z+rand(-0.8,0.8)),
         pt.stage===0?0x9b5cff:0x22e6ff,1,0.6,0.05,0.8);
   });
   if(!spectate.on&&player.alive&&game.phase==="play"&&checkPortalTeleport(player.pos,player)){
@@ -7965,9 +7989,9 @@ function beginVote(msg){
 }
 function renderVote(){
   var grid=$("voteGrid");grid.innerHTML="";
-  var counts=[0,0,0];
+  var counts=MAPS.map(function(){return 0;});
   if(net.vote)Object.keys(net.vote.votes).forEach(function(id){
-    var m=net.vote.votes[id];if(m>=0&&m<3)counts[m]++;});
+    var m=net.vote.votes[id];if(m>=0&&m<MAPS.length)counts[m]++;});
   MAPS.forEach(function(m,i){
     var b=document.createElement("button");
     b.className="voteBtn"+(net.vote&&net.vote.mine===i?" sel":"");
@@ -7996,10 +8020,10 @@ function finishVote(){
   var v=net.vote;net.vote=null;
   $("voteOv").className="overlay";
   if(!v)return;
-  var counts=[0,0,0];
-  Object.keys(v.votes).forEach(function(id){var m=v.votes[id];if(m>=0&&m<3)counts[m]++;});
-  var max=Math.max(counts[0],counts[1],counts[2]);
-  var tied=[0,1,2].filter(function(i){return counts[i]===max;});
+  var counts=MAPS.map(function(){return 0;});
+  Object.keys(v.votes).forEach(function(id){var m=v.votes[id];if(m>=0&&m<MAPS.length)counts[m]++;});
+  var max=Math.max.apply(null,counts);
+  var tied=counts.map(function(c,i){return i;}).filter(function(i){return counts[i]===max;});
   var winner=tied[0];
   if(tied.length>1){ /* 同数は全員同じ結果になるよう部屋コードから決定的に選ぶ */
     var seed=0,str=String(net.code||"")+series.current+counts.join(",");
@@ -8009,8 +8033,13 @@ function finishVote(){
   sel.map=winner;buildMap(winner);
   centerMsg("🗳 "+MAPS[winner].name+" に決定！",spectate.on?"観戦はそのまま続きます":"");
   if(spectate.on)return; /* 観戦者はstart通知で次の試合に追従する */
+  /* シリーズ次戦は投票経由でも所持金・武器・アイテムを引き継ぐ */
+  var seriesNext=!!(series.pendingNext||
+    (series.total>1&&game.state==="over"&&series.current<series.total));
+  if(seriesNext){series.current++;series.pendingNext=false;}
   startGame({map:winner,players:(net.inRoom&&net.players.length?net.players:v.players),
-    matches:v.matches,mode:v.mode,prepSec:v.prepSec,matchMin:v.matchMin});
+    matches:v.matches,mode:v.mode,prepSec:v.prepSec,matchMin:v.matchMin,
+    seriesNext:seriesNext});
 }
 
 /* ================= キャラ変更（対戦中） ================= */
@@ -8028,13 +8057,15 @@ function renderCharChange(){
   });
 }
 function applyCharChange(i){
+  if(i===sel.char){closePanel(true);return;} /* 同キャラ選択でスキルCDを回復させない */
   var old=CHARS[sel.char];
   sel.char=i;
   var c=CHARS[i];
   var ratio=player.maxHp?player.hp/player.maxHp:1;
   player.maxHp=c.hp;player.hp=Math.max(1,Math.round(c.hp*ratio));
-  player.portalStage=0;player.skillCd=0; /* 変更後のキャラのスキルをすぐ使えるように */
-  player.shieldT=0;player.dashT=0;
+  player.portalStage=0;
+  /* 準備中はすぐ使える。対戦中は変更連打でスキルを回せないようCDの半分を残す */
+  player.skillCd=game.phase==="play"?Math.max(player.skillCd||0,Math.ceil(c.cd/2)):0;
   setupPlayerModel();
   updateHUD();
   audio();tone(990,0.09,0.13,"square");
@@ -8132,7 +8163,7 @@ function questProgress(id,n){
   var changed=false;
   questState.quests.forEach(function(q){
     if(q.id===id&&!q.claimed){
-      var def=questDef(id);
+      var def=questDef(id);if(!def)return;
       if(q.progress<def.target){q.progress=Math.min(def.target,q.progress+n);changed=true;
         if(q.progress>=def.target)centerMsg("📅 クエスト達成！",def.label+"（ロビーで報酬を受け取れます）");}
     }
@@ -8141,7 +8172,7 @@ function questProgress(id,n){
 }
 function claimQuest(idx){
   var q=questState.quests[idx];if(!q||q.claimed)return;
-  var def=questDef(q.id);
+  var def=questDef(q.id);if(!def)return;
   if(q.progress<def.target)return;
   q.claimed=true;saveQuests();
   audio();tone(1180,0.12,0.15,"square");
@@ -8943,7 +8974,7 @@ var DICT=[
 ["しゃがみ","Crouch","蹲下","앉기","Agacharse"],
 ["スライド","Slide","滑行","슬라이드","Deslizarse"],
 ["所持クレジット","Credits","持有金币","보유 크레딧","Créditos"],
-["初期装備はピストル＋ナイフ、初期所持金600。キル +120 ／ 勝利 +300 ／ 試合終了 +100。2〜10試合のシリーズでは所持金・武器・アイテム・アタッチメントを次の試合へ引き継ぎます。アタッチメントは購入後、インベントリ（Eキー）で武器に装着してください。","Starting gear: pistol + knife, 600 credits. Kill +120 / Win +300 / Finish +100. In a 2–10 match series, credits, weapons, items and attachments carry over. Equip attachments in inventory (E).","初始装备：手枪＋匕首，初始金600。击杀+120／胜利+300／完赛+100。2–10场系列赛中金币、武器、道具、配件会继承。配件在背包（E）装备。","초기 장비 피스톨+나이프, 초기 자금 600. 킬 +120/승리 +300/종료 +100. 2~10경기 시리즈에서는 자금·무기·아이템·부착물을 이어받습니다. 부착물은 인벤토리(E)에서 장착하세요.","Equipo inicial: pistola + cuchillo, 600 créditos. Eliminación +120 / Victoria +300 / Fin +100. En series de 2–10, todo se conserva. Equipa accesorios en el inventario (E)."],
+["初期装備はピストル＋ナイフ、初期所持金600。キル +100 ／ 勝利 +200 ／ 敗北挽回 +100 ／ 試合終了 +100。2〜10試合のシリーズでは所持金・武器・アイテム・アタッチメントを次の試合へ引き継ぎます。アタッチメントは購入後、インベントリ（Eキー）で武器に装着してください。","Starting gear: pistol + knife, 600 credits. Kill +100 / Win +200 / Loss comeback +100 / Finish +100. In a 2–10 match series, credits, weapons, items and attachments carry over. Equip attachments in inventory (E).","初始装备：手枪＋匕首，初始金600。击杀+100／胜利+200／败北挽回+100／完赛+100。2–10场系列赛中金币、武器、道具、配件会继承。配件在背包（E）装备。","초기 장비 피스톨+나이프, 초기 자금 600. 킬 +100/승리 +200/패배 만회 +100/종료 +100. 2~10경기 시리즈에서는 자금·무기·아이템·부착물을 이어받습니다. 부착물은 인벤토리(E)에서 장착하세요.","Equipo inicial: pistola + cuchillo, 600 créditos. Eliminación +100 / Victoria +200 / Derrota +100 / Fin +100. En series de 2–10, todo se conserva. Equipa accesorios en el inventario (E)."],
 ["閉じる","Close","关闭","닫기","Cerrar"],
 ["インベントリ","Inventory","背包","인벤토리","Inventario"],
 ["対戦中も開けます（ゲームは止まりません）。4キー：シールドセル使用 ／ 5キー：回復キット使用","Can open mid-match (game continues). 4: shield cell / 5: heal kit","对战中也可打开（游戏不暂停）。4键：护盾电池／5键：治疗包","대전 중에도 열 수 있습니다(게임 계속). 4키: 실드 셀/5키: 회복 키트","Puedes abrirlo en partida. 4: celda de escudo / 5: botiquín"],
@@ -8998,7 +9029,7 @@ var DICT=[
 ["縦感度（上下）","Vertical sensitivity","纵向灵敏度","세로 감도","Sensibilidad vertical"],
 ["タッチ視点感度","Touch look sensitivity","触摸视角灵敏度","터치 시점 감도","Sensibilidad táctil"],
 ["コントローラー右スティック感度","Controller right-stick sensitivity","手柄右摇杆灵敏度","컨트롤러 오른쪽 스틱 감도","Sensibilidad stick derecho"],
-["右スティック デッドゾーン","Right-stick dead zone","右摇杆死区","오른쪽 스틱 데드존","Zona muerta stick derecho"],
+["スティック デッドゾーン（左右共通）","Stick dead zone (both sticks)","摇杆死区（左右共通）","스틱 데드존(좌우 공통)","Zona muerta de sticks (ambos)"],
 ["感度加速（速く動かすほど視点が大きく回る）","Sensitivity acceleration","灵敏度加速","감도 가속","Aceleración de sensibilidad"],
 ["感度加速","Acceleration","加速","감도 가속","Aceleración"],
 ["加速の強さ","Acceleration strength","加速强度","가속 강도","Fuerza de aceleración"],
@@ -9095,7 +9126,7 @@ var DICT=[
 ["バリアシールド","Barrier Shield","屏障护盾","배리어 실드","Escudo barrera"],
 ["3.5秒間ダメージ無効のバリアを展開する。","Deploy a 3.5s invincible barrier.","展开3.5秒无敌屏障。","3.5초간 데미지 무효 배리어를 전개합니다.","Barrera invencible de 3,5 s."],
 ["重装甲","Heavy Armor","重装甲","중장갑","Armadura pesada"],
-["受けるダメージを常時25%軽減","Take 25% less damage","受到伤害减少25%","받는 데미지 25% 경감","Recibes 25% menos daño"],
+["受けるダメージを常時20%軽減","Take 20% less damage","受到伤害减少20%","받는 데미지 20% 경감","Recibes 20% menos daño"],
 ["ヒールパルス","Heal Pulse","治疗脉冲","힐 펄스","Pulso curativo"],
 ["HPを40回復し、周囲に回復波を放つ。","Heal 40 HP with a healing wave.","恢复40HP并释放治疗波。","HP를 40 회복하고 회복파를 방출합니다.","Cura 40 HP con una onda."],
 ["再生","Regeneration","再生","재생","Regeneración"],
@@ -9605,14 +9636,14 @@ var DICT=[
 ["この端末では自動で横画面にできません。端末を横向きにしてください（画面回転ロックがONの場合はOFFに）。","This device cannot rotate automatically. Turn it sideways (turn off rotation lock if on).","此设备无法自动横屏。请将设备横置（如开启旋转锁定请关闭）。","이 기기에서는 자동으로 가로 화면으로 할 수 없습니다. 기기를 가로로 돌려주세요(화면 회전 잠금이 ON이면 OFF로).","Este dispositivo no puede girar automáticamente. Gíralo de lado (desactiva el bloqueo de rotación)."],
 ["自動で横画面にならない場合は、端末を横向きにしてください（画面回転ロックがONの場合はOFFに）。","If it does not rotate automatically, turn the device sideways (turn off rotation lock if on).","如未自动横屏，请将设备横置（如开启旋转锁定请关闭）。","자동으로 가로 화면이 되지 않으면 기기를 가로로 돌려주세요(화면 회전 잠금이 ON이면 OFF로).","Si no gira automáticamente, gira el dispositivo de lado (desactiva el bloqueo de rotación)."],
 ["クイックマッチをキャンセル","Cancel quick match","取消快速匹配","퀵 매치 취소","Cancelar partida rápida"],
-["PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整／ナイフ装備中は強化構え：威力100・攻撃間隔+0.3秒） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜6・ホイール武器切替 ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止","PC: WASD move / mouse look / click fire / right-click aim (wheel adjusts 1-2x scope / knife stance: DMG 100, +0.3s interval) / Shift dash / C・Ctrl crouch (slide while dashing) / Space jump / Q skill / R reload / 1-6・wheel weapons / wheel-click ping / Enter chat / hold Tab players・FPS・ping / V view / F fullscreen / Esc pause","PC：WASD移动／鼠标视角／点击射击／右键瞄准（1-2倍镜滚轮调倍率／匕首强化架势：威力100、间隔+0.3秒）／Shift冲刺／C・Ctrl蹲下（冲刺中滑铲）／Space跳跃／Q技能／R换弹／1-6・滚轮切武器／滚轮点击标记／Enter聊天／长按Tab玩家・FPS・ping／V视角／F全屏／Esc暂停","PC: WASD 이동 / 마우스 시점 / 클릭 사격 / 우클릭 조준(1-2배 스코프 휠 배율/나이프 강화 자세: 위력100·간격+0.3초) / Shift 대시 / C・Ctrl 앉기(대시 중 슬라이딩) / Space 점프 / Q 스킬 / R 재장전 / 1-6・휠 무기 전환 / 휠 클릭 핑 / Enter 채팅 / Tab 길게 참가자・FPS・ping / V 시점 / F 전체 화면 / Esc 일시정지","PC: WASD moverse / ratón mirar / clic disparar / clic der. apuntar (rueda mira 1-2x / postura cuchillo: daño 100, +0,3 s) / Shift correr / C・Ctrl agacharse (deslizar corriendo) / Space saltar / Q habilidad / R recargar / 1-6・rueda armas / clic rueda ping / Enter chat / Tab jugadores・FPS・ping / V vista / F pantalla completa / Esc pausa"],
+["PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整／ナイフ装備中は強化構え：威力85・攻撃間隔+0.3秒） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜3・6・ホイール武器切替（4=シールドセル／5=回復キット） ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止","PC: WASD move / mouse look / click fire / right-click aim (wheel adjusts 1-2x scope / knife stance: DMG 85, +0.3s interval) / Shift dash / C・Ctrl crouch (slide while dashing) / Space jump / Q skill / R reload / 1-3・6・wheel weapons (4=shield cell / 5=heal kit) / wheel-click ping / Enter chat / hold Tab players・FPS・ping / V view / F fullscreen / Esc pause","PC：WASD移动／鼠标视角／点击射击／右键瞄准（1-2倍镜滚轮调倍率／匕首强化架势：威力85、间隔+0.3秒）／Shift冲刺／C・Ctrl蹲下（冲刺中滑铲）／Space跳跃／Q技能／R换弹／1-3・6・滚轮切武器（4=护盾／5=治疗）／滚轮点击标记／Enter聊天／长按Tab玩家・FPS・ping／V视角／F全屏／Esc暂停","PC: WASD 이동 / 마우스 시점 / 클릭 사격 / 우클릭 조준(1-2배 스코프 휠 배율/나이프 강화 자세: 위력85·간격+0.3초) / Shift 대시 / C・Ctrl 앉기(대시 중 슬라이딩) / Space 점프 / Q 스킬 / R 재장전 / 1-3・6・휠 무기 전환(4=실드 셀/5=회복 키트) / 휠 클릭 핑 / Enter 채팅 / Tab 길게 참가자・FPS・ping / V 시점 / F 전체 화면 / Esc 일시정지","PC: WASD moverse / ratón mirar / clic disparar / clic der. apuntar (rueda mira 1-2x / postura cuchillo: daño 85, +0,3 s) / Shift correr / C・Ctrl agacharse (deslizar corriendo) / Space saltar / Q habilidad / R recargar / 1-3・6・rueda armas (4=célula escudo / 5=cura) / clic rueda ping / Enter chat / Tab jugadores・FPS・ping / V vista / F pantalla completa / Esc pausa"],
 ["コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準・ナイフ構え／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者","Controller: left stick move / right stick look / RT fire / LT aim/knife stance / A jump / B crouch・slide / X reload / Y weapon / LB skill / RB emote / R3 ping / Start pause / Back players","手柄：左摇杆移动／右摇杆视角／RT射击／LT瞄准／A跳跃／B蹲下・滑铲／X换弹／Y切武器／LB技能／RB表情／R3标记／Start暂停／Back玩家","컨트롤러: 왼쪽 스틱 이동/오른쪽 스틱 시점/RT 사격/LT 조준/A 점프/B 앉기・슬라이드/X 재장전/Y 무기 전환/LB 스킬/RB 이모트/R3 핑/Start 일시정지/Back 참가자","Mando: stick izq. moverse / stick der. mirar / RT disparar / LT apuntar / A saltar / B agacharse・deslizar / X recargar / Y arma / LB habilidad / RB emote / R3 ping / Start pausa / Back jugadores"],
-["試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG400／SG450／SR550／スコープ・マズルフラッシュ等の アタッチメント／セル120／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット","Start by parachuting in (steer with WASD/stick), then prep phase. Start: pistol + knife, 600 credits. Shop (B): AR 500 / SMG 400 / SG 450 / SR 550 / attachments / cell 120 / heal 100. E inventory / T emote / 4 shield cell / 5 heal kit","开局跳伞降落（WASD/摇杆操控）→落地后准备阶段。初始手枪+匕首、600金币。商店（B）：AR500／SMG400／SG450／SR550／配件／护盾120／治疗100。E背包／T表情／4护盾／5治疗","시작 시 파라슈트 하강(WASD/스틱 조종)→착지 후 준비 페이즈. 초기 피스톨+나이프, 600 크레딧. 상점(B키): AR500/SMG400/SG450/SR550/부착물/셀120/회복100. E 인벤토리/T 이모트/4 실드 셀/5 회복 키트","Empiezas en paracaídas (WASD/stick), luego preparación. Inicio: pistola + cuchillo, 600. Tienda (B): AR 500 / SMG 400 / SG 450 / SR 550 / accesorios / célula 120 / cura 100. E inventario / T emote / 4 escudo / 5 cura"],
+["試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG450／SG500／SR550／スコープ・マズルフラッシュ等の アタッチメント／セル100／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット","Start by parachuting in (steer with WASD/stick), then prep phase. Start: pistol + knife, 600 credits. Shop (B): AR 500 / SMG 450 / SG 500 / SR 550 / attachments / cell 100 / heal 100. E inventory / T emote / 4 shield cell / 5 heal kit","开局跳伞降落（WASD/摇杆操控）→落地后准备阶段。初始手枪+匕首、600金币。商店（B）：AR500／SMG450／SG500／SR550／配件／护盾100／治疗100。E背包／T表情／4护盾／5治疗","시작 시 파라슈트 하강(WASD/스틱 조종)→착지 후 준비 페이즈. 초기 피스톨+나이프, 600 크레딧. 상점(B키): AR500/SMG450/SG500/SR550/부착물/셀100/회복100. E 인벤토리/T 이모트/4 실드 셀/5 회복 키트","Empiezas en paracaídas (WASD/stick), luego preparación. Inicio: pistola + cuchillo, 600. Tienda (B): AR 500 / SMG 450 / SG 500 / SR 550 / accesorios / célula 100 / cura 100. E inventario / T emote / 4 escudo / 5 cura"],
 ["万能型の自動小銃。中距離で安定した火力。威力12／連射ふつう／射程120m","All-round auto rifle. Stable mid-range firepower. DMG 12 / rate normal / range 120m","万能自动步枪。中距离稳定火力。威力12／射速普通／射程120m","만능형 자동소총. 중거리 안정 화력. 위력12/연사 보통/사거리120m","Rifle automático versátil. Potencia estable a media distancia. Daño 12 / cadencia normal / alcance 120m"],
-["近距離で絶大な火力。8発の散弾を一度に撃つ。威力10×8／連射おそい／射程45m（距離で減衰）","Devastating up close. Fires 8 pellets at once. DMG 10x8 / rate slow / range 45m (falls off)","近距离火力巨大。一次射出8发散弹。威力10×8／射速慢／射程45m（距离衰减）","근거리에서 절대한 화력. 산탄 8발을 한 번에. 위력10×8/연사 느림/사거리45m(거리 감쇠)","Devastadora de cerca. 8 perdigones a la vez. Daño 9x8 / cadencia lenta / alcance 45m"],
+["近距離で絶大な火力。8発の散弾を一度に撃つ。威力11×8／連射おそい／射程45m（距離で減衰）","Devastating up close. Fires 8 pellets at once. DMG 11x8 / rate slow / range 45m (falls off)","近距离火力巨大。一次射出8发散弹。威力11×8／射速慢／射程45m（距离衰减）","근거리에서 절대한 화력. 산탄 8발을 한 번에. 위력11×8/연사 느림/사거리45m(거리 감쇠)","Devastadora de cerca. 8 perdigones a la vez. Daño 11x8 / cadencia lenta / alcance 45m"],
 ["一撃90ダメージ＋スコープ付き（覗いても周りが見える）。威力90／連射おそい／射程220m","90 damage per shot + scope (peripheral vision kept). DMG 90 / rate slow / range 220m","一击90伤害+瞄准镜（开镜也能看周围）。威力90／射速慢／射程220m","일격 90 대미지+스코프(봐도 주변이 보임). 위력90/연사 느림/사거리220m","90 de daño + mira (visión periférica). Daño 90 / cadencia lenta / alcance 220m"],
-["超高速連射で近距離が強い。腰だめでも当てやすい。威力7／連射はやい／射程70m（遠距離は減衰）","Very fast fire, strong up close. Easy hip-fire hits. DMG 7 / rate fast / range 70m","超高速连射，近距离强。腰射也易命中。威力7／射速快／射程70m","초고속 연사로 근거리 강함. 힙파이어도 맞히기 쉬움. 위력7/연사 빠름/사거리70m","Cadencia altísima, fuerte de cerca. Daño 7 / cadencia rápida / alcance 70m"],
-["初期装備のハンドガン。1発18ダメージで扱いやすい。威力18／連射ふつう／射程90m","Starting handgun. Easy to use, 18 damage. DMG 18 / rate normal / range 90m","初始手枪。1发18伤害易上手。威力18／射速普通／射程90m","초기 장비 핸드건. 1발 18 대미지. 위력18/연사 보통/사거리90m","Pistola inicial. 18 de daño, fácil de usar. Daño 18 / cadencia normal / alcance 90m"],
+["超高速連射で近距離が強い。腰だめでも当てやすい。威力8／連射はやい／射程70m（遠距離は減衰）","Very fast fire, strong up close. Easy hip-fire hits. DMG 8 / rate fast / range 70m","超高速连射，近距离强。腰射也易命中。威力8／射速快／射程70m","초고속 연사로 근거리 강함. 힙파이어도 맞히기 쉬움. 위력8/연사 빠름/사거리70m","Cadencia altísima, fuerte de cerca. Daño 8 / cadencia rápida / alcance 70m"],
+["初期装備のハンドガン。1発16ダメージで扱いやすい。威力16／連射ふつう／射程75m","Starting handgun. Easy to use, 16 damage. DMG 16 / rate normal / range 75m","初始手枪。1发16伤害易上手。威力16／射速普通／射程75m","초기 장비 핸드건. 1발 16 대미지. 위력16/연사 보통/사거리75m","Pistola inicial. 16 de daño, fácil de usar. Daño 16 / cadencia normal / alcance 75m"],
 ["初期装備の近接武器。クリックで振る。威力50、背後から当てると大ダメージ（×2.4）","Starting melee. Click to swing. DMG 50, backstab x2.4","初始近战。点击挥砍。威力50，背后命中大伤害（×2.4）","초기 근접 무기. 클릭으로 휘두름. 위력50, 뒤에서 맞히면 대미지 ×2.4","Cuerpo a cuerpo inicial. Clic para atacar. Daño 50, por la espalda x2,4"],
 ["照準（右クリック）で可変ズーム。照準中にホイールで1〜2倍を調整できる。","Variable zoom while aiming (right-click). Wheel adjusts 1-2x.","瞄准（右键）可变倍。瞄准中滚轮调1-2倍。","조준(우클릭) 시 가변 줌. 조준 중 휠로 1-2배 조정.","Zoom variable al apuntar (clic der.). Rueda ajusta 1-2x."],
 ["照準で固定2倍ズーム。中距離の敵を狙いやすい。","Fixed 2x zoom while aiming. Easier mid-range shots.","瞄准固定2倍。更易打中距离敌人。","조준 시 고정 2배 줌. 중거리 적을 노리기 쉬움.","Zoom fijo 2x al apuntar. Más fácil a media distancia."],
@@ -9673,7 +9704,7 @@ var DICT=[
 ["招待リンクをコピーしました。友達に送ると部屋コードが自動入力されます。","Invite link copied. Friends opening it get the room code filled in.","邀请链接已复制。朋友打开会自动填入房间代码。","초대 링크를 복사했습니다. 친구가 열면 방 코드가 자동 입력됩니다.","Enlace de invitación copiado. El código se rellena solo."],
 ["コピーできませんでした。招待リンク：","Copy failed. Invite link: ","复制失败。邀请链接：","복사할 수 없습니다. 초대 링크: ","No se pudo copiar. Enlace: "],
 ["🌀 ポータル入口を設置","🌀 Portal entrance placed","🌀 已放置传送门入口","🌀 포털 입구 설치","🌀 Entrada del portal colocada"],
-["もう一度Qキーで出口を設置（CD18秒）","Press Q again for exit (18s CD)","再按Q放置出口（CD18秒）","다시 Q키로 출구 설치(CD 18초)","Pulsa Q otra vez para la salida (CD 18s)"],
+["もう一度Qキーで出口を設置（CD20秒）","Press Q again for exit (20s CD)","再按Q放置出口（CD20秒）","다시 Q키로 출구 설치(CD 20초)","Pulsa Q otra vez para la salida (CD 20s)"],
 ["入れるのは本人と味方だけ。もう一方へテレポート","Only you and teammates can enter. Teleport to the other side","只有你和队友可以进入。传送到另一端","들어갈 수 있는 건 본인과 아군뿐. 반대쪽으로 텔레포트","Solo tú y tus aliados podéis entrar. Teletransporte al otro lado"],
 ["🌀 テレポート！","🌀 Teleport!","🌀 传送！","🌀 텔레포트!","🌀 ¡Teletransporte!"],
 [" がピンを立てました"," placed a ping"," 放置了标记"," 핑을 찍었습니다"," marcó un ping"],
@@ -9727,7 +9758,7 @@ var DICT=[
 ["新アクション：","New actions: ","新动作：","새 액션: ","Acciones nuevas: "],
 ["H投げ物／J投げ物切替／Z・Lリーン／P伏せ／U射撃モード／I武器インスペクト／Kキルストリーク（3連続キルでUAV）／N長押し武器ホイール。キー・コントローラー・タッチボタンは設定で変更できます。","H throwable / J switch throwable / Z・L lean / P prone / U fire mode / I inspect / K killstreak (UAV at 3 streak) / hold N weapon wheel. Remap in settings.","H投掷／J切换投掷／Z・L探头／P卧倒／U射击模式／I检视武器／K连杀奖励（3连杀UAV）／长按N武器轮。设置中可改键。","H 투척물/J 투척물 전환/Z・L 린/P 엎드리기/U 사격 모드/I 무기 인스펙트/K 킬스트릭(3연속 킬 UAV)/N 길게 무기 휠. 설정에서 변경 가능.","H arrojadizo / J cambiar / Z・L asomarse / P tumbarse / U modo de fuego / I inspeccionar / K racha (UAV con 3) / mantén N rueda. Cambia en ajustes."],
 ["投げ物：","Throwables: ","投掷物：","투척물: ","Arrojadizos: "],
-["グレネード💰100／フラッシュ💰110／スモーク💰80（ショップ）。爆発樽は撃つと爆発、木箱を壊すと回復/弾薬が出ます。予備弾薬は無限で、リロードすれば何度でも撃てます。","Grenade 💰100 / flash 💰110 / smoke 💰80 (shop). Barrels explode when shot; crates drop heal/ammo. Reserve ammo is infinite; reload to keep firing.","手雷💰100／闪光💰110／烟雾💰80（商店）。油桶射击爆炸，木箱掉治疗/弹药。备弹在补给点和击杀时补充。","그레네이드💰100/플래시💰110/스모크💰80(상점). 폭발 통은 쏘면 폭발, 나무 상자를 부수면 회복/탄약. 예비 탄약은 보급 포인트와 킬로 보급.","Granada 💰100 / flash 💰110 / humo 💰80 (tienda). Barriles explotan; cajas dan cura/munición. Reserva en puntos de suministro y al eliminar."],
+["グレネード💰100／フラッシュ💰100／スモーク💰80（ショップ）。爆発樽は撃つと爆発、木箱を壊すと回復/弾薬が出ます。予備弾薬は無限で、リロードすれば何度でも撃てます。","Grenade 💰100 / flash 💰100 / smoke 💰80 (shop). Barrels explode when shot; crates drop heal/ammo. Reserve ammo is infinite; reload to keep firing.","手雷💰100／闪光💰100／烟雾💰80（商店）。油桶射击爆炸，木箱掉治疗/弹药。备弹在补给点和击杀时补充。","그레네이드💰100/플래시💰100/스모크💰80(상점). 폭발 통은 쏘면 폭발, 나무 상자를 부수면 회복/탄약. 예비 탄약은 보급 포인트와 킬로 보급.","Granada 💰100 / flash 💰100 / humo 💰80 (tienda). Barriles explotan; cajas dan cura/munición. Reserva en puntos de suministro y al eliminar."],
 ["ルール：","Rules: ","规则：","규칙: ","Reglas: "],
 ["🚫 チート・AIエイム使用は即BAN（24時間）です。通報は参加者一覧からできます。","🚫 Cheating / AI aimbot = instant 24h BAN. Report from the player list.","🚫 作弊/AI自瞄立即封禁24小时。在玩家列表举报。","🚫 치트·AI 에임 사용은 즉시 BAN(24시간). 신고는 참가자 목록에서.","🚫 Trampas / aimbot IA = BAN instantáneo 24h. Denuncia desde la lista."],
 ["武器バランス表","Weapon balance","武器平衡表","무기 밸런스표","Balance de armas"],
@@ -9747,7 +9778,7 @@ var DICT=[
 ["あなたの順位：","Your rank: ","你的排名：","당신의 순위: ","Tu puesto: "],
 ["サーバーに接続できませんでした。時間をおいて再試行してください。","Could not connect. Wait a bit and retry.","无法连接服务器。请稍后重试。","서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요.","No se pudo conectar. Espera y reintenta."],
 ["🔫 ガンゲーム（キルで武器が変わる）","🔫 Gun game (weapon changes on kill)","🔫 军备竞赛（击杀换武器）","🔫 건 게임(킬로 무기 변경)","🔫 Gun game (arma cambia al eliminar)"],
-["💰 挽回ボーナス +200（大差負けの最低保証）","💰 Comeback bonus +200 (big-deficit guarantee)","💰 挽回奖励 +200（大比分落后保底）","💰 만회 보너스 +200(큰 차이 패배 최소 보장)","💰 Bonus remontada +200"],
+["💰 大差挽回ボーナス +100（大差負けの追加保証）","💰 Big-deficit comeback bonus +100","💰 大比分挽回奖励 +100","💰 큰 차이 만회 보너스 +100","💰 Bonus remontada +100"],
 ["右後ろ","back-right","右后","오른쪽 뒤","atrás derecha"],
 ["後ろ","behind","后方","뒤","detrás"],
 ["左後ろ","back-left","左后","왼쪽 뒤","atrás izquierda"],
@@ -9867,12 +9898,12 @@ var DICT=[
 ["アカウントの保存データを読み取れませんでした。データは上書きしていません。","Could not read saved account data. Nothing was overwritten.","无法读取账户保存的数据，未覆盖任何数据。","계정 저장 데이터를 읽을 수 없었습니다. 데이터는 덮어쓰지 않았습니다.","No se pudieron leer los datos guardados. No se sobrescribió nada."],
 ["データが大きすぎて引き継げませんでした。","Data too large to transfer.","数据过大，无法继承。","데이터가 너무 커서 이어받을 수 없었습니다.","Datos demasiado grandes para transferir."],
 ["🗡 強化構え","🗡 Power stance","🗡 强化架势","🗡 강화 자세","🗡 Postura potente"],
-["威力100（背後160）／攻撃間隔0.72秒","DMG 100 (back 160) / 0.72s interval","威力100（背后160）／间隔0.72秒","위력100(뒤 160)/간격 0.72초","Daño 100 (espalda 160) / intervalo 0,72 s"],
-["🗡 強化構え中（威力100／間隔0.72秒）","🗡 Power stance (DMG 100 / 0.72s)","🗡 强化架势中（威力100／间隔0.72秒）","🗡 강화 자세 중(위력100/간격 0.72초)","🗡 Postura potente (daño 100 / 0,72 s)"],
+["威力85（背後140）／攻撃間隔0.72秒","DMG 85 (back 140) / 0.72s interval","威力85（背后140）／间隔0.72秒","위력85(뒤 140)/간격 0.72초","Daño 85 (espalda 140) / intervalo 0,72 s"],
+["🗡 強化構え中（威力85／間隔0.72秒）","🗡 Power stance (DMG 85 / 0.72s)","🗡 强化架势中（威力85／间隔0.72秒）","🗡 강화 자세 중(위력85/간격 0.72초)","🗡 Postura potente (daño 85 / 0,72 s)"],
 ["🗡構え","🗡Stance","🗡架势","🗡자세","🗡Postura"],
 ["照準／ナイフ構え","Aim / knife stance","瞄准／匕首架势","조준/나이프 자세","Apuntar / postura cuchillo"],
 ["照準／ナイフ強化構え（押しっぱなし）","Aim / knife power stance (hold)","瞄准／匕首强化架势（长按）","조준/나이프 강화 자세(길게 누르기)","Apuntar / postura potente (mantener)"],
-["初期装備の近接武器。クリックで振る。威力50（背後120）。右クリック長押しの強化構えで威力100（背後160）になるが攻撃間隔が0.3秒遅くなる（0.72秒）","Starting melee weapon. Click to swing. DMG 50 (back 120). Hold right-click for power stance: DMG 100 (back 160) but interval +0.3s (0.72s).","初始近战武器。点击挥砍。威力50（背后120）。长按右键强化架势威力100（背后160），但间隔+0.3秒（0.72秒）。","초기 근접 무기. 클릭으로 휘두르기. 위력50(뒤 120). 우클릭 길게 강화 자세로 위력100(뒤 160), 간격 +0.3초(0.72초).","Arma cuerpo a cuerpo inicial. Clic para atacar. Daño 50 (espalda 120). Mantén clic derecho: postura potente daño 100 (espalda 160), intervalo +0,3 s (0,72 s)."],
+["初期装備の近接武器。クリックで振る。威力50（背後120）。右クリック長押しの強化構えで威力85（背後140）になるが攻撃間隔が0.3秒遅くなる（0.72秒）","Starting melee weapon. Click to swing. DMG 50 (back 120). Hold right-click for power stance: DMG 85 (back 140) but interval +0.3s (0.72s).","初始近战武器。点击挥砍。威力50（背后120）。长按右键强化架势威力85（背后140），但间隔+0.3秒（0.72秒）。","초기 근접 무기. 클릭으로 휘두르기. 위력50(뒤 120). 우클릭 길게 강화 자세로 위력85(뒤 140), 간격 +0.3초(0.72초).","Arma cuerpo a cuerpo inicial. Clic para atacar. Daño 50 (espalda 120). Mantén clic derecho: postura potente daño 85 (espalda 140), intervalo +0,3 s (0,72 s)."],
 ["🎖 キャラ別クエスト（","🎖 Character quests (","🎖 角色任务（","🎖 캐릭터별 퀘스트(","🎖 Misiones de personaje ("],
 ["全キャラ達成状況：","All characters: ","全角色达成情况：","전 캐릭터 달성 상황: ","Todos los personajes: "],
 ["初級","Beginner","初级","초급","Principiante"],["中級","Intermediate","中级","중급","Intermedio"],["上級","Advanced","上級","상급","Avanzado"],
@@ -10049,8 +10080,8 @@ window.__curLang=function(){return curLang;};
 /* ================= 新キャラ・新マップ ================= */
 try{
   if(typeof CHARS!=="undefined"&&CHARS.length===5){
-    CHARS.push({id:"sora",name:"ソラ",role:"スカウト",color:0x37e0ff,css:"#37e0ff",hp:105,speed:8.2,glyph:"空",
-      skill:"スカイダッシュ",cd:10,desc:"空を切る高速ダッシュ。",passive:"疾風の加護",
+    CHARS.push({id:"sora",name:"ソラ",role:"スカウト",color:0x37e0ff,css:"#37e0ff",hp:110,speed:8.2,glyph:"空",
+      skill:"スカイダッシュ",cd:9,desc:"空を切る高速ダッシュ。",passive:"疾風の加護",
       passiveDesc:"移動速度+15%・ジャンプ力+25%",stats:[["HP",50],["速さ",90],["火力",62]]});
     CHAR_SKINS.push([{name:"標準",color:0x37e0ff,css:"#37e0ff"},{name:"スカイ",color:0x7ce7ff,css:"#7ce7ff"},
       {name:"サンセット",color:0xff9a3f,css:"#ff9a3f",quest:true}]);
@@ -10062,8 +10093,13 @@ try{
 }catch(e){}
 
 /* ================= 戦績・XP・実績・称号・デイリー・コイン ================= */
-var stats=lsGet("strikeArenaStats",null)||{xp:0,kills:0,deaths:0,wins:0,matches:0,bestKills:0,
-  headshots:0,skillUses:0,grenadeKills:0,bestStreak:0,coins:0,ach:{},title:"",lastDaily:"",loginStreak:0};
+var stats=Object.assign({xp:0,kills:0,deaths:0,wins:0,matches:0,bestKills:0,
+  headshots:0,skillUses:0,grenadeKills:0,bestStreak:0,coins:0,ach:{},title:"",lastDaily:"",loginStreak:0},
+  lsGet("strikeArenaStats",null)||{});
+["xp","kills","deaths","wins","matches","bestKills","headshots","skillUses","grenadeKills",
+ "bestStreak","coins","loginStreak"].forEach(function(k){
+  stats[k]=isFinite(+stats[k])?Math.max(0,+stats[k]):0;});
+if(!stats.ach||typeof stats.ach!=="object")stats.ach={};
 function saveStats(){lsSet("strikeArenaStats",stats);}
 function levelOf(xp){return Math.floor(Math.sqrt(Math.max(0,xp)/200))+1;}
 var ACHS=[
@@ -10128,10 +10164,15 @@ function renderProfile(){
 
 /* ================= 追加パネル（ロビー） ================= */
 var specialMode=lsGet("strikeArenaSpecialMode","normal");
+if(["normal","gungame","sniper","knife"].indexOf(specialMode)<0)specialMode="normal";
+window.__specialActive=function(){return specialMode!=="normal"&&!game.tutorial&&!(typeof isOnline==="function"&&isOnline());};
 var respawnSec=lsGet("strikeArenaRespawnSec",3);
-var subtitleOn=lsGet("strikeArenaSubtitles",true);
-var reduceShake=lsGet("strikeArenaReduceShake",false);
+if([2,3,5].indexOf(+respawnSec)<0)respawnSec=3;else respawnSec=+respawnSec;
+var subtitleOn=lsGet("strikeArenaSubtitles",true)!==false;
+var reduceShake=lsGet("strikeArenaReduceShake",false)===true;
 var mutedPlayers=lsGet("strikeArenaMuted",[]);
+if(!Array.isArray(mutedPlayers))mutedPlayers=[];
+mutedPlayers=mutedPlayers.filter(function(x){return typeof x==="string";}).slice(0,100);
 function showExtra(title,html){
   $("extraTitle").textContent=title;
   $("extraBody").innerHTML=html;
@@ -10258,7 +10299,7 @@ $("helpBtn").onclick=function(){
   showExtra("❓ ヘルプ／遊び方",
    "<p><b>基本：</b>パラシュート降下→準備フェーズで買い物→対戦。先に15キルで勝利。木製障害物は弾が貫通します。</p>"+
    "<p><b>新アクション：</b>H投げ物／J投げ物切替／Z・Lリーン／P伏せ／U射撃モード／I武器インスペクト／Kキルストリーク（3連続キルでUAV）／N長押し武器ホイール。キー・コントローラー・タッチボタンは設定で変更できます。</p>"+
-   "<p><b>投げ物：</b>グレネード💰100／フラッシュ💰110／スモーク💰80（ショップ）。爆発樽は撃つと爆発、木箱を壊すと回復/弾薬が出ます。予備弾薬は無限で、リロードすれば何度でも撃てます。</p>"+
+   "<p><b>投げ物：</b>グレネード💰100／フラッシュ💰100／スモーク💰80（ショップ）。爆発樽は撃つと爆発、木箱を壊すと回復/弾薬が出ます。予備弾薬は無限で、リロードすれば何度でも撃てます。</p>"+
    "<p><b>ルール：</b>🚫 チート・AIエイム使用は即BAN（24時間）です。通報は参加者一覧からできます。</p>"+
    "<p><b>武器バランス表</b></p><table class='balanceTbl'><tr><th>武器</th><th>威力</th><th>連射</th><th>弾数</th><th>リロード</th><th>価格</th></tr>"+rows+"</table>"+
    "<p><b>キャラクター</b></p><table class='balanceTbl'><tr><th>キャラ</th><th>HP</th><th>スキル</th><th>パッシブ</th></tr>"+crows+"</table>");
@@ -10423,7 +10464,7 @@ $("reportSend").onclick=function(){
     detail="通報理由："+reasonLabel+"（対象："+reportTargetName+"）";
   if(reportType==="bug")detail=(detail+deviceInfo()).slice(0,1000);
   else detail=detail.slice(0,1000);
-  var version="v15";try{version=$("verTag").textContent.trim()||"v15";}catch(e){}
+  var version="v22";try{version=$("verTag").textContent.trim()||"v22";}catch(e){}
   var payload={type:reportType,target:reportTargetName||undefined,reason:reason,
     detail:detail,reporter:myReporterName(),version:version};
   reportSending=true;
@@ -10573,7 +10614,7 @@ wrapFn("handleNet",function(orig,self,args){
     return;
   }
   if(msg&&msg.type==="banned"){
-    var mine=(msg.id==null)||(typeof net!=="undefined"&&msg.id===net.id)||!!msg.until;
+    var mine=(msg.id==null)||(typeof net!=="undefined"&&msg.id===net.id);
     if(mine){
       quickWaiting=false;syncQuickBtn();
       try{leaveRoom(true);}catch(e){}
@@ -10788,8 +10829,7 @@ var NG_WORDS=["死ね","殺す","バカ","アホ","クソ","fuck","shit","bitch"
 function filterText(t){
   var out=String(t||"");
   NG_WORDS.forEach(function(w){
-    out=out.split(w).join("***");
-    out=out.split(w.toUpperCase()).join("***");
+    out=out.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),"***");
   });
   return out;
 }
@@ -10835,6 +10875,7 @@ var matchStreak=0,matchBestStreak=0,matchHeadshots=0,ownedBackup=null,gunGameIdx
 var GUN_ORDER=[4,3,0,1,2,5];
 function applySpecialMode(){
   if(specialMode==="normal"||game.tutorial)return;
+  if(typeof isOnline==="function"&&isOnline())return; /* 特殊モードはボット戦専用（オンラインは全員通常） */
   if(!ownedBackup)ownedBackup=profile.owned.slice();
   if(specialMode==="gungame"){
     profile.owned=[true,true,true,true,true,true];
@@ -10935,8 +10976,8 @@ wrapFn("endGame",function(orig,self,args){
     if(isTeam())margin=Math.abs(game.teamKills[0]-game.teamKills[1]);
     else if(mvp&&!mvp.me)margin=mvp.kills-game.kills;
     if(!win&&margin>=8&&typeof addCredits==="function"){
-      addCredits(200);
-      if(desc){desc.innerHTML+="<br>💰 挽回ボーナス +200（大差負けの最低保証）";translateNode(desc);}
+      addCredits(100);
+      if(desc){desc.innerHTML+="<br>💰 大差挽回ボーナス +100（大差負けの追加保証）";translateNode(desc);}
     }
     checkAchievements(true);
     renderProfile();
@@ -10972,10 +11013,12 @@ function showKillcam(fromName,fromPos){
 }
 /* ================= FPS機能 ================= */
 var grenades=lsGet("strikeArenaGrenades",{frag:1,flash:0,smoke:0});
+if(!grenades||typeof grenades!=="object")grenades={frag:1,flash:0,smoke:0};
+["frag","flash","smoke"].forEach(function(k){grenades[k]=Math.max(0,Math.min(3,grenades[k]|0));});
 var grenadeType="frag";
 var GRENADE_DEFS={
   frag:{name:"グレネード",icon:"💣",price:100,color:0x3f6b3a},
-  flash:{name:"フラッシュ",icon:"✨",price:110,color:0xd8d8d8},
+  flash:{name:"フラッシュ",icon:"✨",price:100,color:0xd8d8d8},
   smoke:{name:"スモーク",icon:"💨",price:80,color:0x8a8f98}
 };
 function saveGrenades(){lsSet("strikeArenaGrenades",grenades);}
@@ -10997,6 +11040,8 @@ function showSubtitle(text){
 }
 function resetFpsState(){
   reserveAmmo=WEAPONS.map(function(w){return w.mag*3;});
+  /* 新シリーズ開始時は投げ物も初期化（シリーズ内は引き継ぐ） */
+  if(!(series.total>1&&series.current>1)){grenades={frag:1,flash:0,smoke:0};saveGrenades();}
   leanAmt=0;leanTarget=0;prone=false;inspectT=0;
   streakCount=0;uavReady=false;uavT=0;spawnProtT=2.0;
   armorChannel=null;semiLock=false;burstCount=0;
@@ -11028,7 +11073,7 @@ function updateFpsChip(){
   var chips=[];
   chips.push(GRENADE_DEFS[grenadeType].icon+" "+GRENADE_DEFS[grenadeType].name+" ×"+(grenades[grenadeType]|0));
   if(!w.melee)chips.push("🔫 "+modeTxt+" ／ 予備弾薬 ∞");
-  if(player.weapon===5&&player.ads)chips.push("🗡 強化構え中（威力100／間隔0.72秒）");
+  if(player.weapon===5&&player.ads)chips.push("🗡 強化構え中（威力85／間隔0.72秒）");
   var stb=$("stanceBtn");if(stb)stb.style.display=(player.weapon===5)?"grid":"none";
   if(uavReady)chips.push("🛰 UAV使用可能（Kキー）");
   if(spawnProtT>0)chips.push("🛡 スポーン保護中");
@@ -11087,15 +11132,15 @@ function switchGrenade(){
 function explodeAt(pos,radius,maxDmg,fromGrenade){
   try{
     burst(pos,0xff7733,54,11,0.11);burst(pos,0xffd23f,30,8,0.09);
-    ring(new THREE.Vector3(pos.x,0,pos.z),0xff7733,radius);
+    ring(pos,0xff7733,radius);
     explosionLight(pos,4.5);
     sfxShot(1,pos.distanceTo(player.pos));
     showSubtitle("[爆発]");
-    if(isOnline())netSend({type:"skill",skill:"kai",pos:[pos.x,pos.y,pos.z]});
+    if(isOnline())netSend({type:"skill",skill:"grenade",pos:[pos.x,pos.y,pos.z]});
     function dmgAt(p){var d=p.distanceTo(pos);return d<radius?Math.round(maxDmg*(1-d/radius))+8:0;}
     bots.forEach(function(b){
       if(!b.alive||(isTeam()&&b.team===player.team))return;
-      var d=dmgAt(new THREE.Vector3(b.pos.x,1,b.pos.z));
+      var d=dmgAt(new THREE.Vector3(b.pos.x,b.pos.y+1,b.pos.z));
       if(d>0){
         var wasAlive=b.alive;
         damageBot(b,Math.min(d,110),false,new THREE.Vector3(b.pos.x,1.2,b.pos.z));
@@ -11105,10 +11150,10 @@ function explodeAt(pos,radius,maxDmg,fromGrenade){
     if(isOnline())Object.keys(net.peers).forEach(function(id){
       var p=net.peers[id];
       if(!p.alive||p.hp<=0||(isTeam()&&p.team===player.team))return;
-      var d=dmgAt(new THREE.Vector3(p.pos.x,1,p.pos.z));
+      var d=dmgAt(new THREE.Vector3(p.pos.x,p.pos.y+1,p.pos.z));
       if(d>0)damagePeer(p,Math.min(d,110),false,new THREE.Vector3(p.pos.x,1.2,p.pos.z));
     });
-    var selfD=dmgAt(new THREE.Vector3(player.pos.x,1,player.pos.z));
+    var selfD=dmgAt(new THREE.Vector3(player.pos.x,player.pos.y+1,player.pos.z));
     if(selfD>0&&spawnProtT<=0)damagePlayer(Math.round(selfD*0.55),"爆発",null,false,null,pos);
     barrels.forEach(function(b){
       if(b.alive&&b.pos.distanceTo(pos)<radius+0.5)
@@ -11123,12 +11168,12 @@ function flashAt(pos,remote){
     if(isOnline()&&!remote)netSend({type:"skill",skill:"flash",pos:[pos.x,pos.y,pos.z]});
     bots.forEach(function(b){
       if(!b.alive||(isTeam()&&b.team===player.team))return;
-      if(b.pos.distanceTo(pos)<14){
+      if(b.pos.clone().setY(b.pos.y+1.2).distanceTo(pos)<14){
         stunnedBots[b.name]=performance.now()+2000;
         b.fireCd=Math.max(b.fireCd,2.0);
       }
     });
-    var d=player.pos.distanceTo(pos);
+    var d=eyePos().distanceTo(pos);
     if(d<18){
       var toFlash=pos.clone().sub(eyePos()).normalize();
       var facing=aimDir(0).dot(toFlash);
@@ -11148,9 +11193,9 @@ function smokeAt(pos,remote){
   try{
     var mesh=new THREE.Mesh(new THREE.SphereGeometry(3.4,16,12),
       new THREE.MeshBasicMaterial({color:0xb8c0c8,transparent:true,opacity:0.55,depthWrite:false}));
-    mesh.position.set(pos.x,1.6,pos.z);
+    mesh.position.set(pos.x,pos.y+1.6,pos.z);
     scene.add(mesh);
-    smokes.push({mesh:mesh,pos:new THREE.Vector3(pos.x,1.2,pos.z),t:9});
+    smokes.push({mesh:mesh,pos:new THREE.Vector3(pos.x,pos.y+1.2,pos.z),t:9});
     burst(pos,0xb8c0c8,26,3,0.09,1.4);
     if(isOnline()&&!remote)netSend({type:"skill",skill:"smoke",pos:[pos.x,pos.y,pos.z]});
     showSubtitle("[スモーク]");
@@ -11164,12 +11209,13 @@ function updateProjectiles(dt){
     p.mesh.position.add(p.vel.clone().multiplyScalar(dt));
     p.mesh.rotation.x+=dt*9;p.mesh.rotation.z+=dt*6;
     var pos=p.mesh.position;
-    if(pos.y<0.14){
-      pos.y=0.14;
+    var floorY=groundHeightAt(pos.x,pos.z,pos.y+0.6)+0.14;
+    if(pos.y<floorY){
+      pos.y=floorY;
       if(p.kind==="knife"){p.vel.set(0,0,0);}
       else{p.vel.y*=-0.42;p.vel.x*=0.72;p.vel.z*=0.72;}
     }
-    if(pointBlocked(pos.x,pos.z,0.05)&&pos.y<3){
+    if(pointBlocked(pos.x,pos.z,0.05,Math.max(0,pos.y-0.2))){
       p.vel.x*=-0.4;p.vel.z*=-0.4;
       pos.add(p.vel.clone().multiplyScalar(dt*2));
     }
@@ -11648,7 +11694,7 @@ function bindTouchBtn(id,down,up){
 }
 bindTouchBtn("grenadeBtn",function(){throwGrenade();});
 bindTouchBtn("stanceBtn",function(){player.ads=true;
-  if(player.weapon===5)centerMsg("🗡 強化構え","威力100（背後160）／攻撃間隔0.72秒");},
+  if(player.weapon===5)centerMsg("🗡 強化構え","威力85（背後140）／攻撃間隔0.72秒");},
   function(){player.ads=false;});
 bindTouchBtn("leanLBtn",function(){leanTarget=-1;},function(){if(leanTarget===-1)leanTarget=0;});
 bindTouchBtn("leanRBtn",function(){leanTarget=1;},function(){if(leanTarget===1)leanTarget=0;});
@@ -11773,7 +11819,7 @@ function addonLoop(now){
       }
       if(spawnProtT>0){spawnProtT-=dt;if(spawnProtT<=0)updateFpsChip();}
       /* リスポーン時間設定 */
-      if(!player.alive&&player.respawnT>respawnSec)player.respawnT=respawnSec;
+      if(!player.alive&&player.respawnT>respawnSec&&!(typeof isOnline==="function"&&isOnline()))player.respawnT=respawnSec; /* オンラインは全員3秒で公平に */
       /* アーマープレート装着 */
       if(armorChannel){
         if(player.firing||!player.alive){
@@ -11820,6 +11866,7 @@ function addonLoop(now){
         var dx=player.pos.x-prevPlayerPos.x,dz=player.pos.z-prevPlayerPos.z;
         var factor=prone?0.35:(leanTarget!==0?0.85:1);
         if(armorChannel)factor*=0.55;
+        if(Math.hypot(dx,dz)>3)factor=1; /* ポータル・復活などの瞬間移動は縮めない */
         if(factor<1){
           player.pos.x=prevPlayerPos.x+dx*factor;
           player.pos.z=prevPlayerPos.z+dz*factor;
@@ -11947,7 +11994,7 @@ function addonLoop(now){
           if(b.weapon!==2||!b.alive)return;
           if(!b._glint){
             b._glint=new THREE.Sprite(new THREE.SpriteMaterial({
-              color:0xbfe8ff,transparent:true,opacity:0.85,depthTest:false}));
+              color:0xbfe8ff,transparent:true,opacity:0.85,depthTest:true}));
             b._glint.userData.glint=true;
             b._glint.scale.set(0.55,0.55,1);scene.add(b._glint);
           }
@@ -11963,7 +12010,7 @@ function addonLoop(now){
           }
           if(!p._glint){
             p._glint=new THREE.Sprite(new THREE.SpriteMaterial({
-              color:0xbfe8ff,transparent:true,opacity:0.85,depthTest:false}));
+              color:0xbfe8ff,transparent:true,opacity:0.85,depthTest:true}));
             p._glint.userData.glint=true;
             p._glint.scale.set(0.55,0.55,1);scene.add(p._glint);
           }
@@ -12036,9 +12083,16 @@ function stopPlayForMaintenance(){
   try{quickWaiting=false;clearTimeout(quickCountdown);quickCountdown=null;
     if(typeof syncQuickBtn==="function")syncQuickBtn();}catch(e){}
   try{
+    var keepResume=null;
+    try{if(typeof saveMatchState==="function")saveMatchState();
+      keepResume=JSON.parse(localStorage.getItem("strikeArenaMatchResume")||"null");}catch(_e){}
     if(spectate.on||game.state==="play"||game.state==="paused"||game.state==="over")
       toLobby(false); /* 試合・観戦を止めてロビーへ（復旧後そのまま遊べる） */
     else if(net.inRoom)leaveRoom(true);
+    if(keepResume&&keepResume.code){ /* 復旧後に同じ試合へ戻れるよう退避 */
+      resumeInfo=keepResume;
+      try{localStorage.setItem("strikeArenaMatchResume",JSON.stringify(keepResume));}catch(_e){}
+    }
   }catch(e){}
   try{closePanel(false);}catch(e){}
   try{closeChatInput();}catch(e){}
@@ -12063,6 +12117,7 @@ function exitMaintenance(){
       else if(game.state==="lobby")buildLobby();
     }catch(e){}
     try{ensurePresence();requestGlobalStats();renderWorld();}catch(e){}
+    try{if(resumeInfo&&typeof scheduleResume==="function")scheduleResume();}catch(e){}
   }
 }
 function scheduleCheck(ms){
@@ -12132,24 +12187,28 @@ function guardStart(){
   }
   return false;
 }
-if(typeof wrapFn==="function"){
-  wrapFn("startGame",function(orig,self,args){
+function maintWrap(name,fn){
+  var orig=window[name];
+  if(typeof orig!=="function")return;
+  window[name]=function(){return fn(orig,this,Array.prototype.slice.call(arguments));};
+}
+maintWrap("startGame",function(orig,self,args){
     if(guardStart())return;
     return orig.apply(self,args);
   });
-  wrapFn("connectNet",function(orig,self,args){
+maintWrap("connectNet",function(orig,self,args){
     if(args[0]&&guardStart())return; /* 部屋作成・参加・クイック・観戦 */
     return orig.apply(self,args);   /* プレゼンスだけの接続は許可（復旧検知用） */
   });
-  wrapFn("hostStart",function(orig,self,args){
+maintWrap("hostStart",function(orig,self,args){
     if(guardStart())return;
     return orig.apply(self,args);
   });
-  wrapFn("startSpectate",function(orig,self,args){
+maintWrap("startSpectate",function(orig,self,args){
     if(guardStart())return;
     return orig.apply(self,args);
   });
-  wrapFn("handleClose",function(orig,self,args){
+maintWrap("handleClose",function(orig,self,args){
     var wasOnlineMatch=false;
     try{
       wasOnlineMatch=!!spectate.on||
@@ -12167,7 +12226,6 @@ if(typeof wrapFn==="function"){
     }
     return r;
   });
-}
 /* オーバーレイ表示中は下のUIへのクリック・キーを止める（プログラム的なclick含む） */
 document.addEventListener("click",function(e){
   if(!maint.blocked&&!maint.shown)return;
@@ -12453,7 +12511,8 @@ var SYNC_KEYS=["strikeArenaAttach","strikeArenaBgmMuted","strikeArenaBgmVol","st
  "strikeArenaKeyMap","strikeArenaLang","strikeArenaMuted","strikeArenaOwned","strikeArenaPadMap",
  "strikeArenaQuests","strikeArenaReduceShake","strikeArenaRespawnSec","strikeArenaSens",
  "strikeArenaSensCfg","strikeArenaSkins","strikeArenaSpecialMode","strikeArenaStats",
- "strikeArenaSubtitles","strikeArenaXlUI","strikeArenaCharQuests","strikeArenaBtnHints","strikeArenaSniperFireAds"];
+ "strikeArenaSubtitles","strikeArenaXlUI","strikeArenaCharQuests","strikeArenaBtnHints","strikeArenaSniperFireAds",
+ "strikeArenaUiV1","strikeArenaFriendReqOut","strikeArenaFriendReqIn","strikeArenaFriendNotices"];
 var PROGRESS_KEYS=["strikeArenaStats","strikeArenaSkins","strikeArenaFriends","strikeArenaQuests",
  "strikeArenaOwned","strikeArenaItems","strikeArenaCredits","strikeArenaGrenades","strikeArenaMuted",
  "strikeArenaAttach","strikeArenaCharQuests"];
@@ -12897,7 +12956,8 @@ guardStartFn("connectNet",true);    /* 部屋作成・参加・クイックマ�
 if(typeof window.netSend==="function"){
   var origNetSend=window.netSend;
   window.netSend=function(obj){
-    if(obj&&typeof obj==="object"&&token&&!obj.token){
+    if(obj&&typeof obj==="object"&&token&&!obj.token&&
+       ["create","join","quickMatch","spectate","presence"].indexOf(obj.type)>=0){
       var copy={};
       for(var k in obj)copy[k]=obj[k];
       copy.token=token;
@@ -13045,7 +13105,13 @@ function checkVersion(){
     .then(function(data){
       if(!data||data.version==null)return;
       var m=String(data.version).match(/(\d+)/);
-      if(m&&parseInt(m[1],10)>currentVersionNum())onForceReload();
+      if(m&&parseInt(m[1],10)>currentVersionNum()){
+        var tried=null;
+        try{tried=sessionStorage.getItem("strikeArenaReloadFor");}catch(e){}
+        if(tried===String(data.version))return; /* 更新しても同じなら繰り返さない */
+        try{sessionStorage.setItem("strikeArenaReloadFor",String(data.version));}catch(e){}
+        onForceReload();
+      }
     }).catch(function(){});
   }catch(e){}
 }
@@ -13565,6 +13631,9 @@ render();
   .tabDesc{font-size:12px;margin-bottom:6px}
 }
 @media (max-width:560px){
+  #lobbyTabs{gap:4px;padding:6px 4px}
+  #lobbyTabs button{font-size:12px;padding:6px 2px;min-height:52px}
+  #lobbyTabs button small{white-space:normal;overflow:visible;text-overflow:clip;font-size:8.5px;line-height:1.2;word-break:keep-all}
   .charLayout{flex-direction:column}
   .previewSlot{width:100%}
   #previewBox{position:static}
@@ -13770,7 +13839,13 @@ function pvInit(){
 }
 function pvRebuild(){
   if(!pvInit())return;
-  if(pv.model){pv.scene.remove(pv.model);pv.model=null;}
+  if(pv.model){pv.scene.remove(pv.model);
+    pv.model.traverse(function(o){
+      if(o.geometry)o.geometry.dispose();
+      if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+        if(m.map)m.map.dispose();m.dispose();});}
+    });
+    pv.model=null;}
   pv.model=makeCharacter(myCharColor(),true,myCharColor(),profile.customSkin);
   setCharGun(pv.model,pv.weapon);
   pv.scene.add(pv.model);
@@ -13967,7 +14042,7 @@ if(typeof window.addFriend==="function"){
   var origAddFriend=window.addFriend;
   window.addFriend=function(name){
     var r=origAddFriend.apply(this,arguments);
-    if(r)sendNotify(String(name||"").trim().slice(0,16));
+    if(r&&!window.__suppressFriendNotify)sendNotify(String(name||"").trim().slice(0,16));
     return r;
   };
 }
@@ -14170,7 +14245,7 @@ function renderPending(){
   var t=lang();
   pendingBox.innerHTML="";
   var show=pendingOut.length||pendingIn.length;
-  pendingBox.className=show?"on":"";
+  pendingBox.className=(show?"on ":"")+"noTr";
   pendingBox.id="friendPending";
   pendingIn.forEach(function(name){
     var row=document.createElement("div");row.className="fpRow";
@@ -14199,7 +14274,10 @@ function acceptRequest(from){
   from=cleanName(from);if(!from)return;
   pendingIn=pendingIn.filter(function(n){return n!==from;});
   persistPending();renderPending();
-  if(typeof directAddFriend==="function")directAddFriend(from);
+  if(typeof directAddFriend==="function"){
+    window.__suppressFriendNotify=true;
+    try{directAddFriend(from);}finally{window.__suppressFriendNotify=false;}
+  }
   sendReliable({type:"friendAccept",to:from,from:profile.name});
   toast(lang().nowFriends(escHtml(from)),[]);
 }
@@ -14257,17 +14335,20 @@ if(typeof window.handleNet==="function"){
     }
     if(msg&&msg.type==="friendAccept"){
       var af=cleanName(msg.from);
-      if(af){
+      if(af&&pendingOut.indexOf(af)>=0){ /* 申請していない相手の承認は無視 */
         pendingOut=pendingOut.filter(function(n){return n!==af;});
         persistPending();renderPending();
-        if(typeof directAddFriend==="function")directAddFriend(af);
+        if(typeof directAddFriend==="function"){
+          window.__suppressFriendNotify=true;
+          try{directAddFriend(af);}finally{window.__suppressFriendNotify=false;}
+        }
         toast(lang().accepted(escHtml(af)),[]);
       }
       return;
     }
     if(msg&&msg.type==="friendDecline"){
       var df=cleanName(msg.from);
-      if(df){
+      if(df&&pendingOut.indexOf(df)>=0){
         pendingOut=pendingOut.filter(function(n){return n!==df;});
         persistPending();renderPending();
         toast(lang().declined(escHtml(df)),[]);
@@ -14321,7 +14402,7 @@ gcOv.innerHTML='<div class="gcTabs"><button id="gcTabGlobal"></button>'+
 document.body.appendChild(gcOv);
 var gcBtn=document.createElement("button");
 gcBtn.className="actBtn";gcBtn.id="globalChatBtn";
-gcBtn.innerHTML='🌍 全体<span id="globalChatBadge"></span>';
+gcBtn.innerHTML='<span id="globalChatBtnLabel">🌍 全体</span><span id="globalChatBadge"></span>';
 var actionBar=$("actionBar");
 if(actionBar)actionBar.appendChild(gcBtn);
 function gcRenderLabels(){
@@ -14332,6 +14413,7 @@ function gcRenderLabels(){
   [["globalChatSend"],["globalChatOvSend"]].forEach(function(a){
     var el=$(a[0]);if(el)el.textContent=t.send;});
   var tg=$("gcTabGlobal");if(tg){tg.textContent=t.all;tg.className=gcMode==="global"?"sel":"";}
+  var bl=$("globalChatBtnLabel");if(bl)bl.textContent=t.all;
   var tr=$("gcTabRoom");if(tr){tr.textContent=t.room;tr.className=gcMode==="room"?"sel":"";}
 }
 function gcLineHtml(m){
@@ -14364,8 +14446,7 @@ var GC_NG=["死ね","殺す","バカ","アホ","クソ","fuck","shit","bitch","n
 function gcFilter(t){
   var out=String(t||"");
   GC_NG.forEach(function(w){
-    out=out.split(w).join("***");
-    out=out.split(w.toUpperCase()).join("***");
+    out=out.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),"***");
   });
   return out;
 }
@@ -14416,7 +14497,10 @@ $("globalChatInput").addEventListener("keydown",function(e){
 $("globalChatOvSend").onclick=function(){gcSendFrom("globalChatOvInput");};
 $("globalChatOvInput").addEventListener("keydown",function(e){
   if(e.key==="Enter")gcSendFrom("globalChatOvInput");});
-$("gcTabGlobal").onclick=function(){gcMode="global";gcRenderLabels();gcRender();};
+$("gcTabGlobal").onclick=function(){gcMode="global";gcRenderLabels();gcRender();
+setInterval(function(){ /* ロビーに戻ったら試合中オーバーレイを閉じる */
+  try{if(game.state==="lobby"&&gcOv.classList.contains("on"))gcOv.classList.remove("on");}catch(e){}
+},800);};
 $("gcTabRoom").onclick=function(){gcMode="room";gcRenderLabels();gcRender();};
 gcBtn.onclick=function(e){
   e.stopPropagation();
