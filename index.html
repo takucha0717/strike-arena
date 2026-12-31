@@ -1006,7 +1006,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v26</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v27</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1019,7 +1019,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v26</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v27</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1297,7 +1297,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v26 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v27 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -2047,6 +2047,18 @@ function floorTexture(kind,baseHex){
         g.bezierCurveTo(80,yy+rand(-14,14),170,yy+rand(-14,14),256,yy+rand(-10,10));g.stroke();} /* 風紋 */
       for(i=0;i<1600;i++){g.fillStyle="rgba("+(Math.random()<0.5?"120,85,40":"255,240,200")+","+(Math.random()*0.16)+")";
         g.fillRect(Math.random()*256,Math.random()*256,2,2);}
+    }else if(kind===4){ /* 石畳（山岳寺院） */
+      var tile=64;
+      for(var ty=0;ty<4;ty++)for(var tx=0;tx<4;tx++){
+        g.fillStyle=(tx+ty)%2?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)";
+        g.fillRect(tx*tile,ty*tile,tile,tile);}
+      for(i=0;i<2200;i++){g.fillStyle="rgba("+(Math.random()<0.5?"0,0,0":"255,250,235")+","+(Math.random()*0.12)+")";
+        g.fillRect(Math.random()*256,Math.random()*256,2,2);}
+      g.strokeStyle="rgba(40,34,24,0.55)";g.lineWidth=4;
+      for(var tl=0;tl<=4;tl++){g.beginPath();g.moveTo(tl*tile,0);g.lineTo(tl*tile,256);g.stroke();
+        g.beginPath();g.moveTo(0,tl*tile);g.lineTo(256,tl*tile);g.stroke();}
+      for(i=0;i<26;i++){g.fillStyle="rgba(70,110,60,"+(0.1+Math.random()*0.2)+")";
+        g.beginPath();g.ellipse(Math.random()*256,Math.random()*256,rand(4,14),rand(2,6),rand(0,3),0,7);g.fill();} /* 苔 */
     }else{ /* 金属プレート */
       g.strokeStyle="rgba(0,0,0,0.5)";g.lineWidth=4;g.strokeRect(2,2,252,252);
       g.strokeStyle="rgba(255,255,255,0.14)";g.lineWidth=1;g.strokeRect(8,8,240,240);
@@ -2061,7 +2073,7 @@ function floorTexture(kind,baseHex){
 }
 /* 空：グラデーションドーム＋雲／星（1ドロー） */
 function skyDome(idx){
-  var tops=["#5ea9dd","#f2b96e","#16244d","#7a4a8a"],mids=["#8fc7e8","#f6d9a0","#33477a","#e88a5a"],bots=["#dceefb","#fbeed2","#5a6fa8","#ffd9a0"];
+  var tops=["#5ea9dd","#f2b96e","#16244d","#7a4a8a","#6fb3d9"],mids=["#8fc7e8","#f6d9a0","#33477a","#e88a5a","#bfe0ee"],bots=["#dceefb","#fbeed2","#5a6fa8","#ffd9a0","#f2e4c8"];
   var tex=makeTex("sky"+idx,512,256,function(g){
     var grad=g.createLinearGradient(0,0,0,256);
     grad.addColorStop(0,tops[idx]);grad.addColorStop(0.55,mids[idx]);grad.addColorStop(1,bots[idx]);
@@ -2276,8 +2288,8 @@ function buildMap(idx){
   scene.fog=new THREE.Fog(M.fog,idx===1?130:115,idx===2?340:380);
   sun.color.setHex(M.sun);
   sun.intensity=idx===2?1.25:1.5;hemi.intensity=idx===2?1.05:0.85; /* ネオン倉庫の夜を明るく */
-  hemi.color.setHex([0xd8ecff,0xffe6c0,0x8fb4e8,0xffd9b0][idx]||0xd8ecff);
-  hemi.groundColor.setHex([0x44503c,0x8a6a42,0x2c3550,0x4a3a3a][idx]||0x44503c);
+  hemi.color.setHex([0xd8ecff,0xffe6c0,0x8fb4e8,0xffd9b0,0xe4f0e0][idx]||0xd8ecff);
+  hemi.groundColor.setHex([0x44503c,0x8a6a42,0x2c3550,0x4a3a3a,0x4a5a42][idx]||0x44503c);
   worldGroup.add(skyDome(idx)); /* グラデーションの空＋雲／星 */
   var gcol="#"+new THREE.Color(M.ground).getHexString();
   var ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),
@@ -2289,7 +2301,7 @@ function buildMap(idx){
   var plate=new THREE.Mesh(new THREE.BoxGeometry(ARENA*2+4,0.18,ARENA*2+4),plateMat);
   plate.position.y=-0.07;plate.receiveShadow=true;worldGroup.add(plate);
   // perimeter walls（コンクリート：弾は貫通しない）
-  var wallC=idx===0?0x707a86:idx===1?0xb08d55:idx===3?0x8a6a5a:0x39466b;
+  var wallC=idx===0?0x707a86:idx===1?0xb08d55:idx===3?0x8a6a5a:idx===4?0x8d8271:0x39466b;
   [[0,-ARENA-1,ARENA*2+4,2],[0,ARENA+1,ARENA*2+4,2],[-ARENA-1,0,2,ARENA*2+4],[ARENA+1,0,2,ARENA*2+4]].forEach(function(w){
     var wm=texMat(concreteTexture(wallC),Math.max(w[2],w[3])/9,1,0.92);
     var roofM=matCached(shadeHex(wallC,0.8),0.95);
@@ -2404,6 +2416,235 @@ function buildMap(idx){
       var bulb3=new THREE.Mesh(new THREE.SphereGeometry(0.32,12,10),new THREE.MeshBasicMaterial({color:0xffd9a0}));
       bulb3.position.set(lx3,6.1,lz3);worldGroup.add(bulb3);
     });
+  }else if(idx===4){ // 山岳寺院（期間限定）: A東/B中央/C西、CT北/T南。配置は固定（全員同じ地形）
+    var stone=0x9a8f7d,stoneD=0x7d7260,whiteW=0xf0e6d2,roofR=0xa84a32,roofD=0x7a3a28,woodC=0x6b4a2a;
+    function twall(x,z,w,d,h,c){return addObstacle(w,h,d,c||stone,x,z,0.95);}
+    function troof(cx,cz,w,d,baseY,peak,c){
+      var alongX=w>=d,half=(alongX?d:w)/2+0.8,len=(alongX?w:d)+1.6;
+      var rise=peak-baseY,slabLen=Math.hypot(half,rise),ang=Math.atan2(rise,half);
+      [-1,1].forEach(function(s){
+        var m=new THREE.Mesh(new THREE.BoxGeometry(alongX?len:slabLen,0.22,alongX?slabLen:len),
+          matCached(c||roofR,0.85));
+        if(alongX){m.position.set(cx,baseY+rise/2,cz+s*half/2);m.rotation.x=s*ang;}
+        else{m.position.set(cx+s*half/2,baseY+rise/2,cz);m.rotation.z=-s*ang;}
+        m.castShadow=true;m.receiveShadow=true;worldGroup.add(m);
+      });
+      box(alongX?len:0.55,0.38,alongX?0.55:len,roofD,cx,peak+0.08,cz,worldGroup,0.85); /* 棟 */
+      var orb=new THREE.Mesh(new THREE.SphereGeometry(0.34,10,8),
+        new THREE.MeshBasicMaterial({color:0xffd23f}));
+      orb.position.set(cx,peak+0.6,cz);worldGroup.add(orb); /* 金の宝珠 */
+    }
+    function temple(cx,cz,w,d,h,wallCol,roofCol){
+      var m=addObstacle(w,h,d,wallCol||whiteW,cx,cz,0.9);
+      box(w+0.6,0.8,d+0.6,stoneD,cx,0.4,cz,worldGroup,0.95); /* 石の土台 */
+      box(w+0.45,0.38,d+0.45,woodC,cx,h-0.22,cz,worldGroup,0.85); /* 軒下の木部 */
+      troof(cx,cz,w,d,h,h+Math.min(2.8,1.3+Math.min(w,d)*0.17),roofCol);
+      return m;
+    }
+    function ttree(x,z,s){
+      s=s||1;
+      var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.22*s,0.32*s,2.3*s,8),matCached(0x5a4028,0.95));
+      trunk.position.set(x,1.15*s,z);trunk.castShadow=true;worldGroup.add(trunk);
+      [[0,3.3,0,1.8],[-1,2.6,0.35,1.2],[1,2.75,-0.35,1.25],[0.2,4.1,-0.2,1.1]].forEach(function(p){
+        var leaf=new THREE.Mesh(new THREE.SphereGeometry(p[3]*s,10,8),matCached(0x3e7a3a,0.95));
+        leaf.position.set(x+p[0]*s,p[1]*s,z+p[2]*s);leaf.castShadow=true;worldGroup.add(leaf);
+      });
+      colliders.push({minX:x-0.34*s,maxX:x+0.34*s,minZ:z-0.34*s,maxZ:z+0.34*s,h:2.3*s});
+      obstacleMeshes.push(trunk);
+    }
+    function tlantern(x,z){
+      box(0.55,0.35,0.55,stoneD,x,0.18,z,worldGroup,0.95);
+      box(0.3,1.2,0.3,stone,x,0.92,z,worldGroup,0.95);
+      var lamp=new THREE.Mesh(new THREE.BoxGeometry(0.58,0.52,0.58),
+        new THREE.MeshBasicMaterial({color:0xffe2a0}));
+      lamp.position.set(x,1.82,z);worldGroup.add(lamp);
+      box(0.9,0.2,0.9,stoneD,x,2.18,z,worldGroup,0.95);
+      colliders.push({minX:x-0.32,maxX:x+0.32,minZ:z-0.32,maxZ:z+0.32,h:2.3});
+    }
+    function tplatform(x,z,w,d,h,c){
+      var m=box(w,h,d,c||stone,x,h/2,z,worldGroup,0.95);
+      box(w+0.4,0.3,d+0.4,stoneD,x,h-0.15,z,worldGroup,0.95); /* 縁石 */
+      colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,h:h});
+      obstacleMeshes.push(m);return m;
+    }
+    function tparapet(x,z,w,d,baseY){
+      var m=box(w,0.85,d,stone,x,baseY+0.42,z,worldGroup,0.95);
+      colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,h:baseY+0.85,base:baseY});
+      obstacleMeshes.push(m);
+    }
+    function tstairs(x,z,dirX,dirZ,steps,width,topH){
+      for(var si=0;si<steps;si++){
+        var hh=topH*(si+1)/steps;
+        var sx=x+dirX*si*1.15,sz=z+dirZ*si*1.15;
+        var w=dirX!==0?1.15:width,d=dirZ!==0?1.15:width;
+        var m=box(w,hh,d,stone,sx,hh/2,sz,worldGroup,0.95);
+        colliders.push({minX:sx-w/2,maxX:sx+w/2,minZ:sz-d/2,maxZ:sz+d/2,h:hh,stair:true});
+        obstacleMeshes.push(m);
+      }
+    }
+    function twindowWall(x,z,len,vertical){ /* 窓開口（下端1.05・上端2.5）：射撃とジャンプ通過用 */
+      var t=1.0,bw=vertical?t:len,bd=vertical?len:t;
+      var below=box(bw,1.05,bd,stone,x,0.525,z,worldGroup,0.95);
+      colliders.push({minX:x-bw/2,maxX:x+bw/2,minZ:z-bd/2,maxZ:z+bd/2,h:1.05});
+      obstacleMeshes.push(below);
+      var above=box(bw,1.9,bd,stone,x,3.45,z,worldGroup,0.95);
+      colliders.push({minX:x-bw/2,maxX:x+bw/2,minZ:z-bd/2,maxZ:z+bd/2,h:4.4,base:2.5});
+      obstacleMeshes.push(above);
+      var seg=(len-3.4)/2;
+      [-1,1].forEach(function(s){
+        var off=s*(3.4/2+seg/2);
+        var px=vertical?x:x+off,pz=vertical?z+off:z;
+        var pw=vertical?t:seg,pd=vertical?seg:t;
+        var pil=box(pw,1.45,pd,stone,px,1.775,pz,worldGroup,0.95);
+        colliders.push({minX:px-pw/2,maxX:px+pw/2,minZ:pz-pd/2,maxZ:pz+pd/2,h:2.5,base:1.05});
+        obstacleMeshes.push(pil);
+      });
+      box(vertical?1.2:3.7,0.18,vertical?3.7:1.2,woodC,x,2.58,z,worldGroup,0.85); /* 窓枠 */
+      box(vertical?1.2:3.7,0.18,vertical?3.7:1.2,woodC,x,0.98,z,worldGroup,0.85);
+    }
+    function tgate(x,z,vertical){ /* 鳥居風ゲート（柱のみ判定、上部は通れる） */
+      [-3.4,3.4].forEach(function(off){
+        var px=vertical?x:x+off,pz=vertical?z+off:z;
+        var pil=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.48,5.6,12),matCached(0xb03a2a,0.8));
+        pil.position.set(px,2.8,pz);pil.castShadow=true;worldGroup.add(pil);
+        colliders.push({minX:px-0.48,maxX:px+0.48,minZ:pz-0.48,maxZ:pz+0.48,h:5.6});
+        obstacleMeshes.push(pil);
+      });
+      box(vertical?0.7:9.6,0.65,vertical?9.6:0.7,0xb03a2a,x,5.9,z,worldGroup,0.8);
+      box(vertical?0.55:8.2,0.5,vertical?8.2:0.55,0x8a2c20,x,4.7,z,worldGroup,0.8);
+      box(0.5,1.6,0.5,0x8a2c20,x,5.3,z,worldGroup,0.8);
+    }
+    function tsiteMarker(x,z,letter,color){
+      var disc=new THREE.Mesh(new THREE.CircleGeometry(8.6,40),
+        new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.13,
+          depthWrite:false,side:THREE.DoubleSide}));
+      disc.rotation.x=-Math.PI/2;disc.position.set(x,0.06,z);worldGroup.add(disc);
+      var cv=document.createElement("canvas");cv.width=cv.height=256;
+      var g=cv.getContext("2d");
+      g.beginPath();g.arc(128,128,112,0,Math.PI*2);
+      g.fillStyle="rgba(20,26,38,.82)";g.fill();
+      g.lineWidth=14;g.strokeStyle="#ffd23f";g.stroke();
+      g.fillStyle="#ffffff";g.font="900 150px sans-serif";
+      g.textAlign="center";g.textBaseline="middle";g.fillText(letter,128,136);
+      var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),
+        transparent:true,depthTest:false,depthWrite:false}));
+      sp.scale.set(6,6,1);sp.position.set(x,9.5,z);sp.renderOrder=997;worldGroup.add(sp);
+    }
+    function tcrate(x,z,s,wood){
+      addObstacle(s,s,s,wood?0:stoneD,x,z,0.92,!!wood);
+    }
+    /* ===== CTベース（北・守備スポーン）／Tベース（南・攻撃スポーン） ===== */
+    temple(-68,-64,18,16,7);temple(70,-68,20,12,7);
+    temple(-70,70,16,14,7);temple(70,70,16,14,7); /* カーロード開始点(58,64)を塞がない */
+    temple(-34,-64,16,10,6);temple(34,-64,16,10,6);
+    temple(-34,64,16,10,6);temple(34,64,16,10,6);
+    tgate(0,-59,false);tgate(0,59,false);
+    tlantern(-8,-62);tlantern(8,-62);tlantern(-8,62);tlantern(8,62);
+    ttree(-48,-70,1.15);ttree(48,-70,1.15);ttree(-48,70,1.15);ttree(48,70,1.15);
+    /* ===== Bサイト（中央）＋Bバック ===== */
+    twall(-24,-52,20,1.2,4.5);twall(24,-52,20,1.2,4.5); /* Bバックの壁（中央が入口） */
+    temple(0,-43,13,7,5.5); /* Bサイト北の祠 */
+    twall(-16,-36,1.2,16,4.5);twall(-16,-23,1.2,6,4.5); /* B西壁（隙間からCリンクへ） */
+    twall(16,-36,1.2,16,4.5);twall(16,-23,1.2,6,4.5);   /* B東壁（隙間からAリンクへ） */
+    tcrate(-7,-27,2.1,true);tcrate(7,-34,2.1,true);tcrate(0,-24,1.6,false);
+    tlantern(-11,-46);tlantern(11,-46);
+    tsiteMarker(0,-30,"B",0x37c8ff);
+    /* ===== Aサイト（東）＋ヘブン/Aタワー ===== */
+    tplatform(70,-52,20,14,2.4); /* ヘブン（高台） */
+    tstairs(55.5,-52,1,0,5,6,2.4); /* Aサイトからヘブンへの階段 */
+    tparapet(70,-45.4,19,0.8,2.4);tparapet(79.4,-52,0.8,13,2.4);
+    tcrate(66,-54,1.7,true); /* ヘブン上のカバー（上面に乗れる高さにしない） */
+    colliders[colliders.length-1].h=2.4+1.7;
+    temple(72,-28,14,16,8); /* Aタワー */
+    twall(40,-48,16,1.2,4.5); /* A北壁（東側はヘブン階段への入口） */
+    tcrate(48,-40,2.2,true);tcrate(62,-42,2.0,true);tcrate(48,-25,1.7,false);
+    tlantern(46,-34);ttree(76,-16,1.05);
+    tsiteMarker(56,-34,"A",0xff7a1a);
+    /* Aリンク＋落書き（B東〜Aサイト西の通路） */
+    twall(42,-38,1.2,20,4.5); /* リンク東壁（南端がAショートへ開く） */
+    [0xff3fa4,0x22e6ff,0xffd23f,0x51ff7a,0xff7043].forEach(function(c,gi){
+      var gr=box(0.14,1.7,3.1,c,41.3,1.75,-45+gi*3.6,worldGroup,0.7);gr.castShadow=false; /* 落書き */
+    });
+    temple(28,-40,11,9,6); /* リンク西の建物（通路を曲げる） */
+    /* Aショート（ミッド東〜Aサイト） */
+    twall(28,-18,24,1.2,4.5); /* ショート北壁 */
+    twall(20,-4,8,1.2,4.5);twall(41,-4,22,1.2,4.5); /* ショート南壁（下水道入口の隙間） */
+    tcrate(34,-14,1.9,true);tlantern(24,-13);
+    /* A下水道（ショート南の屋根付き通路） */
+    twall(32,7,36,1.2,4.5); /* 下水道南壁 */
+    var sewerRoof=box(30,0.45,10.5,stoneD,32,3.05,1.5,worldGroup,0.95);
+    colliders.push({minX:17,maxX:47,minZ:-3.75,maxZ:6.75,h:3.3,base:2.82});
+    obstacleMeshes.push(sewerRoof);
+    tcrate(38,2,1.6,true);tlantern(20,2);
+    /* Aロング（東の縦通路。カーロードのルートもここを通る） */
+    twall(48,8,1.2,24,4.5);twall(48,44,1.2,32,4.5); /* ロング西壁（Aロビー入口の隙間） */
+    temple(74,-14,16,12,7);temple(74,16,16,20,7);temple(74,42,16,24,8);
+    ttree(78,3,1.2);tcrate(63,24,2.0,true); /* スポーン(74,0)を塞がない */tcrate(50.5,44,1.8,true);tlantern(63,-6);
+    /* Aロビー＋Aガーデン */
+    temple(37,17,12,8,6);
+    twall(40,32,18,1.2,3.6); /* ガーデン北壁（西が入口） */
+    twall(30,43,14,1.0,1.7);twall(43,49,1.0,13,1.7); /* ガーデンの低い石垣 */
+    ttree(28,50,1.25);ttree(38,40,1.05);ttree(45,55,1.15);ttree(26,37,0.95);
+    tlantern(33,26);tcrate(44,37,1.8,true);
+    /* ===== Cサイト（西）＋ステージ ===== */
+    tplatform(-72,-36,16,20,1.8); /* ステージ（高台） */
+    tstairs(-60.5,-36,-1,0,4,6,1.8);
+    tparapet(-79.4,-36,0.8,19,1.8);tparapet(-72,-45.4,15,0.8,1.8);
+    twall(-40,-48,16,1.2,4.5); /* C北壁（西側はステージ北の入口） */
+    twall(-56,-18,24,1.2,4.5); /* C南壁（東が出口） */
+    tcrate(-50,-40,2.2,true);tcrate(-48,-26,2.0,true);tcrate(-58,-24,1.7,false);
+    tlantern(-46,-34);ttree(-76,-16,1.05);
+    tsiteMarker(-56,-34,"C",0x51ff7a);
+    /* Cリンク＋Cウィンドウ */
+    temple(-29,-41,11,9,6);
+    twindowWall(-34,-17,14,true); /* Cウィンドウ */
+    tlantern(-27,-24);
+    /* Cガレージ（入れる建物） */
+    if(!makeBuilding(-30,2,13,11,5.2,whiteW,{}))temple(-30,2,13,11,5.2);
+    else troof(-30,2,13,11,6.1,8.2); /* 屋上パラペットの上に屋根（屋上からは降りられる） */
+    /* ===== ミッド（中央コートヤード） ===== */
+    temple(8,-12,10,8,6); /* ミッド北東の建物 */
+    twall(16,-14,1.2,8,4.5);twall(16,12,1.2,12,4.5); /* ミッド東壁（Aショート/下水道への隙間） */
+    twall(-18,-8,1.2,12,4.5);twall(-18,12,1.2,12,4.5); /* ミッド西壁（ダブルドアの隙間） */
+    /* ダブルドア（半開きの木の扉×2、中央を通れる） */
+    [[-0.9,0.55],[4.9,-0.55]].forEach(function(dp){
+      var door=box(0.28,3.5,2.7,woodC,-18,1.75,dp[0],worldGroup,0.85);
+      door.rotation.y=dp[1];
+      colliders.push({minX:-18.7,maxX:-17.3,minZ:dp[0]-1.35,maxZ:dp[0]+1.35,h:3.5});
+      obstacleMeshes.push(door);
+    });
+    box(1.4,0.6,9.6,woodC,-18,4.15,2,worldGroup,0.85); /* ダブルドアのまぐさ */
+    twindowWall(0,26,20,false); /* 中央ウィンドウ */
+    /* 中央ドア（ミッド南西の扉） */
+    twall(-18,32,1.2,12,4.5);
+    var cdoor=box(0.28,3.5,2.7,woodC,-18,1.75,19.6,worldGroup,0.85);
+    cdoor.rotation.y=0.7;
+    colliders.push({minX:-18.7,maxX:-17.3,minZ:18.3,maxZ:20.9,h:3.5});
+    obstacleMeshes.push(cdoor);
+    box(1.4,0.6,8.6,woodC,-18,4.15,22,worldGroup,0.85);
+    tcrate(-8,8,2.0,true);tcrate(10,15,2.0,true);tcrate(-2,-14,1.7,false);
+    ttree(-12,-12,1.15);tlantern(-13,20);tlantern(13,20);tlantern(0,-6);
+    /* ミッド南の通り（Tベースへ） */
+    temple(-16,44,10,20,6);temple(16,44,10,20,6);
+    ttree(-9,38,1.0);ttree(9,50,1.0);
+    /* ===== ザリガニ（C小部屋） ===== */
+    twall(-52,0,16,1.2,4.2);twall(-52,16,16,1.2,4.2);
+    twall(-60,8,1.2,16,4.2);
+    twall(-44,3,1.2,6,4.2);twall(-44,13,1.2,6,4.2); /* 東壁（ドアの隙間） */
+    tcrate(-55,5,1.9,true);tcrate(-48,12,1.9,true);tlantern(-57,13);
+    /* Cロング（西の縦通路） */
+    twall(-62,0,1.2,36,4.5);twall(-62,30,1.2,8,4.5); /* ロング東壁（Cロビー入口の隙間） */
+    temple(-75,-14,12,12,7);temple(-75,18,12,24,7);temple(-74,44,16,20,8);
+    ttree(-78,-3,1.2);tcrate(-68,24,2.0,true); /* スポーン(-74,0)を塞がない */tcrate(-64.5,-12,1.8,true);tlantern(-68,-4);
+    /* Cロビー */
+    temple(-36,44,14,10,6);
+    ttree(-46,52,1.15);ttree(-27,52,1.0);tlantern(-42,36);tcrate(-28,37,1.8,true);
+    /* 山の岩と木々（外周の景観） */
+    [[-80,-80],[80,-80],[-80,80],[80,80],[-82,34],[82,-34]].forEach(function(p){
+      var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(4.2,0),matCached(0x6d7a72,1));
+      rock.position.set(p[0],1.6,p[1]);rock.rotation.set(0.4,p[0]*0.1,0.2);
+      rock.castShadow=rock.receiveShadow=true;worldGroup.add(rock);
+    });
   }else{ // neon warehouse night
     var nc=[0x2e4a7a,0x7a2e4f,0x2e7a66,0x6b5a2e,0x4a2e7a];
     var rows=[[-18,-24,21,4.8,4.5],[18,-24,21,4.8,4.5],[-18,0,21,4.8,4.5],[18,0,21,4.8,4.5],[-18,24,21,4.8,4.5],[18,24,21,4.8,4.5],[0,-12,4.5,4.8,13],[0,12,4.5,4.8,13],
@@ -2437,8 +2678,9 @@ function buildMap(idx){
       bulb.position.set(lx,6.1,lz);worldGroup.add(bulb);
     });
   }
-  /* 外周エリア（170m化）：建物と障害物を配置して空き地にしない */
-  (function outerRing(){
+  /* 外周エリア（170m化）：建物と障害物を配置して空き地にしない。
+     山岳寺院（idx4）は手置きレイアウトのため外周・小物の自動配置をしない */
+  if(idx!==4)(function outerRing(){
     var cols=[0x8a93a1,0xc9ad77,0x3a4a6b,0x8a7a68][idx]||0x8a93a1;
     [[-70,-36,0],[70,36,1],[-70,36,1],[70,-36,0],
      [-36,-70,0],[36,-70,0],[-36,70,1],[36,70,1]].forEach(function(b,i2){
@@ -2453,7 +2695,7 @@ function buildMap(idx){
     }
   })();
   /* 小物（街灯・コーン・ドラム缶・サボテン）：当たり判定付きでカバーにもなる */
-  (function props(){
+  if(idx!==4)(function props(){
     function barrel(px,pz,color){
       if(nearSpawn(px,pz))return;
       var b=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,1.05,14),matCached(color,0.55,0.35));
@@ -2500,7 +2742,7 @@ function buildMap(idx){
   // distant silhouettes
   for(i=0;i<30;i++){
     var a=i/30*Math.PI*2,r=rand(145,205),h=rand(12,42);
-    var sil=box(rand(10,22),h,rand(10,22),idx===2?0x10182e:idx===1?0xc7a873:idx===3?0x9a6a72:0x7e97ad,Math.cos(a)*r,h/2-1,Math.sin(a)*r,worldGroup,1);
+    var sil=box(rand(10,22),idx===4?h*1.7:h,rand(10,22),idx===2?0x10182e:idx===1?0xc7a873:idx===3?0x9a6a72:idx===4?0x5d7a6e:0x7e97ad,Math.cos(a)*r,(idx===4?h*1.7:h)/2-1,Math.sin(a)*r,worldGroup,1);
     sil.castShadow=false;
   }
 }
@@ -19459,8 +19701,15 @@ rankedBtn.onclick=function(){
     sel.battleMode="team"; /* ランクマッチはチーム戦固定 */
     sel.matches=1;
     if(typeof buildLobby==="function")buildLobby();
-    setWaiting(true);
-    setNetStatus(lang().searching,"wait");
+    /* ログイン必須・メンテナンス中は開始がブロックされるため、待機フラグを立てない
+       （立てたままだと次の通常試合がランク扱いになってしまう） */
+    var blocked=false;
+    try{blocked=!!(window.__account&&!window.__account.state().loggedIn);}catch(e){}
+    try{blocked=blocked||!!(window.__maintenance&&window.__maintenance.state().blocked);}catch(e){}
+    if(!blocked){
+      setWaiting(true);
+      setNetStatus(lang().searching,"wait");
+    }
     if(quickBtn)quickBtn.click(); /* 既存のマッチメイキング開始（待機パネル・自動開始・ボット補充） */
   }catch(e){setWaiting(false);}
 };
@@ -19469,6 +19718,12 @@ if(quickBtn)quickBtn.addEventListener("click",function(e){
 },true);
 var cancelBtn=$("quickCancelBtn");
 if(cancelBtn)cancelBtn.addEventListener("click",function(){setWaiting(false);});
+/* ボット補充ボタン経由の開始だけをランク扱いにするための目印。
+   部屋を出て通常のボット戦を始めた場合にランク扱いが残らないようにする */
+var botFillArmedUntil=0;
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.id==="mmBotBtn")botFillArmedUntil=Date.now()+5000;
+},true);
 
 /* quickMatch等に rank / rp / ranked を付与（サーバー側の帯マッチング用） */
 if(typeof window.netSend==="function"){
@@ -19497,7 +19752,8 @@ if(typeof window.handleNet==="function"){
     try{
       if(msg&&(msg.type==="joined"||msg.type==="start"||msg.type==="voteStart")&&msg.ranked)
         setWaiting(true);
-      if(msg&&msg.type==="error"&&rankedWaiting&&!rankedMatch)setWaiting(false);
+      if(msg&&(msg.type==="error"||msg.type==="banned")&&rankedWaiting&&!rankedMatch)
+        setWaiting(false);
     }catch(e){}
     return origHandleNet.apply(this,arguments);
   };
@@ -19524,8 +19780,12 @@ if(typeof window.startGame==="function"){
     var r=origStartGame.apply(this,arguments);
     try{
       if(wasWaiting&&!(opts&&opts.tutorial)){
-        rankedMatch={botFill:!(opts&&opts.players),
-          oppTierAvg:opponentTierAvg(opts&&opts.players),applied:false};
+        var onlineStart=!!(opts&&opts.players&&opts.players.length);
+        var botFillStart=!onlineStart&&Date.now()<botFillArmedUntil;
+        if(onlineStart||botFillStart){
+          rankedMatch={botFill:botFillStart,
+            oppTierAvg:opponentTierAvg(opts&&opts.players),applied:false};
+        }
         setWaiting(false);
       }
     }catch(e){}
@@ -19847,6 +20107,152 @@ if(typeof window.endGame==="function"){
 window.__victoryEmote={
   state:function(){return {choice:choice,active:st.active,type:st.type,types:TYPES.slice()};},
   preview:function(type){preview(TYPES.indexOf(type)>=0?type:pickType());}
+};
+})();
+</script>
+
+
+<!-- ===== 期間限定マップ addon: 🏔️ 山岳寺院（年越しイベント期間のみ選択可） ===== -->
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+var TEMPLE_IDX=4;
+try{
+  if(typeof MAPS!=="undefined"&&MAPS.length===4){
+    MAPS.push({id:"temple",name:"🏔️ 山岳寺院（期間限定）",
+      desc:"A・B・Cの3サイト＋ミッドの山岳寺院",
+      sky:0x9fd0e8,fog:0xc4dde8,ground:0x8a8272,sun:0xfff2d8,
+      thumb:"linear-gradient(180deg,#9fd0e8 38%,#a84a32 39%,#a84a32 52%,#5d7a5e 53%)"});
+  }
+}catch(e){}
+/* 5言語（マップ名・説明・期間限定表示） */
+try{
+  if(window.__saDict&&window.__saDictSorted){
+    [["🏔️ 山岳寺院（期間限定）","🏔️ Mountain Temple (limited-time)","🏔️ 山岳寺院（限时）","🏔️ 산악 사원 (기간 한정)","🏔️ Templo de montaña (limitado)"],
+     ["A・B・Cの3サイト＋ミッドの山岳寺院","Mountain temple with A/B/C sites + mid","A·B·C三点位＋中路的山岳寺院","A·B·C 3사이트＋미드의 산악 사원","Templo con sitios A/B/C + medio"],
+     ["期間限定（終了）","Limited-time (ended)","限时（已结束）","기간 한정 (종료)","Limitado (terminado)"],
+     ["年越しイベント期間（12/31〜1/3）だけ選択できます","Available only during the New Year event (Dec 31–Jan 3)","仅在跨年活动期间（12/31〜1/3）可选","연말연시 이벤트 기간(12/31〜1/3)에만 선택 가능","Solo durante el evento de Año Nuevo (31 dic–3 ene)"]
+    ].forEach(function(e){window.__saDict.push(e);window.__saDictSorted.push(e);});
+    window.__saDictSorted.sort(function(a,b){return b[0].length-a[0].length;});
+  }
+}catch(e){}
+function templeActive(){
+  try{return typeof nyEventActive==="function"&&nyEventActive();}catch(e){return false;}
+}
+/* 爆弾解除のサイト位置：山岳寺院はA東/B中央、それ以外は従来どおり。
+   buildMapのたびに合わせるので、ロビー選択・投票・観戦・オンライン開始すべてで一致する */
+function syncBombSites(idx){
+  try{
+    var sites=window.__v25&&window.__v25.sites;
+    if(!sites||sites.length<2)return;
+    if(idx===TEMPLE_IDX){
+      sites[0].x=56;sites[0].z=-34; /* Aサイト（東） */
+      sites[1].x=0;sites[1].z=-30;  /* Bサイト（中央） */
+    }else{
+      sites[0].x=-38;sites[0].z=0;
+      sites[1].x=38;sites[1].z=0;
+    }
+  }catch(e){}
+}
+if(typeof window.buildMap==="function"){
+  var origBuildMap=window.buildMap;
+  window.buildMap=function(idx){
+    syncBombSites(idx);
+    return origBuildMap.apply(this,arguments);
+  };
+}
+/* ロビーのマップカード：期間外は「期間限定（終了）」で選択不可。
+   期間外に山岳寺院が選択されたままなら通常マップへ戻す */
+if(typeof window.buildLobby==="function"){
+  var origBuildLobby=window.buildLobby;
+  window.buildLobby=function(){
+    var deselect=false;
+    try{
+      if(!templeActive()&&typeof sel!=="undefined"&&sel.map===TEMPLE_IDX&&
+         typeof game!=="undefined"&&game.state==="lobby"&&
+         !(typeof net!=="undefined"&&net.inRoom)){
+        sel.map=0;deselect=true;
+      }
+    }catch(e){}
+    var r=origBuildLobby.apply(this,arguments);
+    try{
+      if(deselect&&typeof buildMap==="function"){
+        buildMap(0);
+        if(typeof refreshPreview==="function")refreshPreview();
+      }
+      var row=$("mapRow");
+      if(row&&row.children[TEMPLE_IDX]&&!templeActive()){
+        var card=row.children[TEMPLE_IDX];
+        card.disabled=true;
+        card.style.opacity="0.55";
+        card.title="年越しイベント期間（12/31〜1/3）だけ選択できます";
+        var desc=card.querySelector(".mapDesc");
+        if(desc)desc.textContent="期間限定（終了）";
+      }
+    }catch(e){}
+    return r;
+  };
+}
+/* マップ投票：期間内のみ出現（期間外は投票不可＋票も数えない） */
+if(typeof window.renderVote==="function"){
+  var origRenderVote=window.renderVote;
+  window.renderVote=function(){
+    var r=origRenderVote.apply(this,arguments);
+    try{
+      var grid=$("voteGrid");
+      if(grid&&grid.children[TEMPLE_IDX]&&!templeActive()){
+        var b=grid.children[TEMPLE_IDX];
+        b.disabled=true;
+        b.style.opacity="0.55";
+        var cnt=b.querySelector(".vCount");
+        if(cnt)cnt.textContent="期間限定（終了）";
+      }
+    }catch(e){}
+    return r;
+  };
+}
+if(typeof window.finishVote==="function"){
+  var origFinishVote=window.finishVote;
+  window.finishVote=function(){
+    try{
+      if(!templeActive()&&typeof net!=="undefined"&&net.vote&&net.vote.votes){
+        Object.keys(net.vote.votes).forEach(function(id){
+          if(net.vote.votes[id]===TEMPLE_IDX)delete net.vote.votes[id];
+        });
+        /* 全票が期間限定マップだった場合、同数判定で選ばれないよう通常マップへ寄せる */
+        if(!Object.keys(net.vote.votes).length)
+          net.vote.votes.__templeGuard=
+            (typeof sel!=="undefined"&&sel.map!==TEMPLE_IDX)?sel.map:0;
+      }
+    }catch(e){}
+    return origFinishVote.apply(this,arguments);
+  };
+}
+/* 期間の開始・終了をまたいだらロビー表示を更新する */
+var lastActive=templeActive();
+setInterval(function(){
+  var now=templeActive();
+  if(now!==lastActive){
+    lastActive=now;
+    try{
+      if(typeof game!=="undefined"&&game.state==="lobby"&&
+         typeof buildLobby==="function")buildLobby();
+    }catch(e){}
+  }
+},30000);
+/* 追加直後にカードを表示する */
+try{
+  if(typeof game!=="undefined"&&game.state==="lobby"&&typeof buildLobby==="function")
+    buildLobby();
+}catch(e){}
+window.__temple={
+  index:TEMPLE_IDX,
+  active:templeActive,
+  sites:function(){
+    var s=window.__v25&&window.__v25.sites;
+    return s?s.map(function(x){return {id:x.id,x:x.x,z:x.z};}):null;
+  }
 };
 })();
 </script>
