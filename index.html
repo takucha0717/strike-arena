@@ -9042,7 +9042,7 @@ window.__uiEdit={open:openEditor,close:closeEditor,isOpen:function(){return edit
 .reportCard h2{margin:0 0 8px;font-size:19px}
 .reportCard label{display:block;font-size:12.5px;font-weight:800;color:#9fd8ff;margin:10px 0 4px}
 .reportCard select,.reportCard textarea,.reportCard input[type=text]{width:100%;border-radius:10px;background:rgba(255,255,255,.09);color:#eef4ff;border:1.5px solid rgba(255,255,255,.28);padding:9px;font-size:14px}
-.reportCard textarea{min-height:96px;resize:vertical}
+.reportCard textarea{min-height:96px;max-height:40dvh;overflow-y:auto;resize:vertical}
 .reportCard select option{color:#111}
 #reportStatus{font-size:13px;font-weight:800;min-height:20px;margin-top:8px;line-height:1.5}
 .reportBtns{display:flex;gap:8px;margin-top:12px}
@@ -9107,7 +9107,7 @@ body.uiEdit #grenadeBtn,body.uiEdit #leanLBtn,body.uiEdit #leanRBtn,body.uiEdit 
   <label for="reportReason">カテゴリ</label>
   <select id="reportReason"></select>
   <label for="reportDetail" id="reportDetailLabel">詳細</label>
-  <textarea id="reportDetail" maxlength="1000" placeholder="内容を入力してください（最大1000文字）"></textarea>
+  <textarea id="reportDetail" placeholder="内容を入力してください（文字数制限なし）"></textarea>
   <div id="reportStatus" role="status"></div>
   <div class="reportBtns">
     <button id="reportCancel">キャンセル</button>
@@ -9559,7 +9559,6 @@ var DICT=[
 ["通報対象","Reported player","举报对象","신고 대상","Jugador reportado"],
 ["カテゴリ","Category","类别","카테고리","Categoría"],
 ["詳細","Details","详情","상세","Detalles"],
-["内容を入力してください（最大900文字）","Enter details (max 900 chars)","请输入内容（最多900字）","내용을 입력하세요 (최대 900자)","Escribe los detalles (máx. 900)"],
 ["送信する","Submit","提交","전송하기","Enviar"],
 ["チート","Cheating","作弊","치트","Trampas"],
 ["AIエイム","AI aimbot","AI自瞄","AI 에임","Aimbot IA"],
@@ -9918,7 +9917,7 @@ var DICT=[
 ["UI全体","whole UI","整个UI","UI 전체","toda la UI"],
 ["全体","whole","整体","전체","todo"],
 ["簡体","Simplified","简体","간체","simplificado"],
-["内容を入力してください（最大1000文字）","Enter details (max 1000 chars)","请输入内容（最多1000字）","내용을 입력하세요 (최대 1000자)","Escribe los detalles (máx. 1000)"],
+["内容を入力してください（文字数制限なし）","Enter details (no character limit)","请输入内容（无字数限制）","내용을 입력하세요 (글자 수 제한 없음)","Escribe los detalles (sin límite de caracteres)"],
 ["感度","Sensitivity","灵敏度","감도","Sensibilidad"],
 ["色を変えても名前表示とHPバーは残るので、敵味方の判別は保たれます。","Names and HP bars remain, so friend/foe stays clear.","改色后名字和HP条仍在，可分辨敌我。","색을 바꿔도 이름 표시와 HP 바는 남아 적아군 판별이 유지됩니다.","Los nombres y barras HP quedan, se distingue amigo/enemigo."],
 ["「変更」を押してから、割り当てたいコントローラーのボタンを押してください。重複した場合は相手のアクションと入れ替わります。メニュー操作の決定=A／戻る=Bは固定です。","Press Change, then the controller button to assign. Duplicates swap. Menu confirm=A / back=B fixed.","按“更改”后按要分配的手柄键。重复时交换。菜单确认=A／返回=B固定。","변경을 누른 뒤 할당할 컨트롤러 버튼을 누르세요. 중복 시 서로 바뀝니다. 메뉴 결정=A/돌아가기=B 고정.","Pulsa Cambiar y luego el botón del mando. Duplicados se intercambian. Menú A confirmar / B volver fijo."],
@@ -10805,8 +10804,7 @@ $("reportSend").onclick=function(){
   }
   if(reportType==="player"&&!detail)
     detail="通報理由："+reasonLabel+"（対象："+reportTargetName+"）";
-  if(reportType==="bug")detail=(detail+deviceInfo()).slice(0,1000);
-  else detail=detail.slice(0,1000);
+  if(reportType==="bug")detail=detail+deviceInfo(); /* 文字数上限なし：全文送信 */
   var version="v26";try{version=$("verTag").textContent.trim()||"v26";}catch(e){}
   var payload={type:reportType,target:reportTargetName||undefined,reason:reason,
     detail:detail,reporter:myReporterName(),version:version};
