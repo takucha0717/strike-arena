@@ -104,6 +104,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
 .setupGroup .seg button{padding:7px 14px}
 #battleSeg button[data-v="team"].sel{background:#2a9bff;color:#fff;border-color:#2a9bff}
 #battleSeg button[data-v="bomb"].sel{background:#ff7a1a;color:#fff;border-color:#ff7a1a}
+#battleSeg button[data-v="car"].sel{background:#18b26b;color:#fff;border-color:#18b26b}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper button{width:40px;height:38px;border-radius:9px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.25);font-size:19px;font-weight:900}
 .stepper button:disabled{opacity:.4}
@@ -995,7 +996,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v25</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v26</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1008,7 +1009,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v25</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v26</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1041,7 +1042,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
       <div class="setupGroup"><div class="secLabel">対戦相手</div><div class="seg" id="modeSeg">
         <button data-v="bot">ボット対戦</button><button data-v="online">友達と対戦（オンライン）</button></div></div>
       <div class="setupGroup"><div class="secLabel">勝負形式</div><div class="seg" id="battleSeg">
-        <button data-v="solo">個人戦</button><button data-v="team">チーム戦（青 vs 赤）</button><button data-v="bomb">💣 爆弾解除（5試合・3勝先取）</button></div></div>
+        <button data-v="solo">個人戦</button><button data-v="team">チーム戦（青 vs 赤）</button><button data-v="bomb">💣 爆弾解除（5試合・3勝先取）</button><button data-v="car">🚗 カーロード（1試合）</button></div></div>
       <div class="setupGroup"><div class="secLabel">試合数（1〜10試合）</div>
         <div class="stepper"><button id="matchesMinus" aria-label="試合数を減らす">−</button>
         <span id="matchesVal">1試合<small>シリーズ</small></span>
@@ -1283,7 +1284,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v25 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v26 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -1638,8 +1639,9 @@ var sel={char:0,map:0,view:"fps",bots:5,diff:1,sens:1,battleMode:"solo",matches:
 var game={state:"lobby",phase:"lobby",prepT:0,countT:0,lastPrepSec:-1,lastCount:-1,ready:false,creditsEarned:0,time:300,kills:0,deaths:0,shots:0,hits:0,over:false,teamKills:[0,0],tutorial:false,dropT:0};
 /* シリーズ（複数試合）：勝利数を数え、試合終了後に次の準備フェーズへ自動で進む */
 var series={total:1,current:1,wins:{},names:{},timer:null,countTimer:null,pendingNext:false};
-function isTeam(){return sel.battleMode==="team"||sel.battleMode==="bomb";}
+function isTeam(){return sel.battleMode==="team"||sel.battleMode==="bomb"||sel.battleMode==="car";}
 function isBomb(){return sel.battleMode==="bomb";} /* v25: 爆弾解除もチーム戦扱い */
+function isCar(){return sel.battleMode==="car";} /* v26: カーロードもチーム戦扱い */
 var TEAM_HEX=[0x2a9bff,0xff4757],TEAM_CSS=["#54b9ff","#ff6b7a"];
 /* 自分のチームは常に青、相手は赤で表示する（オンラインでも全員が自分=青に見える） */
 function teamDisplayIdx(team){return team===player.team?0:1;}
@@ -4407,7 +4409,7 @@ function swingKnife(){
   updateHUD();
 }
 function checkTeamWin(){
-  if(!isTeam()||isBomb()||game.over)return false; /* 爆弾解除はラウンド制（v25 addonが判定） */
+  if(!isTeam()||isBomb()||isCar()||game.over)return false; /* 爆弾解除／カーロードは専用判定（addonが判定） */
   if(game.teamKills[0]>=15||game.teamKills[1]>=15){
     var myWin=game.teamKills[player.team]>=15;
     endGame(myWin,(myWin?"あなたの青チーム":"相手の赤チーム")+"が15キル達成！ 青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤");
@@ -4450,7 +4452,7 @@ function damageBot(bot,dmg,headshot,point){
     bot.model.userData.deadAt=performance.now();bot.label.visible=false; /* 倒れるアニメ後に消える */
     if(window.__dropWeaponAt)window.__dropWeaponAt(bot.pos,bot.weapon);
     feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+bot.name+(headshot?' <span style="color:#ff4757">ヘッドショット</span>':"")+' <span style="color:#ffd23f">+'+(100*nyRewardMul())+'💰</span>');
-    centerMsg(game.kills+" キル！",isBomb()?"💣 爆弾解除":isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
+    centerMsg(game.kills+" キル！",isCar()?"🚗 カーロード":isBomb()?"💣 爆弾解除":isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
     tone(990,0.12,0.16,"square");
     updateHUD();
@@ -5062,7 +5064,7 @@ function startGame(opts){
     document.body.classList.remove("freeCam");clearTimeout(spectate.endTimer);}
   var online=!!(opts&&opts.players); /* オンライン開始時のみoptsが来る（ボタン経由は引数なし） */
   game.tutorial=!!(opts&&opts.tutorial);
-  if(opts&&opts.mode)sel.battleMode=(opts.mode==="team"||opts.mode==="bomb")?opts.mode:"solo";
+  if(opts&&opts.mode)sel.battleMode=(opts.mode==="team"||opts.mode==="bomb"||opts.mode==="car")?opts.mode:"solo";
   if(opts&&opts.matches)sel.matches=clamp(Math.round(opts.matches)||1,1,10);
   if(opts&&opts.prepSec)sel.prepSec=clamp(Math.round(opts.prepSec)||30,5,99);
   if(opts&&opts.matchMin)sel.matchMin=clamp(Math.round(opts.matchMin)||5,5,99);
@@ -6339,12 +6341,14 @@ function updateBots(dt){
     if(b.speedBoostT>0)b.speedBoostT-=dt;
     if(b.shieldMesh){b.shieldMesh.visible=b.shieldT>0;
       b.shieldMesh.position.set(b.pos.x,b.pos.y+bodyH(b.lowAmt),b.pos.z);}
+    var carObj=(window.__carObjective?window.__carObjective(b):null); /* v26カーロード: 車付近を守る／押す */
     b.poseT-=dt; /* ボットも時々しゃがんで撃つ（当たり判定も低くなる） */
     if(b.poseT<=0){
       if(game.phase==="play"&&canSee&&dist>6&&Math.random()<[0.22,0.5,0.72][diff]+(b.hp<35?0.2:0)){b.pose="crouch";b.poseT=rand(1.2,2.4);}
       else{b.pose="stand";b.poseT=rand(1.4,3.2);}
     }
     if(!canSee||game.phase!=="play")b.pose="stand";
+    if(carObj&&Math.hypot(b.pos.x-carObj.x,b.pos.z-carObj.z)>carObj.holdR)b.pose="stand"; /* 車へ戻る間はしゃがまない */
     b.lowAmt+=(lowTarget(b.pose)-b.lowAmt)*Math.min(1,dt*11);
     b.strafeT-=dt;
     if(b.strafeT<=0){b.strafeT=rand(0.7,1.7)*[1.25,1,0.72][diff];b.strafeDir=Math.random()<0.5?-1:1;}
@@ -6372,16 +6376,21 @@ function updateBots(dt){
         }
         goalX=b.roamX;goalZ=b.roamZ;
       }
-      if(!canSee&&b.lastSeenT>0){
+      b._carReturn=false;
+      if(carObj&&Math.hypot(b.pos.x-carObj.x,b.pos.z-carObj.z)>carObj.holdR){
+        goalX=carObj.x;goalZ=carObj.z;b._carReturn=true; /* 敵を追いすぎず車の担当位置へ戻る */
+      }
+      if(!canSee&&b.lastSeenT>0&&!b._carReturn){
         var rg=botRouteGoal(b,goalX,goalZ,b.lastSeenY||0);
         if(rg){goalX=rg.x;goalZ=rg.z;}
       }
       var gdx=goalX-b.pos.x,gdz=goalZ-b.pos.z,gd=Math.hypot(gdx,gdz)||1;
       var gdirX=gdx/gd,gdirZ=gdz/gd;
       var radial;
-      if(canSee)radial=lowHp?-1.05:(dist>pref+2?1:dist<pref-4?-0.8:0); /* 低HPは距離を取る */
+      if(b._carReturn)radial=gd>2.5?1:0;
+      else if(canSee)radial=lowHp?-1.05:(dist>pref+2?1:dist<pref-4?-0.8:0); /* 低HPは距離を取る */
       else radial=gd>3?1:0; /* 最後に見た場所／銃声の場所へ索敵 */
-      var strafeAmt=canSee?(lowHp?1.05:0.75):0.18;
+      var strafeAmt=b._carReturn?0.22:(canSee?(lowHp?1.05:0.75):0.18);
       mvx=gdirX*radial+(-gdirZ)*b.strafeDir*strafeAmt;
       mvz=gdirZ*radial+(gdirX)*b.strafeDir*strafeAmt;
       b.yaw=Math.atan2(-dir.x,-dir.z);
@@ -6608,7 +6617,7 @@ function renderWorld(){
     var names=Array.isArray(r.names)?r.names.join("、"):"";
     var info=document.createElement("span");
     info.innerHTML='<span class="wrMap">'+esc(MAPS[mapIndex(r.map)].name)+"</span> "
-      +esc(r.mode==="bomb"?"💣爆弾解除":r.mode==="team"?"チーム戦":"個人戦")
+      +esc(r.mode==="car"?"🚗カーロード":r.mode==="bomb"?"💣爆弾解除":r.mode==="team"?"チーム戦":"個人戦")
       +" ／ "+(r.players|0)+"人 ／ 観戦 "+(r.spectators|0)+"人";
     var nm=document.createElement("span");nm.className="wrNames";nm.textContent=names;
     var b=document.createElement("button");b.className="spectateBtn";
@@ -6705,7 +6714,7 @@ function onSpectating(msg){
   document.body.classList.remove("freeCam");
   net.mode="online";net.id=msg.id;net.inRoom=false;net.host=false;net.code=null;
   net.players=Array.isArray(msg.players)?msg.players:[];
-  sel.battleMode=(msg.mode==="team"||msg.mode==="bomb")?msg.mode:"solo";
+  sel.battleMode=(msg.mode==="team"||msg.mode==="bomb"||msg.mode==="car")?msg.mode:"solo";
   if(msg.matches)sel.matches=clamp(Math.round(msg.matches)||1,1,10);
   if(msg.prepSec)sel.prepSec=clamp(Math.round(msg.prepSec)||30,5,99);
   if(msg.matchMin)sel.matchMin=clamp(Math.round(msg.matchMin)||5,5,99);
@@ -7257,7 +7266,7 @@ function applyRoomSettings(msg){
   var changed=false;
   if(msg.matches!=null){var m=clamp(Math.round(msg.matches)||1,1,10);
     if(m!==sel.matches){sel.matches=m;changed=true;}}
-  if(msg.mode==="solo"||msg.mode==="team"||msg.mode==="bomb"){
+  if(msg.mode==="solo"||msg.mode==="team"||msg.mode==="bomb"||msg.mode==="car"){
     if(msg.mode!==sel.battleMode){sel.battleMode=msg.mode;changed=true;}}
   if(msg.map!=null&&mapIndex(msg.map)!==sel.map&&!net.host){
     sel.map=mapIndex(msg.map);changed=true;
@@ -7725,7 +7734,7 @@ function onNetDied(msg){
       if(isTeam())game.teamKills[sk.team]++;
     }
     feed(esc(playerName(killerId))+" ▸ "+esc(playerName(victimId)));
-    var matchDone=isTeam()?(game.teamKills[0]>=15||game.teamKills[1]>=15)
+    var matchDone=(isTeam()&&!isBomb()&&!isCar())?(game.teamKills[0]>=15||game.teamKills[1]>=15)
       :(sk&&sk.kills>=15);
     if(matchDone){
       centerMsg("🏆 試合終了！","まもなくロビーに戻ります");
@@ -7756,7 +7765,7 @@ function onNetDied(msg){
     if(player.lastHeadshotId===victimId&&Date.now()-(player.lastHeadshotAt||0)<2500)
       questProgress("headshot",1);
     feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+esc(playerName(victimId))+' <span style="color:#ffd23f">+'+(100*nyRewardMul())+'💰</span>');
-    centerMsg(game.kills+" キル！",isBomb()?"💣 爆弾解除":isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
+    centerMsg(game.kills+" キル！",isCar()?"🚗 カーロード":isBomb()?"💣 爆弾解除":isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
     tone(990,0.12,0.16,"square");
     if(isTeam())checkTeamWin();
@@ -10490,7 +10499,7 @@ function renderProfile(){
 /* ================= 追加パネル（ロビー） ================= */
 var specialMode=lsGet("strikeArenaSpecialMode","normal");
 if(["normal","gungame","sniper","knife"].indexOf(specialMode)<0)specialMode="normal";
-window.__specialActive=function(){return specialMode!=="normal"&&!game.tutorial&&!(typeof isOnline==="function"&&isOnline());};
+window.__specialActive=function(){return specialMode!=="normal"&&!game.tutorial&&!(typeof isOnline==="function"&&isOnline())&&!(typeof isCar==="function"&&isCar());};
 var respawnSec=lsGet("strikeArenaRespawnSec",3);
 if([2,3,5].indexOf(+respawnSec)<0)respawnSec=3;else respawnSec=+respawnSec;
 var subtitleOn=lsGet("strikeArenaSubtitles",true)!==false;
@@ -10789,7 +10798,7 @@ $("reportSend").onclick=function(){
     detail="通報理由："+reasonLabel+"（対象："+reportTargetName+"）";
   if(reportType==="bug")detail=(detail+deviceInfo()).slice(0,1000);
   else detail=detail.slice(0,1000);
-  var version="v25";try{version=$("verTag").textContent.trim()||"v25";}catch(e){}
+  var version="v26";try{version=$("verTag").textContent.trim()||"v26";}catch(e){}
   var payload={type:reportType,target:reportTargetName||undefined,reason:reason,
     detail:detail,reporter:myReporterName(),version:version};
   reportSending=true;
@@ -11050,7 +11059,7 @@ setInterval(function(){
     $("mmTitle").textContent=t.title;
     $("mmStatus").textContent=net.inRoom?(net.host?t.host:t.joined)
       :(sec>=30?t.widen:t.search);
-    $("mmMeta").textContent=t.mode+"："+(sel.battleMode==="team"?t.team:t.solo)+
+    $("mmMeta").textContent=t.mode+"："+(sel.battleMode==="team"?t.team:sel.battleMode==="car"?"🚗 カーロード":sel.battleMode==="bomb"?"💣 爆弾解除":t.solo)+
       " ／ "+t.players+"："+(net.inRoom?net.players.length:0)+" ／ "+
       t.elapsed+"："+Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2);
     $("mmCancelBtn").textContent=t.cancel;
@@ -11200,6 +11209,7 @@ var matchStreak=0,matchBestStreak=0,matchHeadshots=0,ownedBackup=null,gunGameIdx
 var GUN_ORDER=[4,3,0,1,2,5];
 function applySpecialMode(){
   if(specialMode==="normal"||game.tutorial)return;
+  if(typeof isCar==="function"&&isCar())return; /* カーロードは通常武器 */
   if(typeof isOnline==="function"&&isOnline())return; /* 特殊モードはボット戦専用（オンラインは全員通常） */
   if(!ownedBackup)ownedBackup=profile.owned.slice();
   if(specialMode==="gungame"){
@@ -18071,6 +18081,1116 @@ window.__v25={
     alive:[aliveCount(0),aliveCount(1)]};},
   teamHud:function(){return teamHud.className;},
   sites:SITES
+};
+})();
+</script>
+
+<!-- ===== v26 addon: カーロード（ペイロード）モード ===== -->
+<style>
+#carBar{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  z-index:12;display:none;width:min(700px,96vw);pointer-events:none;
+  background:rgba(6,24,16,.74);border:1.5px solid rgba(46,230,107,.75);border-radius:14px;
+  padding:6px 14px 9px;font-size:13px;font-weight:900;color:#dcffe9;backdrop-filter:blur(5px);
+  text-shadow:0 1px 5px #000}
+#carBar.on{display:block}
+body.thOn #carBar{top:calc(118px + env(safe-area-inset-top,0px))}
+#carBar .cbRow{display:flex;gap:4px 10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+body.carOn.thOn #killfeed{top:calc(192px + env(safe-area-inset-top,0px))}
+#carBar .cbRole.atk{color:#ffb03a}#carBar .cbRole.def{color:#7ce7ff}
+#carBar .cbStatus.push{color:#7dffb0}#carBar .cbStatus.contest{color:#ff8a9a}
+#carBar .cbStatus.back{color:#ffd23f}#carBar .cbStatus.ot{color:#ff6b7a}
+#carTrack{position:relative;height:12px;border-radius:7px;background:rgba(0,0,0,.65);
+  border:1.5px solid rgba(255,255,255,.45);margin-top:6px}
+#carFill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:7px;
+  background:linear-gradient(90deg,#18b26b,#7dffb0)}
+#carTrack .cbTick{position:absolute;top:-3px;width:3px;height:16px;background:#ffd23f;border-radius:2px}
+#carTrack .cbTick.done{background:#2ee66b}
+#carMark{position:absolute;top:50%;transform:translate(-50%,-58%);font-size:19px;
+  filter:drop-shadow(0 2px 4px #000);z-index:2}
+#carGoalMark{position:absolute;right:-2px;top:50%;transform:translate(30%,-58%);font-size:16px;z-index:2}
+#carInfo{display:none;background:rgba(6,26,16,.9);border:1.5px solid rgba(46,230,107,.65);
+  border-radius:14px;padding:10px 14px;margin-top:9px;font-size:12.5px;font-weight:700;
+  color:#dcffe9;line-height:1.65;backdrop-filter:blur(6px)}
+#carInfo.on{display:block}
+@media (max-width:700px){
+  body.carOn.thOn #killfeed{top:calc(182px + env(safe-area-inset-top,0px))}
+  body.thOn #carBar{top:calc(110px + env(safe-area-inset-top,0px))}
+  #carBar{font-size:11.5px;padding:5px 10px 8px}
+  #carBar .cbRow{gap:7px}
+}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function escH(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var L={
+ ja:{modeBtn:"🚗 カーロード（1試合）",modeName:"カーロード",atk:"攻撃",def:"守備",
+  info:"🚗 <b>カーロード</b>：リスポーンありのチーム戦（1試合）。攻撃は車「カーロード」の近く（緑の円・半径6m）にいると車が進みます。人数が多いほど速く、3人で最速。守備も円に入ると止まります（争奪中）。攻撃が10秒いないと車はチェックポイントまでゆっくり戻ります。攻撃は車の近くでHPが少しずつ回復します。チェックポイント2つを通過するとリスポーン地点が前へ移り、残り時間が追加されます（開始3分＋2分＋1分30秒）。ゴールで攻撃、時間切れで守備の勝利。勝利100コイン／敗北25コイン（年越しイベント中は2倍）。ボット5体以上推奨。",
+  youAtk:"⚔ あなたは攻撃",youDef:"🛡 あなたは守備",
+  atkObj:"車の近くにいてゴールまで運ぼう",defObj:"車の円に入って進行を止めよう",
+  stage:function(n){return "第"+n+"/3区間";},
+  pushing:function(n){return "🚗 前進中（"+n+"人）";},contested:"⚔ 争奪中！",
+  reversing:"↩ 車が後退中",idle:function(s){return "⏸ 停止中（あと"+s+"秒で後退）";},
+  stopped:"⏸ 停止中",overtime:"🔥 オーバータイム！",
+  cp:function(n,add){return "🚩 チェックポイント"+n+"通過！ ＋"+add;},
+  cpSub:"リスポーン地点が前へ移りました",
+  toCp:function(m){return "次のCPまで "+m+"m";},toGoal:function(m){return "ゴールまで "+m+"m";},
+  goal:"🏁 ゴール！",winGoal:"カーロードをゴールまで運んだ！",
+  winTime:"制限時間まで車を止めきった！",
+  finalWin:function(n){return "🏆 カーロード勝利ボーナス +"+n+"コイン";},
+  finalLose:function(n){return "🎖 カーロード参加ボーナス +"+n+"コイン";},
+  prepNote:"開始時にスポーンへ戻ります",
+  healNote:"💚 車の近くでHP回復中"},
+ en:{modeBtn:"🚗 Carload (1 match)",modeName:"Carload",atk:"Attack",def:"Defense",
+  info:"🚗 <b>Carload</b>: team battle with respawns (1 match). Attackers move the car by staying near it (green circle, 6m radius). More attackers = faster, max at 3. Defenders in the circle stop it (contested). With no attacker nearby for 10s the car slowly rolls back to the last checkpoint. Attackers heal slowly near the car. Passing 2 checkpoints moves respawns forward and adds time (start 3:00 +2:00 +1:30). Reach the goal to win on attack; run out the clock to win on defense. Winner 100 coins / loser 25 (double during the New Year event). 5+ bots recommended.",
+  youAtk:"⚔ You are Attack",youDef:"🛡 You are Defense",
+  atkObj:"Stay near the car and push it to the goal",defObj:"Get in the circle to stop the car",
+  stage:function(n){return "Stage "+n+"/3";},
+  pushing:function(n){return "🚗 Pushing ("+n+")";},contested:"⚔ Contested!",
+  reversing:"↩ Car rolling back",idle:function(s){return "⏸ Stopped (rolls back in "+s+"s)";},
+  stopped:"⏸ Stopped",overtime:"🔥 Overtime!",
+  cp:function(n,add){return "🚩 Checkpoint "+n+" reached! +"+add;},
+  cpSub:"Respawns moved forward",
+  toCp:function(m){return m+"m to next CP";},toGoal:function(m){return m+"m to goal";},
+  goal:"🏁 Goal!",winGoal:"The Carload reached the goal!",
+  winTime:"The car was stopped until time ran out!",
+  finalWin:function(n){return "🏆 Carload victory bonus +"+n+" coins";},
+  finalLose:function(n){return "🎖 Carload bonus +"+n+" coins";},
+  prepNote:"You return to spawn at match start",
+  healNote:"💚 Healing near the car"},
+ zh:{modeBtn:"🚗 护送车辆（1局）",modeName:"护送车辆",atk:"进攻",def:"防守",
+  info:"🚗 <b>护送车辆</b>：可复活的团队战（1局）。进攻方站在车辆附近（绿圈·半径6m）即可推进，人越多越快，3人最快。防守方进入圈内会使车辆停下（争夺中）。进攻方10秒不在附近，车辆会慢慢退回检查点。进攻方在车旁会缓慢回血。通过2个检查点后复活点前移并增加时间（开始3分＋2分＋1分30秒）。到达终点进攻获胜，时间耗尽防守获胜。胜利100金币／败方25金币（跨年活动期间双倍）。推荐5个以上机器人。",
+  youAtk:"⚔ 你是进攻方",youDef:"🛡 你是防守方",
+  atkObj:"站在车旁，把车护送到终点",defObj:"进入圈内阻止车辆前进",
+  stage:function(n){return "第"+n+"/3段";},
+  pushing:function(n){return "🚗 推进中（"+n+"人）";},contested:"⚔ 争夺中！",
+  reversing:"↩ 车辆后退中",idle:function(s){return "⏸ 已停止（"+s+"秒后后退）";},
+  stopped:"⏸ 已停止",overtime:"🔥 加时赛！",
+  cp:function(n,add){return "🚩 通过检查点"+n+"！＋"+add;},
+  cpSub:"复活点已前移",
+  toCp:function(m){return "距下个检查点 "+m+"m";},toGoal:function(m){return "距终点 "+m+"m";},
+  goal:"🏁 到达终点！",winGoal:"车辆已到达终点！",
+  winTime:"在时限内成功阻止了车辆！",
+  finalWin:function(n){return "🏆 护送车辆胜利奖励 +"+n+"金币";},
+  finalLose:function(n){return "🎖 护送车辆参与奖励 +"+n+"金币";},
+  prepNote:"开局时回到出生点",
+  healNote:"💚 在车旁回血中"},
+ ko:{modeBtn:"🚗 카로드 (1경기)",modeName:"카로드",atk:"공격",def:"수비",
+  info:"🚗 <b>카로드</b>: 부활 있는 팀전(1경기). 공격팀이 차 근처(초록 원·반경 6m)에 있으면 차가 전진합니다. 인원이 많을수록 빠르고 3명에서 최고 속도. 수비팀이 원 안에 들어오면 멈춥니다(쟁탈 중). 공격팀이 10초간 없으면 차는 체크포인트까지 천천히 후퇴합니다. 공격팀은 차 근처에서 HP가 조금씩 회복됩니다. 체크포인트 2개를 통과하면 리스폰 지점이 앞으로 이동하고 시간이 추가됩니다(시작 3분+2분+1분30초). 골인하면 공격, 시간 종료 시 수비 승리. 승리 100코인/패배 25코인(연말 이벤트 중 2배). 봇 5개 이상 추천.",
+  youAtk:"⚔ 당신은 공격",youDef:"🛡 당신은 수비",
+  atkObj:"차 근처에 머물러 골까지 운반하세요",defObj:"원 안에 들어가 차를 멈추세요",
+  stage:function(n){return n+"/3구간";},
+  pushing:function(n){return "🚗 전진 중 ("+n+"명)";},contested:"⚔ 쟁탈 중!",
+  reversing:"↩ 차 후퇴 중",idle:function(s){return "⏸ 정지 중 ("+s+"초 후 후퇴)";},
+  stopped:"⏸ 정지 중",overtime:"🔥 오버타임!",
+  cp:function(n,add){return "🚩 체크포인트"+n+" 통과! +"+add;},
+  cpSub:"리스폰 지점이 앞으로 이동했습니다",
+  toCp:function(m){return "다음 CP까지 "+m+"m";},toGoal:function(m){return "골까지 "+m+"m";},
+  goal:"🏁 골인!",winGoal:"카로드를 골까지 운반했습니다!",
+  winTime:"제한 시간까지 차를 막아냈습니다!",
+  finalWin:function(n){return "🏆 카로드 승리 보너스 +"+n+"코인";},
+  finalLose:function(n){return "🎖 카로드 참가 보너스 +"+n+"코인";},
+  prepNote:"시작 시 스폰으로 돌아갑니다",
+  healNote:"💚 차 근처에서 HP 회복 중"},
+ es:{modeBtn:"🚗 Carload (1 partida)",modeName:"Carload",atk:"Ataque",def:"Defensa",
+  info:"🚗 <b>Carload</b>: batalla por equipos con reaparición (1 partida). El ataque mueve el coche quedándose cerca (círculo verde, radio 6m). Más atacantes = más rápido, máximo con 3. Si la defensa entra en el círculo, se detiene (en disputa). Sin atacantes cerca durante 10s, el coche retrocede despacio hasta el último punto de control. El ataque se cura poco a poco cerca del coche. Pasar 2 puntos de control adelanta los respawns y añade tiempo (inicio 3:00 +2:00 +1:30). Llega a la meta para ganar atacando; agota el tiempo para ganar defendiendo. Ganador 100 monedas / perdedor 25 (doble en el evento de Año Nuevo). Se recomiendan 5+ bots.",
+  youAtk:"⚔ Eres Ataque",youDef:"🛡 Eres Defensa",
+  atkObj:"Quédate cerca del coche y llévalo a la meta",defObj:"Entra en el círculo para detenerlo",
+  stage:function(n){return "Tramo "+n+"/3";},
+  pushing:function(n){return "🚗 Avanzando ("+n+")";},contested:"⚔ ¡En disputa!",
+  reversing:"↩ El coche retrocede",idle:function(s){return "⏸ Detenido (retrocede en "+s+"s)";},
+  stopped:"⏸ Detenido",overtime:"🔥 ¡Prórroga!",
+  cp:function(n,add){return "🚩 ¡Punto de control "+n+"! +"+add;},
+  cpSub:"Los respawns avanzaron",
+  toCp:function(m){return m+"m al siguiente CP";},toGoal:function(m){return m+"m a la meta";},
+  goal:"🏁 ¡Meta!",winGoal:"¡El Carload llegó a la meta!",
+  winTime:"¡El coche fue detenido hasta agotar el tiempo!",
+  finalWin:function(n){return "🏆 Bonus de victoria Carload +"+n+" monedas";},
+  finalLose:function(n){return "🎖 Bonus Carload +"+n+" monedas";},
+  prepNote:"Vuelves al spawn al empezar",
+  healNote:"💚 Curándote cerca del coche"}
+};
+function lang(){try{return L[window.__curLang&&window.__curLang()]||L.ja;}catch(e){return L.ja;}}
+try{
+  var DICT=window.__saDict,DICT_SORTED=window.__saDictSorted;
+  if(DICT&&DICT_SORTED){
+    [["🚗 カーロード（1試合）",L.en.modeBtn,L.zh.modeBtn,L.ko.modeBtn,L.es.modeBtn],
+     ["カーロード",L.en.modeName,L.zh.modeName,L.ko.modeName,L.es.modeName]
+    ].forEach(function(e){DICT.push(e);DICT_SORTED.push(e);});
+    DICT_SORTED.sort(function(a,b){return b[0].length-a[0].length;});
+  }
+}catch(e){}
+
+/* ================= ルート／調整値 =================
+   東側の通り（x≈54〜60）を南→北へ。固定建物に当たらない車線。
+   開始3分＋CP1で2分＋CP2で1分30秒／速度1人1.6・2人2.4・3人3.1m/s
+   後退は攻撃不在10秒後・0.9m/s・CPより戻らない／回復2.5HP/s */
+var PTS=[[58,64],[54,32],[60,0],[54,-32],[58,-64]];
+var SEGS=[],ROUTE_L=0;
+for(var pi=0;pi<PTS.length-1;pi++){
+  var pdx=PTS[pi+1][0]-PTS[pi][0],pdz=PTS[pi+1][1]-PTS[pi][1];
+  var plen=Math.hypot(pdx,pdz);
+  SEGS.push({x:PTS[pi][0],z:PTS[pi][1],dx:pdx/plen,dz:pdz/plen,len:plen,s0:ROUTE_L});
+  ROUTE_L+=plen;
+}
+var CP_S=[ROUTE_L/3,ROUTE_L*2/3];
+var START_SEC=180,CP_ADD=[120,90],PUSH_R=6,HEAL_PS=2.5;
+var SPEEDS=[0,1.6,2.4,3.1],REVERSE_SPEED=0.9,REVERSE_DELAY=10;
+function posAt(s){
+  if(s<=0){var f=SEGS[0];return {x:f.x+f.dx*s,z:f.z+f.dz*s,dx:f.dx,dz:f.dz};}
+  if(s>=ROUTE_L){var l=SEGS[SEGS.length-1],over=s-ROUTE_L;
+    return {x:l.x+l.dx*(l.len+over),z:l.z+l.dz*(l.len+over),dx:l.dx,dz:l.dz};}
+  for(var i=0;i<SEGS.length;i++){var g=SEGS[i];
+    if(s<=g.s0+g.len){var t=s-g.s0;
+      return {x:g.x+g.dx*t,z:g.z+g.dz*t,dx:g.dx,dz:g.dz};}}
+  var e=PTS[PTS.length-1];return {x:e[0],z:e[1],dx:0,dz:-1};
+}
+function carPos(){var p=posAt(C.s);return {x:p.x,z:p.z,dx:p.dx,dz:p.dz};}
+function cpFloor(){return C.cp>0?CP_S[C.cp-1]:0;}
+
+/* ================= 状態 ================= */
+var C={active:false,atk:0,s:0,cp:0,status:"idle",atkNear:0,defNear:0,idleT:0,
+  vel:0,winner:null,reason:"",overtime:false,timeLeft:START_SEC,
+  group:null,carGroup:null,wheels:[],lamp:null,ringMesh:null,discMesh:null,
+  arrow:null,collider:null,hitMesh:null,gateMats:[],syncT:0,netS:0,netAt:0,
+  barSig:"",finalBonus:0,rewardPending:null,healFxT:0,fxT:0,lastStatus:"",
+  otAnnounced:false,_modeBeforeTutorial:null};
+function carOn(){return typeof isCar==="function"&&isCar()&&C.active;}
+function defTeam(){return 1-C.atk;}
+function myRole(){return player.team===C.atk?"atk":"def";}
+function authority(){return !(typeof isOnline==="function"&&isOnline())||!!net.host;}
+function wrap(name,fn){
+  var orig=window[name];
+  if(typeof orig!=="function")return;
+  window[name]=function(){return fn(orig,this,arguments);};
+}
+function hashStr(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
+function roster(){
+  var list=[];
+  if(typeof spectate!=="undefined"&&spectate.on){
+    Object.keys(net.peers).forEach(function(id){var p=net.peers[id];
+      list.push({key:"id:"+id,name:p.name,team:p.team,hp:p.hp,maxHp:p.maxHp,
+        alive:!!p.alive&&p.hp>0,pos:p.pos,peer:p});});
+    return list;
+  }
+  if(typeof isOnline==="function"&&isOnline()&&net.players&&net.players.length){
+    net.players.forEach(function(info){
+      if(info.id===net.id){
+        list.push({key:"me",name:profile.name,team:player.team,hp:player.hp,
+          maxHp:player.maxHp,alive:!!player.alive,pos:player.pos,me:true});
+      }else{
+        var p=net.peers[info.id];
+        if(p&&p.seenState)list.push({key:"id:"+info.id,name:p.name,team:p.team,hp:p.hp,
+          maxHp:p.maxHp,alive:!!p.alive&&p.hp>0,pos:p.pos,peer:p});
+        else list.push({key:"id:"+info.id,name:info.name||"プレイヤー",
+          team:(net.players.indexOf(info)%2),hp:100,maxHp:100,alive:false,pos:null});
+      }
+    });
+    return list;
+  }
+  list.push({key:"me",name:profile.name,team:player.team,hp:player.hp,maxHp:player.maxHp,
+    alive:!!player.alive,pos:player.pos,me:true});
+  bots.forEach(function(b,i){
+    list.push({key:"bot:"+i,name:b.name,team:b.team,hp:b.hp,maxHp:b.maxHp,
+      alive:!!b.alive,pos:b.pos,bot:b});
+  });
+  return list;
+}
+function nearCar(pos){
+  if(!pos)return false;
+  var cp=carPos();
+  return Math.hypot(pos.x-cp.x,pos.z-cp.z)<=PUSH_R&&(pos.y||0)<3.5;
+}
+function countNear(){
+  var a=0,d=0;
+  roster().forEach(function(e){
+    if(!e.alive||!nearCar(e.pos))return;
+    if(e.team===C.atk)a++;else d++;
+  });
+  return {atk:a,def:d};
+}
+
+/* ================= DOM ================= */
+var carBar=document.createElement("div");carBar.id="carBar";carBar.className="noTr";
+carBar.innerHTML='<div class="cbRow" id="carBarRow"></div>'
+  +'<div id="carTrack"><div id="carFill"></div>'
+  +'<div class="cbTick" id="carTick1" style="left:33.33%"></div>'
+  +'<div class="cbTick" id="carTick2" style="left:66.66%"></div>'
+  +'<div id="carMark">🚗</div><div id="carGoalMark">🏁</div></div>';
+document.body.appendChild(carBar);
+var carInfo=document.createElement("div");carInfo.id="carInfo";carInfo.className="noTr";
+(function(){
+  var bomb=$("bombInfo"),row=$("setupRow");
+  if(bomb&&bomb.parentNode)bomb.parentNode.insertBefore(carInfo,bomb.nextSibling);
+  else if(row&&row.parentNode)row.parentNode.insertBefore(carInfo,row.nextSibling);
+})();
+function fmtClock(s){s=Math.max(0,Math.ceil(s));
+  return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+function updateCarBar(force){
+  var show=carOn()&&(game.state==="play"||game.state==="paused"||game.state==="spectate")
+    &&(game.phase==="drop"||game.phase==="play");
+  carBar.className="noTr"+(show?" on":"");
+  document.body.classList.toggle("carOn",!!show);
+  if(!show){C.barSig="";return;}
+  var t=lang(),role=myRole();
+  var statusTxt,statusCls="";
+  if(C.overtime){statusTxt=t.overtime;statusCls="ot";}
+  else if(C.status==="push"){statusTxt=t.pushing(Math.min(3,C.atkNear));statusCls="push";}
+  else if(C.status==="contest"){statusTxt=t.contested;statusCls="contest";}
+  else if(C.status==="reverse"){statusTxt=t.reversing;statusCls="back";}
+  else if(game.phase==="play"&&C.atkNear===0&&C.s>cpFloor()+0.05)
+    statusTxt=t.idle(Math.max(0,Math.ceil(REVERSE_DELAY-C.idleT)));
+  else statusTxt=t.stopped;
+  var distTxt=C.cp<2?t.toCp(Math.max(0,Math.round(CP_S[C.cp]-C.s)))
+    :t.toGoal(Math.max(0,Math.round(ROUTE_L-C.s)));
+  var roleTxt=(typeof spectate!=="undefined"&&spectate.on)
+    ?("⚔ "+t.atk+" ／ 🛡 "+t.def)
+    :(role==="atk"?t.youAtk:t.youDef);
+  var html="<span>🚗 "+escH(t.modeName)+"</span>"
+    +'<span class="cbRole '+role+'">'+escH(roleTxt)+"</span>"
+    +"<span>"+escH(t.stage(Math.min(3,C.cp+1)))+"</span>"
+    +'<span class="cbStatus '+statusCls+'">'+escH(statusTxt)+"</span>"
+    +"<span>"+escH(distTxt)+"</span>"
+    +"<span>⏱ "+fmtClock(C.overtime?0:C.timeLeft)+"</span>";
+  if(force||html!==C.barSig){
+    C.barSig=html;$("carBarRow").innerHTML=html;
+  }
+  var pct=clamp(C.s/ROUTE_L*100,0,100);
+  $("carFill").style.width=pct+"%";
+  $("carMark").style.left=pct+"%";
+  $("carTick1").className="cbTick"+(C.cp>=1?" done":"");
+  $("carTick2").className="cbTick"+(C.cp>=2?" done":"");
+}
+
+/* ================= 3D表示 ================= */
+function textSprite(txt,bg,scale){
+  var cv=document.createElement("canvas");cv.width=512;cv.height=256;
+  var g=cv.getContext("2d");
+  g.beginPath();
+  if(g.roundRect)g.roundRect(14,54,484,148,42);else g.rect(14,54,484,148);
+  g.fillStyle=bg;g.fill();g.lineWidth=12;g.strokeStyle="#ffffff";g.stroke();
+  g.fillStyle="#ffffff";g.font="900 92px sans-serif";
+  g.textAlign="center";g.textBaseline="middle";g.fillText(txt,256,134);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false,depthWrite:false}));
+  sp.scale.set(scale||6,(scale||6)/2,1);sp.renderOrder=998;
+  return sp;
+}
+function clearGroup(gr){
+  if(!gr)return;
+  try{scene.remove(gr);}catch(e){}
+  gr.traverse(function(o){
+    if(o.geometry)o.geometry.dispose();
+    if(o.material){if(o.material.map)o.material.map.dispose();
+      if(Array.isArray(o.material))o.material.forEach(function(m){m.dispose();});
+      else o.material.dispose();}
+  });
+}
+function distToRoute(x,z){
+  var best=1e9;
+  SEGS.forEach(function(g){
+    var t=clamp((x-g.x)*g.dx+(z-g.z)*g.dz,0,g.len);
+    var d=Math.hypot(x-(g.x+g.dx*t),z-(g.z+g.dz*t));
+    if(d<best)best=d;
+  });
+  return best;
+}
+/* ルート上の小さな障害物（ランダム配置の箱・岩など）を除去して車線を空ける */
+function pruneRoute(){
+  colliders=colliders.filter(function(c){
+    var w=c.maxX-c.minX,d=c.maxZ-c.minZ;
+    if(Math.max(w,d)>=7||c.h>=4)return true;
+    var cx=(c.minX+c.maxX)/2,cz=(c.minZ+c.maxZ)/2;
+    return distToRoute(cx,cz)>=4.0;
+  });
+  obstacleMeshes.forEach(function(m){
+    if(m.isInstancedMesh)return;
+    var p=m.position;if(!p)return;
+    if(distToRoute(p.x,p.z)<3.6&&Math.abs(p.x)>40)m.visible=false;
+  });
+}
+function roadTexture(){
+  var cv=document.createElement("canvas");cv.width=256;cv.height=256;
+  var g=cv.getContext("2d");
+  g.fillStyle="#2c3138";g.fillRect(0,0,256,256);
+  g.fillStyle="rgba(255,255,255,.06)";
+  for(var i=0;i<130;i++)g.fillRect(Math.random()*256,Math.random()*256,3,3);
+  g.fillStyle="#f4f7ff";g.fillRect(8,0,7,256);g.fillRect(241,0,7,256);
+  g.fillStyle="#2ee66b";g.fillRect(20,0,5,256);g.fillRect(231,0,5,256);
+  g.fillStyle="#ffd23f";g.fillRect(122,18,12,92); /* 中央の破線 */
+  var tex=new THREE.CanvasTexture(cv);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+  return tex;
+}
+function buildGate(s,label,color,isGoal){
+  var p=posAt(s),gr=new THREE.Group();
+  var yaw=Math.atan2(-p.dx,-p.dz);
+  gr.position.set(p.x,0,p.z);gr.rotation.y=yaw;
+  var mat=new THREE.MeshStandardMaterial({color:color,roughness:0.5,metalness:0.2});
+  C.gateMats.push(mat);
+  [-4.6,4.6].forEach(function(off){
+    var post=new THREE.Mesh(new THREE.BoxGeometry(0.55,6.4,0.55),mat);
+    post.position.set(off,3.2,0);post.castShadow=true;gr.add(post);
+    var foot=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.5,1.3),
+      new THREE.MeshStandardMaterial({color:0x39434f,roughness:0.8}));
+    foot.position.set(off,0.25,0);gr.add(foot);
+  });
+  var bar=new THREE.Mesh(new THREE.BoxGeometry(10.4,0.7,0.6),mat);
+  bar.position.set(0,6.4,0);bar.castShadow=true;gr.add(bar);
+  var sign=textSprite(label,isGoal?"rgba(10,140,60,.94)":"rgba(200,140,10,.94)",7.5);
+  sign.position.set(0,8.1,0);gr.add(sign);
+  var beacon=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,30,12,1,true),
+    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.3,
+      depthWrite:false,depthTest:false,side:THREE.DoubleSide}));
+  beacon.position.set(0,15,0);beacon.renderOrder=997;gr.add(beacon);
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(4.6,36),
+    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.14,
+      depthWrite:false,side:THREE.DoubleSide}));
+  disc.rotation.x=-Math.PI/2;disc.position.y=0.09;gr.add(disc);
+  return gr;
+}
+function buildCarMesh(){
+  var gr=new THREE.Group();
+  var bodyC=0xff7a1a;
+  function bx(w,h,d,c,x,y,z,rough,metal){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+      new THREE.MeshStandardMaterial({color:c,roughness:rough==null?0.45:rough,
+        metalness:metal||0.25}));
+    m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;gr.add(m);return m;
+  }
+  bx(2.55,0.72,5.3,bodyC,0,0.78,0);                 /* 車体（前=-Z） */
+  bx(2.35,0.5,1.15,0xe85d04,0,0.62,-2.85);           /* ボンネット */
+  bx(2.2,0.95,2.5,0x18222e,0,1.58,0.25,0.2,0.5);     /* キャビン（ガラス） */
+  bx(2.3,0.16,2.65,bodyC,0,2.12,0.25);               /* ルーフ */
+  bx(2.6,0.34,0.35,0x232a33,0,0.42,-3.35);           /* 前バンパー */
+  bx(2.6,0.34,0.35,0x232a33,0,0.42,2.8);             /* 後バンパー */
+  bx(2.5,0.14,0.7,0x232a33,0,1.5,2.75);              /* リアスポイラー */
+  [-0.85,0.85].forEach(function(off){
+    bx(0.16,0.55,0.16,0x232a33,off,1.2,2.75);
+    var hl=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.3,0.12),
+      new THREE.MeshBasicMaterial({color:0xfff3c4}));
+    hl.position.set(off,0.82,-3.42);gr.add(hl);
+    var tl=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.26,0.12),
+      new THREE.MeshBasicMaterial({color:0xff2233}));
+    tl.position.set(off,0.9,2.68);gr.add(tl);
+  });
+  /* ルーフ看板「カーロード」 */
+  var cv=document.createElement("canvas");cv.width=512;cv.height=160;
+  var g=cv.getContext("2d");
+  g.fillStyle="#0a8c3c";g.fillRect(0,0,512,160);
+  g.strokeStyle="#ffffff";g.lineWidth=10;g.strokeRect(8,8,496,144);
+  g.fillStyle="#ffffff";g.font="900 82px sans-serif";
+  g.textAlign="center";g.textBaseline="middle";g.fillText("🚗 カーロード",256,86);
+  var signTex=new THREE.CanvasTexture(cv);
+  var signMat=new THREE.MeshBasicMaterial({map:signTex});
+  var sign=new THREE.Mesh(new THREE.BoxGeometry(2.9,0.92,0.14),
+    [signMat,signMat,signMat,signMat,signMat,signMat]);
+  sign.position.set(0,2.72,0.25);sign.castShadow=true;gr.add(sign);
+  [-1.05,1.05].forEach(function(off){bx(0.14,0.55,0.14,0x232a33,off,2.32,0.25);});
+  /* 状態ランプ */
+  var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12),
+    new THREE.MeshBasicMaterial({color:0xffb03a}));
+  lamp.position.set(0,3.45,0.25);gr.add(lamp);C.lamp=lamp;
+  var icon=textSprite("🚗","rgba(10,140,60,.92)",3.6);
+  icon.position.set(0,4.9,0);gr.add(icon);
+  /* 車輪 */
+  C.wheels=[];
+  [[-1.28,-1.95],[1.28,-1.95],[-1.28,1.95],[1.28,1.95]].forEach(function(wp){
+    var wg=new THREE.Group();wg.position.set(wp[0],0.55,wp[1]);
+    var tire=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.42,20),
+      new THREE.MeshStandardMaterial({color:0x14181e,roughness:0.9}));
+    tire.rotation.z=Math.PI/2;tire.castShadow=true;wg.add(tire);
+    var hub=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.27,0.46,14),
+      new THREE.MeshStandardMaterial({color:0xffd23f,roughness:0.35,metalness:0.6}));
+    hub.rotation.z=Math.PI/2;wg.add(hub);
+    gr.add(wg);C.wheels.push(wg);
+  });
+  return gr;
+}
+function buildVisuals(){
+  clearGroup(C.group);C.group=null;C.carGroup=null;C.gateMats=[];
+  if(C.hitMesh){scene.remove(C.hitMesh);
+    var hi=obstacleMeshes.indexOf(C.hitMesh);
+    if(hi>=0)obstacleMeshes.splice(hi,1);
+    if(C.hitMesh.geometry)C.hitMesh.geometry.dispose();
+    C.hitMesh=null;}
+  if(C.collider){var ci=colliders.indexOf(C.collider);
+    if(ci>=0)colliders.splice(ci,1);C.collider=null;}
+  if(!carOn())return;
+  pruneRoute();
+  var gr=new THREE.Group();
+  /* 道路 */
+  var rtex=roadTexture();
+  SEGS.forEach(function(g){
+    var tex=rtex.clone();tex.needsUpdate=true;
+    tex.repeat.set(1,g.len/8);
+    var road=new THREE.Mesh(new THREE.PlaneGeometry(8.6,g.len+3),
+      new THREE.MeshStandardMaterial({map:tex,roughness:0.95,
+        polygonOffset:true,polygonOffsetFactor:-2}));
+    road.rotation.x=-Math.PI/2;
+    road.rotation.z=Math.atan2(g.dx,g.dz)+Math.PI;
+    road.position.set(g.x+g.dx*g.len/2,0.055,g.z+g.dz*g.len/2);
+    road.receiveShadow=true;gr.add(road);
+  });
+  /* スタート／CP／ゴール */
+  gr.add(buildGate(0,"START",0x37c8ff,false));
+  gr.add(buildGate(CP_S[0],"CP1",0xffb03a,false));
+  gr.add(buildGate(CP_S[1],"CP2",0xffb03a,false));
+  gr.add(buildGate(ROUTE_L,"🏁 GOAL",0x2ee66b,true));
+  /* 押す範囲（半径6m）の円 */
+  C.discMesh=new THREE.Mesh(new THREE.CircleGeometry(PUSH_R,44),
+    new THREE.MeshBasicMaterial({color:0x2ee66b,transparent:true,opacity:0.13,
+      depthWrite:false,side:THREE.DoubleSide}));
+  C.discMesh.rotation.x=-Math.PI/2;C.discMesh.position.y=0.1;gr.add(C.discMesh);
+  C.ringMesh=new THREE.Mesh(new THREE.TorusGeometry(PUSH_R,0.13,8,52),
+    new THREE.MeshBasicMaterial({color:0x2ee66b,transparent:true,opacity:0.95}));
+  C.ringMesh.rotation.x=Math.PI/2;C.ringMesh.position.y=0.14;gr.add(C.ringMesh);
+  /* 進行方向の矢印 */
+  C.arrow=new THREE.Mesh(new THREE.ConeGeometry(1.15,2.9,4),
+    new THREE.MeshBasicMaterial({color:0x7dffb0,transparent:true,opacity:0.9,
+      depthWrite:false}));
+  C.arrow.rotation.x=-Math.PI/2;C.arrow.scale.y=1;C.arrow.position.y=0.22;gr.add(C.arrow);
+  C.carGroup=buildCarMesh();gr.add(C.carGroup);
+  C.group=gr;scene.add(gr);
+  /* 車の当たり判定（移動＋弾のカバー） */
+  C.collider={minX:0,maxX:0,minZ:0,maxZ:0,h:2.35,wood:false,car:true};
+  colliders.push(C.collider);
+  C.hitMesh=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.35,5.6),
+    new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,
+      colorWrite:false}));
+  C.hitMesh.userData.bs={x:0,y:1.2,z:0,r:3.4};
+  scene.add(C.hitMesh);obstacleMeshes.push(C.hitMesh);
+  updateCarMesh(0);
+}
+function updateCarMesh(dt){
+  if(!C.carGroup)return;
+  var p=carPos(),yaw=Math.atan2(-p.dx,-p.dz);
+  C.carGroup.position.set(p.x,0,p.z);
+  C.carGroup.rotation.y=yaw;
+  if(C.discMesh)C.discMesh.position.set(p.x,0.1,p.z);
+  if(C.ringMesh){
+    C.ringMesh.position.set(p.x,0.14,p.z);
+    var col=C.status==="push"?0x2ee66b:C.status==="contest"?0xff4757
+      :C.status==="reverse"?0xffd23f:0xffb03a;
+    C.ringMesh.material.color.setHex(col);
+    if(C.discMesh)C.discMesh.material.color.setHex(col);
+    if(C.lamp)C.lamp.material.color.setHex(col);
+    var pulse=1+0.02*Math.sin(performance.now()*0.006);
+    C.ringMesh.scale.set(pulse,pulse,1);
+  }
+  if(C.arrow){
+    var bob=8.6+Math.sin(performance.now()*0.005)*0.7;
+    C.arrow.position.set(p.x+p.dx*bob,0.22,p.z+p.dz*bob);
+    C.arrow.rotation.set(-Math.PI/2,0,0);
+    C.arrow.rotation.order="YXZ";
+    C.arrow.rotation.y=yaw;
+    C.arrow.material.color.setHex(C.status==="contest"?0xff8a9a:0x7dffb0);
+  }
+  if(dt&&C.vel){
+    C.wheels.forEach(function(w){w.rotation.x+=C.vel*dt/0.55;});
+  }
+  if(C.collider){
+    var ex=Math.abs(Math.cos(yaw))*1.35+Math.abs(Math.sin(yaw))*2.85;
+    var ez=Math.abs(Math.sin(yaw))*1.35+Math.abs(Math.cos(yaw))*2.85;
+    C.collider.minX=p.x-ex;C.collider.maxX=p.x+ex;
+    C.collider.minZ=p.z-ez;C.collider.maxZ=p.z+ez;
+  }
+  if(C.hitMesh){
+    C.hitMesh.position.set(p.x,1.18,p.z);
+    C.hitMesh.rotation.y=yaw;
+    C.hitMesh.userData.bs.x=p.x;C.hitMesh.userData.bs.z=p.z;
+  }
+  /* 通過済みCPゲートを緑に */
+  if(C.gateMats.length>=4){
+    C.gateMats[1].color.setHex(C.cp>=1?0x2ee66b:0xffb03a);
+    C.gateMats[2].color.setHex(C.cp>=2?0x2ee66b:0xffb03a);
+  }
+}
+function cleanupVisuals(){
+  clearGroup(C.group);C.group=null;C.carGroup=null;
+  if(C.hitMesh){scene.remove(C.hitMesh);
+    var hi=obstacleMeshes.indexOf(C.hitMesh);
+    if(hi>=0)obstacleMeshes.splice(hi,1);C.hitMesh=null;}
+  if(C.collider){var ci=colliders.indexOf(C.collider);
+    if(ci>=0)colliders.splice(ci,1);C.collider=null;}
+}
+
+/* ================= スポーン ================= */
+function spawnSFor(team){
+  if(team===C.atk)return Math.max(cpFloor()-16,C.s-30);
+  var nextCp=C.cp<2?CP_S[C.cp]:ROUTE_L;
+  return Math.min(nextCp+22,C.s+30);
+}
+var SLOT_LAT=[0,-6,4,-11,-3,7,-15,2],SLOT_LON=[0,2.5,-2.5,4.5,-4.5,1.5,-1.5,6];
+function spawnFor(team,slot){
+  var s=spawnSFor(team)+(SLOT_LON[slot%SLOT_LON.length]||0);
+  var p=posAt(s),lat=SLOT_LAT[slot%SLOT_LAT.length]||0;
+  /* 進行方向の右側へずらす（東の建物にめり込まないようxを制限） */
+  var x=clamp(p.x+(-p.dz)*lat,42,62);
+  var z=clamp(p.z+(p.dx)*lat,-79.5,79.5);
+  var dirx=team===C.atk?p.dx:-p.dx,dirz=team===C.atk?p.dz:-p.dz;
+  return {x:x,z:z,yaw:Math.atan2(-dirx,-dirz)};
+}
+function mySlot(){
+  if(typeof isOnline==="function"&&isOnline()&&net.players){
+    var idx=0;net.players.forEach(function(p,i){if(p.id===net.id)idx=i;});
+    return Math.floor(idx/2);
+  }
+  return 0;
+}
+function resetPositions(){
+  var sp=spawnFor(player.team,mySlot());
+  player.pos.set(sp.x,0,sp.z);player.velY=0;player.grounded=true;player.groundY=0;
+  player.yaw=sp.yaw;player.pitch=0;player.faceYaw=sp.yaw;
+  var counts=[0,0];
+  bots.forEach(function(b){
+    var s2=spawnFor(b.team,counts[b.team]++);
+    b.pos.set(s2.x+rand(-1.5,1.5),0,s2.z+rand(-1.5,1.5));
+    b.velY=0;b.grounded=true;b.targetRef=null;b.retargetT=rand(0,0.8);
+    b.lastSeenT=0;b.routeKey="";
+    if(b.chute)b.chute.visible=false;
+    b.model.position.copy(b.pos);
+  });
+  if(typeof isOnline==="function"&&isOnline())sendStateNow();
+}
+function announceRole(){
+  var t=lang();
+  centerMsg(myRole()==="atk"?t.youAtk:t.youDef,
+    (myRole()==="atk"?t.atkObj:t.defObj)+" ／ "+t.stage(1));
+  try{tone(myRole()==="atk"?784:587,0.16,0.16,"square");}catch(e){}
+}
+
+/* ================= 進行 ================= */
+function setupCar(){
+  C.active=typeof isCar==="function"&&isCar();
+  C.s=0;C.cp=0;C.status="idle";C.atkNear=0;C.defNear=0;C.idleT=0;C.vel=0;
+  C.winner=null;C.reason="";C.overtime=false;C.otAnnounced=false;
+  C.timeLeft=START_SEC;C.netS=0;C.netAt=0;C.syncT=0;C.finalBonus=0;
+  C.rewardPending=null;C.lastStatus="";
+  if(!C.active){cleanupVisuals();updateCarBar(true);return;}
+  if(typeof isOnline==="function"&&isOnline()){
+    var seed=String(net.code||(typeof spectate!=="undefined"?spectate.code:"")||"")
+      +"|"+(net.players||[]).map(function(p){return p.id;}).sort().join(",");
+    C.atk=hashStr(seed)%2;
+  }else C.atk=Math.random()<0.5?0:1;
+  game.time=START_SEC;
+  buildVisuals();
+  updateCarBar(true);
+}
+function sendCarState(){
+  if(typeof isOnline==="function"&&isOnline()&&net.host){
+    try{netSend({type:"carState",atk:C.atk,s:Math.round(C.s*100)/100,cp:C.cp,
+      time:Math.round(game.time*10)/10,status:C.status,atkNear:C.atkNear,
+      defNear:C.defNear,vel:Math.round(C.vel*100)/100,overtime:!!C.overtime,
+      winner:C.winner,reason:C.reason});}catch(e){}
+  }
+}
+function checkpointReached(idx,remote){
+  var t=lang(),add=CP_ADD[idx];
+  centerMsg(t.cp(idx+1,fmtClock(add)),t.cpSub);
+  try{feed(escH(t.cp(idx+1,fmtClock(add))));
+    tone(784,0.14,0.16,"square");
+    setTimeout(function(){tone(1047,0.16,0.16,"square");},150);
+    setTimeout(function(){tone(1319,0.22,0.16,"square");},300);
+    var p=posAt(CP_S[idx]);
+    burst(new THREE.Vector3(p.x,2.2,p.z),0x2ee66b,42,7,0.09,2);
+    burst(new THREE.Vector3(p.x,2.2,p.z),0xffd23f,30,6,0.08,2);
+    ring({x:p.x,y:0,z:p.z},0x2ee66b,7);}catch(e){}
+  if(!remote){
+    game.time+=add;C.timeLeft=game.time;
+    if(C.overtime&&game.time>0){C.overtime=false;C.otAnnounced=false;}
+    sendCarState();
+  }
+  updateCarBar(true);
+}
+function endMatch(winnerTeam,reason,remote){
+  if(!carOn()||C.winner!=null)return;
+  C.winner=winnerTeam;C.reason=reason;C.vel=0;
+  var t=lang();
+  if(!remote)sendCarState();
+  if(typeof spectate!=="undefined"&&spectate.on){
+    centerMsg(winnerTeam===C.atk?t.goal:"⏱ "+t.modeName,
+      winnerTeam===C.atk?t.winGoal:t.winTime);
+    clearTimeout(spectate.endTimer);
+    spectate.endTimer=setTimeout(function(){
+      stopSpectate(true,"試合が終了したためロビーに戻りました。");
+    },4500);
+    updateCarBar(true);
+    return;
+  }
+  if(game.over)return;
+  var win=winnerTeam===player.team;
+  if(reason==="goal"){
+    centerMsg(t.goal,t.winGoal);
+    try{var p=carPos();
+      burst(new THREE.Vector3(p.x,2.4,p.z),0xffd23f,60,9,0.1,2.4);
+      burst(new THREE.Vector3(p.x,2.4,p.z),0x2ee66b,50,8,0.09,2.4);
+      ring({x:p.x,y:0,z:p.z},0xffd23f,9);}catch(e){}
+  }
+  endGame(win,(win?"🏆 ":"")+(reason==="goal"?t.winGoal:t.winTime)
+    +" ／ "+t.stage(Math.min(3,C.cp+1))+"・"+Math.round(C.s/ROUTE_L*100)+"%");
+}
+function healTick(dt){
+  /* 自分（攻撃・車の近く）は全クライアントで回復。ボットはボット戦のみ */
+  if(game.phase!=="play"||game.over)return;
+  if(player.alive&&myRole()==="atk"&&nearCar(player.pos)
+    &&player.hp<player.maxHp&&!(typeof spectate!=="undefined"&&spectate.on)){
+    player.hp=Math.min(player.maxHp,player.hp+HEAL_PS*dt);
+    C.healFxT-=dt;
+    if(C.healFxT<=0){
+      C.healFxT=0.5;
+      try{burst(new THREE.Vector3(player.pos.x,1.1,player.pos.z),0x2ee66b,4,1.5,0.05,1.8);
+        updateHUD();}catch(e){}
+    }
+  }
+  if(!(typeof isOnline==="function"&&isOnline())){
+    bots.forEach(function(b){
+      if(b.alive&&b.team===C.atk&&nearCar(b.pos)&&b.hp<b.maxHp){
+        b.hp=Math.min(b.maxHp,b.hp+HEAL_PS*dt);
+        updateNameSprite(b.label,b.hp/b.maxHp,(b.shield||0)/100);
+      }
+    });
+  }
+}
+function authorityTick(dt){
+  var counts=countNear();
+  C.atkNear=counts.atk;C.defNear=counts.def;
+  var prevStatus=C.status;
+  if(counts.atk>0&&counts.def>0){C.status="contest";C.vel=0;C.idleT=0;}
+  else if(counts.atk>0){
+    C.status="push";C.vel=SPEEDS[Math.min(3,counts.atk)];C.idleT=0;
+  }else{
+    C.idleT+=dt;
+    if(C.idleT>=REVERSE_DELAY&&C.s>cpFloor()+0.01){
+      C.status="reverse";C.vel=-REVERSE_SPEED;
+    }else{C.status="idle";C.vel=0;}
+  }
+  if(C.status!==prevStatus&&game.phase==="play"){
+    var t=lang();
+    if(C.status==="contest"){try{feed(escH(t.contested));tone(330,0.14,0.14,"square");}catch(e){}}
+    if(C.status==="reverse"){try{feed(escH(t.reversing));}catch(e){}}
+  }
+  C.s=clamp(C.s+C.vel*dt,cpFloor(),ROUTE_L);
+  while(C.cp<2&&C.s>=CP_S[C.cp]){
+    var idx=C.cp;C.cp++;
+    checkpointReached(idx,false);
+  }
+  C.timeLeft=Math.max(0,game.time);
+  if(C.s>=ROUTE_L-0.001){endMatch(C.atk,"goal",false);return;}
+  if(C.overtime&&counts.atk===0){endMatch(defTeam(),"time",false);return;}
+  /* 排気エフェクト */
+  C.fxT-=dt;
+  if(C.status==="push"&&C.fxT<=0){
+    C.fxT=0.22;
+    try{var p=carPos();
+      burst(new THREE.Vector3(p.x-p.dx*3.1,0.5,p.z-p.dz*3.1),0xcfd8e3,3,1.6,0.07,0.7);
+    }catch(e){}
+  }
+}
+function applyCarState(msg){
+  if(!carOn()){
+    if(typeof isCar==="function"&&isCar())setupCar();
+    if(!carOn())return;
+  }
+  if(msg.winner==null&&C.winner!=null&&typeof msg.s==="number"&&msg.s<C.s-4){
+    C.winner=null;C.reason="";C.overtime=false;C.otAnnounced=false;
+  }
+  if(typeof msg.atk==="number")C.atk=msg.atk?1:0;
+  var prevCp=C.cp;
+  if(typeof msg.cp==="number")C.cp=clamp(msg.cp|0,0,2);
+  if(typeof msg.s==="number"){
+    C.netS=clamp(msg.s,0,ROUTE_L);C.netAt=performance.now();
+    if(Math.abs(C.netS-C.s)>4)C.s=C.netS;
+  }
+  if(typeof msg.vel==="number")C.vel=msg.vel;
+  if(msg.status)C.status=msg.status;
+  if(typeof msg.atkNear==="number")C.atkNear=msg.atkNear;
+  if(typeof msg.defNear==="number")C.defNear=msg.defNear;
+  C.overtime=!!msg.overtime;
+  if(typeof msg.time==="number"){
+    C.timeLeft=Math.max(0,msg.time);
+    if(game.phase==="play"||game.phase==="drop"||game.phase==="prep")
+      game.time=Math.max(0,msg.time);
+  }
+  if(C.cp>prevCp&&game.phase==="play")
+    checkpointReached(C.cp-1,true);
+  updateCarMesh(0);updateCarBar(false);
+  if(msg.winner!=null&&C.winner==null)
+    endMatch(msg.winner?1:0,msg.reason||"time",true);
+}
+
+/* ================= ボットAI ================= */
+function objectiveFor(b){
+  var idx=0,seen=false;
+  bots.forEach(function(o){if(o.team===b.team){if(o===b)seen=true;else if(!seen)idx++;}});
+  var atk=b.team===C.atk;
+  var table=atk
+    ?[[-3.6,0,7],[-1.2,-3.6,7],[-1.2,3.6,7],[7.5,-4.5,10],[3.5,7,10],[-6,-5,9]]
+    :[[2.6,0,7],[6.5,-4.5,9],[6.5,4.5,9],[11.5,-6.5,11],[11.5,6.5,11],[-3.5,5.5,9]];
+  var row=table[idx%table.length];
+  var p=posAt(clamp(C.s+row[0],-14,ROUTE_L+12));
+  return {x:clamp(p.x+(-p.dz)*row[1],42,62.5),
+    z:clamp(p.z+(p.dx)*row[1],-79.5,79.5),holdR:row[2]};
+}
+window.__carObjective=function(b){
+  if(!carOn()||game.phase!=="play"||game.over||!b.alive)return null;
+  return objectiveFor(b);
+};
+wrap("updateBots",function(orig,self,args){
+  var wasAlive={};
+  if(carOn())bots.forEach(function(b,i){wasAlive[i]=b.alive;});
+  if(carOn()&&game.phase==="play"&&!game.over){
+    bots.forEach(function(b){
+      if(!b.alive||b.pos.y>0.01)return;
+      var obj=objectiveFor(b);
+      b.anchorX=obj.x;b.anchorZ=obj.z;
+      b.lastSeenX=obj.x;b.lastSeenZ=obj.z;b.lastSeenY=0;
+      b.lastSeenT=Math.max(b.lastSeenT||0,0.6);
+    });
+  }
+  var r=orig.apply(self,args);
+  if(carOn()){
+    /* 復活したボットはカーロード用スポーンへ */
+    var counts=[0,0];
+    bots.forEach(function(b,i){
+      var slot=counts[b.team]++;
+      if(!wasAlive[i]&&b.alive&&game.phase==="play"){
+        var sp=spawnFor(b.team,slot);
+        b.pos.set(sp.x+rand(-1.5,1.5),0,sp.z+rand(-1.5,1.5));
+        b.velY=0;b.grounded=true;b.routeKey="";b.lastSeenT=0;
+        b.model.position.copy(b.pos);
+        b.label.position.set(b.pos.x,2.82,b.pos.z);
+        try{ring(b.pos,b.color,2.4);}catch(e){}
+      }
+    });
+  }
+  return r;
+});
+
+/* ================= コア関数のラップ ================= */
+wrap("startGame",function(orig,self,args){
+  var opts=args[0]||{};
+  if(opts.tutorial&&typeof isCar==="function"&&isCar()){
+    C._modeBeforeTutorial="car";sel.battleMode="solo";
+  }
+  var car=!opts.tutorial&&(opts.mode==="car"||(typeof isCar==="function"&&isCar()));
+  var savedBots=null;
+  if(car){
+    sel.matches=1; /* 1ラウンド制 */
+    if(!opts.players&&sel.bots%2===0){
+      savedBots=sel.bots;
+      sel.bots=sel.bots<8?sel.bots+1:Math.max(1,sel.bots-1);
+    }
+  }
+  var r=orig.apply(self,args);
+  if(savedBots!=null)sel.bots=savedBots;
+  try{setupCar();}catch(e){}
+  if(carOn()){
+    try{feed("🚗 "+escH(lang().modeName)+" ／ "
+      +escH(myRole()==="atk"?lang().youAtk:lang().youDef));}catch(e){}
+  }
+  return r;
+});
+wrap("beginBattle",function(orig,self,args){
+  var wasPlay=game.phase==="play";
+  var r=orig.apply(self,args);
+  if(carOn()&&!wasPlay&&game.phase==="play"){
+    resetPositions();
+    game.time=Math.max(1,C.timeLeft||START_SEC);
+    announceRole();
+    sendCarState();
+    updateCarBar(true);
+  }
+  return r;
+});
+wrap("determineWinner",function(orig,self,args){
+  if(carOn()&&C.winner!=null){
+    return {key:"team"+C.winner,name:teamLabel(C.winner),
+      win:C.winner===player.team,draw:false};
+  }
+  if(carOn())return {key:null,name:"引き分け",win:false,draw:true};
+  return orig.apply(self,args);
+});
+wrap("addCredits",function(orig,self,args){
+  if(C.rewardPending!=null){
+    var n=C.rewardPending;C.rewardPending=null;
+    return orig.call(self,n);
+  }
+  return orig.apply(self,args);
+});
+wrap("endGame",function(orig,self,args){
+  if(carOn()&&C.winner!=null&&!game.over){
+    var mul=1;try{mul=nyRewardMul();}catch(e){}
+    var win=C.winner===player.team;
+    C.finalBonus=(win?100:25)*mul;
+    C.rewardPending=C.finalBonus; /* 通常の試合終了報酬を置き換える */
+    var r=orig.apply(self,args);
+    C.rewardPending=null;
+    try{
+      var t=lang(),desc=$("resultDesc");
+      var note="<br><br>🚗 <b>"+escH(t.modeName)+"</b> "
+        +escH(myRole()==="atk"?t.atk:t.def)+" ／ "
+        +escH(t.stage(Math.min(3,C.cp+1)))+"・"+Math.round(C.s/ROUTE_L*100)+"%"
+        +"<br><b style='color:#ffd23f'>"
+        +escH(win?t.finalWin(C.finalBonus):t.finalLose(C.finalBonus))+"</b>";
+      desc.innerHTML+=note;
+    }catch(e){}
+    updateCarBar(true);
+    return r;
+  }
+  return orig.apply(self,args);
+});
+wrap("endByTime",function(orig,self,args){
+  if(carOn()&&game.phase==="play"&&!game.over){
+    if(typeof spectate!=="undefined"&&spectate.on)return;
+    if(!authority()){game.time=0;return;} /* ホスト判定待ち */
+    var counts=countNear();
+    C.atkNear=counts.atk;C.defNear=counts.def;
+    if(counts.atk>0){
+      if(!C.overtime){
+        C.overtime=true;
+        if(!C.otAnnounced){C.otAnnounced=true;
+          centerMsg(lang().overtime,lang().atkObj);
+          try{tone(1175,0.2,0.18,"square");}catch(e){}}
+        sendCarState();
+      }
+      game.time=0;C.timeLeft=0;
+      return;
+    }
+    endMatch(defTeam(),"time",false);
+    return;
+  }
+  return orig.apply(self,args);
+});
+wrap("respawnPlayer",function(orig,self,args){
+  var r=orig.apply(self,args);
+  if(carOn()&&game.state!=="lobby"){
+    var sp=spawnFor(player.team,mySlot());
+    player.pos.set(sp.x,0,sp.z);player.velY=0;player.grounded=true;player.groundY=0;
+    player.yaw=sp.yaw;player.faceYaw=sp.yaw;player.pitch=0;
+    if(typeof isOnline==="function"&&isOnline())sendStateNow();
+  }
+  return r;
+});
+wrap("updateHUD",function(orig,self,args){
+  var r=orig.apply(self,args);
+  if(carOn()&&(game.state==="play"||game.state==="paused")){
+    $("scoreTxt").innerHTML="🚗 "+Math.round(C.s/ROUTE_L*100)+"% "
+      +(myRole()==="atk"?"⚔":"🛡");
+    $("matchTxt").textContent=lang().modeName;
+  }
+  return r;
+});
+wrap("drawMinimap",function(orig,self,args){
+  var r=orig.apply(self,args);
+  if(carOn()&&(game.state==="play"||game.state==="paused"||game.state==="spectate")){
+    try{
+      var cv=$("minimap"),g=cv.getContext("2d"),S=cv.width,sc=S/118;
+      var mcx=clamp(player.pos.x,-ARENA+59,ARENA-59);
+      var mcz=clamp(player.pos.z,-ARENA+59,ARENA-59);
+      if(typeof spectate!=="undefined"&&spectate.on){
+        var cp0=carPos();mcx=clamp(cp0.x,-ARENA+59,ARENA-59);
+        mcz=clamp(cp0.z,-ARENA+59,ARENA-59);
+      }
+      function X(v){return (v-mcx+59)*sc;}function Y(v){return (v-mcz+59)*sc;}
+      g.strokeStyle="rgba(46,230,107,.85)";g.lineWidth=5;g.lineJoin="round";
+      g.beginPath();
+      PTS.forEach(function(p,i){if(i===0)g.moveTo(X(p[0]),Y(p[1]));
+        else g.lineTo(X(p[0]),Y(p[1]));});
+      g.stroke();
+      CP_S.forEach(function(s,i){
+        var p=posAt(s);
+        g.fillStyle=C.cp>i?"#2ee66b":"#ffd23f";
+        g.beginPath();g.arc(X(p.x),Y(p.z),7,0,7);g.fill();
+        g.strokeStyle="#fff";g.lineWidth=2;g.stroke();
+        g.fillStyle="#123";g.font="900 11px sans-serif";
+        g.textAlign="center";g.textBaseline="middle";
+        g.fillText(String(i+1),X(p.x),Y(p.z)+0.5);
+      });
+      var gp=posAt(ROUTE_L);
+      g.font="900 20px sans-serif";g.textAlign="center";g.textBaseline="middle";
+      g.fillText("🏁",X(gp.x),Y(gp.z));
+      var cp=carPos();
+      g.strokeStyle=C.status==="contest"?"#ff4757":"#2ee66b";g.lineWidth=2.5;
+      g.beginPath();g.arc(X(cp.x),Y(cp.z),PUSH_R*sc,0,7);g.stroke();
+      g.fillStyle="#ff7a1a";
+      g.beginPath();g.arc(X(cp.x),Y(cp.z),11,0,7);g.fill();
+      g.strokeStyle="#fff";g.lineWidth=2.5;g.stroke();
+      g.font="900 15px sans-serif";g.fillStyle="#fff";
+      g.fillText("🚗",X(cp.x),Y(cp.z)+1);
+    }catch(e){}
+  }
+  return r;
+});
+wrap("buildMap",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{
+    if(carOn()&&game.state!=="lobby")buildVisuals();
+    else if(game.state==="lobby")cleanupVisuals();
+  }catch(e){}
+  return r;
+});
+wrap("toLobby",function(orig,self,args){
+  var r=orig.apply(self,args);
+  C.active=false;C.winner=null;C.overtime=false;
+  cleanupVisuals();updateCarBar(true);
+  if(C._modeBeforeTutorial){sel.battleMode=C._modeBeforeTutorial;
+    C._modeBeforeTutorial=null;try{buildLobby();}catch(e){}}
+  return r;
+});
+wrap("onSpectating",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{if(typeof isCar==="function"&&isCar())setupCar();}catch(e){}
+  return r;
+});
+wrap("onNetStart",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{
+    if(typeof spectate!=="undefined"&&spectate.on
+      &&typeof isCar==="function"&&isCar())setupCar();
+  }catch(e){}
+  return r;
+});
+wrap("stopSpectate",function(orig,self,args){
+  var r=orig.apply(self,args);
+  C.active=false;C.winner=null;cleanupVisuals();updateCarBar(true);
+  return r;
+});
+
+/* ================= ロビー表示 ================= */
+function patchLobby(){
+  var car=typeof isCar==="function"&&isCar();
+  var t=lang();
+  carInfo.className="noTr"+(car?" on":"");
+  if(car&&carInfo.innerHTML!==t.info)carInfo.innerHTML=t.info;
+  var seg=$("battleSeg");
+  if(seg){
+    Array.prototype.forEach.call(seg.children,function(b){
+      if(b.getAttribute("data-v")==="car"&&b.textContent!==t.modeBtn)
+        b.textContent=t.modeBtn;
+    });
+  }
+  if(!car)return;
+  if(sel.matches!==1){
+    sel.matches=1;
+    if(typeof isOnline==="function"&&isOnline()&&net.inRoom&&net.host
+      &&typeof sendRoomSettings==="function"){
+      try{sendRoomSettings();}catch(e){}
+    }
+  }
+  var mv=$("matchesVal");
+  if(mv)mv.innerHTML="1試合<small>"+escH(t.modeName)+"</small>";
+  if($("matchesMinus"))$("matchesMinus").disabled=true;
+  if($("matchesPlus"))$("matchesPlus").disabled=true;
+  var info=$("lobbyInfo");
+  if(info)info.innerHTML="🚗 <b>"+escH(t.modeName)+"</b> ／ "
+    +escH(t.atkObj)+" ／ "+escH(t.defObj)
+    +" ／ ⏱3:00＋2:00＋1:30";
+  var sum=$("setupSummary");
+  if(sum){
+    sum.textContent=(typeof isOnline==="function"&&isOnline()?"オンライン":"ボット"+sel.bots+"体")
+      +" ／ 🚗 "+t.modeName+" ／ 1試合 ／ 準備"+sel.prepSec+"秒・開始3分＋CPで追加 ／ "
+      +CHARS[sel.char].name+" ／ "+MAPS[sel.map].name;
+  }
+  var hint=$("roomHint");
+  if(hint&&hint.textContent){
+    hint.textContent=hint.textContent
+      .replace(/チーム戦（青 vs 赤）/g,"🚗 "+t.modeName+"（1試合）")
+      .replace(/Team battle \(Blue vs Red\)/g,"🚗 "+t.modeName);
+  }
+}
+wrap("buildLobby",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{patchLobby();}catch(e){}
+  return r;
+});
+wrap("renderRoom",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{patchLobby();}catch(e){}
+  return r;
+});
+wrap("refreshModeUI",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{patchLobby();}catch(e){}
+  return r;
+});
+
+/* ================= オンライン同期 ================= */
+wrap("handleNet",function(orig,self,args){
+  var msg=args[0];
+  try{
+    if(msg&&msg.type==="carState"
+      &&((typeof isCar==="function"&&isCar())||carOn())){
+      applyCarState(msg);
+      return;
+    }
+  }catch(e){}
+  return orig.apply(self,args);
+});
+
+/* ================= メイン更新 ================= */
+var lastT=performance.now();
+function tick(now){
+  requestAnimationFrame(tick);
+  var dt=clamp((now-lastT)/1000,0,0.05);lastT=now;
+  try{
+    if(!carOn()){
+      if(carBar.className.indexOf("on")>=0)updateCarBar(true);
+      return;
+    }
+    var running=(game.state==="play"||(game.state==="paused"
+      &&typeof isOnline==="function"&&isOnline()))&&game.phase==="play"&&!game.over;
+    if(running){
+      if(authority()&&!(typeof spectate!=="undefined"&&spectate.on)){
+        authorityTick(dt);
+        C.syncT-=dt;
+        if(C.syncT<=0){C.syncT=0.25;sendCarState();}
+      }else{
+        /* 非ホスト／観戦：ホストの状態へ滑らかに追従 */
+        var desired=C.netS+C.vel*Math.min(1,(now-C.netAt)/1000);
+        desired=clamp(desired,cpFloor(),ROUTE_L);
+        if(Math.abs(desired-C.s)>4)C.s=desired;
+        else C.s+=(desired-C.s)*Math.min(1,dt*10);
+        C.timeLeft=Math.max(0,game.time);
+        var counts=countNear();
+        C.atkNear=counts.atk;C.defNear=counts.def;
+      }
+      healTick(dt);
+    }else if(game.phase==="drop"||game.phase==="prep"){
+      C.timeLeft=Math.max(0,game.time);
+      if(authority()&&typeof isOnline==="function"&&isOnline()&&net.host){
+        C.syncT-=dt;
+        if(C.syncT<=0){C.syncT=0.5;sendCarState();}
+      }
+    }
+    updateCarMesh(running?dt:0);
+    updateCarBar(false);
+  }catch(e){
+    if(!C._errLogged){C._errLogged=true;
+      try{console.warn("v26 car tick",e);}catch(err){}}
+  }
+}
+requestAnimationFrame(tick);
+try{patchLobby();}catch(e){}
+window.__v26={
+  car:function(){return {active:C.active,atk:C.atk,s:Math.round(C.s*10)/10,
+    routeL:Math.round(ROUTE_L*10)/10,pct:Math.round(C.s/ROUTE_L*1000)/10,
+    cp:C.cp,status:C.status,atkNear:C.atkNear,defNear:C.defNear,
+    vel:C.vel,idleT:Math.round(C.idleT*10)/10,overtime:C.overtime,
+    timeLeft:Math.round(C.timeLeft*10)/10,winner:C.winner,reason:C.reason,
+    pos:carPos(),spawnAtk:spawnFor(C.atk,0),spawnDef:spawnFor(defTeam(),0)};},
+  route:PTS,cpS:CP_S,speeds:SPEEDS,
+  debugSet:function(s,time){
+    if(typeof isOnline==="function"&&isOnline())return "online不可";
+    if(!carOn())return "カーロード中ではない";
+    C.s=clamp(+s||0,0,ROUTE_L);
+    C.cp=C.s>=CP_S[1]?2:C.s>=CP_S[0]?1:0;
+    if(typeof time==="number"){game.time=time;C.timeLeft=time;}
+    C.idleT=0;updateCarMesh(0);updateCarBar(true);
+    return window.__v26.car();
+  }
 };
 })();
 </script>
