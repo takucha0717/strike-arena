@@ -927,6 +927,12 @@ body.maintenanceShown:not(.maintPreview) #lobby,
 body.maintenanceShown:not(.maintPreview) #game,
 body.maintenanceShown:not(.maintPreview) #nyFireworks{visibility:hidden!important}
 body.maintenanceShown:not(.maintPreview) #friendToastWrap{display:none!important}
+/* 確認中バナーだけ（未確定）の間はロビー・画面を隠さない。
+   縦画面でも回転案内より先にサーバー状態と再確認ボタンが見える。 */
+body.maintenanceShown.maintChecking:not(.maintPreview) #lobby,
+body.maintenanceShown.maintChecking:not(.maintPreview) #game,
+body.maintenanceShown.maintChecking:not(.maintPreview) #nyFireworks{visibility:visible!important}
+body.maintenanceShown.maintChecking:not(.maintPreview) #friendToastWrap{display:block!important}
 /* ログインカードがバナーに隠れないよう下へずらす（--maintHはJSで実測） */
 body.maintenanceShown:not(.maintPreview) #accountOv{
   padding-top:calc(var(--maintH,150px) + 8px)}
@@ -9936,6 +9942,9 @@ var DICT=[
 ["今すぐ再確認する","Check again now","立即重新确认","지금 다시 확인하기","Comprobar ahora"],
 ["復旧したら自動で戻ります（未ログインの場合はログイン画面が出ます）。再読み込みは不要です。","It returns automatically when the server is back (the login screen appears if you are not logged in). No reload needed.","恢复后将自动返回（未登录时会显示登录画面），无需刷新。","복구되면 자동으로 돌아갑니다(미로그인 시 로그인 화면이 나옵니다). 새로고침은 필요 없습니다.","Vuelve automáticamente cuando el servidor regrese (si no has iniciado sesión, aparecerá la pantalla de inicio de sesión). No hace falta recargar."],
 ["サーバーの状態を確認しています","Checking server status","正在确认服务器状态","서버 상태를 확인 중입니다","Comprobando el estado del servidor"],
+["サーバーを確認しています","Checking the server","正在确认服务器","서버를 확인 중입니다","Comprobando el servidor"],
+["サーバーの状態を確認しています。確認が終わるまで試合は開始できません。サーバーが再起動中の場合は、そのままお待ちください。","Checking the server status. Matches cannot start until the check finishes. If the server is restarting, please wait.","正在确认服务器状态。确认完成前无法开始比赛。如果服务器正在重启，请稍等。","서버 상태를 확인 중입니다. 확인이 끝날 때까지 경기를 시작할 수 없습니다. 서버가 재시작 중이면 그대로 기다려 주세요.","Comprobando el estado del servidor. No se pueden iniciar partidas hasta que termine. Si el servidor se está reiniciando, espera."],
+["確認が終わったら自動で戻ります。再読み込みは不要です。","It returns automatically when the check finishes. No reload needed.","确认完成后会自动返回，无需刷新。","확인이 끝나면 자동으로 돌아갑니다. 새로고침은 필요 없습니다.","Vuelve automáticamente cuando termine la comprobación. No hace falta recargar."],
 ["ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。復旧までお待ちください。","The server is restarting. Nobody can play during maintenance (no bot matches, online play, matchmaking, spectating, home or tutorial). Please wait for it to return.","服务器正在重启。维护期间任何人都无法游玩（人机对战、在线对战、匹配、观战、家园、教程均不可）。请等待恢复。","서버를 재시작 중입니다. 점검 중에는 누구도 플레이할 수 없습니다(봇 대전·온라인 대전·매치메이킹·관전·홈·튜토리얼 불가). 복구까지 기다려 주세요.","El servidor se está reiniciando. Nadie puede jugar durante el mantenimiento (sin bots, online, emparejamiento, espectar, casa ni tutorial). Espera a que vuelva."],
 ["復旧したら自動で戻ります。再読み込みは不要です。","It returns automatically when the server is back. No reload needed.","恢复后将自动返回，无需刷新。","복구되면 자동으로 돌아갑니다. 새로고침은 필요 없습니다.","Vuelve automáticamente cuando el servidor regrese. No hace falta recargar."],
 ["FPS・TPSゲーム","FPS / TPS Game","FPS・TPS游戏","FPS·TPS 게임","Juego FPS / TPS"],
@@ -12468,8 +12477,11 @@ function syncMaintHeight(){
 }
 function showOverlay(checkingOnly){
   maint.shown=true;
-  /* 表示中だけ縦画面案内より優先（縦画面でも確認・操作できる） */
+  var checking=!!(checkingOnly&&!maint.blocked);
+  /* 表示中だけ縦画面案内より優先（縦画面でも確認・操作できる）。
+     確認中だけの間はmaintCheckingでロビー等を隠さない。 */
   document.body.classList.add("maintenanceShown");
+  document.body.classList.toggle("maintChecking",checking);
   var rov=mel("rotateOv");if(rov)rov.setAttribute("aria-hidden","true");
   var ov=mel("maintenanceOv");if(ov)ov.className="on";
   if(maintPreview){
@@ -12482,26 +12494,37 @@ function showOverlay(checkingOnly){
       if(ae&&ae.closest&&ae.closest("#accountOv,#syncOv,.overlay"))ae.blur();
     }catch(e){}
   }
-  /* 文面の出し分け（preview時のみ「ログインしなくても見れる」旨を表示） */
-  var mode=maintPreview?"preview":"normal";
-  var desc=mel("maintDesc"),note=mel("maintNote");
+  /* 文面の出し分け（確認中／preview時のみ「ログインしなくても見れる」旨） */
+  var mode=checking?"checking":maintPreview?"preview":"normal";
+  var title=mel("maintTitle"),desc=mel("maintDesc"),note=mel("maintNote");
+  if(title&&title.dataset.maintMode!==mode){
+    title.dataset.maintMode=mode;
+    title.textContent=checking
+      ?"サーバーを確認しています":"サーバー再起動中（メンテナンス中）";
+  }
   if(desc&&desc.dataset.maintMode!==mode){
     desc.dataset.maintMode=mode;
-    desc.textContent=maintPreview
+    desc.textContent=checking
+      ?"サーバーの状態を確認しています。確認が終わるまで試合は開始できません。サーバーが再起動中の場合は、そのままお待ちください。"
+      :maintPreview
       ?"ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。ログインしなくてもロビーの表示だけ確認できます。"
       :"ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。復旧までお待ちください。";
   }
   if(note&&note.dataset.maintMode!==mode){
     note.dataset.maintMode=mode;
-    note.textContent=maintPreview
+    note.textContent=checking
+      ?"確認が終わったら自動で戻ります。再読み込みは不要です。"
+      :maintPreview
       ?"復旧したら自動で戻ります（未ログインの場合はログイン画面が出ます）。再読み込みは不要です。"
       :"復旧したら自動で戻ります。再読み込みは不要です。";
   }
-  syncMaintHeight();
   var t=mel("maintStatusTxt");
   if(t)t.textContent=(checkingOnly&&!maint.blocked)
     ?"サーバーの状態を確認しています":"サーバーの復旧を確認しています";
   if(typeof translateNode==="function"&&ov)translateNode(ov);
+  /* 翻訳後の実高さで測る（言語で折り返しが変わり、カードと重なるため） */
+  syncMaintHeight();
+  if(window.requestAnimationFrame)requestAnimationFrame(syncMaintHeight);
   syncRetryBtn();
 }
 function hideOverlay(){
@@ -12509,6 +12532,7 @@ function hideOverlay(){
   var ov=mel("maintenanceOv");if(ov)ov.className="";
   document.body.classList.remove("maintenanceBlocked");
   document.body.classList.remove("maintenanceShown");
+  document.body.classList.remove("maintChecking");
   document.documentElement.style.removeProperty("--maintH");
   /* 復旧後は通常の横画面専用に戻す（縦画面ならロビーも再びinert） */
   if(typeof orientationBlocked!=="undefined"&&orientationBlocked){
@@ -12582,7 +12606,10 @@ function onStatusOk(data){
 function onStatusFail(reason){
   maint.fails++;
   if(maint.fails>=failThreshold())enterMaintenance(reason);
-  else if(maint.shown)showOverlay(true);
+  /* 起動直後（まだ一度も成功していない）は1回目の失敗から確認中バナーを出す。
+     縦画面でも回転案内だけにならず、状態と再確認ボタンが見える。
+     一度成功した後の単発失敗では出さない（試合を邪魔しない）。 */
+  else if(maint.shown||!maint.knownOk)showOverlay(true);
   scheduleCheck(maint.blocked?5000:4000); /* 失敗中は短い間隔で再確認 */
 }
 function checkStatus(){
@@ -12982,8 +13009,19 @@ var NAME_RE=/^[A-Za-z0-9\-_•.]{2,16}$/;
 var NAME_CHARS_RE=/^[A-Za-z0-9\-_•.]+$/;
 var NAME_ERR="ユーザーネームは半角英数字と - _ • . のみ、2〜16文字で入力してください。日本語・全角・空白・その他の記号は使えません。";
 function validUserName(name){return NAME_RE.test(String(name||""));}
+/* ユーザーネーム欄は入力時点で使えない文字を除く（ログイン欄だけは旧名で
+   ログインして強制変更できるよう対象外）。documentの捕捉で先に整えるので、
+   ロビー名の保存処理にも整えた値が渡る。 */
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(!t||["nameInput","regName","renameInput","renameNew","friendInput"]
+      .indexOf(t.id)<0)return;
+  var v=String(t.value||"").replace(/[^A-Za-z0-9\-_•.]/g,"").slice(0,16);
+  if(v!==t.value)t.value=v;
+},true);
 function renameRequired(){
-  return !!(account&&(renameForced||!NAME_CHARS_RE.test(account.name||"")));
+  /* 使えない文字だけでなく、2〜16文字の範囲外（1文字・17文字以上）も強制変更 */
+  return !!(account&&(renameForced||!NAME_RE.test(account.name||"")));
 }
 function parseRenameDate(v){
   if(v==null||v==="")return null;
@@ -17105,7 +17143,7 @@ var B={active:false,atk:0,planted:false,plantSite:null,bombPos:null,bombT:0,
   winner:null,reason:"",chanT:0,chanKind:null,chanSite:null,remoteChan:null,
   beepT:0,chanBeepT:0,roundStartAt:0,r5:null,botSite:0,specIdx:0,
   teamTotals:[0,0],finalBonus:0,comeback:0,siteGroup:null,bombGroup:null,
-  carrierSprite:null,lastCarrierKey:"",elimT:0,hudT:0,hudSig:"",barSig:""};
+  carrierSprite:null,lastCarrierKey:"",elimT:0,hudT:0,hudSig:"",barSig:"",syncT:0};
 function bombOn(){return typeof isBomb==="function"&&isBomb()&&B.active;}
 function defTeam(){return 1-B.atk;}
 function myRole(){return player.team===B.atk?"atk":"def";}
@@ -17329,7 +17367,8 @@ function setupRound(){
   if(!B.active){buildSites();buildBombMesh();return;}
   if(series.current<=1||B.r5==null){
     if(typeof isOnline==="function"&&isOnline()){
-      var seed=String(net.code||"")+"|"+(net.players||[]).map(function(p){return p.id;}).sort().join(",");
+      var seed=String(net.code||(typeof spectate!=="undefined"?spectate.code:"")||"")
+        +"|"+(net.players||[]).map(function(p){return p.id;}).sort().join(",");
       B.r5=hashStr(seed)%2;
     }else B.r5=Math.random()<0.5?0:1;
   }
@@ -17438,6 +17477,44 @@ function sendChan(kind,site){
       pos:[Math.round(player.pos.x),Math.round(player.pos.z)]});}catch(e){}
   }
 }
+/* ホスト→全員：ラウンド状態の定期同期（観戦・途中再接続でも
+   設置済み／残り時間／スコアが分かるように。カーロードのcarStateと同方式） */
+function sendBombState(){
+  if(typeof isOnline==="function"&&isOnline()&&net.host&&bombOn()){
+    try{netSend({type:"bombState",round:series.current,atk:B.atk,
+      planted:!!B.planted,site:B.plantSite?B.plantSite.id:null,
+      pos:B.bombPos?[Math.round(B.bombPos.x*10)/10,
+        Math.round(B.bombPos.y*10)/10,Math.round(B.bombPos.z*10)/10]:null,
+      bombT:Math.round(B.bombT*10)/10,
+      time:Math.round(game.time*10)/10,
+      wins:[series.wins.team0||0,series.wins.team1||0]});}catch(e){}
+  }
+}
+function applyBombState(msg){
+  if(game.state==="lobby"||game.over)return;
+  if(typeof isBomb!=="function"||!isBomb())return;
+  if(!B.active){setupRound();if(!B.active)return;}
+  var spec=typeof spectate!=="undefined"&&spectate.on;
+  if(typeof msg.round==="number"&&msg.round>=1&&(spec||msg.round===series.current))
+    series.current=msg.round;
+  if(typeof msg.atk==="number")B.atk=msg.atk?1:0;
+  if(Array.isArray(msg.wins)){
+    series.wins.team0=Math.max(0,msg.wins[0]|0);
+    series.wins.team1=Math.max(0,msg.wins[1]|0);
+  }
+  if(msg.planted&&!B.planted){
+    var site=SITES.filter(function(s){return s.id===msg.site;})[0]||SITES[0];
+    var pos=Array.isArray(msg.pos)
+      ?{x:+msg.pos[0]||site.x,y:+msg.pos[1]||0,z:+msg.pos[2]||site.z}
+      :{x:site.x,y:0,z:site.z};
+    plantBomb(site,pos,true);
+  }
+  if(B.planted&&typeof msg.bombT==="number"
+      &&Math.abs(msg.bombT-B.bombT)>1)B.bombT=Math.max(0,msg.bombT);
+  if(!B.planted&&typeof msg.time==="number"&&game.phase==="play")
+    game.time=Math.max(0,msg.time);
+  updateBombBar(true);updateTeamHud();
+}
 
 /* ================= HUD（チーム／爆弾バー） ================= */
 function chipHTML(e){
@@ -17473,7 +17550,8 @@ function updateTeamHud(){
     +'<div class="thGroup foe">'+foe.map(chipHTML).join("")+'</div>';
 }
 function updateBombBar(force){
-  var show=bombOn()&&(game.state==="play"||game.state==="paused")
+  var show=bombOn()&&(game.state==="play"||game.state==="paused"
+      ||game.state==="spectate")
     &&(game.phase==="drop"||game.phase==="play"); /* 準備中はprepBannerと重なるため出さない */
   bombBar.className="noTr"+(show?" on":"");
   if(!show){B.barSig="";return;}
@@ -17500,9 +17578,13 @@ function updateBombBar(force){
     if(rc.kind==="plant"&&role!=="atk")msg="";
     if(msg)status='<span class="bbBomb">'+escH(msg)+"</span>";
   }
+  var spec=typeof spectate!=="undefined"&&spectate.on;
   var html='<span>'+escH(t.round(series.current))+"</span>"
-    +"<span>"+escH(t.score(wins[player.team],wins[1-player.team]))+"</span>"
-    +'<span class="bbRole '+role+'">'+escH(role==="atk"?t.youAtk:t.youDef)+"</span>"
+    +"<span>"+escH(spec?t.score(wins[0],wins[1])
+      :t.score(wins[player.team],wins[1-player.team]))+"</span>"
+    +(spec?'<span class="bbRole atk">⚔ '+escH(t.atk)+"</span>"
+        +'<span class="bbRole def">🛡 '+escH(t.def)+"</span>"
+      :'<span class="bbRole '+role+'">'+escH(role==="atk"?t.youAtk:t.youDef)+"</span>")
     +status;
   if(force||html!==B.barSig){B.barSig=html;bombBar.innerHTML=html;}
 }
@@ -17748,6 +17830,13 @@ wrap("startGame",function(orig,self,args){
   }
   var r=orig.apply(self,args);
   if(savedBots!=null)sel.bots=savedBots;
+  if(game.state==="lobby"){
+    /* ログイン必須・メンテナンス等で開始が止められた：初期化せず、
+       チュートリアル用に変えたモードも元に戻す */
+    if(B._modeBeforeTutorial){sel.battleMode=B._modeBeforeTutorial;
+      B._modeBeforeTutorial=null;try{buildLobby();}catch(e){}}
+    return r;
+  }
   try{setupRound();}catch(e){}
   if(bombOn()){
     try{feed(escH(lang().modeName)+" ／ "+escH(lang().round(series.current))
@@ -17902,6 +17991,28 @@ wrap("toLobby",function(orig,self,args){
     B._modeBeforeTutorial=null;try{buildLobby();}catch(e){}}
   return r;
 });
+wrap("onSpectating",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{if(typeof isBomb==="function"&&isBomb())setupRound();}catch(e){}
+  return r;
+});
+wrap("onNetStart",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{
+    if(typeof spectate!=="undefined"&&spectate.on
+      &&typeof isBomb==="function"&&isBomb())setupRound();
+  }catch(e){}
+  return r;
+});
+wrap("stopSpectate",function(orig,self,args){
+  var r=orig.apply(self,args);
+  B.active=false;B.planted=false;B.winner=null;
+  clearGroup(B.siteGroup);B.siteGroup=null;
+  clearGroup(B.bombGroup);B.bombGroup=null;
+  if(B.carrierSprite)B.carrierSprite.visible=false;
+  updateTeamHud();updateBombBar(true);updateActionUI();
+  return r;
+});
 
 /* ================= ロビー表示 ================= */
 function patchLobby(){
@@ -17928,6 +18039,11 @@ function patchLobby(){
   if(mv)mv.innerHTML="5<small>"+escH(t.modeName)+"</small>";
   if($("matchesMinus"))$("matchesMinus").disabled=true;
   if($("matchesPlus"))$("matchesPlus").disabled=true;
+  /* ラウンド時間は2分固定：試合時間ステッパーは使えないようにする */
+  var tv=$("matchVal");
+  if(tv)tv.innerHTML="2:00<small>"+escH(t.modeName)+"</small>";
+  if($("matchMinus"))$("matchMinus").disabled=true;
+  if($("matchPlus"))$("matchPlus").disabled=true;
   var info=$("lobbyInfo");
   if(info)info.innerHTML="💣 <b>"+escH(t.modeName)+"</b> ／ "+escH(t.round(1).replace("1","1–5"))
     +" ／ "+escH(t.atkObj)+" ／ "+escH(t.defObj);
@@ -17964,6 +18080,11 @@ wrap("refreshModeUI",function(orig,self,args){
 wrap("handleNet",function(orig,self,args){
   var msg=args[0];
   try{
+    if(msg&&msg.type==="bombState"
+      &&typeof isBomb==="function"&&isBomb()){
+      applyBombState(msg);
+      return;
+    }
     if(msg&&bombOn()){
       if(msg.type==="bombPlant"&&!B.planted&&!game.over
         &&(msg.round==null||msg.round===series.current)){
@@ -18022,6 +18143,14 @@ function tick(now){
     updateBombBar(false);
     updateActionUI();
     carrierSpriteUpdate();
+    if(typeof isOnline==="function"&&isOnline()&&net.host&&!game.over
+        &&(game.phase==="play"||game.phase==="prep"||game.phase==="drop")){
+      B.syncT-=dt;
+      if(B.syncT<=0){B.syncT=0.5;sendBombState();}
+    }
+    /* 観戦中はローカルでも爆発カウントを進める（ホスト同期で補正） */
+    if(B.planted&&game.state==="spectate"&&!game.over)
+      B.bombT=Math.max(0,B.bombT-dt);
     if(B.siteGroup){
       var pulse=0.24+0.14*Math.sin(now*0.004);
       B.siteGroup.children.forEach(function(o){
@@ -18791,7 +18920,8 @@ function authorityTick(dt){
 }
 function applyCarState(msg){
   if(!carOn()){
-    if(typeof isCar==="function"&&isCar())setupCar();
+    /* ロビーで受け取っても初期化しない（車や道路がロビーに出ないように） */
+    if(typeof isCar==="function"&&isCar()&&game.state!=="lobby")setupCar();
     if(!carOn())return;
   }
   if(msg.winner==null&&C.winner!=null&&typeof msg.s==="number"&&msg.s<C.s-4){
@@ -18886,6 +19016,13 @@ wrap("startGame",function(orig,self,args){
   }
   var r=orig.apply(self,args);
   if(savedBots!=null)sel.bots=savedBots;
+  if(game.state==="lobby"){
+    /* ログイン必須・メンテナンス等で開始が止められた：初期化せず、
+       チュートリアル用に変えたモードも元に戻す */
+    if(C._modeBeforeTutorial){sel.battleMode=C._modeBeforeTutorial;
+      C._modeBeforeTutorial=null;try{buildLobby();}catch(e){}}
+    return r;
+  }
   try{setupCar();}catch(e){}
   if(carOn()){
     try{feed("🚗 "+escH(lang().modeName)+" ／ "
@@ -19084,6 +19221,11 @@ function patchLobby(){
   if(mv)mv.innerHTML="1試合<small>"+escH(t.modeName)+"</small>";
   if($("matchesMinus"))$("matchesMinus").disabled=true;
   if($("matchesPlus"))$("matchesPlus").disabled=true;
+  /* 制限時間は3分＋CP追加で固定：試合時間ステッパーは使えないようにする */
+  var tv=$("matchVal");
+  if(tv)tv.innerHTML="3:00<small>"+escH(t.modeName)+"</small>";
+  if($("matchMinus"))$("matchMinus").disabled=true;
+  if($("matchPlus"))$("matchPlus").disabled=true;
   var info=$("lobbyInfo");
   if(info)info.innerHTML="🚗 <b>"+escH(t.modeName)+"</b> ／ "
     +escH(t.atkObj)+" ／ "+escH(t.defObj)
