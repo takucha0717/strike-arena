@@ -1001,7 +1001,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
   <div id="lobbyPanel">
     <div id="userBar">
       <label for="nameInput">ユーザーネーム</label>
-      <input id="nameInput" class="txtInput" maxlength="16" placeholder="プレイヤー" autocomplete="off">
+      <input id="nameInput" class="txtInput" maxlength="16" placeholder="半角英数字と - _ • . のみ（例：Player_123）" title="ユーザーネームは半角英数字と - _ • . のみ、2〜16文字です" autocomplete="off" autocapitalize="none" spellcheck="false">
       <span id="ownedTxt"></span>
       <span id="walletTxt">💰 600</span><label for="langSelect" style="color:#9fd8ff">🌐 Language / 言語</label>
       <select id="langSelect" aria-label="Language / 言語" style="min-height:38px;border-radius:9px;background:rgba(255,255,255,.1);color:#eef4ff;border:1.5px solid rgba(255,255,255,.3);font-weight:800;padding:4px 8px">
@@ -1105,7 +1105,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
     <div id="friendPanel">
       <div id="friendHead">
         <span class="secLabel">👥 フレンド</span>
-        <input id="friendInput" class="txtInput" maxlength="16" placeholder="フレンドのユーザーネーム" autocomplete="off">
+        <input id="friendInput" class="txtInput" maxlength="16" placeholder="フレンドのユーザーネーム（半角英数字と - _ • .）" title="フレンドのユーザーネームは半角英数字と - _ • . のみ、2〜16文字です" autocomplete="off" autocapitalize="none" spellcheck="false">
         <button class="netBtn" id="friendAddBtn">＋ フレンド追加</button>
         <span id="friendNote">オンラインのフレンドが部屋にいると「参加」ボタンが出ます</span>
       </div>
@@ -1560,7 +1560,7 @@ var profile={name:"",credits:600,owned:[false,false,false,false,true,true],items
 function loadProfile(){
   try{
     var n=localStorage.getItem("strikeArenaName");
-    profile.name=(n&&n.trim())?n.trim().slice(0,16):"プレイヤー"+Math.floor(rand(1000,10000));
+    profile.name=(n&&n.trim())?n.trim().slice(0,16):"Player"+Math.floor(rand(1000,10000));
     var c=parseInt(localStorage.getItem("strikeArenaCredits"),10);
     if(isFinite(c)&&c>=0)profile.credits=c;
     var o=JSON.parse(localStorage.getItem("strikeArenaOwned")||"null");
@@ -1576,7 +1576,7 @@ function loadProfile(){
       profile.bonusCredits=Math.max(0,sk.bonusCredits|0);
       profile.tutorialBonusDay=sk.tutorialBonusDay||"";
       if(sk.customSkin)profile.customSkin=sanitizeCustomSkin(sk.customSkin);}
-  }catch(e){if(!profile.name)profile.name="プレイヤー"+Math.floor(rand(1000,10000));}
+  }catch(e){if(!profile.name)profile.name="Player"+Math.floor(rand(1000,10000));}
   net.myName=profile.name;
   saveProfile();
 }
@@ -1653,7 +1653,7 @@ var player={pos:new THREE.Vector3(0,0,52),velY:0,yaw:0,pitch:0,hp:100,maxHp:100,
 var bots=[],colliders=[],obstacleMeshes=[],tracers=[],particles=[],floaters=[];
 /* オンライン対戦の状態（ボット対戦では使わない） */
 var net={mode:"bot",ws:null,connecting:false,connected:false,inRoom:false,host:false,code:null,id:null,
-  players:[],peers:{},pending:null,sendT:0,myName:"プレイヤー",matchStartedAt:0,deathKeys:{},
+  players:[],peers:{},pending:null,sendT:0,myName:"Player",matchStartedAt:0,deathKeys:{},
   waitTimer:null,connectTimer:null,startFallback:null,readyMap:{},presenceTimer:null,presenceRetry:null,silentConnect:false,
   pingMs:null,pingT:0,vote:null,voteTimer:null};
 var portals=[],pins=[],targets=[],chatOpen=false,fpsNow=0,dmgDirT=0;
@@ -10116,7 +10116,7 @@ var DICT=[
 ["👤 ログイン中：","👤 Logged in: ","👤 已登录：","👤 로그인 중: ","👤 Sesión iniciada: "],
 ["👤 確認中…","👤 Checking…","👤 确认中…","👤 확인 중…","👤 Comprobando…"],
 ["👤 アカウント","👤 Account","👤 账户","👤 계정","👤 Cuenta"],
-["🔒 アカウント名（変更不可）","🔒 Account name (locked)","🔒 账户名（不可更改）","🔒 계정 이름 (변경 불가)","🔒 Nombre de cuenta (fijo)"],
+["🔒 アカウント名（変更はアカウント画面・月1回）","🔒 Account name (change in account, monthly)","🔒 账户名（在账户画面每月可改1次）","🔒 계정 이름 (계정 화면에서 월 1회 변경)","🔒 Nombre de cuenta (cambio mensual en la cuenta)"],
 ["ログイン","Log in","登录","로그인","Iniciar sesión"],
 ["新規登録","Sign up","注册","회원가입","Registrarse"],
 ["ログイン中","Logged in","已登录","로그인 중","Sesión iniciada"],
@@ -10126,7 +10126,7 @@ var DICT=[
 ["パスワード（確認用）","Password (confirm)","密码（确认）","비밀번호 (확인용)","Contraseña (confirmar)"],
 ["ログインする","Log in","登录","로그인하기","Iniciar sesión"],
 ["アカウントを作成する","Create account","创建账户","계정 만들기","Crear cuenta"],
-["遊ぶにはログインが必要です。アカウントが無い場合は新規登録してください（名前は2〜16文字、パスワードは6文字以上）。ログインすると名前が固定され、ランキング・戦績がその名前で記録されます。","Login is required to play. If you have no account, please sign up (name 2–16 chars, password 6+ chars). Logging in locks your name, and rankings and stats are recorded under it.","游玩需要登录。没有账户请先注册（名字2–16个字符，密码6个字符以上）。登录后名字固定，排行榜和战绩会以该名字记录。","플레이하려면 로그인이 필요합니다. 계정이 없으면 회원가입해 주세요 (이름 2~16자, 비밀번호 6자 이상). 로그인하면 이름이 고정되고 랭킹·전적이 그 이름으로 기록됩니다.","Para jugar necesitas iniciar sesión. Si no tienes cuenta, regístrate (nombre de 2–16 caracteres, contraseña de 6+). Al iniciar sesión, tu nombre queda fijo y la clasificación y las estadísticas se registran con él."],
+["遊ぶにはログインが必要です。アカウントが無い場合は新規登録してください（ユーザーネームは半角英数字と - _ • . のみ2〜16文字、パスワードは6文字以上）。ログインするとランキング・戦績がその名前で記録されます。ユーザーネームは1ヶ月に1回変更できます。","Login is required to play. If you have no account, please sign up (username: 2–16 characters, letters, numbers and - _ • . only; password 6+ chars). Rankings and stats are recorded under your name. You can change your username once a month.","游玩需要登录。没有账户请先注册（用户名为2–16个字符，仅限半角字母、数字和 - _ • .，密码6个字符以上）。排行榜和战绩会以该名字记录。用户名每月可更改1次。","플레이하려면 로그인이 필요합니다. 계정이 없으면 회원가입해 주세요 (유저네임은 반각 영숫자와 - _ • . 만 2~16자, 비밀번호 6자 이상). 랭킹·전적이 그 이름으로 기록됩니다. 유저네임은 한 달에 1회 변경할 수 있습니다.","Para jugar necesitas iniciar sesión. Si no tienes cuenta, regístrate (nombre de usuario de 2–16 caracteres, solo letras, números y - _ • .; contraseña de 6+). La clasificación y las estadísticas se registran con tu nombre. Puedes cambiar tu nombre de usuario una vez al mes."],
 ["ログアウト","Log out","退出登录","로그아웃","Cerrar sesión"],
 ["削除用パスワード","Password to delete","删除用密码","삭제용 비밀번호","Contraseña para eliminar"],
 ["アカウントを削除する","Delete account","删除账户","계정 삭제하기","Eliminar cuenta"],
@@ -10134,6 +10134,27 @@ var DICT=[
 ["削除するとアカウントとランキング記録は戻せません。","Deleting removes your account and ranking records for good.","删除后账户和排行榜记录无法恢复。","삭제하면 계정과 랭킹 기록을 되돌릴 수 없습니다.","Al eliminar, tu cuenta y tus registros de clasificación no se pueden recuperar."],
 ["その名前はすでに使われています。別の名前を試してください。","That name is already taken. Try another name.","该名字已被使用，请换一个名字。","그 이름은 이미 사용 중입니다. 다른 이름을 시도해 주세요.","Ese nombre ya está en uso. Prueba con otro."],
 ["名前は2〜16文字で入力してください。","Enter a name of 2–16 characters.","请输入2–16个字符的名字。","이름은 2~16자로 입력해 주세요.","Introduce un nombre de 2 a 16 caracteres."],
+["アカウント名（2〜16文字・半角英数字と - _ • .）","Account name (2–16 chars: letters, numbers, - _ • .)","账户名（2–16个字符：半角字母、数字和 - _ • .）","계정 이름 (2~16자·반각 영숫자와 - _ • .)","Nombre de cuenta (2–16 caracteres: letras, números, - _ • .)"],
+["半角英数字と - _ • . のみ（例：Player_123）","Letters, numbers, - _ • . only (e.g. Player_123)","仅限半角字母、数字和 - _ • .（例：Player_123）","반각 영숫자와 - _ • . 만 (예: Player_123)","Solo letras, números y - _ • . (ej.: Player_123)"],
+["ユーザーネームは半角英数字と - _ • . のみ、2〜16文字です","Username: 2–16 characters, letters, numbers and - _ • . only","用户名为2–16个字符，仅限半角字母、数字和 - _ • .","유저네임은 반각 영숫자와 - _ • . 만, 2~16자입니다","Nombre de usuario: 2–16 caracteres, solo letras, números y - _ • ."],
+["フレンドのユーザーネーム（半角英数字と - _ • .）","Friend's username (letters, numbers, - _ • .)","好友用户名（半角字母、数字和 - _ • .）","친구 유저네임 (반각 영숫자와 - _ • .)","Nombre del amigo (letras, números, - _ • .)"],
+["フレンドのユーザーネームは半角英数字と - _ • . のみ、2〜16文字です","Friend's username: 2–16 characters, letters, numbers and - _ • . only","好友用户名为2–16个字符，仅限半角字母、数字和 - _ • .","친구 유저네임은 반각 영숫자와 - _ • . 만, 2~16자입니다","Nombre del amigo: 2–16 caracteres, solo letras, números y - _ • ."],
+["フレンドのユーザーネームは半角英数字と - _ • . のみ、2〜16文字で入力してください。","Enter your friend's username using 2–16 characters: letters, numbers and - _ • . only.","请输入好友用户名：2–16个字符，仅限半角字母、数字和 - _ • .。","친구 유저네임은 반각 영숫자와 - _ • . 만, 2~16자로 입력해 주세요.","Introduce el nombre de tu amigo con 2–16 caracteres: solo letras, números y - _ • ."],
+["ユーザーネームは半角英数字と - _ • . のみ、2〜16文字で入力してください。日本語・全角・空白・その他の記号は使えません。","Enter a username of 2–16 characters using only letters, numbers and - _ • . Japanese, full-width characters, spaces and other symbols cannot be used.","请输入2–16个字符的用户名，仅限半角字母、数字和 - _ • .。不能使用日语、全角字符、空格和其他符号。","유저네임은 반각 영숫자와 - _ • . 만, 2~16자로 입력해 주세요. 일본어·전각·공백·기타 기호는 사용할 수 없습니다.","Introduce un nombre de usuario de 2–16 caracteres usando solo letras, números y - _ • . No se pueden usar japonés, caracteres de ancho completo, espacios ni otros símbolos."],
+["✏️ ユーザーネームを変更してください","✏️ Please change your username","✏️ 请更改用户名","✏️ 유저네임을 변경해 주세요","✏️ Cambia tu nombre de usuario"],
+["ユーザーネームの変更が必要です。今のユーザーネームには使えない文字が含まれているため、変更するまで遊べません。新しいユーザーネーム（半角英数字と - _ • . のみ、2〜16文字）を入力してください。","Your username must be changed. It contains characters that are no longer allowed, so you cannot play until you change it. Enter a new username (2–16 characters: letters, numbers and - _ • . only).","需要更改用户名。当前用户名包含不可用的字符，更改之前无法游玩。请输入新用户名（2–16个字符，仅限半角字母、数字和 - _ • .）。","유저네임 변경이 필요합니다. 지금 유저네임에 사용할 수 없는 문자가 포함되어 있어 변경할 때까지 플레이할 수 없습니다. 새 유저네임(반각 영숫자와 - _ • . 만, 2~16자)을 입력해 주세요.","Debes cambiar tu nombre de usuario. Contiene caracteres que ya no están permitidos, así que no puedes jugar hasta cambiarlo. Introduce un nombre nuevo (2–16 caracteres: solo letras, números y - _ • .)."],
+["現在のユーザーネーム：","Current username: ","当前用户名：","현재 유저네임: ","Nombre de usuario actual: "],
+["新しいユーザーネーム（2〜16文字・半角英数字と - _ • .）","New username (2–16 chars: letters, numbers, - _ • .)","新用户名（2–16个字符：半角字母、数字和 - _ • .）","새 유저네임 (2~16자·반각 영숫자와 - _ • .)","Nuevo nombre de usuario (2–16 caracteres: letras, números, - _ • .)"],
+["この名前で変更する","Change to this name","更改为此名字","이 이름으로 변경하기","Cambiar a este nombre"],
+["すでに使われている名前は使えません。変更するまでボット戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアルは遊べません。","Names already in use cannot be chosen. Until you change it, you cannot play bot matches, online matches, matchmaking, spectating, home or the tutorial.","不能使用已被占用的名字。更改之前无法游玩人机对战、在线对战、匹配、观战、家园和教程。","이미 사용 중인 이름은 사용할 수 없습니다. 변경할 때까지 봇 대전·온라인 대전·매치메이킹·관전·홈·튜토리얼을 플레이할 수 없습니다.","No puedes elegir un nombre ya en uso. Hasta cambiarlo, no podrás jugar contra bots, online, emparejamiento, espectar, casa ni tutorial."],
+["ログアウトする","Log out","退出登录","로그아웃하기","Cerrar sesión"],
+["✏️ ユーザーネームを変更","✏️ Change username","✏️ 更改用户名","✏️ 유저네임 변경","✏️ Cambiar nombre de usuario"],
+["変更する","Change","更改","변경하기","Cambiar"],
+["ユーザーネームは1ヶ月に1回変更できます。使える文字は半角英数字と - _ • . のみ（2〜16文字）で、すでに使われている名前は使えません。","You can change your username once a month. Use 2–16 characters: letters, numbers and - _ • . only. Names already in use cannot be chosen.","用户名每月可更改1次。可用字符仅限半角字母、数字和 - _ • .（2–16个字符），不能使用已被占用的名字。","유저네임은 한 달에 1회 변경할 수 있습니다. 사용할 수 있는 문자는 반각 영숫자와 - _ • . 만(2~16자)이며, 이미 사용 중인 이름은 사용할 수 없습니다.","Puedes cambiar tu nombre de usuario una vez al mes. Usa 2–16 caracteres: solo letras, números y - _ • . No puedes elegir un nombre ya en uso."],
+["ユーザーネームは1ヶ月に1回までしか変更できません。","You can change your username only once a month.","用户名每月只能更改1次。","유저네임은 한 달에 1회까지만 변경할 수 있습니다.","Solo puedes cambiar tu nombre de usuario una vez al mes."],
+["次回変更可能日：","Next change available: ","下次可更改日期：","다음 변경 가능일: ","Próximo cambio disponible: "],
+["✅ ユーザーネームを変更しました。次回は1ヶ月後から変更できます。","✅ Username changed. You can change it again in one month.","✅ 用户名已更改。下次可在一个月后更改。","✅ 유저네임을 변경했습니다. 다음 변경은 한 달 후부터 가능합니다.","✅ Nombre de usuario cambiado. Podrás cambiarlo de nuevo dentro de un mes."],
+["今のユーザーネームと同じです。別の名前を入力してください。","That is your current username. Enter a different name.","这与当前用户名相同，请输入其他名字。","지금 유저네임과 같습니다. 다른 이름을 입력해 주세요.","Ese es tu nombre de usuario actual. Introduce otro nombre."],
 ["パスワードは6文字以上で入力してください。","Enter a password of at least 6 characters.","请输入至少6个字符的密码。","비밀번호는 6자 이상으로 입력해 주세요.","Introduce una contraseña de al menos 6 caracteres."],
 ["パスワードが一致しません。もう一度入力してください。","Passwords do not match. Please re-enter.","两次密码不一致，请重新输入。","비밀번호가 일치하지 않습니다. 다시 입력해 주세요.","Las contraseñas no coinciden. Vuelve a introducirlas."],
 ["その名前のアカウントは見つかりません。新規登録してください。","No account with that name. Please sign up.","找不到该名字的账户，请先注册。","그 이름의 계정을 찾을 수 없습니다. 회원가입해 주세요.","No hay cuenta con ese nombre. Regístrate primero."],
@@ -12743,6 +12764,40 @@ checkStatus(); /* 起動時にまず確認 */
   box-shadow:0 18px 50px rgba(0,0,0,.6)}
 #syncCard h2{margin:0 0 6px;font-size:18px;font-weight:900}
 #syncCard p{font-size:13px;font-weight:700;line-height:1.7;color:#cfe6ff}
+/* ユーザーネーム強制変更（回転案内210より前面、メンテナンス220より背面） */
+#renameOv{position:fixed;inset:0;z-index:215;display:none;align-items:center;justify-content:center;
+  background:rgba(3,6,12,.84);padding:calc(10px + var(--sat,0px)) calc(10px + var(--sar,0px))
+  calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(10px + var(--sal,0px))}
+#renameOv.on{display:flex}
+body.maintenanceShown.maintPreview #renameOv{display:none!important}
+body.maintenanceShown:not(.maintPreview) #renameOv{padding-top:calc(var(--maintH,150px) + 8px)}
+body.maintenanceShown:not(.maintPreview) #renameCard{max-height:calc(100dvh - var(--maintH,150px) - 28px)}
+#renameCard{background:rgba(10,16,28,.98);border:1.5px solid var(--accent,#ffd23f);border-radius:16px;
+  width:min(450px,96vw);max-height:calc(100dvh - 20px);overflow-y:auto;touch-action:pan-y;
+  overscroll-behavior:contain;padding:16px 18px;color:#eef4ff;box-shadow:0 18px 50px rgba(0,0,0,.65);
+  -webkit-overflow-scrolling:touch}
+#renameCard h2{margin:0 0 6px;font-size:20px;font-weight:900}
+#renameDesc{font-size:13.5px;font-weight:700;line-height:1.7;color:#cfe6ff;margin:0 0 10px}
+#renameCurrentRow{font-size:13px;font-weight:800;color:#9fd8ff;line-height:1.6;overflow-wrap:anywhere}
+#renameCurrent{color:#ffd23f;font-weight:900}
+#renameCard label{display:block;font-size:12.5px;font-weight:800;color:#9fd8ff;margin:12px 0 4px}
+#renameCard input[type=text]{width:100%;border-radius:10px;background:rgba(255,255,255,.09);
+  color:#eef4ff;border:1.5px solid rgba(255,255,255,.3);padding:10px 12px;font-size:16px;
+  font-family:inherit;min-height:46px;user-select:text;-webkit-user-select:text}
+#renameCard input:focus{outline:2px solid var(--accent,#ffd23f);border-color:var(--accent,#ffd23f)}
+#renameStatus{font-size:13px;font-weight:800;min-height:20px;margin-top:10px;line-height:1.55}
+#renameStatus.err{color:#ff8fa0}
+#renameStatus.ok{color:#7dffb0}
+#renameStatus.wait{color:var(--accent,#ffd23f)}
+#renameSection{margin-top:14px;border-top:1px solid rgba(255,255,255,.14);padding-top:2px}
+#renameNext{color:#ffd23f;font-weight:800}
+@media (max-height:520px){
+  #renameCard{padding:10px 14px}
+  #renameCard h2{font-size:17px}
+  #renameDesc{font-size:12.5px;line-height:1.55;margin-bottom:6px}
+  #renameCard label{margin:7px 0 3px}
+  #renameCard input[type=text]{min-height:42px;padding:8px 11px}
+}
 @media (max-height:520px){
   #accountCard{padding:10px 14px}
   #accountCard h2{font-size:17px}
@@ -12773,8 +12828,10 @@ checkStatus(); /* 起動時にまず確認 */
         <button type="submit" class="accountSubmit" id="loginSubmit">ログインする</button>
       </form>
       <form id="registerForm" novalidate style="display:none">
-        <label for="regName">アカウント名（2〜16文字）</label>
-        <input type="text" id="regName" maxlength="16" placeholder="アカウント名"
+        <label for="regName">アカウント名（2〜16文字・半角英数字と - _ • .）</label>
+        <input type="text" id="regName" maxlength="16" pattern="[A-Za-z0-9\-_•.]{2,16}"
+          placeholder="半角英数字と - _ • . のみ（例：Player_123）"
+          title="ユーザーネームは半角英数字と - _ • . のみ、2〜16文字です"
           autocomplete="username" autocapitalize="none" spellcheck="false">
         <label for="regPass">パスワード（6文字以上）</label>
         <input type="password" id="regPass" placeholder="パスワード" autocomplete="new-password">
@@ -12782,12 +12839,22 @@ checkStatus(); /* 起動時にまず確認 */
         <input type="password" id="regPass2" placeholder="パスワード" autocomplete="new-password">
         <button type="submit" class="accountSubmit" id="regSubmit">アカウントを作成する</button>
       </form>
-      <div class="accountNote">遊ぶにはログインが必要です。アカウントが無い場合は新規登録してください（名前は2〜16文字、パスワードは6文字以上）。ログインすると名前が固定され、ランキング・戦績がその名前で記録されます。</div>
+      <div class="accountNote">遊ぶにはログインが必要です。アカウントが無い場合は新規登録してください（ユーザーネームは半角英数字と - _ • . のみ2〜16文字、パスワードは6文字以上）。ログインするとランキング・戦績がその名前で記録されます。ユーザーネームは1ヶ月に1回変更できます。</div>
     </div>
     <div id="accountUserView" style="display:none">
       <div class="accountNote" style="margin-top:2px">ログイン中</div>
       <div id="accountUserName" class="noTr"></div>
       <div id="accountEntry"></div>
+      <div id="renameSection">
+        <label for="renameInput">✏️ ユーザーネームを変更</label>
+        <input type="text" id="renameInput" maxlength="16" pattern="[A-Za-z0-9\-_•.]{2,16}"
+          placeholder="半角英数字と - _ • . のみ（例：Player_123）"
+          title="ユーザーネームは半角英数字と - _ • . のみ、2〜16文字です"
+          autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button type="button" class="accountSub" id="renameBtn">変更する</button>
+        <div class="accountNote">ユーザーネームは1ヶ月に1回変更できます。使える文字は半角英数字と - _ • . のみ（2〜16文字）で、すでに使われている名前は使えません。</div>
+        <div class="accountNote" id="renameNext" style="display:none"></div>
+      </div>
       <button type="button" class="accountSub" id="logoutBtn">ログアウト</button>
       <div class="accountDanger">
         <label for="delPass">削除用パスワード</label>
@@ -12798,6 +12865,24 @@ checkStatus(); /* 起動時にまず確認 */
     </div>
     <div id="accountStatus" role="status"></div>
     <button type="button" class="accountSub" id="accountClose">閉じる</button>
+  </div>
+</div>
+<div id="renameOv" role="alertdialog" aria-modal="true" aria-labelledby="renameTitle" aria-describedby="renameDesc">
+  <div id="renameCard">
+    <h2 id="renameTitle">✏️ ユーザーネームを変更してください</h2>
+    <p id="renameDesc">ユーザーネームの変更が必要です。今のユーザーネームには使えない文字が含まれているため、変更するまで遊べません。新しいユーザーネーム（半角英数字と - _ • . のみ、2〜16文字）を入力してください。</p>
+    <div id="renameCurrentRow"><span>現在のユーザーネーム：</span><span id="renameCurrent" class="noTr"></span></div>
+    <form id="renameForm" novalidate>
+      <label for="renameNew">新しいユーザーネーム（2〜16文字・半角英数字と - _ • .）</label>
+      <input type="text" id="renameNew" maxlength="16" pattern="[A-Za-z0-9\-_•.]{2,16}"
+        placeholder="半角英数字と - _ • . のみ（例：Player_123）"
+        title="ユーザーネームは半角英数字と - _ • . のみ、2〜16文字です"
+        autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button type="submit" class="accountSubmit" id="renameSubmit">この名前で変更する</button>
+    </form>
+    <div class="accountNote">すでに使われている名前は使えません。変更するまでボット戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアルは遊べません。</div>
+    <div id="renameStatus" role="status"></div>
+    <button type="button" class="accountSub" id="renameLogout">ログアウトする</button>
   </div>
 </div>
 <div id="syncOv" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
@@ -12817,6 +12902,7 @@ var API="https://takucha-strike-arena-ws.onrender.com";
 var TOKEN_KEY="strikeArenaAccountToken",GUEST_KEY="strikeArenaGuestName";
 var account=null; /* {name,entry} ログイン中のみ */
 var loginGateShown=false,meSettled=false,lastMeAt=0,lastLoginRequiredAt=0;
+var renameForced=false,nextRenameAt=null,lastRenameRequiredAt=0; /* サーバーrename_required／次回変更可能時刻 */
 var token=null,pendingMe=false,busy=false,deleteArmed=false,deleteArmTimer=null;
 try{token=localStorage.getItem(TOKEN_KEY)||null;}catch(e){}
 meSettled=!token; /* トークンが無ければ即ログイン画面 */
@@ -12835,7 +12921,7 @@ btn.type="button";btn.id="accountBtn";
 btn.innerHTML='<span id="accountBtnLabel">👤 ログイン / 新規登録</span>'+
   '<span id="accountBtnName" class="noTr"></span>';
 var lockNote=document.createElement("span");
-lockNote.id="accountLockNote";lockNote.textContent="🔒 アカウント名（変更不可）";
+lockNote.id="accountLockNote";lockNote.textContent="🔒 アカウント名（変更はアカウント画面・月1回）";
 (function placeBtn(){
   var ni=$("nameInput");
   if(ni&&ni.parentNode){
@@ -12864,6 +12950,7 @@ function syncAccountUI(){
     $("accountUserName").textContent=account.name;
     renderEntry(account.entry);
   }
+  showNextRename();
 }
 function renderEntry(entry){
   var el=$("accountEntry");el.innerHTML="";
@@ -12880,17 +12967,106 @@ function setStatus(msg,kind){
   el.textContent=msg||"";
   el.className=kind||"";
 }
+/* ---- ユーザーネーム規則：半角英数字と - _ • . のみ、2〜16文字 ---- */
+var NAME_RE=/^[A-Za-z0-9\-_•.]{2,16}$/;
+var NAME_CHARS_RE=/^[A-Za-z0-9\-_•.]+$/;
+var NAME_ERR="ユーザーネームは半角英数字と - _ • . のみ、2〜16文字で入力してください。日本語・全角・空白・その他の記号は使えません。";
+function validUserName(name){return NAME_RE.test(String(name||""));}
+function renameRequired(){
+  return !!(account&&(renameForced||!NAME_CHARS_RE.test(account.name||"")));
+}
+function parseRenameDate(v){
+  if(v==null||v==="")return null;
+  var d=(typeof v==="number")?new Date(v<1e12?v*1000:v):new Date(v);
+  return isNaN(d.getTime())?null:d.getTime();
+}
+function formatRenameDate(ms){
+  var loc="ja-JP";
+  try{
+    var l=(window.__curLang&&window.__curLang())||"ja";
+    loc={ja:"ja-JP",en:"en-US",zh:"zh-CN",ko:"ko-KR",es:"es-ES"}[l]||"ja-JP";
+  }catch(e){}
+  try{return new Intl.DateTimeFormat(loc,{dateStyle:"long"}).format(new Date(ms));}
+  catch(e){return new Date(ms).toLocaleDateString();}
+}
+function cooldownText(){
+  var t="ユーザーネームは1ヶ月に1回までしか変更できません。";
+  if(nextRenameAt)t+="次回変更可能日："+formatRenameDate(nextRenameAt);
+  return t;
+}
+function setRenameStatus(msg,kind){
+  var el=$("renameStatus");if(!el)return;
+  el.textContent=msg||"";
+  el.className=kind||"";
+}
+function showNextRename(){
+  var el=$("renameNext");if(!el)return;
+  if(account&&nextRenameAt&&nextRenameAt>Date.now()){
+    el.textContent="次回変更可能日："+formatRenameDate(nextRenameAt);
+    el.style.display="block";
+  }else{
+    el.textContent="";el.style.display="none";
+  }
+}
+function stopPlayForRename(){
+  try{quickWaiting=false;clearTimeout(quickCountdown);quickCountdown=null;
+    if(typeof syncQuickBtn==="function")syncQuickBtn();}catch(e){}
+  try{net.pending=null;}catch(e){}
+  try{if(typeof cancelSeriesTimer==="function")cancelSeriesTimer();}catch(e){}
+  try{clearInterval(net.voteTimer);net.vote=null;
+    var vov=document.getElementById("voteOv");if(vov)vov.className="overlay";}catch(e){}
+  try{
+    if(spectate.on||game.state==="play"||game.state==="paused"||game.state==="over")
+      toLobby(false);
+    else if(net.inRoom)leaveRoom(true);
+  }catch(e){}
+}
+function showRename(msg){
+  if(!account)return;
+  var ov=$("renameOv");if(!ov)return;
+  var cur=$("renameCurrent");if(cur)cur.textContent=account.name;
+  var wasOn=ov.className==="on";
+  ov.className="on";
+  if(msg)setRenameStatus(msg,"err");
+  try{if(document.exitPointerLock)document.exitPointerLock();}catch(e){}
+  if(!wasOn){
+    try{if(typeof translateNode==="function")translateNode(ov);}catch(e){}
+    try{
+      if(!(typeof IS_TOUCH!=="undefined"&&IS_TOUCH)){
+        var inp=$("renameNew");if(inp)setTimeout(function(){try{inp.focus();}catch(e){}},60);
+      }
+    }catch(e){}
+  }
+}
+function hideRename(){
+  var ov=$("renameOv");if(ov)ov.className="";
+  setRenameStatus("","");
+  var inp=$("renameNew");if(inp)inp.value="";
+}
+function enforceRename(msg){
+  if(!renameRequired())return false;
+  stopPlayForRename();
+  showRename(msg);
+  return true;
+}
 var ERR_MSG={
   exists:"その名前はすでに使われています。別の名前を試してください。",
-  name:"名前は2〜16文字で入力してください。",
+  name:"ユーザーネームは半角英数字と - _ • . のみ、2〜16文字で入力してください。日本語・全角・空白・その他の記号は使えません。",
+  rename_cooldown:"ユーザーネームは1ヶ月に1回までしか変更できません。",
   password:"パスワードは6文字以上で入力してください。",
   rate:"試行回数が多すぎます。少し待ってからもう一度試してください。",
   not_found:"その名前のアカウントは見つかりません。新規登録してください。",
   wrong_password:"パスワードが違います。",
   not_logged_in:"ログインの有効期限が切れました。もう一度ログインしてください。"
 };
-function errText(data){
+function errText(data,kind){
   var code=data&&data.error;
+  if(code==="name"&&kind==="login")return "名前は2〜16文字で入力してください。";
+  if(code==="rename_cooldown"){
+    var nr=parseRenameDate(data&&(data.nextRenameAt!=null?data.nextRenameAt:data.renameNextAt));
+    if(nr)nextRenameAt=nr;
+    return cooldownText();
+  }
   if(code&&ERR_MSG[code])return ERR_MSG[code];
   return "エラーが発生しました。もう一度試してください。"+(code?"（"+code+"）":"");
 }
@@ -12928,7 +13104,8 @@ function apiPost(path,body,timeoutMs){
 }
 function setBusy(on){
   busy=on;
-  ["loginSubmit","regSubmit","logoutBtn","deleteBtn","tabLogin","tabRegister"]
+  ["loginSubmit","regSubmit","logoutBtn","deleteBtn","tabLogin","tabRegister",
+   "renameSubmit","renameBtn","renameLogout"]
     .forEach(function(id){var el=$(id);if(el)el.disabled=on;});
 }
 
@@ -13124,6 +13301,11 @@ function applyLogin(name,entry,msg,autoClose,syncInfo){
       localStorage.setItem(GUEST_KEY,profile.name);
   }catch(e){}
   account={name:name,entry:entry||null};
+  if(syncInfo){
+    if(syncInfo.freshAuth)renameForced=false;
+    var nr=parseRenameDate(syncInfo.nextRenameAt);
+    if(nr)nextRenameAt=nr;
+  }
   try{
     profile.name=name;saveProfile();
     net.myName=name;
@@ -13134,11 +13316,15 @@ function applyLogin(name,entry,msg,autoClose,syncInfo){
   syncAccountUI();
   if(autoClose)closeAccount();
   if(msg)setStatus(msg,"ok");
-  try{sendPresence();requestFriendStatus();}catch(e){}
+  try{ensurePresence();sendPresence();requestFriendStatus();}catch(e){}
   if(syncInfo)handleSync(syncInfo.kind,syncInfo.data);
+  if(renameRequired())enforceRename();
+  else hideRename();
 }
 function applyGuest(msg,opts){
   account=null;
+  renameForced=false;nextRenameAt=null;hideRename();
+  var ri=$("renameInput");if(ri)ri.value="";
   saveToken(null);
   meSettled=true;
   disarmDelete();
@@ -13175,7 +13361,10 @@ function doAuth(kind){
   if(busy)return;
   var name=(kind==="register"?$("regName").value:$("loginName").value).trim();
   var pass=kind==="register"?$("regPass").value:$("loginPass").value;
-  if(!validName(name)){setStatus(ERR_MSG.name,"err");return;}
+  if(kind==="register"&&!validUserName(name)){setStatus(NAME_ERR,"err");return;}
+  if(kind==="login"&&!validName(name)){
+    setStatus("名前は2〜16文字で入力してください。","err");return;
+  }
   if(!pass||pass.length<6){setStatus(ERR_MSG.password,"err");return;}
   if(kind==="register"&&pass!==$("regPass2").value){
     setStatus("パスワードが一致しません。もう一度入力してください。","err");return;
@@ -13189,9 +13378,10 @@ function doAuth(kind){
       saveToken(r.data.token);
       applyLogin(r.data.name||name,r.data.entry||null,
         kind==="register"?"✅ アカウントを作成してログインしました":"✅ ログインしました",
-        false,{kind:kind,data:r.data.data||null});
+        false,{kind:kind,data:r.data.data||null,freshAuth:true,
+          nextRenameAt:r.data.nextRenameAt!=null?r.data.nextRenameAt:r.data.renameNextAt});
     }else{
-      setStatus(errText(r.data),"err");
+      setStatus(errText(r.data,kind),"err");
     }
   },function(){
     setBusy(false);
@@ -13201,13 +13391,15 @@ function doAuth(kind){
 $("loginForm").addEventListener("submit",function(e){e.preventDefault();doAuth("login");});
 $("registerForm").addEventListener("submit",function(e){e.preventDefault();doAuth("register");});
 /* ---- ログアウト・アカウント削除 ---- */
-$("logoutBtn").onclick=function(){
+function doLogout(){
   if(busy||!account)return;
   var t=token;
   if(!syncConflict)uploadSync(null); /* ログアウト前に最新データを保存 */
   applyGuest("ログアウトしました。遊ぶには再度ログインしてください。");
   if(t)apiPost("/logout",{token:t},15000).then(function(){},function(){});
-};
+}
+$("logoutBtn").onclick=doLogout;
+$("renameLogout").onclick=doLogout;
 function disarmDelete(){
   deleteArmed=false;
   clearTimeout(deleteArmTimer);
@@ -13248,6 +13440,78 @@ $("deleteBtn").onclick=function(){
     setStatus(NET_ERR,"err");
   });
 };
+/* ---- ユーザーネーム変更（強制変更＋月1回の任意変更） ---- */
+function doRename(newName,source){
+  if(busy||!account||!token)return Promise.resolve(false);
+  newName=String(newName||"").trim();
+  var statusFn=(source==="forced")
+    ?function(m,k){setRenameStatus(m,k);}
+    :function(m,k){setStatus(m,k);};
+  if(!validUserName(newName)){statusFn(NAME_ERR,"err");return Promise.resolve(false);}
+  if(newName===account.name){
+    statusFn("今のユーザーネームと同じです。別の名前を入力してください。","err");
+    return Promise.resolve(false);
+  }
+  setBusy(true);
+  statusFn("接続中…（サーバー起動に時間がかかる場合があります）","wait");
+  return apiPost("/account/rename",{token:token,newName:newName},60000)
+  .then(function(r){
+    setBusy(false);
+    if(r.data&&r.data.ok&&r.data.name){
+      account.name=r.data.name;
+      renameForced=false;
+      var nr=parseRenameDate(r.data.nextRenameAt!=null?r.data.nextRenameAt:r.data.renameNextAt);
+      nextRenameAt=nr||null;
+      try{
+        profile.name=account.name;saveProfile();net.myName=account.name;
+        var mark=getMark();
+        if(mark){mark.account=account.name;
+          localStorage.setItem(SYNC_MARK,JSON.stringify(mark));}
+      }catch(e){}
+      var ri=$("renameInput");if(ri)ri.value="";
+      hideRename();
+      syncAccountUI();
+      var okMsg="✅ ユーザーネームを変更しました。次回は1ヶ月後から変更できます。";
+      if(source==="forced"){
+        /* 新しい名前と成功表示をアカウント画面で確認できるように開く（閉じれば遊べる） */
+        $("accountOv").className="on";
+        setStatus(okMsg,"ok");
+      }else{
+        setStatus(okMsg,"ok");
+      }
+      showNextRename();
+      try{ensurePresence();sendPresence();requestFriendStatus();}catch(e){}
+      try{if(game.state==="lobby")buildLobby();renderFriends();renderRoom();}catch(e){}
+      try{if(typeof resumeInfo!=="undefined"&&resumeInfo&&typeof scheduleResume==="function")
+        scheduleResume();}catch(e){}
+      return true;
+    }
+    if(r.status===401||(r.data&&r.data.error==="not_logged_in")){
+      applyGuest(errText(r.data),{kind:"err",skipPresence:true});
+      return false;
+    }
+    var msg=errText(r.data);
+    statusFn(msg,"err");
+    if(r.data&&r.data.error==="rename_cooldown"){
+      setStatus(msg,"err");setRenameStatus(msg,"err");showNextRename();
+    }
+    return false;
+  },function(){
+    setBusy(false);
+    statusFn(NET_ERR,"err");
+    return false;
+  });
+}
+$("renameForm").addEventListener("submit",function(e){
+  e.preventDefault();doRename($("renameNew").value,"forced");
+});
+$("renameBtn").onclick=function(){doRename($("renameInput").value,"account");};
+$("renameInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){e.preventDefault();doRename(this.value,"account");}
+});
+$("renameOv").addEventListener("keydown",function(e){
+  e.stopPropagation(); /* 強制変更画面はEscで閉じない */
+});
 /* ---- モーダル開閉・タブ ---- */
 function showTab(which){
   $("tabLogin").className=which==="login"?"sel":"";
@@ -13258,12 +13522,14 @@ function showTab(which){
 $("tabLogin").onclick=function(){showTab("login");setStatus("","");};
 $("tabRegister").onclick=function(){showTab("register");setStatus("","");};
 function openAccount(){
-  /* 現在の名前を初期入力（ゲスト名からそのまま登録できるように） */
+  if(renameRequired()){enforceRename();return;}
+  /* 現在の名前を初期入力（ゲスト名からそのまま登録できるように。
+     登録欄は規則に合う名前だけ入れる。旧名はログイン欄へ） */
   try{
     var cur=(profile.name||"").trim();
     if(!account&&validName(cur)){
       if(!$("loginName").value)$("loginName").value=cur;
-      if(!$("regName").value)$("regName").value=cur;
+      if(!$("regName").value&&validUserName(cur))$("regName").value=cur;
     }
   }catch(e){}
   setStatus("","");
@@ -13284,7 +13550,7 @@ $("accountOv").addEventListener("keydown",function(e){
 });
 /* ソフトキーボード表示時に入力欄が見えるようにする */
 Array.prototype.forEach.call(
-  document.querySelectorAll("#accountCard input"),function(inp){
+  document.querySelectorAll("#accountCard input, #renameCard input"),function(inp){
     inp.addEventListener("focus",function(){
       setTimeout(function(){
         try{inp.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}
@@ -13314,7 +13580,8 @@ function checkMe(attempt){
   .then(function(r){
     pendingMe=false;
     if(r.data&&r.data.ok&&r.data.name){
-      applyLogin(r.data.name,r.data.entry||null,null,true,{kind:"login",data:r.data.data||null});
+      applyLogin(r.data.name,r.data.entry||null,null,true,{kind:"login",data:r.data.data||null,
+        nextRenameAt:r.data.nextRenameAt!=null?r.data.nextRenameAt:r.data.renameNextAt});
       return;
     }
     if(r.status===401||(r.data&&r.data.error==="not_logged_in")){
@@ -13352,6 +13619,7 @@ function maintenanceShown(){
   return !!(ov&&ov.className==="on");
 }
 function requireLogin(){
+  if(renameRequired()){enforceRename();return true;}
   if(account)return false;
   if(maintenanceShown())return true; /* 再起動中はメンテナンス表示を優先 */
   loginGateShown=true;
@@ -13371,7 +13639,7 @@ function guardStartFn(name,needsArg){
   var orig=window[name];
   if(typeof orig!=="function")return;
   window[name]=function(){
-    if(!account&&(!needsArg||arguments[0])){
+    if((!account||renameRequired())&&(!needsArg||arguments[0])){
       requireLogin();
       return;
     }
@@ -13382,10 +13650,30 @@ guardStartFn("startGame",false);    /* ボット戦・チュートリアル・�
 guardStartFn("hostStart",false);    /* オンライン対戦開始 */
 guardStartFn("startSpectate",false);/* 観戦 */
 guardStartFn("connectNet",true);    /* 部屋作成・参加・クイックマッチ（プレゼンスのみは許可） */
+/* 変更が必要な間はプレゼンス接続もしない（サーバーに拒否され続けないように） */
+if(typeof window.ensurePresence==="function"){
+  var origEnsurePresence=window.ensurePresence;
+  window.ensurePresence=function(){
+    if(renameRequired())return;
+    return origEnsurePresence.apply(this,arguments);
+  };
+}
+if(typeof window.sendPresence==="function"){
+  var origSendPresence=window.sendPresence;
+  window.sendPresence=function(){
+    if(renameRequired())return;
+    return origSendPresence.apply(this,arguments);
+  };
+}
 /* オンライン接続メッセージ（create/join/quickMatch/spectate等）に必ずtokenを含める */
 if(typeof window.netSend==="function"){
   var origNetSend=window.netSend;
   window.netSend=function(obj){
+    if(obj&&typeof obj==="object"&&renameRequired()&&
+       ["create","join","quickMatch","spectate","start","presence"].indexOf(obj.type)>=0){
+      if(obj.type!=="presence")enforceRename();
+      return; /* 変更するまでオンライン開始・プレゼンスを送らない */
+    }
     if(obj&&typeof obj==="object"&&token&&!obj.token&&
        ["create","join","quickMatch","spectate","presence"].indexOf(obj.type)>=0){
       var copy={};
@@ -13401,6 +13689,19 @@ if(typeof window.handleNet==="function"){
   var origHandleNet=window.handleNet;
   window.handleNet=function(msg){
     if(msg&&msg.type==="error"&&
+       (msg.code==="rename_required"||msg.error==="rename_required")){
+      if(token||account){
+        renameForced=true;
+        var nowR=Date.now();
+        if(nowR-lastRenameRequiredAt>1000){
+          lastRenameRequiredAt=nowR;
+          if(account)enforceRename();
+          else checkMe(0); /* アカウント取得後に変更画面を出す */
+        }
+      }
+      return; /* 汎用エラー・再接続ループに流さない */
+    }
+    if(msg&&msg.type==="error"&&
        (msg.code==="login_required"||msg.error==="login_required")){
       var now=Date.now();
       if(now-lastLoginRequiredAt>3000){
@@ -13414,7 +13715,10 @@ if(typeof window.handleNet==="function"){
 }
 /* メンテナンス復旧後のログイン画面表示＋トークンの定期再確認 */
 setInterval(function(){
-  if(account)return;
+  if(account){
+    if(renameRequired())enforceRename();
+    return;
+  }
   if(token&&!pendingMe&&!maintenanceShown()&&Date.now()-lastMeAt>15000)
     checkMe(0);
   maybeShowLoginGate();
@@ -13426,7 +13730,11 @@ maybeShowLoginGate();
 window.__account={
   state:function(){return {loggedIn:!!account,
     name:account?account.name:null,pending:pendingMe,hasToken:!!token,
-    syncConflict:syncConflict};},
+    syncConflict:syncConflict,renameRequired:renameRequired(),
+    nextRenameAt:nextRenameAt};},
+  renameRequired:renameRequired,validUserName:validUserName,
+  showRename:function(){enforceRename();},
+  rename:function(name){return doRename(name,renameRequired()?"forced":"account");},
   open:openAccount,close:closeAccount,
   syncNow:function(){return uploadSync(null);},
   collectKeys:collectLocalKeys,hasMeaningful:hasMeaningful
@@ -14731,7 +15039,12 @@ function requestFriend(name){
       setNetStatus("「"+name+"」はすでにフレンドです。","");
     return false;
   }
-  if(pendingIn.indexOf(name)>=0){acceptRequest(name);return true;} /* 相手から申請中なら承認 */
+  if(pendingIn.indexOf(name)>=0){acceptRequest(name);return true;} /* 相手から申請中なら承認（既存の旧名も可） */
+  if(!/^[A-Za-z0-9\-_•.]{2,16}$/.test(name)){
+    if(typeof setNetStatus==="function")
+      setNetStatus("フレンドのユーザーネームは半角英数字と - _ • . のみ、2〜16文字で入力してください。","err");
+    return false;
+  }
   if(pendingOut.indexOf(name)>=0){
     if(typeof setNetStatus==="function")setNetStatus(lang().reqDup(name),"");
     return false;
@@ -16358,6 +16671,9 @@ function renderHome(force){
   if(keepFocus&&$(keepFocus)){try{$(keepFocus).focus();}catch(e){}}
 }
 function createHome(){
+  if(window.__account&&window.__account.renameRequired&&window.__account.renameRequired()){
+    window.__account.showRename();return;
+  }
   audio();
   if(net.inRoom){setNetStatus(lang().alreadyRoom,"err");return;}
   home.pendingCreate=true;home.pendingJoin=null;
@@ -16366,6 +16682,9 @@ function createHome(){
   connectNet({kind:"createHome",name:myNameInput()});
 }
 function joinHome(code,inviter){
+  if(window.__account&&window.__account.renameRequired&&window.__account.renameRequired()){
+    window.__account.showRename();return;
+  }
   if(game.state==="play"){setNetStatus(lang().cantNow,"err");return;}
   if(home.active&&net.inRoom&&net.code===code)return;
   if(net.inRoom&&net.code!==code)leaveRoom(true);
