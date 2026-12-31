@@ -103,6 +103,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
 .setupGroup .secLabel{margin:0 0 4px}
 .setupGroup .seg button{padding:7px 14px}
 #battleSeg button[data-v="team"].sel{background:#2a9bff;color:#fff;border-color:#2a9bff}
+#battleSeg button[data-v="bomb"].sel{background:#ff7a1a;color:#fff;border-color:#ff7a1a}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper button{width:40px;height:38px;border-radius:9px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.25);font-size:19px;font-weight:900}
 .stepper button:disabled{opacity:.4}
@@ -931,7 +932,7 @@ body.maintenanceBlocked{cursor:default}
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v24</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v25</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -944,7 +945,7 @@ body.maintenanceBlocked{cursor:default}
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v24</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v25</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -977,7 +978,7 @@ body.maintenanceBlocked{cursor:default}
       <div class="setupGroup"><div class="secLabel">対戦相手</div><div class="seg" id="modeSeg">
         <button data-v="bot">ボット対戦</button><button data-v="online">友達と対戦（オンライン）</button></div></div>
       <div class="setupGroup"><div class="secLabel">勝負形式</div><div class="seg" id="battleSeg">
-        <button data-v="solo">個人戦</button><button data-v="team">チーム戦（青 vs 赤）</button></div></div>
+        <button data-v="solo">個人戦</button><button data-v="team">チーム戦（青 vs 赤）</button><button data-v="bomb">💣 爆弾解除（5試合・3勝先取）</button></div></div>
       <div class="setupGroup"><div class="secLabel">試合数（1〜10試合）</div>
         <div class="stepper"><button id="matchesMinus" aria-label="試合数を減らす">−</button>
         <span id="matchesVal">1試合<small>シリーズ</small></span>
@@ -1219,7 +1220,7 @@ body.maintenanceBlocked{cursor:default}
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v24 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v25 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -1574,7 +1575,8 @@ var sel={char:0,map:0,view:"fps",bots:5,diff:1,sens:1,battleMode:"solo",matches:
 var game={state:"lobby",phase:"lobby",prepT:0,countT:0,lastPrepSec:-1,lastCount:-1,ready:false,creditsEarned:0,time:300,kills:0,deaths:0,shots:0,hits:0,over:false,teamKills:[0,0],tutorial:false,dropT:0};
 /* シリーズ（複数試合）：勝利数を数え、試合終了後に次の準備フェーズへ自動で進む */
 var series={total:1,current:1,wins:{},names:{},timer:null,countTimer:null,pendingNext:false};
-function isTeam(){return sel.battleMode==="team";}
+function isTeam(){return sel.battleMode==="team"||sel.battleMode==="bomb";}
+function isBomb(){return sel.battleMode==="bomb";} /* v25: 爆弾解除もチーム戦扱い */
 var TEAM_HEX=[0x2a9bff,0xff4757],TEAM_CSS=["#54b9ff","#ff6b7a"];
 /* 自分のチームは常に青、相手は赤で表示する（オンラインでも全員が自分=青に見える） */
 function teamDisplayIdx(team){return team===player.team?0:1;}
@@ -4335,7 +4337,7 @@ function swingKnife(){
   updateHUD();
 }
 function checkTeamWin(){
-  if(!isTeam()||game.over)return false;
+  if(!isTeam()||isBomb()||game.over)return false; /* 爆弾解除はラウンド制（v25 addonが判定） */
   if(game.teamKills[0]>=15||game.teamKills[1]>=15){
     var myWin=game.teamKills[player.team]>=15;
     endGame(myWin,(myWin?"あなたの青チーム":"相手の赤チーム")+"が15キル達成！ 青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤");
@@ -4990,7 +4992,7 @@ function startGame(opts){
     document.body.classList.remove("freeCam");clearTimeout(spectate.endTimer);}
   var online=!!(opts&&opts.players); /* オンライン開始時のみoptsが来る（ボタン経由は引数なし） */
   game.tutorial=!!(opts&&opts.tutorial);
-  if(opts&&opts.mode)sel.battleMode=opts.mode==="team"?"team":"solo";
+  if(opts&&opts.mode)sel.battleMode=(opts.mode==="team"||opts.mode==="bomb")?opts.mode:"solo";
   if(opts&&opts.matches)sel.matches=clamp(Math.round(opts.matches)||1,1,10);
   if(opts&&opts.prepSec)sel.prepSec=clamp(Math.round(opts.prepSec)||30,5,99);
   if(opts&&opts.matchMin)sel.matchMin=clamp(Math.round(opts.matchMin)||5,5,99);
@@ -6536,7 +6538,7 @@ function renderWorld(){
     var names=Array.isArray(r.names)?r.names.join("、"):"";
     var info=document.createElement("span");
     info.innerHTML='<span class="wrMap">'+esc(MAPS[mapIndex(r.map)].name)+"</span> "
-      +esc(r.mode==="team"?"チーム戦":"個人戦")
+      +esc(r.mode==="bomb"?"💣爆弾解除":r.mode==="team"?"チーム戦":"個人戦")
       +" ／ "+(r.players|0)+"人 ／ 観戦 "+(r.spectators|0)+"人";
     var nm=document.createElement("span");nm.className="wrNames";nm.textContent=names;
     var b=document.createElement("button");b.className="spectateBtn";
@@ -6633,7 +6635,7 @@ function onSpectating(msg){
   document.body.classList.remove("freeCam");
   net.mode="online";net.id=msg.id;net.inRoom=false;net.host=false;net.code=null;
   net.players=Array.isArray(msg.players)?msg.players:[];
-  sel.battleMode=msg.mode==="team"?"team":"solo";
+  sel.battleMode=(msg.mode==="team"||msg.mode==="bomb")?msg.mode:"solo";
   if(msg.matches)sel.matches=clamp(Math.round(msg.matches)||1,1,10);
   if(msg.prepSec)sel.prepSec=clamp(Math.round(msg.prepSec)||30,5,99);
   if(msg.matchMin)sel.matchMin=clamp(Math.round(msg.matchMin)||5,5,99);
@@ -7185,7 +7187,7 @@ function applyRoomSettings(msg){
   var changed=false;
   if(msg.matches!=null){var m=clamp(Math.round(msg.matches)||1,1,10);
     if(m!==sel.matches){sel.matches=m;changed=true;}}
-  if(msg.mode==="solo"||msg.mode==="team"){
+  if(msg.mode==="solo"||msg.mode==="team"||msg.mode==="bomb"){
     if(msg.mode!==sel.battleMode){sel.battleMode=msg.mode;changed=true;}}
   if(msg.map!=null&&mapIndex(msg.map)!==sel.map&&!net.host){
     sel.map=mapIndex(msg.map);changed=true;
@@ -10694,7 +10696,7 @@ $("reportSend").onclick=function(){
     detail="通報理由："+reasonLabel+"（対象："+reportTargetName+"）";
   if(reportType==="bug")detail=(detail+deviceInfo()).slice(0,1000);
   else detail=detail.slice(0,1000);
-  var version="v24";try{version=$("verTag").textContent.trim()||"v24";}catch(e){}
+  var version="v25";try{version=$("verTag").textContent.trim()||"v25";}catch(e){}
   var payload={type:reportType,target:reportTargetName||undefined,reason:reason,
     detail:detail,reporter:myReporterName(),version:version};
   reportSending=true;
@@ -16340,6 +16342,1198 @@ window.__v24={home:function(){return {active:home.active,code:home.code,
     return {id:pt.id,x:pt.x,z:pt.z,cd:Math.round(pt.cd)};});},
   createHome:createHome,joinHome:joinHome,inviteToHome:inviteToHome,
   displayName:displayName,nickMap:function(){return Object.assign({},nickMap);}};
+})();
+</script>
+
+<!-- ===== v25 addon: 爆弾解除モード＋チームHUD（味方/敵HP・シールド・生死） ===== -->
+<style>
+#teamHud{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  z-index:12;display:none;gap:8px;align-items:stretch;max-width:min(96vw,760px);pointer-events:none;
+  font-family:inherit}
+#teamHud.on{display:flex}
+.thGroup{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;
+  background:rgba(8,14,26,.66);border:1.5px solid rgba(255,255,255,.22);border-radius:12px;
+  padding:5px 7px;backdrop-filter:blur(5px)}
+.thGroup.ally{border-color:rgba(84,185,255,.75)}
+.thGroup.foe{border-color:rgba(255,107,122,.75)}
+.thVs{display:grid;place-items:center;font-size:11px;font-weight:900;color:#ffd23f;
+  text-shadow:0 1px 5px #000;padding:0 1px}
+.thChip{min-width:52px;max-width:74px;text-align:center;border-radius:8px;padding:3px 4px 4px;
+  background:rgba(255,255,255,.07)}
+.thChip .thName{font-size:10.5px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;text-shadow:0 1px 4px #000;line-height:1.25}
+.thChip .thHp{height:6px;border-radius:3px;background:rgba(0,0,0,.65);overflow:hidden;margin-top:2px}
+.thChip .thHp i{display:block;height:100%;background:linear-gradient(90deg,#2ee66b,#a6ff5e)}
+.thChip .thHp.low i{background:linear-gradient(90deg,#ff4757,#ff8a5c)}
+.thChip .thSh{height:4px;border-radius:2px;background:rgba(0,0,0,.65);overflow:hidden;margin-top:2px}
+.thChip .thSh i{display:block;height:100%;background:#54d8ff}
+.thChip .thNum{font-size:9.5px;font-weight:800;color:#cfe6ff;line-height:1.3;font-variant-numeric:tabular-nums}
+.thChip.dead{opacity:.42;filter:grayscale(.9)}
+.thChip.dead .thName{color:#ffb3c0}
+body.thOn #killfeed{top:calc(122px + env(safe-area-inset-top,0px))}
+#bombBar{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  z-index:12;display:none;gap:10px;align-items:center;white-space:nowrap;pointer-events:none;
+  background:rgba(20,12,4,.72);border:1.5px solid rgba(255,150,50,.8);border-radius:999px;
+  padding:5px 16px;font-size:13px;font-weight:900;color:#ffe2c4;backdrop-filter:blur(5px);
+  text-shadow:0 1px 5px #000;max-width:96vw;overflow:hidden}
+#bombBar.on{display:flex}
+#bombBar .bbRole.atk{color:#ffb03a}#bombBar .bbRole.def{color:#7ce7ff}
+#bombBar .bbBomb{color:#ff6b7a}
+body.thOn #bombBar{top:calc(118px + env(safe-area-inset-top,0px))}
+#bombActionBtn{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:14;display:none;border:2.5px solid #ffb03a;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,150,50,.92),rgba(230,90,10,.92));color:#fff;
+  font-size:17px;font-weight:900;padding:15px 30px;min-height:56px;pointer-events:auto;
+  box-shadow:0 8px 26px rgba(0,0,0,.55);text-shadow:0 1px 5px rgba(0,0,0,.6);touch-action:none;
+  -webkit-user-select:none;user-select:none}
+#bombActionBtn.on{display:block}
+#bombActionBtn.defuse{border-color:#7ce7ff;background:linear-gradient(180deg,rgba(40,160,230,.92),rgba(10,90,200,.92))}
+#bombProgWrap{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(188px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:14;display:none;width:min(340px,78vw);text-align:center;pointer-events:none}
+#bombProgWrap.on{display:block}
+#bombProgTxt{font-size:14px;font-weight:900;color:#fff;text-shadow:0 2px 8px #000;margin-bottom:5px}
+#bombProgOuter{height:15px;border-radius:8px;background:rgba(0,0,0,.65);
+  border:1.5px solid rgba(255,255,255,.55);overflow:hidden}
+#bombProgBar{height:100%;width:0%;background:linear-gradient(90deg,#ffb03a,#ffd23f)}
+#bombProgWrap.defuse #bombProgBar{background:linear-gradient(90deg,#37c8ff,#7dffb0)}
+#deadSpecBtn{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:14;display:none;border:2px solid rgba(124,231,255,.85);border-radius:999px;
+  background:rgba(8,20,38,.85);color:#dff4ff;font-size:15px;font-weight:900;
+  padding:13px 26px;min-height:52px;pointer-events:auto;box-shadow:0 8px 26px rgba(0,0,0,.55)}
+#deadSpecBtn.on{display:block}
+#bombInfo{display:none;background:rgba(26,16,6,.9);border:1.5px solid rgba(255,150,50,.65);
+  border-radius:14px;padding:10px 14px;margin-top:9px;font-size:12.5px;font-weight:700;
+  color:#ffe2c4;line-height:1.65;backdrop-filter:blur(6px)}
+#bombInfo.on{display:block}
+@media (max-width:700px){
+  .thChip{min-width:42px;max-width:56px;padding:2px 3px 3px}
+  .thChip .thName{font-size:9.5px}
+  #teamHud{gap:4px;top:calc(50px + env(safe-area-inset-top,0px))}
+  body.thOn #bombBar{top:calc(110px + env(safe-area-inset-top,0px));font-size:11.5px;padding:4px 11px}
+  #bombBar{font-size:11.5px;padding:4px 11px}
+  body.thOn #killfeed{top:calc(112px + env(safe-area-inset-top,0px))}
+}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function escH(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var L={
+ ja:{modeBtn:"💣 爆弾解除（5試合・3勝先取）",modeName:"爆弾解除",atk:"攻撃",def:"守備",
+  info:"💣 <b>爆弾解除</b>：復活なしのチーム戦。攻撃はA・Bどちらかのサイトに爆弾を設置（3秒長押し）、爆発まで30秒守りきれば勝ち。守備は2分以内に設置を防ぐか、爆弾の上でしゃがんで7秒解除すれば勝ち。全滅でも勝敗が決まります。5試合で3勝先取（攻撃/守備は2試合ごと交代・5試合目はランダム）。優勝100コイン／敗北25コイン（年越しイベント中は2倍）。死んだら味方を観戦できます。爆弾を持つ人はポータル等の移動スキルが使えません。ボット5体以上推奨。",
+  round:function(c){return "第"+c+"/5試合";},score:function(a,b){return "青 "+a+" - "+b+" 赤";},
+  youAtk:"⚔ あなたは攻撃",youDef:"🛡 あなたは守備",
+  atkObj:"A・Bサイトに爆弾を設置しよう",defObj:"A・Bサイトを守って設置を防ごう",
+  carrierYou:"💣 あなたが爆弾を持っています（移動スキル使用不可）",
+  carrierAlly:function(n){return "💣 "+n+" が爆弾を持っています";},
+  plantBtn:"💣 長押しで設置（3秒）",plantKey:"💣 Gキー長押し／ボタン長押しで設置（3秒）",
+  defuseBtn:"🛠 しゃがんで解除（7秒）",planting:"💣 設置中…",defusing:"🛠 解除中…",
+  planted:function(s){return "💣 爆弾設置！（"+s+"サイト）";},
+  plantedAtk:"爆発まで30秒、爆弾を守りきれ！",plantedDef:"爆弾の上でしゃがんで7秒で解除！",
+  defused:"🛠 爆弾を解除した！",exploded:"💥 爆弾が爆発した！",
+  winAtkElim:"守備を全滅させた！",winDefElim:"攻撃を全滅させた！",
+  winTime:"制限時間内に設置を防いだ！",winExplode:"爆弾を守りきって爆発させた！",
+  winDefuse:"爆弾を解除して守りきった！",
+  roundWin:function(r){return "ラウンド勝利（"+r+"）";},
+  roundLose:function(r){return "ラウンド敗北（"+r+"）";},
+  deadSpec:function(n){return "👀 味方観戦中："+n;},deadHint:"クリック／Nキー／ボタンで次の味方へ（敵の位置は見えません）",
+  nextAlly:"👀 次の味方へ",noAlly:"👀 爆弾を見守っています",
+  skillBlocked:"💣 爆弾を持っている間は移動スキルを使えません",
+  comeback:function(n){return "🤝 挽回補填 +"+n+"💰（負けた側への補填）";},
+  finalWin:function(n){return "🏆 爆弾解除シリーズ優勝ボーナス +"+n+"コイン";},
+  finalLose:function(n){return "🎖 爆弾解除シリーズ参加ボーナス +"+n+"コイン";},
+  prepNote:"開始時にスポーンへ戻ります",bombLeft:function(s){return "💣 爆発まで "+s+"秒";},
+  bombDist:function(s,d){return "💣 "+s+"サイト・"+d+"m";},
+  chanPlantAlly:"💣 味方が爆弾を設置中…",chanDefuseAlly:"🛠 味方が解除中…",
+  chanDefuseWarn:"⚠ 敵が爆弾を解除中！",ally:"味方",foe:"敵",dead:"✕"},
+ en:{modeBtn:"💣 Bomb Defusal (5 rounds, first to 3)",modeName:"Bomb Defusal",atk:"Attack",def:"Defense",
+  info:"💣 <b>Bomb Defusal</b>: no-respawn team battle. Attackers plant the bomb at site A or B (hold 3s) and guard it for 30s until it explodes. Defenders win by preventing the plant for 2 minutes or crouching on the bomb for 7s to defuse. Eliminating the enemy team also wins. First to 3 of 5 rounds (sides swap every 2 rounds, round 5 random). Winner 100 coins / loser 25 (double during the New Year event). Dead players spectate teammates. The bomb carrier cannot use movement skills like portals. 5+ bots recommended.",
+  round:function(c){return "Round "+c+"/5";},score:function(a,b){return "Blue "+a+" - "+b+" Red";},
+  youAtk:"⚔ You are Attack",youDef:"🛡 You are Defense",
+  atkObj:"Plant the bomb at site A or B",defObj:"Guard sites A and B, stop the plant",
+  carrierYou:"💣 You carry the bomb (no movement skills)",
+  carrierAlly:function(n){return "💣 "+n+" carries the bomb";},
+  plantBtn:"💣 Hold to plant (3s)",plantKey:"💣 Hold G / hold button to plant (3s)",
+  defuseBtn:"🛠 Crouch to defuse (7s)",planting:"💣 Planting…",defusing:"🛠 Defusing…",
+  planted:function(s){return "💣 Bomb planted! (Site "+s+")";},
+  plantedAtk:"Guard the bomb for 30s!",plantedDef:"Crouch on the bomb for 7s to defuse!",
+  defused:"🛠 Bomb defused!",exploded:"💥 The bomb exploded!",
+  winAtkElim:"Defense eliminated!",winDefElim:"Attack eliminated!",
+  winTime:"Plant prevented in time!",winExplode:"Bomb guarded until explosion!",
+  winDefuse:"Bomb defused in time!",
+  roundWin:function(r){return "Round won ("+r+")";},
+  roundLose:function(r){return "Round lost ("+r+")";},
+  deadSpec:function(n){return "👀 Spectating teammate: "+n;},deadHint:"Click / N / button for next teammate (enemy positions hidden)",
+  nextAlly:"👀 Next teammate",noAlly:"👀 Watching the bomb",
+  skillBlocked:"💣 Movement skills are disabled while carrying the bomb",
+  comeback:function(n){return "🤝 Comeback bonus +"+n+"💰 (losing team)";},
+  finalWin:function(n){return "🏆 Bomb Defusal series champion bonus +"+n+" coins";},
+  finalLose:function(n){return "🎖 Bomb Defusal series bonus +"+n+" coins";},
+  prepNote:"You return to spawn at round start",bombLeft:function(s){return "💣 Explodes in "+s+"s";},
+  bombDist:function(s,d){return "💣 Site "+s+" · "+d+"m";},
+  chanPlantAlly:"💣 Teammate is planting…",chanDefuseAlly:"🛠 Teammate is defusing…",
+  chanDefuseWarn:"⚠ Enemy is defusing the bomb!",ally:"Ally",foe:"Enemy",dead:"✕"},
+ zh:{modeBtn:"💣 拆除炸弹（5局·先胜3局）",modeName:"拆除炸弹",atk:"进攻",def:"防守",
+  info:"💣 <b>拆除炸弹</b>：无复活团队战。进攻方在A或B点安放炸弹（长按3秒），守住30秒至爆炸获胜。防守方在2分钟内阻止安放，或蹲在炸弹上7秒拆除获胜。全灭对方也获胜。5局先胜3局（每2局交换攻守，第5局随机）。冠军100金币／败方25金币（跨年活动期间双倍）。阵亡后可观战队友。持弹者不能使用传送门等移动技能。推荐5个以上机器人。",
+  round:function(c){return "第"+c+"/5局";},score:function(a,b){return "蓝 "+a+" - "+b+" 红";},
+  youAtk:"⚔ 你是进攻方",youDef:"🛡 你是防守方",
+  atkObj:"在A或B点安放炸弹",defObj:"守住A、B点，阻止安放",
+  carrierYou:"💣 你持有炸弹（不能用移动技能）",
+  carrierAlly:function(n){return "💣 "+n+" 持有炸弹";},
+  plantBtn:"💣 长按安放（3秒）",plantKey:"💣 长按G键／按钮安放（3秒）",
+  defuseBtn:"🛠 蹲下拆除（7秒）",planting:"💣 安放中…",defusing:"🛠 拆除中…",
+  planted:function(s){return "💣 炸弹已安放！（"+s+"点）";},
+  plantedAtk:"守住炸弹30秒！",plantedDef:"蹲在炸弹上7秒拆除！",
+  defused:"🛠 炸弹已拆除！",exploded:"💥 炸弹爆炸了！",
+  winAtkElim:"防守方全灭！",winDefElim:"进攻方全灭！",
+  winTime:"在时限内阻止了安放！",winExplode:"守住炸弹直至爆炸！",
+  winDefuse:"成功拆除炸弹！",
+  roundWin:function(r){return "本局胜利（"+r+"）";},
+  roundLose:function(r){return "本局败北（"+r+"）";},
+  deadSpec:function(n){return "👀 观战队友："+n;},deadHint:"点击／N键／按钮切换队友（看不到敌人位置）",
+  nextAlly:"👀 下一位队友",noAlly:"👀 正在看着炸弹",
+  skillBlocked:"💣 持弹期间不能使用移动技能",
+  comeback:function(n){return "🤝 挽回补偿 +"+n+"💰（败方补偿）";},
+  finalWin:function(n){return "🏆 拆除炸弹系列冠军奖励 +"+n+"金币";},
+  finalLose:function(n){return "🎖 拆除炸弹系列参与奖励 +"+n+"金币";},
+  prepNote:"开局时回到出生点",bombLeft:function(s){return "💣 "+s+"秒后爆炸";},
+  bombDist:function(s,d){return "💣 "+s+"点·"+d+"m";},
+  chanPlantAlly:"💣 队友正在安放…",chanDefuseAlly:"🛠 队友正在拆除…",
+  chanDefuseWarn:"⚠ 敌人在拆除炸弹！",ally:"队友",foe:"敌人",dead:"✕"},
+ ko:{modeBtn:"💣 폭탄 해제 (5라운드·3승 선취)",modeName:"폭탄 해제",atk:"공격",def:"수비",
+  info:"💣 <b>폭탄 해제</b>: 부활 없는 팀전. 공격팀은 A·B 사이트 중 한 곳에 폭탄을 설치(3초 길게 누르기)하고 30초간 지켜 폭발시키면 승리. 수비팀은 2분 안에 설치를 막거나 폭탄 위에서 7초 앉아 해제하면 승리. 전멸시켜도 승리. 5라운드 중 3승 선취(공수 2라운드마다 교체, 5라운드는 랜덤). 우승 100코인/패배 25코인(연말 이벤트 중 2배). 죽으면 아군을 관전할 수 있습니다. 폭탄을 든 사람은 포털 등 이동 스킬을 쓸 수 없습니다. 봇 5개 이상 추천.",
+  round:function(c){return c+"/5라운드";},score:function(a,b){return "블루 "+a+" - "+b+" 레드";},
+  youAtk:"⚔ 당신은 공격",youDef:"🛡 당신은 수비",
+  atkObj:"A·B 사이트에 폭탄을 설치하세요",defObj:"A·B 사이트를 지켜 설치를 막으세요",
+  carrierYou:"💣 당신이 폭탄을 들고 있습니다 (이동 스킬 불가)",
+  carrierAlly:function(n){return "💣 "+n+" 님이 폭탄을 들고 있습니다";},
+  plantBtn:"💣 길게 눌러 설치 (3초)",plantKey:"💣 G키/버튼 길게 눌러 설치 (3초)",
+  defuseBtn:"🛠 앉아서 해제 (7초)",planting:"💣 설치 중…",defusing:"🛠 해제 중…",
+  planted:function(s){return "💣 폭탄 설치! ("+s+" 사이트)";},
+  plantedAtk:"30초간 폭탄을 지키세요!",plantedDef:"폭탄 위에서 7초 앉아 해제하세요!",
+  defused:"🛠 폭탄을 해제했습니다!",exploded:"💥 폭탄이 폭발했습니다!",
+  winAtkElim:"수비 전멸!",winDefElim:"공격 전멸!",
+  winTime:"제한 시간 안에 설치를 막았습니다!",winExplode:"폭탄을 지켜 폭발시켰습니다!",
+  winDefuse:"폭탄을 해제해 지켜냈습니다!",
+  roundWin:function(r){return "라운드 승리 ("+r+")";},
+  roundLose:function(r){return "라운드 패배 ("+r+")";},
+  deadSpec:function(n){return "👀 아군 관전 중: "+n;},deadHint:"클릭/N키/버튼으로 다음 아군 (적 위치는 보이지 않음)",
+  nextAlly:"👀 다음 아군",noAlly:"👀 폭탄을 지켜보고 있습니다",
+  skillBlocked:"💣 폭탄을 들고 있는 동안 이동 스킬을 쓸 수 없습니다",
+  comeback:function(n){return "🤝 만회 보정 +"+n+"💰 (진 팀 보정)";},
+  finalWin:function(n){return "🏆 폭탄 해제 시리즈 우승 보너스 +"+n+"코인";},
+  finalLose:function(n){return "🎖 폭탄 해제 시리즈 참가 보너스 +"+n+"코인";},
+  prepNote:"시작 시 스폰으로 돌아갑니다",bombLeft:function(s){return "💣 폭발까지 "+s+"초";},
+  bombDist:function(s,d){return "💣 "+s+" 사이트·"+d+"m";},
+  chanPlantAlly:"💣 아군이 폭탄 설치 중…",chanDefuseAlly:"🛠 아군이 해제 중…",
+  chanDefuseWarn:"⚠ 적이 폭탄을 해제 중!",ally:"아군",foe:"적",dead:"✕"},
+ es:{modeBtn:"💣 Desactivar la bomba (5 rondas, gana 3)",modeName:"Desactivar la bomba",atk:"Ataque",def:"Defensa",
+  info:"💣 <b>Desactivar la bomba</b>: batalla por equipos sin reaparición. El ataque planta la bomba en el sitio A o B (mantén 3s) y la protege 30s hasta que explote. La defensa gana impidiendo la plantación en 2 minutos o agachándose sobre la bomba 7s para desactivarla. Eliminar al equipo rival también gana. Gana 3 de 5 rondas (cambio de lados cada 2 rondas, la 5ª al azar). Ganador 100 monedas / perdedor 25 (doble en el evento de Año Nuevo). Los muertos espectan a sus aliados. Quien lleva la bomba no puede usar habilidades de movimiento como portales. Se recomiendan 5+ bots.",
+  round:function(c){return "Ronda "+c+"/5";},score:function(a,b){return "Azul "+a+" - "+b+" Rojo";},
+  youAtk:"⚔ Eres Ataque",youDef:"🛡 Eres Defensa",
+  atkObj:"Planta la bomba en el sitio A o B",defObj:"Protege los sitios A y B, impide plantar",
+  carrierYou:"💣 Llevas la bomba (sin habilidades de movimiento)",
+  carrierAlly:function(n){return "💣 "+n+" lleva la bomba";},
+  plantBtn:"💣 Mantén para plantar (3s)",plantKey:"💣 Mantén G / el botón para plantar (3s)",
+  defuseBtn:"🛠 Agáchate para desactivar (7s)",planting:"💣 Plantando…",defusing:"🛠 Desactivando…",
+  planted:function(s){return "💣 ¡Bomba plantada! (Sitio "+s+")";},
+  plantedAtk:"¡Protege la bomba 30s!",plantedDef:"¡Agáchate sobre la bomba 7s para desactivarla!",
+  defused:"🛠 ¡Bomba desactivada!",exploded:"💥 ¡La bomba explotó!",
+  winAtkElim:"¡Defensa eliminada!",winDefElim:"¡Ataque eliminado!",
+  winTime:"¡Plantación impedida a tiempo!",winExplode:"¡Bomba protegida hasta explotar!",
+  winDefuse:"¡Bomba desactivada a tiempo!",
+  roundWin:function(r){return "Ronda ganada ("+r+")";},
+  roundLose:function(r){return "Ronda perdida ("+r+")";},
+  deadSpec:function(n){return "👀 Espectando aliado: "+n;},deadHint:"Clic / N / botón para el siguiente aliado (posiciones enemigas ocultas)",
+  nextAlly:"👀 Siguiente aliado",noAlly:"👀 Vigilando la bomba",
+  skillBlocked:"💣 Sin habilidades de movimiento llevando la bomba",
+  comeback:function(n){return "🤝 Bonus de remontada +"+n+"💰 (equipo perdedor)";},
+  finalWin:function(n){return "🏆 Bonus de campeón de la serie +"+n+" monedas";},
+  finalLose:function(n){return "🎖 Bonus de la serie +"+n+" monedas";},
+  prepNote:"Vuelves al spawn al empezar",bombLeft:function(s){return "💣 Explota en "+s+"s";},
+  bombDist:function(s,d){return "💣 Sitio "+s+" · "+d+"m";},
+  chanPlantAlly:"💣 Un aliado está plantando…",chanDefuseAlly:"🛠 Un aliado está desactivando…",
+  chanDefuseWarn:"⚠ ¡El enemigo está desactivando la bomba!",ally:"Aliado",foe:"Enemigo",dead:"✕"}
+};
+function lang(){try{return L[window.__curLang&&window.__curLang()]||L.ja;}catch(e){return L.ja;}}
+try{
+  var DICT=window.__saDict,DICT_SORTED=window.__saDictSorted;
+  if(DICT&&DICT_SORTED){
+    [["💣 爆弾解除（5試合・3勝先取）",L.en.modeBtn,L.zh.modeBtn,L.ko.modeBtn,L.es.modeBtn],
+     ["爆弾解除",L.en.modeName,L.zh.modeName,L.ko.modeName,L.es.modeName]
+    ].forEach(function(e){DICT.push(e);DICT_SORTED.push(e);});
+    DICT_SORTED.sort(function(a,b){return b[0].length-a[0].length;});
+  }
+}catch(e){}
+
+/* ================= 状態 ================= */
+var ROUND_SEC=120,PLANT_SEC=3,EXPLODE_SEC=30,DEFUSE_SEC=7,SITE_R=9;
+var SITES=[{id:"A",x:-38,z:0},{id:"B",x:38,z:0}]; /* 両スポーンから等距離（中央ライン） */
+var B={active:false,atk:0,planted:false,plantSite:null,bombPos:null,bombT:0,
+  winner:null,reason:"",chanT:0,chanKind:null,chanSite:null,remoteChan:null,
+  beepT:0,chanBeepT:0,roundStartAt:0,r5:null,botSite:0,specIdx:0,
+  teamTotals:[0,0],finalBonus:0,comeback:0,siteGroup:null,bombGroup:null,
+  carrierSprite:null,lastCarrierKey:"",elimT:0,hudT:0,hudSig:"",barSig:""};
+function bombOn(){return typeof isBomb==="function"&&isBomb()&&B.active;}
+function defTeam(){return 1-B.atk;}
+function myRole(){return player.team===B.atk?"atk":"def";}
+function wrap(name,fn){
+  var orig=window[name];
+  if(typeof orig!=="function")return;
+  window[name]=function(){return fn(orig,this,arguments);};
+}
+function dispName(n){
+  try{if(window.__v24&&window.__v24.displayName)return window.__v24.displayName(n);}catch(e){}
+  return n;
+}
+/* ロスター：自分＋ボット＋オンライン相手（オンラインは参加順＝キャリア判定を全員で一致させる） */
+function roster(){
+  var list=[];
+  if(typeof spectate!=="undefined"&&spectate.on){
+    Object.keys(net.peers).forEach(function(id){var p=net.peers[id];
+      list.push({key:"id:"+id,name:p.name,team:p.team,hp:p.hp,maxHp:p.maxHp,
+        shield:p.shield||0,alive:!!p.alive&&p.hp>0,pos:p.pos,peer:p});});
+    return list;
+  }
+  if(typeof isOnline==="function"&&isOnline()&&net.players&&net.players.length){
+    net.players.forEach(function(info){
+      if(info.id===net.id){
+        list.push({key:"me",name:profile.name,team:player.team,hp:player.hp,
+          maxHp:player.maxHp,shield:player.shield,alive:!!player.alive,pos:player.pos,me:true});
+      }else{
+        var p=net.peers[info.id];
+        if(p)list.push({key:"id:"+info.id,name:p.name,team:p.team,hp:p.hp,maxHp:p.maxHp,
+          shield:p.shield||0,alive:!!p.alive&&p.hp>0,pos:p.pos,peer:p});
+        else list.push({key:"id:"+info.id,name:info.name||"プレイヤー",
+          team:(net.players.indexOf(info)%2),hp:100,maxHp:100,shield:0,alive:true,pos:null});
+      }
+    });
+    return list;
+  }
+  list.push({key:"me",name:profile.name,team:player.team,hp:player.hp,maxHp:player.maxHp,
+    shield:player.shield,alive:!!player.alive,pos:player.pos,me:true});
+  bots.forEach(function(b,i){
+    list.push({key:"bot:"+i,name:b.name,team:b.team,hp:b.hp,maxHp:b.maxHp,
+      shield:b.shield||0,alive:!!b.alive,pos:b.pos,bot:b});
+  });
+  return list;
+}
+function carrierEntry(){
+  if(!bombOn()||B.planted)return null;
+  var list=roster();
+  for(var i=0;i<list.length;i++)
+    if(list[i].team===B.atk&&list[i].alive)return list[i];
+  return null;
+}
+function isMeCarrier(){var c=carrierEntry();return !!(c&&c.me);}
+function aliveCount(team){
+  return roster().filter(function(e){return e.team===team&&e.alive;}).length;
+}
+function siteAt(pos){
+  if(!pos)return null;
+  for(var i=0;i<SITES.length;i++){
+    var s=SITES[i];
+    if(Math.hypot(pos.x-s.x,pos.z-s.z)<=SITE_R&&pos.y<6)return s;
+  }
+  return null;
+}
+
+/* ================= DOM ================= */
+var teamHud=document.createElement("div");teamHud.id="teamHud";teamHud.className="noTr";
+document.body.appendChild(teamHud);
+var bombBar=document.createElement("div");bombBar.id="bombBar";bombBar.className="noTr";
+document.body.appendChild(bombBar);
+var actionBtn=document.createElement("button");actionBtn.id="bombActionBtn";
+actionBtn.className="noTr";document.body.appendChild(actionBtn);
+var progWrap=document.createElement("div");progWrap.id="bombProgWrap";progWrap.className="noTr";
+progWrap.innerHTML='<div id="bombProgTxt"></div><div id="bombProgOuter"><div id="bombProgBar"></div></div>';
+document.body.appendChild(progWrap);
+var specBtn=document.createElement("button");specBtn.id="deadSpecBtn";specBtn.className="noTr";
+document.body.appendChild(specBtn);
+var bombInfo=document.createElement("div");bombInfo.id="bombInfo";bombInfo.className="noTr";
+(function(){
+  var row=$("setupRow");
+  if(row&&row.parentNode)row.parentNode.insertBefore(bombInfo,row.nextSibling);
+})();
+var btnHeld=false,plantKeyHeld=false;
+actionBtn.addEventListener("pointerdown",function(e){
+  e.preventDefault();e.stopPropagation();btnHeld=true;
+  try{actionBtn.setPointerCapture(e.pointerId);}catch(err){}
+  if(actionBtn.dataset.kind==="defuse"){
+    player.crouchToggle=true;
+    var cb=$("crouchBtn");if(cb)cb.className="tbtn on";
+  }
+});
+["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+  actionBtn.addEventListener(ev,function(){btnHeld=false;});
+});
+specBtn.addEventListener("click",function(e){e.preventDefault();cycleSpec();});
+function cycleSpec(){B.specIdx++;try{tone(740,0.06,0.1,"square");}catch(e){}}
+document.addEventListener("keydown",function(e){
+  if(e.repeat)return;
+  if(e.code==="KeyG"&&bombOn()&&game.phase==="play"&&player.alive&&isMeCarrier()&&siteAt(player.pos)){
+    e.preventDefault();e.stopPropagation();plantKeyHeld=true;
+  }
+  if(e.code==="KeyN"&&bombOn()&&game.phase==="play"&&!player.alive&&!game.over){
+    e.preventDefault();e.stopPropagation();cycleSpec();
+  }
+},true);
+document.addEventListener("keyup",function(e){
+  if(e.code==="KeyG")plantKeyHeld=false;
+},true);
+document.addEventListener("mousedown",function(e){
+  if(bombOn()&&game.phase==="play"&&!player.alive&&!game.over&&game.state==="play"
+    &&!(e.target&&e.target.closest&&e.target.closest("button"))){
+    cycleSpec();
+  }
+},true);
+
+/* ================= 3D表示（サイト／爆弾／キャリア） ================= */
+function letterSprite(txt,bg){
+  var cv=document.createElement("canvas");cv.width=cv.height=256;
+  var g=cv.getContext("2d");
+  g.beginPath();g.arc(128,128,112,0,Math.PI*2);
+  g.fillStyle=bg;g.fill();
+  g.lineWidth=14;g.strokeStyle="#ffffff";g.stroke();
+  g.fillStyle="#ffffff";g.font="900 150px sans-serif";
+  g.textAlign="center";g.textBaseline="middle";
+  g.fillText(txt,128,136);
+  var tex=new THREE.CanvasTexture(cv);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,
+    depthTest:false,depthWrite:false}));
+  sp.scale.set(7,7,1);sp.renderOrder=998;
+  return sp;
+}
+function clearGroup(gr){
+  if(!gr)return;
+  try{scene.remove(gr);}catch(e){}
+  gr.traverse(function(o){
+    if(o.geometry)o.geometry.dispose();
+    if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}
+  });
+}
+function buildSites(){
+  clearGroup(B.siteGroup);B.siteGroup=null;
+  if(!bombOn())return;
+  var gr=new THREE.Group();
+  SITES.forEach(function(s,i){
+    var col=i===0?0xff7a1a:0x37c8ff;
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(SITE_R,40),
+      new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.16,
+        depthWrite:false,side:THREE.DoubleSide}));
+    disc.rotation.x=-Math.PI/2;disc.position.set(s.x,0.07,s.z);gr.add(disc);
+    var ringM=new THREE.Mesh(new THREE.TorusGeometry(SITE_R,0.14,8,48),
+      new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.9}));
+    ringM.rotation.x=Math.PI/2;ringM.position.set(s.x,0.12,s.z);gr.add(ringM);
+    var beacon=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,30,12,1,true),
+      new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.32,
+        depthWrite:false,depthTest:false,side:THREE.DoubleSide}));
+    beacon.position.set(s.x,15,s.z);beacon.renderOrder=997;gr.add(beacon);
+    var letter=letterSprite(s.id,i===0?"rgba(230,90,10,.92)":"rgba(10,110,200,.92)");
+    letter.position.set(s.x,10.5,s.z);gr.add(letter);
+  });
+  B.siteGroup=gr;scene.add(gr);
+}
+function buildBombMesh(){
+  clearGroup(B.bombGroup);B.bombGroup=null;
+  if(!B.planted||!B.bombPos)return;
+  var gr=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.5,0.6),
+    new THREE.MeshStandardMaterial({color:0x232a33,roughness:0.45,metalness:0.4}));
+  body.position.set(B.bombPos.x,B.bombPos.y+0.28,B.bombPos.z);body.castShadow=true;gr.add(body);
+  var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,10),
+    new THREE.MeshBasicMaterial({color:0xff2233}));
+  lamp.position.set(B.bombPos.x,B.bombPos.y+0.62,B.bombPos.z);gr.add(lamp);
+  gr.userData.lamp=lamp;
+  var beacon=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,34,12,1,true),
+    new THREE.MeshBasicMaterial({color:0xff3344,transparent:true,opacity:0.5,
+      depthWrite:false,depthTest:false,side:THREE.DoubleSide}));
+  beacon.position.set(B.bombPos.x,17,B.bombPos.z);beacon.renderOrder=997;gr.add(beacon);
+  var ringM=new THREE.Mesh(new THREE.TorusGeometry(2.2,0.1,8,36),
+    new THREE.MeshBasicMaterial({color:0xff3344,transparent:true,opacity:0.95}));
+  ringM.rotation.x=Math.PI/2;
+  ringM.position.set(B.bombPos.x,B.bombPos.y+0.1,B.bombPos.z);gr.add(ringM);
+  var icon=letterSprite("💣","rgba(200,20,40,.92)");
+  icon.scale.set(3.4,3.4,1);icon.position.set(B.bombPos.x,B.bombPos.y+3.6,B.bombPos.z);
+  gr.add(icon);
+  B.bombGroup=gr;scene.add(gr);
+}
+function carrierSpriteUpdate(){
+  var c=carrierEntry();
+  var show=c&&!c.me&&c.team===player.team&&c.pos&&game.phase==="play";
+  if(show&&!B.carrierSprite){
+    B.carrierSprite=letterSprite("💣","rgba(230,90,10,.92)");
+    B.carrierSprite.scale.set(2.2,2.2,1);scene.add(B.carrierSprite);
+  }
+  if(B.carrierSprite){
+    B.carrierSprite.visible=!!show;
+    if(show)B.carrierSprite.position.set(c.pos.x,(c.pos.y||0)+3.5,c.pos.z);
+  }
+  if(c&&c.key!==B.lastCarrierKey){
+    B.lastCarrierKey=c.key;
+    if(game.phase==="play"&&c.team===player.team&&!game.over){
+      try{feed(escH(c.me?lang().carrierYou:lang().carrierAlly(dispName(c.name))));}catch(e){}
+    }
+  }
+  if(!c)B.lastCarrierKey="";
+}
+
+/* ================= ラウンド進行 ================= */
+function hashStr(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
+function setupRound(){
+  B.active=typeof isBomb==="function"&&isBomb();
+  B.planted=false;B.plantSite=null;B.bombPos=null;B.bombT=0;
+  B.winner=null;B.reason="";B.chanT=0;B.chanKind=null;B.chanSite=null;
+  B.remoteChan=null;B.roundStartAt=0;B.specIdx=0;B.finalBonus=0;B.comeback=0;
+  B.lastCarrierKey="";btnHeld=false;plantKeyHeld=false;
+  if(!B.active){buildSites();buildBombMesh();return;}
+  if(series.current<=1||B.r5==null){
+    if(typeof isOnline==="function"&&isOnline()){
+      var seed=String(net.code||"")+"|"+(net.players||[]).map(function(p){return p.id;}).sort().join(",");
+      B.r5=hashStr(seed)%2;
+    }else B.r5=Math.random()<0.5?0:1;
+  }
+  B.atk=series.current<=2?0:series.current<=4?1:B.r5;
+  B.botSite=Math.random()<0.5?0:1;
+  game.time=ROUND_SEC;
+  bots.forEach(function(b){b._chanT=0;b._chanKind=null;});
+  buildSites();buildBombMesh();
+  updateBombBar(true);
+}
+function resetPositionsToSpawn(){
+  var slot=0;
+  if(typeof isOnline==="function"&&isOnline()&&net.players){
+    var idx=0;net.players.forEach(function(p,i){if(p.id===net.id)idx=i;});
+    slot=Math.floor(idx/2);
+  }
+  var sp=teamSpawn(player.team,slot);
+  player.pos.set(sp[0],0,sp[1]);player.velY=0;player.grounded=true;player.groundY=0;
+  player.yaw=Math.atan2(sp[0],sp[1]);player.pitch=0;player.faceYaw=player.yaw;
+  var counts=[0,0];
+  bots.forEach(function(b){
+    var s2=teamSpawn(b.team,counts[b.team]++);
+    b.pos.set(s2[0]+rand(-2,2),0,s2[1]+rand(-2,2));
+    b.velY=0;b.grounded=true;b.targetRef=null;b.retargetT=rand(0,0.8);
+    b.lastSeenT=0;b.routeKey="";b._chanT=0;b._chanKind=null;
+    if(b.chute)b.chute.visible=false;
+    b.model.position.copy(b.pos);
+  });
+  var list=roster();
+  B.teamTotals=[0,0];
+  list.forEach(function(e){B.teamTotals[e.team]++;});
+  if(typeof isOnline==="function"&&isOnline())sendStateNow();
+}
+function announceRole(){
+  var t=lang();
+  centerMsg(myRole()==="atk"?t.youAtk:t.youDef,
+    (myRole()==="atk"?t.atkObj:t.defObj)+" ／ "+t.round(series.current));
+  try{tone(myRole()==="atk"?784:587,0.16,0.16,"square");}catch(e){}
+}
+function reasonText(reason){
+  var t=lang();
+  return {elimAtk:t.winAtkElim,elimDef:t.winDefElim,time:t.winTime,
+    explode:t.winExplode,defuse:t.winDefuse}[reason]||reason;
+}
+function roundEnd(winnerTeam,reason,remote){
+  if(!bombOn()||game.over||B.winner!=null)return;
+  B.winner=winnerTeam;B.reason=reason;
+  B.chanT=0;B.chanKind=null;
+  var t=lang(),win=winnerTeam===player.team;
+  if(typeof isOnline==="function"&&isOnline()&&net.host&&!remote){
+    var wins=[series.wins.team0||0,series.wins.team1||0];
+    wins[winnerTeam]++;
+    try{netSend({type:"bombRound",round:series.current,winner:winnerTeam,
+      reason:reason,wins:wins});}catch(e){}
+  }
+  endGame(win,(win?t.roundWin(reasonText(reason)):t.roundLose(reasonText(reason))));
+}
+function plantBomb(site,pos,remote){
+  if(!bombOn()||B.planted||game.over)return;
+  B.planted=true;B.plantSite=site;
+  B.bombPos=new THREE.Vector3(pos.x,Math.max(0,pos.y||0),pos.z);
+  B.bombT=EXPLODE_SEC;B.beepT=0;B.chanT=0;B.chanKind=null;B.remoteChan=null;
+  buildBombMesh();
+  var t=lang();
+  centerMsg(t.planted(site.id),myRole()==="atk"?t.plantedAtk:t.plantedDef);
+  try{feed(escH(t.planted(site.id)));tone(1175,0.2,0.2,"square");
+    setTimeout(function(){tone(1175,0.2,0.2,"square");},260);}catch(e){}
+  if(!remote&&typeof isOnline==="function"&&isOnline()){
+    try{netSend({type:"bombPlant",round:series.current,site:site.id,
+      pos:[Math.round(pos.x*10)/10,Math.round((pos.y||0)*10)/10,Math.round(pos.z*10)/10]});}catch(e){}
+  }
+  updateBombBar(true);
+}
+function defuseBomb(remote){
+  if(!bombOn()||!B.planted||game.over)return;
+  var t=lang();
+  centerMsg(t.defused,t.winDefuse);
+  try{feed(escH(t.defused));tone(880,0.18,0.18,"sine");
+    setTimeout(function(){tone(1320,0.25,0.18,"sine");},180);
+    if(B.bombPos){burst(new THREE.Vector3(B.bombPos.x,1,B.bombPos.z),0x2ee66b,34,6,0.08);
+      ring(B.bombPos,0x2ee66b,4);}}catch(e){}
+  if(!remote&&typeof isOnline==="function"&&isOnline()){
+    try{netSend({type:"bombDefuse",round:series.current});}catch(e){}
+  }
+  roundEnd(defTeam(),"defuse",remote);
+}
+function explodeBomb(){
+  if(!bombOn()||!B.planted||game.over)return;
+  var t=lang();
+  centerMsg(t.exploded,t.winExplode);
+  try{
+    if(B.bombPos){
+      var p=new THREE.Vector3(B.bombPos.x,1,B.bombPos.z);
+      burst(p,0xff7733,90,13,0.13);burst(p,0xffd23f,55,9,0.1);
+      burst(p,0x555555,40,6,0.16,2.5);
+      ring(B.bombPos,0xff7733,11);explosionLight(p,7);
+    }
+    noiseBurst(0.9,110,0.55,"lowpass");tone(70,0.8,0.4,"sine",38);
+  }catch(e){}
+  roundEnd(B.atk,"explode",false);
+}
+function sendChan(kind,site){
+  if(typeof isOnline==="function"&&isOnline()){
+    try{netSend({type:"bombChan",round:series.current,kind:kind,
+      site:site?site.id:null,
+      pos:[Math.round(player.pos.x),Math.round(player.pos.z)]});}catch(e){}
+  }
+}
+
+/* ================= HUD（チーム／爆弾バー） ================= */
+function chipHTML(e){
+  var hpPct=e.maxHp?clamp(e.hp/e.maxHp*100,0,100):0;
+  var shPct=clamp(e.shield||0,0,100);
+  var carrier=carrierEntry();
+  var mark=(carrier&&carrier.key===e.key&&e.team===player.team)?"💣":"";
+  return '<div class="thChip'+(e.alive?"":" dead")+'">'
+    +'<div class="thName">'+(e.alive?mark:lang().dead+" ")+escH(dispName(e.name))+(e.me?" ★":"")+'</div>'
+    +'<div class="thHp'+(hpPct<32?" low":"")+'"><i style="width:'+hpPct+'%"></i></div>'
+    +'<div class="thSh"><i style="width:'+shPct+'%"></i></div>'
+    +'<div class="thNum">'+Math.max(0,Math.ceil(e.hp))+(e.shield>0?" 🛡"+Math.ceil(e.shield):"")+'</div></div>';
+}
+function updateTeamHud(){
+  var show=typeof isTeam==="function"&&isTeam()
+    &&(game.state==="play"||game.state==="paused"||game.state==="spectate")
+    &&game.phase==="play";
+  teamHud.className="noTr"+(show?" on":"");
+  document.body.classList.toggle("thOn",!!show);
+  if(!show){B.hudSig="";return;}
+  var list=roster();
+  var sig=list.map(function(e){
+    return e.key+":"+Math.ceil(e.hp)+":"+Math.ceil(e.shield||0)+":"+(e.alive?1:0);
+  }).join("|")+"#"+(carrierEntry()?carrierEntry().key:"")+"#"+player.team
+    +"#"+(window.__curLang?window.__curLang():"");
+  if(sig===B.hudSig)return;
+  B.hudSig=sig;
+  var myTeam=(typeof spectate!=="undefined"&&spectate.on)?0:player.team;
+  var ally=list.filter(function(e){return e.team===myTeam;});
+  var foe=list.filter(function(e){return e.team!==myTeam;});
+  teamHud.innerHTML='<div class="thGroup ally">'+ally.map(chipHTML).join("")+'</div>'
+    +'<div class="thVs">VS</div>'
+    +'<div class="thGroup foe">'+foe.map(chipHTML).join("")+'</div>';
+}
+function updateBombBar(force){
+  var show=bombOn()&&(game.state==="play"||game.state==="paused")
+    &&(game.phase==="drop"||game.phase==="play"); /* 準備中はprepBannerと重なるため出さない */
+  bombBar.className="noTr"+(show?" on":"");
+  if(!show){B.barSig="";return;}
+  var t=lang();
+  var wins=[series.wins.team0||0,series.wins.team1||0];
+  var role=myRole();
+  var status="";
+  if(B.planted){
+    var d=B.bombPos?Math.round(Math.hypot(player.pos.x-B.bombPos.x,player.pos.z-B.bombPos.z)):0;
+    status='<span class="bbBomb">'+escH(t.bombLeft(Math.max(0,Math.ceil(B.bombT))))
+      +" ／ "+escH(t.bombDist(B.plantSite?B.plantSite.id:"?",d))+"</span>";
+  }else if(game.phase==="prep"||game.phase==="drop"){
+    status="<span>"+escH(t.prepNote)+"</span>";
+  }else if(isMeCarrier()){
+    status="<span>"+escH(t.carrierYou)+"</span>";
+  }else{
+    var c=carrierEntry();
+    if(c&&c.team===player.team)status="<span>"+escH(t.carrierAlly(dispName(c.name)))+"</span>";
+  }
+  if(B.remoteChan&&B.remoteChan.until>performance.now()){
+    var rc=B.remoteChan;
+    var msg=rc.kind==="plant"?t.chanPlantAlly
+      :(role==="def"?t.chanDefuseAlly:t.chanDefuseWarn);
+    if(rc.kind==="plant"&&role!=="atk")msg="";
+    if(msg)status='<span class="bbBomb">'+escH(msg)+"</span>";
+  }
+  var html='<span>'+escH(t.round(series.current))+"</span>"
+    +"<span>"+escH(t.score(wins[player.team],wins[1-player.team]))+"</span>"
+    +'<span class="bbRole '+role+'">'+escH(role==="atk"?t.youAtk:t.youDef)+"</span>"
+    +status;
+  if(force||html!==B.barSig){B.barSig=html;bombBar.innerHTML=html;}
+}
+function updateActionUI(){
+  var t=lang(),kind=null,label="";
+  if(bombOn()&&game.phase==="play"&&player.alive&&!game.over&&game.state==="play"){
+    if(!B.planted&&isMeCarrier()&&siteAt(player.pos)){
+      kind="plant";label=IS_TOUCH?t.plantBtn:t.plantKey;
+    }else if(B.planted&&myRole()==="def"&&B.bombPos
+      &&Math.hypot(player.pos.x-B.bombPos.x,player.pos.z-B.bombPos.z)<=3.4){
+      kind="defuse";label=t.defuseBtn;
+    }
+  }
+  actionBtn.className="noTr"+(kind?" on":"")+(kind==="defuse"?" defuse":"");
+  actionBtn.dataset.kind=kind||"";
+  if(kind&&actionBtn.textContent!==label)actionBtn.textContent=label;
+  if(!kind)btnHeld=false;
+  var dead=bombOn()&&game.phase==="play"&&!player.alive&&!game.over&&game.state==="play";
+  specBtn.className="noTr"+(dead?" on":"");
+  if(dead&&specBtn.textContent!==t.nextAlly)specBtn.textContent=t.nextAlly;
+  /* 進行バー */
+  var show=B.chanKind&&B.chanT>0;
+  progWrap.className="noTr"+(show?" on":"")+(B.chanKind==="defuse"?" defuse":"");
+  if(show){
+    var total=B.chanKind==="plant"?PLANT_SEC:DEFUSE_SEC;
+    $("bombProgTxt").textContent=(B.chanKind==="plant"?t.planting:t.defusing)
+      +" "+Math.max(0,(total-B.chanT)).toFixed(1);
+    $("bombProgBar").style.width=clamp(B.chanT/total*100,0,100)+"%";
+  }
+}
+
+/* ================= ボットAI（設置／解除／サイト守備） ================= */
+function nearestEnemyDist(pos,team){
+  var best=1e9;
+  roster().forEach(function(e){
+    if(e.team===team||!e.alive||!e.pos)return;
+    var d=Math.hypot(e.pos.x-pos.x,e.pos.z-pos.z);
+    if(d<best)best=d;
+  });
+  return best;
+}
+function botObjective(b,idxInTeam){
+  var atk=b.team===B.atk;
+  var carrier=carrierEntry();
+  var offA=idxInTeam*2.4;
+  if(B.planted&&B.bombPos){
+    if(!atk){
+      /* 守備：いちばん近い1体が解除、他は爆弾周囲を守る */
+      var defs=bots.filter(function(o){return o.alive&&o.team!==B.atk;});
+      var nearest=null,nd=1e9;
+      defs.forEach(function(o){
+        var d=Math.hypot(o.pos.x-B.bombPos.x,o.pos.z-B.bombPos.z);
+        if(d<nd){nd=d;nearest=o;}
+      });
+      if(b===nearest)return {x:B.bombPos.x,z:B.bombPos.z,defuser:true};
+      return {x:B.bombPos.x+Math.cos(offA)*8,z:B.bombPos.z+Math.sin(offA)*8};
+    }
+    return {x:B.bombPos.x+Math.cos(offA)*9,z:B.bombPos.z+Math.sin(offA)*9};
+  }
+  if(atk){
+    if(carrier&&carrier.bot===b){
+      var s=SITES[B.botSite];return {x:s.x,z:s.z,carrier:true,site:s};
+    }
+    if(carrier&&carrier.me){
+      /* プレイヤーがキャリア：護衛（半分は別サイトで陽動） */
+      if(idxInTeam%2===0)return {x:player.pos.x+Math.cos(offA)*5,z:player.pos.z+Math.sin(offA)*5};
+      var s2=SITES[1-B.botSite];
+      return {x:s2.x+Math.cos(offA)*4,z:s2.z+Math.sin(offA)*4};
+    }
+    var s3=SITES[idxInTeam%2===0?B.botSite:1-B.botSite];
+    return {x:s3.x+Math.cos(offA)*4.5,z:s3.z+Math.sin(offA)*4.5};
+  }
+  /* 守備：A/Bに分かれて守る。設置音が聞こえたら寄る */
+  if(B.chanSite&&Math.hypot(b.pos.x-B.chanSite.x,b.pos.z-B.chanSite.z)<42)
+    return {x:B.chanSite.x+Math.cos(offA)*4,z:B.chanSite.z+Math.sin(offA)*4};
+  var s4=SITES[idxInTeam%2];
+  return {x:s4.x+Math.cos(offA)*4.5,z:s4.z+Math.sin(offA)*4.5};
+}
+wrap("updateBots",function(orig,self,args){
+  var dt=args[0]||0.016;
+  if(bombOn()&&game.phase==="play"&&!game.over){
+    var teamIdx=[0,0];
+    bots.forEach(function(b){
+      var idx=teamIdx[b.team]++;
+      if(!b.alive){b.respawnT=9999;b._chanT=0;b._chanKind=null;return;} /* 復活なし */
+      if(b.pos.y>0.01)return; /* 降下中 */
+      var carrier=carrierEntry();
+      if(carrier&&carrier.bot===b&&b.skillType===0)
+        b.skillCd=Math.max(b.skillCd||0,0.5); /* キャリアは移動スキル不可 */
+      /* チャンネル中（設置／解除） */
+      if(b._chanKind){
+        var valid=b._chanKind==="plant"
+          ?(!B.planted&&carrier&&carrier.bot===b&&siteAt(b.pos))
+          :(B.planted&&B.bombPos
+            &&Math.hypot(b.pos.x-B.bombPos.x,b.pos.z-B.bombPos.z)<=3.4);
+        if(!valid){b._chanKind=null;b._chanT=0;if(B.chanSite&&b.team===B.atk)B.chanSite=null;}
+        else{
+          b._chanT+=dt;b.fireCd=Math.max(b.fireCd||0,0.3);
+          b.pose="crouch";
+          B.chanBeepT-=dt;
+          if(B.chanBeepT<=0){
+            B.chanBeepT=0.5;
+            var d0=Math.hypot(b.pos.x-player.pos.x,b.pos.z-player.pos.z);
+            if(d0<38)try{tone(b._chanKind==="plant"?880:660,0.09,
+              clamp(0.16*(1-d0/42),0.02,0.16),"square");}catch(e){}
+          }
+          if(b._chanKind==="plant"&&b._chanT>=PLANT_SEC){
+            var site=siteAt(b.pos);b._chanKind=null;b._chanT=0;B.chanSite=null;
+            if(site)plantBomb(site,b.pos,false);
+          }else if(b._chanKind==="defuse"&&b._chanT>=DEFUSE_SEC){
+            b._chanKind=null;b._chanT=0;defuseBomb(false);
+          }
+          return;
+        }
+      }
+      var obj=botObjective(b,idx);
+      b.anchorX=obj.x;b.anchorZ=obj.z;
+      b.lastSeenX=obj.x;b.lastSeenZ=obj.z;b.lastSeenY=0;
+      b.lastSeenT=Math.max(b.lastSeenT||0,0.6);
+      /* 設置開始判定 */
+      if(obj.carrier&&obj.site
+        &&Math.hypot(b.pos.x-obj.site.x,b.pos.z-obj.site.z)<6.5
+        &&nearestEnemyDist(b.pos,b.team)>12){
+        b._chanKind="plant";b._chanT=0;b._chanPos={x:b.pos.x,z:b.pos.z};
+        B.chanSite=obj.site;
+        if(b.team===player.team)try{feed(escH(lang().chanPlantAlly));}catch(e){}
+      }
+      /* 解除開始判定 */
+      if(obj.defuser&&B.planted&&B.bombPos
+        &&Math.hypot(b.pos.x-B.bombPos.x,b.pos.z-B.bombPos.z)<=2.8
+        &&(aliveCount(B.atk)===0||nearestEnemyDist(b.pos,b.team)>11)){
+        b._chanKind="defuse";b._chanT=0;b._chanPos={x:b.pos.x,z:b.pos.z};
+        B.remoteChan={kind:"defuse",until:performance.now()+DEFUSE_SEC*1000};
+        try{feed(escH(myRole()==="def"?lang().chanDefuseAlly:lang().chanDefuseWarn));}catch(e){}
+      }
+    });
+  }
+  var r=orig.apply(self,args);
+  if(bombOn()){
+    bots.forEach(function(b){
+      if(b._chanKind&&b.alive&&b._chanPos){
+        b.pos.x=b._chanPos.x;b.pos.z=b._chanPos.z;
+        b.pose="crouch";b.lowAmt+=(1-b.lowAmt)*0.3;
+        b.model.position.copy(b.pos);
+      }
+    });
+  }
+  return r;
+});
+
+/* ================= プレイヤーの設置／解除 ================= */
+function updatePlayerChannel(dt){
+  if(!bombOn()||game.phase!=="play"||!player.alive||game.over){
+    B.chanT=0;B.chanKind=null;return;
+  }
+  var kind=null,site=null;
+  if(!B.planted&&isMeCarrier()&&(btnHeld||plantKeyHeld)){
+    site=siteAt(player.pos);
+    if(site)kind="plant";
+  }else if(B.planted&&myRole()==="def"&&B.bombPos
+    &&Math.hypot(player.pos.x-B.bombPos.x,player.pos.z-B.bombPos.z)<=3.4
+    &&(player.crouching||player.pose==="crouch")){
+    kind="defuse";
+  }
+  if(player.firing)kind=null;
+  if(!kind){
+    if(B.chanKind==="plant")B.chanSite=null;
+    B.chanT=0;B.chanKind=null;return;
+  }
+  if(B.chanKind!==kind){
+    B.chanKind=kind;B.chanT=0;
+    if(kind==="plant"){B.chanSite=site;sendChan("plant",site);}
+    else sendChan("defuse",B.plantSite);
+  }
+  B.chanT+=dt;
+  player.firing=false;
+  B.chanBeepT-=dt;
+  if(B.chanBeepT<=0){
+    B.chanBeepT=0.5;
+    try{tone(kind==="plant"?880:660,0.09,0.14,"square");}catch(e){}
+  }
+  if(kind==="plant"&&B.chanT>=PLANT_SEC){
+    var s2=siteAt(player.pos)||site;
+    B.chanT=0;B.chanKind=null;B.chanSite=null;
+    if(s2)plantBomb(s2,player.pos,false);
+  }else if(kind==="defuse"&&B.chanT>=DEFUSE_SEC){
+    B.chanT=0;B.chanKind=null;
+    defuseBomb(false);
+  }
+}
+
+/* ================= 死亡時：味方観戦（敵位置は出さない） ================= */
+function deadSpectateCam(){
+  if(!bombOn()||game.phase!=="play"||player.alive||game.over||game.state!=="play")return;
+  var allies=roster().filter(function(e){
+    return e.team===player.team&&e.alive&&!e.me&&e.pos;});
+  try{if(viewGun)viewGun.visible=false;}catch(e){}
+  if(!allies.length){
+    if(B.bombPos){
+      camera.position.set(B.bombPos.x+9,B.bombPos.y+7,B.bombPos.z+9);
+      camera.lookAt(B.bombPos.x,B.bombPos.y+0.6,B.bombPos.z);
+    }
+    return;
+  }
+  var target=allies[((B.specIdx%allies.length)+allies.length)%allies.length];
+  var tp=target.pos;
+  var back=6.4;
+  camera.position.set(
+    tp.x+Math.sin(player.yaw)*back*Math.cos(player.pitch),
+    (tp.y||0)+2.1-Math.sin(player.pitch)*back,
+    tp.z+Math.cos(player.yaw)*back*Math.cos(player.pitch));
+  camera.rotation.order="YXZ";
+  camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;camera.rotation.z=0;
+  if(B._specKey!==target.key){
+    B._specKey=target.key;
+    centerMsg(lang().deadSpec(dispName(target.name)),lang().deadHint);
+  }
+}
+
+/* ================= コア関数のラップ ================= */
+wrap("startGame",function(orig,self,args){
+  var opts=args[0]||{};
+  if(opts.tutorial&&typeof isBomb==="function"&&isBomb()){
+    B._modeBeforeTutorial="bomb";sel.battleMode="solo"; /* チュートリアルは個人戦で */
+  }
+  var bomb=!opts.tutorial&&(opts.mode==="bomb"||(typeof isBomb==="function"&&isBomb()));
+  var savedBots=null;
+  if(bomb){
+    sel.matches=5;
+    /* チーム人数の自動バランス：ボット戦は自分含め偶数人にする */
+    if(!opts.players&&sel.bots%2===0){
+      savedBots=sel.bots;
+      sel.bots=sel.bots<8?sel.bots+1:Math.max(1,sel.bots-1);
+    }
+  }
+  var r=orig.apply(self,args);
+  if(savedBots!=null)sel.bots=savedBots;
+  try{setupRound();}catch(e){}
+  if(bombOn()){
+    try{feed(escH(lang().modeName)+" ／ "+escH(lang().round(series.current))
+      +" ／ "+escH(myRole()==="atk"?lang().youAtk:lang().youDef));}catch(e){}
+  }
+  return r;
+});
+wrap("beginBattle",function(orig,self,args){
+  var wasPlay=game.phase==="play";
+  var r=orig.apply(self,args);
+  if(bombOn()&&!wasPlay&&game.phase==="play"){
+    resetPositionsToSpawn();
+    game.time=ROUND_SEC;
+    B.roundStartAt=performance.now();
+    announceRole();
+    updateBombBar(true);updateTeamHud();
+  }
+  return r;
+});
+wrap("determineWinner",function(orig,self,args){
+  if(bombOn()&&B.winner!=null){
+    return {key:"team"+B.winner,name:teamLabel(B.winner),
+      win:B.winner===player.team,draw:false};
+  }
+  return orig.apply(self,args);
+});
+wrap("endGame",function(orig,self,args){
+  if(bombOn()&&B.winner!=null&&!game.over){
+    var mul=1;try{mul=nyRewardMul();}catch(e){}
+    var winsAfter=(series.wins["team"+B.winner]||0)+1;
+    var isFinal=winsAfter>=3||series.current>=5;
+    if(player.team!==B.winner){
+      /* 挽回補填：勝者とのラウンド報酬差を埋める */
+      B.comeback=Math.max(0,200*mul-100);
+      if(B.comeback>0)addCredits(B.comeback);
+    }
+    if(isFinal){
+      B.finalBonus=(player.team===B.winner?100:25)*mul;
+      addCredits(B.finalBonus);
+      series.total=series.current; /* 3勝先取でシリーズ終了 */
+    }
+    var r=orig.apply(self,args);
+    try{
+      var desc=$("resultDesc");
+      var wins=[series.wins.team0||0,series.wins.team1||0];
+      var note="<br><br>💣 <b>"+escH(lang().modeName)+"</b> "
+        +escH(lang().round(series.current))+" ／ "
+        +escH(lang().score(wins[player.team],wins[1-player.team]))
+        +" ／ "+escH(myRole()==="atk"?lang().atk:lang().def);
+      if(B.comeback>0)note+="<br>"+escH(lang().comeback(B.comeback));
+      if(isFinal)note+="<br><b style='color:#ffd23f'>"
+        +escH(player.team===B.winner?lang().finalWin(B.finalBonus)
+          :lang().finalLose(B.finalBonus))+"</b>";
+      desc.innerHTML+=note;
+    }catch(e){}
+    return r;
+  }
+  return orig.apply(self,args);
+});
+wrap("endByTime",function(orig,self,args){
+  if(bombOn()&&game.phase==="play"&&!game.over){
+    if(B.planted)explodeBomb();
+    else roundEnd(defTeam(),"time",false);
+    return;
+  }
+  return orig.apply(self,args);
+});
+wrap("respawnPlayer",function(orig,self,args){
+  if(bombOn()&&game.state!=="lobby")return; /* 爆弾解除は復活なし */
+  return orig.apply(self,args);
+});
+wrap("damagePlayer",function(orig,self,args){
+  var wasAlive=player.alive;
+  var r=orig.apply(self,args);
+  if(bombOn()&&wasAlive&&!player.alive&&game.phase==="play"&&!game.over){
+    B.specIdx=0;B._specNameAt=0;
+    centerMsg(lang().deadSpec("…"),lang().deadHint);
+  }
+  return r;
+});
+wrap("useSkill",function(orig,self,args){
+  if(bombOn()&&isMeCarrier()){
+    var id=CHARS[sel.char]&&CHARS[sel.char].id;
+    if(id==="rei"||id==="polter"||id==="sora"){
+      centerMsg(lang().skillBlocked,"");
+      try{tone(220,0.15,0.16,"square");}catch(e){}
+      return;
+    }
+  }
+  return orig.apply(self,args);
+});
+wrap("updateHUD",function(orig,self,args){
+  var r=orig.apply(self,args);
+  if(bombOn()&&(game.state==="play"||game.state==="paused")){
+    var wins=[series.wins.team0||0,series.wins.team1||0];
+    $("scoreTxt").innerHTML='<span class="teamBlue">🔵'+wins[player.team]+'</span> - '
+      +'<span class="teamRed">'+wins[1-player.team]+'🔴</span> '
+      +(myRole()==="atk"?"⚔":"🛡");
+    $("matchTxt").textContent=lang().round(series.current);
+  }
+  return r;
+});
+wrap("drawMinimap",function(orig,self,args){
+  var r=orig.apply(self,args);
+  if(bombOn()&&(game.state==="play"||game.state==="paused")){
+    try{
+      var cv=$("minimap"),g=cv.getContext("2d"),S=cv.width,sc=S/118;
+      var mcx=clamp(player.pos.x,-ARENA+59,ARENA-59);
+      var mcz=clamp(player.pos.z,-ARENA+59,ARENA-59);
+      function X(v){return (v-mcx+59)*sc;}function Y(v){return (v-mcz+59)*sc;}
+      SITES.forEach(function(s,i){
+        g.strokeStyle=i===0?"#ff7a1a":"#37c8ff";g.lineWidth=3;
+        g.beginPath();g.arc(X(s.x),Y(s.z),SITE_R*sc,0,7);g.stroke();
+        g.fillStyle=i===0?"#ff7a1a":"#37c8ff";
+        g.font="900 22px sans-serif";g.textAlign="center";g.textBaseline="middle";
+        g.fillText(s.id,X(s.x),Y(s.z));
+      });
+      if(B.planted&&B.bombPos){
+        var blink=Math.floor(performance.now()/350)%2===0;
+        g.fillStyle=blink?"#ff2233":"#ffd23f";
+        g.beginPath();g.arc(X(B.bombPos.x),Y(B.bombPos.z),10,0,7);g.fill();
+        g.strokeStyle="#fff";g.lineWidth=2.5;g.stroke();
+        g.font="900 17px sans-serif";g.fillStyle="#fff";
+        g.fillText("💣",X(B.bombPos.x),Y(B.bombPos.z)+1);
+      }
+    }catch(e){}
+  }
+  return r;
+});
+wrap("buildMap",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{
+    if(bombOn()&&game.state!=="lobby"){buildSites();buildBombMesh();}
+    else if(game.state==="lobby"){clearGroup(B.siteGroup);B.siteGroup=null;
+      clearGroup(B.bombGroup);B.bombGroup=null;}
+  }catch(e){}
+  return r;
+});
+wrap("toLobby",function(orig,self,args){
+  var r=orig.apply(self,args);
+  B.active=false;B.planted=false;B.winner=null;
+  clearGroup(B.siteGroup);B.siteGroup=null;
+  clearGroup(B.bombGroup);B.bombGroup=null;
+  if(B.carrierSprite)B.carrierSprite.visible=false;
+  updateTeamHud();updateBombBar(true);updateActionUI();
+  if(B._modeBeforeTutorial){sel.battleMode=B._modeBeforeTutorial;
+    B._modeBeforeTutorial=null;try{buildLobby();}catch(e){}}
+  return r;
+});
+
+/* ================= ロビー表示 ================= */
+function patchLobby(){
+  var bomb=typeof isBomb==="function"&&isBomb();
+  var t=lang();
+  bombInfo.className="noTr"+(bomb?" on":"");
+  if(bomb&&bombInfo.innerHTML!==t.info)bombInfo.innerHTML=t.info;
+  var seg=$("battleSeg");
+  if(seg){
+    Array.prototype.forEach.call(seg.children,function(b){
+      if(b.getAttribute("data-v")==="bomb"&&b.textContent!==t.modeBtn)
+        b.textContent=t.modeBtn;
+    });
+  }
+  if(!bomb)return;
+  if(sel.matches!==5){
+    sel.matches=5;
+    if(typeof isOnline==="function"&&isOnline()&&net.inRoom&&net.host
+      &&typeof sendRoomSettings==="function"){
+      try{sendRoomSettings();}catch(e){}
+    }
+  }
+  var mv=$("matchesVal");
+  if(mv)mv.innerHTML="5<small>"+escH(t.modeName)+"</small>";
+  if($("matchesMinus"))$("matchesMinus").disabled=true;
+  if($("matchesPlus"))$("matchesPlus").disabled=true;
+  var info=$("lobbyInfo");
+  if(info)info.innerHTML="💣 <b>"+escH(t.modeName)+"</b> ／ "+escH(t.round(1).replace("1","1–5"))
+    +" ／ "+escH(t.atkObj)+" ／ "+escH(t.defObj);
+  var sum=$("setupSummary");
+  if(sum&&sum.textContent.indexOf(t.modeName)<0){
+    sum.textContent=(typeof isOnline==="function"&&isOnline()?"オンライン":"ボット"+sel.bots+"体")
+      +" ／ 💣 "+t.modeName+" ／ 5試合・3勝先取 ／ 準備"+sel.prepSec+"秒・ラウンド2分 ／ "
+      +CHARS[sel.char].name+" ／ "+MAPS[sel.map].name;
+  }
+  var hint=$("roomHint");
+  if(hint&&hint.textContent){
+    hint.textContent=hint.textContent
+      .replace(/チーム戦（青 vs 赤）/g,"💣 "+t.modeName+"（5試合・3勝先取）")
+      .replace(/Team battle \(Blue vs Red\)/g,"💣 "+t.modeName);
+  }
+}
+wrap("buildLobby",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{patchLobby();}catch(e){}
+  return r;
+});
+wrap("renderRoom",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{patchLobby();}catch(e){}
+  return r;
+});
+wrap("refreshModeUI",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{patchLobby();}catch(e){}
+  return r;
+});
+
+/* ================= オンライン同期 ================= */
+wrap("handleNet",function(orig,self,args){
+  var msg=args[0];
+  try{
+    if(msg&&bombOn()){
+      if(msg.type==="bombPlant"&&!B.planted&&!game.over
+        &&(msg.round==null||msg.round===series.current)){
+        var site=SITES.filter(function(s){return s.id===msg.site;})[0]||SITES[0];
+        var pos=Array.isArray(msg.pos)
+          ?{x:+msg.pos[0]||site.x,y:+msg.pos[1]||0,z:+msg.pos[2]||site.z}
+          :{x:site.x,y:0,z:site.z};
+        plantBomb(site,pos,true);
+        return;
+      }
+      if(msg.type==="bombDefuse"&&B.planted&&!game.over
+        &&(msg.round==null||msg.round===series.current)){
+        defuseBomb(true);
+        return;
+      }
+      if(msg.type==="bombChan"&&(msg.round==null||msg.round===series.current)){
+        B.remoteChan={kind:msg.kind,until:performance.now()+3600};
+        if(msg.kind==="plant"){
+          var s2=SITES.filter(function(s){return s.id===msg.site;})[0];
+          if(s2)B.chanSite=s2;
+        }
+        return;
+      }
+      if(msg.type==="bombRound"&&!game.over&&B.winner==null
+        &&(msg.round==null||msg.round===series.current)){
+        if(Array.isArray(msg.wins)){
+          series.wins.team0=Math.max(0,(msg.wins[0]|0)-((msg.winner|0)===0?1:0));
+          series.wins.team1=Math.max(0,(msg.wins[1]|0)-((msg.winner|0)===1?1:0));
+        }
+        if(msg.reason==="explode"&&B.planted){explodeBomb();return;}
+        roundEnd(msg.winner?1:0,msg.reason||"elimAtk",true);
+        return;
+      }
+    }
+  }catch(e){}
+  return orig.apply(self,args);
+});
+
+/* ================= メイン更新 ================= */
+var lastT=performance.now();
+function tick(now){
+  requestAnimationFrame(tick);
+  var dt=clamp((now-lastT)/1000,0,0.05);lastT=now;
+  try{
+    var inGame=game.state==="play"||game.state==="paused"||game.state==="spectate";
+    if(inGame&&typeof isTeam==="function"&&isTeam()){
+      B.hudT-=dt;
+      if(B.hudT<=0){B.hudT=0.15;updateTeamHud();}
+    }else if(teamHud.className.indexOf("on")>=0)updateTeamHud();
+    if(!bombOn()){
+      if(bombBar.className.indexOf("on")>=0)updateBombBar(true);
+      if(actionBtn.className.indexOf("on")>=0||specBtn.className.indexOf("on")>=0)
+        updateActionUI();
+      return;
+    }
+    updateBombBar(false);
+    updateActionUI();
+    carrierSpriteUpdate();
+    if(B.siteGroup){
+      var pulse=0.24+0.14*Math.sin(now*0.004);
+      B.siteGroup.children.forEach(function(o){
+        if(o.material&&o.geometry&&o.geometry.type==="CylinderGeometry")
+          o.material.opacity=pulse;
+      });
+    }
+    var running=(game.state==="play"||(game.state==="paused"
+      &&typeof isOnline==="function"&&isOnline()))&&game.phase==="play"&&!game.over;
+    if(running){
+      updatePlayerChannel(dt);
+      if(B.planted){
+        B.bombT-=dt;
+        game.time=Math.max(0,B.bombT); /* HUDタイマーは爆発カウント */
+        B.beepT-=dt;
+        var interval=B.bombT>15?1:B.bombT>7?0.5:0.25;
+        if(B.beepT<=0){
+          B.beepT=interval;
+          try{tone(B.bombT<=7?1568:1175,0.07,0.13,"square");}catch(e){}
+          if(B.bombGroup&&B.bombGroup.userData.lamp)
+            B.bombGroup.userData.lamp.material.color.setHex(
+              B.bombT<=7?0xffffff:0xff2233);
+        }
+        if(B.bombT<=0){explodeBomb();}
+      }
+      /* 全滅判定 */
+      B.elimT-=dt;
+      if(B.elimT<=0&&!game.over){
+        B.elimT=0.2;
+        var list=roster();
+        var totals=[0,0];
+        list.forEach(function(e){totals[e.team]++;});
+        totals[0]=Math.max(totals[0],B.teamTotals[0]);
+        totals[1]=Math.max(totals[1],B.teamTotals[1]);
+        if(now-B.roundStartAt>1600&&totals[0]>0&&totals[1]>0){
+          var atkAlive=aliveCount(B.atk),defAlive=aliveCount(defTeam());
+          if(defAlive===0)roundEnd(B.atk,"elimAtk",false);
+          else if(atkAlive===0&&!B.planted)roundEnd(defTeam(),"elimDef",false);
+          /* 設置後は攻撃全滅でも解除／爆発まで続行 */
+        }
+      }
+      deadSpectateCam();
+    }
+  }catch(e){
+    if(!B._errLogged){B._errLogged=true;
+      try{console.warn("v25 bomb tick",e);}catch(err){}}
+  }
+}
+requestAnimationFrame(tick);
+try{patchLobby();}catch(e){}
+window.__v25={
+  bomb:function(){return {active:B.active,atk:B.atk,planted:B.planted,
+    plantSite:B.plantSite?B.plantSite.id:null,bombT:Math.round(B.bombT*10)/10,
+    winner:B.winner,reason:B.reason,round:series.current,
+    wins:[series.wins.team0||0,series.wins.team1||0],
+    carrier:carrierEntry()?carrierEntry().key:null,
+    alive:[aliveCount(0),aliveCount(1)]};},
+  teamHud:function(){return teamHud.className;},
+  sites:SITES
+};
 })();
 </script>
 
