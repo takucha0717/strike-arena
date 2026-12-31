@@ -20401,5 +20401,521 @@ window.__temple={
 })();
 </script>
 
+<!-- ===== 通知ベル addon: ロビー右上の🔔＋未読バッジ＋通知一覧（フレンド申請/ホーム招待/その他） ===== -->
+<style>
+/* ベルの分だけロビー上部の右側を空ける（lobbyInfoと重ならないように） */
+#lobbyTop{padding-right:calc(78px + var(--sar,0px))}
+#notifBell{position:fixed;top:calc(10px + var(--sat,0px));right:calc(12px + var(--sar,0px));
+  z-index:60;width:52px;height:52px;min-height:52px;border-radius:50%;
+  border:1.5px solid rgba(159,216,255,.55);background:rgba(8,20,36,.92);
+  box-shadow:0 8px 24px rgba(0,0,0,.55);display:none;place-items:center;padding:0}
+#notifBell.on{display:grid}
+#notifBell .nbIcon{font-size:26px;line-height:1;display:block;transform-origin:50% 12%}
+#notifBell.hasUnread{border-color:#ffd23f;animation:nbGlow 1.6s ease-in-out infinite}
+#notifBell.hasUnread .nbIcon{animation:nbSwing 1.6s ease-in-out infinite}
+@keyframes nbSwing{0%,55%,100%{transform:rotate(0)}10%{transform:rotate(18deg)}
+  20%{transform:rotate(-15deg)}30%{transform:rotate(10deg)}40%{transform:rotate(-6deg)}}
+@keyframes nbGlow{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 0 rgba(255,210,63,.0)}
+  50%{box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 18px 3px rgba(255,210,63,.55)}}
+@media (prefers-reduced-motion:reduce){
+  #notifBell.hasUnread,#notifBell.hasUnread .nbIcon{animation:none}
+  #notifBell.hasUnread{box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 14px 2px rgba(255,210,63,.5)}}
+#notifBadge{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;border-radius:999px;
+  background:#ff4757;color:#fff;font-size:12px;font-weight:900;display:none;
+  align-items:center;justify-content:center;padding:0 6px;
+  border:2px solid #0b1018;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+#notifPanel{position:fixed;top:calc(70px + var(--sat,0px));right:calc(12px + var(--sar,0px));
+  z-index:61;width:min(384px,calc(100vw - 20px));max-height:min(72dvh,560px);
+  display:none;flex-direction:column;background:rgba(8,18,34,.97);
+  border:1.5px solid rgba(159,216,255,.5);border-radius:16px;
+  box-shadow:0 18px 44px rgba(0,0,0,.6);color:#eef4ff;overflow:hidden}
+#notifPanel.on{display:flex}
+#notifHead{display:flex;align-items:center;gap:8px;padding:11px 13px;
+  border-bottom:1px solid rgba(255,255,255,.14)}
+#notifTitle{font-size:16px;font-weight:900;flex:1;min-width:0}
+#notifClear{border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);
+  color:#cfe6ff;border-radius:9px;min-height:38px;padding:6px 11px;font-weight:800;font-size:12px}
+#notifClose{border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);
+  color:#eef4ff;border-radius:9px;min-height:38px;min-width:42px;font-weight:900;font-size:15px}
+#notifList{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:9px 10px 11px}
+.nbEmpty{color:#8fb4d8;font-size:13.5px;font-weight:700;text-align:center;padding:22px 8px;line-height:1.6}
+.nbItem{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:9px 10px;margin-top:7px;
+  background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12)}
+.nbItem:first-child{margin-top:0}
+.nbItem.pending{background:rgba(255,210,63,.09);border-color:rgba(255,210,63,.5)}
+.nbItem.unread{border-color:rgba(124,231,255,.65)}
+.nbItem .nbIc{font-size:21px;flex:none;line-height:1.35}
+.nbItem .nbBody{flex:1;min-width:0}
+.nbItem .nbTxt{font-size:13.5px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+.nbItem .nbTxt b{color:#7dffb0}
+.nbItem .nbMeta{font-size:11px;color:#8fb4d8;font-weight:700;margin-top:2px}
+.nbItem .nbDot{display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:#ff4757;margin-right:5px;vertical-align:1px}
+.nbBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.nbBtns button{min-height:42px;border-radius:10px;padding:8px 14px;font-weight:900;font-size:13px}
+.nbAccept{border:none;background:linear-gradient(180deg,#7dffb0,#22c55e);color:#052e16}
+.nbDecline{border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#eef4ff}
+.nbDismiss{flex:none;border:1.5px solid rgba(255,255,255,.25);border-radius:9px;
+  min-height:38px;min-width:38px;background:rgba(255,255,255,.06);color:#cfe6ff;font-weight:900}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+var L={
+ ja:{title:"🔔 通知",empty:"通知はまだありません。\nフレンド申請やホーム招待が届くとここに表示されます。",
+  clear:"対応済みを消す",close:"閉じる",accept:"✔ 承認",decline:"拒否",join:"参加する",
+  add:"＋ フレンド追加",already:"すでにフレンドです",
+  done:"対応済み",accepted:"承認しました",declined:"拒否しました",joined:"参加しました",
+  expired:"期限切れ（もう一度招待してもらってください）",
+  bell:function(n){return n>0?"通知（未読"+n+"件）":"通知";},
+  reqIn:function(n){return "<b>"+n+"</b> さんからフレンド申請が届きました";},
+  addedIn:function(n){return "<b>"+n+"</b> さんがあなたをフレンド追加しました";},
+  homeIn:function(n){return "🏠 <b>"+n+"</b> さんのホームに招待されました";},
+  acceptInfo:function(n){return "<b>"+n+"</b> さんが申請を承認しました。フレンドになりました！";},
+  declineInfo:function(n){return "<b>"+n+"</b> さんへの申請は拒否されました";},
+  homeAcceptInfo:function(n){return "🏠 <b>"+n+"</b> さんがホームに来ました";},
+  homeDeclineInfo:function(n){return "「"+n+"」はホーム招待を断りました";}},
+ en:{title:"🔔 Notifications",empty:"No notifications yet.\nFriend requests and home invites will appear here.",
+  clear:"Clear handled",close:"Close",accept:"✔ Accept",decline:"Decline",join:"Join",
+  add:"＋ Add friend",already:"Already friends",
+  done:"Handled",accepted:"Accepted",declined:"Declined",joined:"Joined",
+  expired:"Expired (ask for a new invite)",
+  bell:function(n){return n>0?"Notifications ("+n+" unread)":"Notifications";},
+  reqIn:function(n){return "<b>"+n+"</b> sent you a friend request";},
+  addedIn:function(n){return "<b>"+n+"</b> added you as a friend";},
+  homeIn:function(n){return "🏠 <b>"+n+"</b> invited you to their home";},
+  acceptInfo:function(n){return "<b>"+n+"</b> accepted your request. You are now friends!";},
+  declineInfo:function(n){return "Your request to <b>"+n+"</b> was declined";},
+  homeAcceptInfo:function(n){return "🏠 <b>"+n+"</b> joined your home";},
+  homeDeclineInfo:function(n){return "\""+n+"\" declined the home invite";}},
+ zh:{title:"🔔 通知",empty:"还没有通知。\n好友申请和家园邀请会显示在这里。",
+  clear:"清除已处理",close:"关闭",accept:"✔ 同意",decline:"拒绝",join:"加入",
+  add:"＋ 添加好友",already:"已经是好友",
+  done:"已处理",accepted:"已同意",declined:"已拒绝",joined:"已加入",
+  expired:"已过期（请对方重新邀请）",
+  bell:function(n){return n>0?"通知（"+n+"条未读）":"通知";},
+  reqIn:function(n){return "<b>"+n+"</b> 向你发送了好友申请";},
+  addedIn:function(n){return "<b>"+n+"</b> 把你添加为好友";},
+  homeIn:function(n){return "🏠 <b>"+n+"</b> 邀请你去TA的家园";},
+  acceptInfo:function(n){return "<b>"+n+"</b> 同意了申请，已成为好友！";},
+  declineInfo:function(n){return "向 <b>"+n+"</b> 的申请被拒绝";},
+  homeAcceptInfo:function(n){return "🏠 <b>"+n+"</b> 来到了你的家园";},
+  homeDeclineInfo:function(n){return "「"+n+"」拒绝了家园邀请";}},
+ ko:{title:"🔔 알림",empty:"아직 알림이 없습니다.\n친구 신청과 홈 초대가 여기에 표시됩니다.",
+  clear:"처리 완료 지우기",close:"닫기",accept:"✔ 승인",decline:"거절",join:"참가하기",
+  add:"＋ 친구 추가",already:"이미 친구입니다",
+  done:"처리 완료",accepted:"승인했습니다",declined:"거절했습니다",joined:"참가했습니다",
+  expired:"만료됨 (다시 초대해 달라고 하세요)",
+  bell:function(n){return n>0?"알림 (읽지 않음 "+n+"개)":"알림";},
+  reqIn:function(n){return "<b>"+n+"</b> 님이 친구 신청을 보냈습니다";},
+  addedIn:function(n){return "<b>"+n+"</b> 님이 당신을 친구 추가했습니다";},
+  homeIn:function(n){return "🏠 <b>"+n+"</b> 님이 홈에 초대했습니다";},
+  acceptInfo:function(n){return "<b>"+n+"</b> 님이 신청을 승인했습니다. 친구가 되었습니다!";},
+  declineInfo:function(n){return "<b>"+n+"</b> 님에 대한 신청이 거절되었습니다";},
+  homeAcceptInfo:function(n){return "🏠 <b>"+n+"</b> 님이 홈에 왔습니다";},
+  homeDeclineInfo:function(n){return "\""+n+"\" 님이 홈 초대를 거절했습니다";}},
+ es:{title:"🔔 Notificaciones",empty:"Aún no hay notificaciones.\nLas solicitudes de amistad e invitaciones aparecerán aquí.",
+  clear:"Borrar atendidas",close:"Cerrar",accept:"✔ Aceptar",decline:"Rechazar",join:"Unirse",
+  add:"＋ Añadir amigo",already:"Ya son amigos",
+  done:"Atendida",accepted:"Aceptada",declined:"Rechazada",joined:"Te uniste",
+  expired:"Caducada (pide otra invitación)",
+  bell:function(n){return n>0?"Notificaciones ("+n+" sin leer)":"Notificaciones";},
+  reqIn:function(n){return "<b>"+n+"</b> te envió una solicitud de amistad";},
+  addedIn:function(n){return "<b>"+n+"</b> te añadió como amigo";},
+  homeIn:function(n){return "🏠 <b>"+n+"</b> te invitó a su casa";},
+  acceptInfo:function(n){return "<b>"+n+"</b> aceptó tu solicitud. ¡Ya son amigos!";},
+  declineInfo:function(n){return "Tu solicitud a <b>"+n+"</b> fue rechazada";},
+  homeAcceptInfo:function(n){return "🏠 <b>"+n+"</b> llegó a tu casa";},
+  homeDeclineInfo:function(n){return "\""+n+"\" rechazó la invitación";}}
+};
+function lang(){try{return L[window.__curLang&&window.__curLang()]||L.ja;}catch(e){return L.ja;}}
+function escH(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function cleanName(n){return String(n||"").trim().slice(0,16);}
+function myName(){try{return profile.name||"";}catch(e){return "";}}
+function isMutedName(name){
+  try{var a=JSON.parse(localStorage.getItem("strikeArenaMuted")||"[]");
+    return Array.isArray(a)&&a.indexOf(name)>=0;}catch(e){return false;}
+}
+function sendReliable(obj){
+  try{if(typeof ensurePresence==="function")ensurePresence();}catch(e){}
+  var tries=0;
+  (function attempt(){
+    tries++;
+    try{if(net.ws&&net.ws.readyState===1){netSend(obj);return;}}catch(e){}
+    if(tries<30)setTimeout(attempt,1000);
+  })();
+}
+/* ---- 通知データ（既読・対応状況を保存。未対応の申請/招待は残る） ---- */
+var STORE_KEY="strikeArenaNotifsV1";
+var items=[];
+try{
+  var saved=JSON.parse(localStorage.getItem(STORE_KEY)||"[]");
+  if(Array.isArray(saved))items=saved.filter(function(x){
+    return x&&typeof x.id==="string"&&typeof x.kind==="string"&&typeof x.from==="string";
+  });
+}catch(e){items=[];}
+var panelOpen=false;
+function persist(){
+  /* 上限30件。古い対応済みから消し、未対応は消さない */
+  while(items.length>30){
+    var idx=-1,oldest=Infinity;
+    items.forEach(function(x,i){
+      if(x.status!=="pending"&&(x.at||0)<oldest){oldest=x.at||0;idx=i;}
+    });
+    if(idx<0)break;
+    items.splice(idx,1);
+  }
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(items));}catch(e){}
+}
+function findItem(id){
+  for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i];
+  return null;
+}
+/* 追加/再着信。既に未対応なら既読状態を保ち、対応済みへの再着信は未対応・未読に戻す */
+function upsert(id,kind,from,code,at){
+  var it=findItem(id),now=at||Date.now();
+  if(it){
+    if(it.status!=="pending"&&(now>(it.at||0)||kind==="homeInvite")){
+      it.status="pending";it.read=panelOpen;it.at=now;if(code)it.code=code;
+      persist();refresh();
+    }
+    return it;
+  }
+  it={id:id,kind:kind,from:from,code:code||null,at:now,
+      read:panelOpen,status:"pending"};
+  items.push(it);persist();refresh();
+  return it;
+}
+function addInfo(kind,from){
+  var now=Date.now();
+  var dup=items.some(function(x){
+    return x.kind===kind&&x.from===from&&now-(x.at||0)<5000;});
+  if(dup)return;
+  items.push({id:"info:"+kind+":"+from+":"+now,kind:kind,from:from,code:null,
+    at:now,read:panelOpen,status:"done"});
+  persist();refresh();
+}
+function setStatus(it,status){
+  it.status=status;it.read=true;persist();refresh();
+}
+/* ---- UI ---- */
+var bell=document.createElement("button");
+bell.id="notifBell";bell.className="noTr";bell.type="button";
+bell.setAttribute("aria-haspopup","true");bell.setAttribute("aria-expanded","false");
+bell.innerHTML='<span class="nbIcon" aria-hidden="true">🔔</span>'+
+  '<span id="notifBadge" aria-hidden="true"></span>';
+document.body.appendChild(bell);
+var panel=document.createElement("div");
+panel.id="notifPanel";panel.className="noTr";
+panel.setAttribute("role","dialog");
+panel.innerHTML='<div id="notifHead"><span id="notifTitle"></span>'+
+  '<button id="notifClear" type="button"></button>'+
+  '<button id="notifClose" type="button">×</button></div>'+
+  '<div id="notifList"></div>';
+document.body.appendChild(panel);
+function unreadCount(){
+  return items.filter(function(x){return !x.read;}).length;
+}
+function fmtTime(at){
+  var d=new Date(at||Date.now()),now=new Date();
+  var hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+  if(d.getFullYear()!==now.getFullYear()||d.getMonth()!==now.getMonth()||
+     d.getDate()!==now.getDate())
+    return (d.getMonth()+1)+"/"+d.getDate()+" "+hm;
+  return hm;
+}
+function itemText(t,it){
+  var n=escH(it.from);
+  if(it.kind==="friendReq")return t.reqIn(n);
+  if(it.kind==="friendAdded")return t.addedIn(n);
+  if(it.kind==="homeInvite")return t.homeIn(n);
+  if(it.kind==="friendAccept")return t.acceptInfo(n);
+  if(it.kind==="friendDecline")return t.declineInfo(n);
+  if(it.kind==="homeAccept")return t.homeAcceptInfo(n);
+  if(it.kind==="homeDecline")return t.homeDeclineInfo(n);
+  return n;
+}
+function itemIcon(it){
+  if(it.kind==="friendReq")return "📩";
+  if(it.kind==="friendAdded")return "👥";
+  if(it.kind==="homeInvite"||it.kind==="homeAccept"||it.kind==="homeDecline")return "🏠";
+  return "✨";
+}
+function statusLabel(t,it){
+  if(it.status==="accepted")return t.accepted;
+  if(it.status==="declined")return t.declined;
+  if(it.status==="joined")return t.joined;
+  if(it.status==="expired")return t.expired;
+  if(it.status==="done"&&it.kind==="friendReq")return t.done;
+  return "";
+}
+function forgetAddedNotice(name){
+  try{
+    var a=JSON.parse(localStorage.getItem("strikeArenaFriendNotices")||"[]");
+    if(Array.isArray(a))localStorage.setItem("strikeArenaFriendNotices",
+      JSON.stringify(a.filter(function(x){return !x||x.from!==name;})));
+  }catch(e){}
+}
+function renderList(){
+  var t=lang(),list=$("notifList");
+  $("notifTitle").textContent=t.title;
+  $("notifClear").textContent=t.clear;
+  $("notifClose").setAttribute("aria-label",t.close);
+  panel.setAttribute("aria-label",t.title);
+  list.innerHTML="";
+  if(!items.length){
+    var e=document.createElement("div");e.className="nbEmpty";
+    e.textContent=t.empty;list.appendChild(e);return;
+  }
+  var sorted=items.map(function(x,i){return {x:x,i:i};})
+    .sort(function(a,b){
+      var pa=a.x.status==="pending"?0:1,pb=b.x.status==="pending"?0:1;
+      if(pa!==pb)return pa-pb;
+      if((b.x.at||0)!==(a.x.at||0))return (b.x.at||0)-(a.x.at||0);
+      return b.i-a.i; /* 同時刻は後に届いた方を上へ */
+    }).map(function(o){return o.x;});
+  sorted.forEach(function(it){
+    var row=document.createElement("div");
+    row.className="nbItem"+(it.status==="pending"?" pending":"")+
+      (!it.read?" unread":"");
+    var body=document.createElement("div");body.className="nbBody";
+    var meta=fmtTime(it.at),sl=statusLabel(t,it);
+    if(sl)meta+=" ／ "+sl;
+    body.innerHTML='<div class="nbTxt">'+itemText(t,it)+"</div>"+
+      '<div class="nbMeta">'+(!it.read?'<span class="nbDot"></span>':"")+
+      escH(meta)+"</div>";
+    var btns=document.createElement("div");btns.className="nbBtns";
+    function addBtn(cls,label,fn){
+      var b=document.createElement("button");b.type="button";
+      b.className=cls;b.textContent=label;b.onclick=fn;btns.appendChild(b);
+    }
+    if(it.status==="pending"&&it.kind==="friendReq"){
+      addBtn("nbAccept",t.accept,function(){
+        if(window.__social&&window.__social.acceptRequest)
+          window.__social.acceptRequest(it.from);
+        setStatus(it,"accepted");
+      });
+      addBtn("nbDecline",t.decline,function(){
+        if(window.__social&&window.__social.declineRequest)
+          window.__social.declineRequest(it.from);
+        setStatus(it,"declined");
+      });
+    }else if(it.status==="pending"&&it.kind==="homeInvite"){
+      addBtn("nbAccept",t.join,function(){
+        setStatus(it,"joined");closePanel();
+        if(window.__v24&&window.__v24.joinHome)
+          window.__v24.joinHome(it.code,it.from);
+      });
+      addBtn("nbDecline",t.decline,function(){
+        sendReliable({type:"homeInviteDecline",to:it.from,from:myName()});
+        setStatus(it,"declined");
+      });
+    }else if(it.status==="pending"&&it.kind==="friendAdded"){
+      var already=false;
+      try{already=typeof isFriend==="function"&&isFriend(it.from);}catch(e){}
+      if(already){
+        var s=document.createElement("span");
+        s.style.cssText="font-size:12px;color:#9fd8ff;font-weight:800";
+        s.textContent=t.already;btns.appendChild(s);
+      }else{
+        addBtn("nbAccept",t.add,function(){
+          if(typeof window.addFriend==="function")window.addFriend(it.from);
+          forgetAddedNotice(it.from);
+          setStatus(it,"done");
+        });
+      }
+    }
+    if(btns.children.length)body.appendChild(btns);
+    row.innerHTML='<span class="nbIc" aria-hidden="true">'+itemIcon(it)+"</span>";
+    row.appendChild(body);
+    /* 未対応の申請/招待は消せない（承認/拒否で対応）。それ以外は×で消せる */
+    if(!(it.status==="pending"&&(it.kind==="friendReq"||it.kind==="homeInvite"))){
+      var x=document.createElement("button");x.type="button";
+      x.className="nbDismiss";x.textContent="×";
+      x.setAttribute("aria-label",t.close);
+      x.onclick=function(){
+        items=items.filter(function(y){return y!==it;});
+        if(it.kind==="friendAdded")forgetAddedNotice(it.from);
+        persist();refresh();
+      };
+      row.appendChild(x);
+    }
+    list.appendChild(row);
+  });
+}
+var lastSig="";
+function refresh(){
+  var n=unreadCount(),t=lang();
+  var badge=$("notifBadge");
+  badge.style.display=n>0?"inline-flex":"none";
+  badge.textContent=n>99?"99+":String(n);
+  bell.classList.toggle("hasUnread",n>0);
+  bell.setAttribute("aria-label",t.bell(n));
+  bell.title=t.bell(n);
+  var sig=(window.__curLang&&window.__curLang()||"")+"|"+(panelOpen?1:0)+"|"+
+    items.map(function(x){
+      return x.id+":"+x.status+":"+(x.read?1:0)+":"+(x.at||0);
+    }).join(",");
+  if(panelOpen&&sig!==lastSig){lastSig=sig;renderList();}
+  else if(!panelOpen)lastSig=sig;
+}
+function openPanel(){
+  panelOpen=true;
+  panel.classList.add("on");
+  bell.setAttribute("aria-expanded","true");
+  /* 開いたら既読（バッジは消える。未対応の申請/招待はボタン付きで残る） */
+  var changed=false;
+  items.forEach(function(x){if(!x.read){x.read=true;changed=true;}});
+  if(changed)persist();
+  lastSig="";refresh();
+  try{audio();}catch(e){}
+}
+function closePanel(){
+  panelOpen=false;
+  panel.classList.remove("on");
+  bell.setAttribute("aria-expanded","false");
+  refresh();
+}
+bell.addEventListener("click",function(e){
+  e.stopPropagation();
+  if(panelOpen)closePanel();else openPanel();
+});
+$("notifClose").addEventListener("click",function(e){
+  e.stopPropagation();closePanel();
+});
+$("notifClear").addEventListener("click",function(e){
+  e.stopPropagation();
+  items=items.filter(function(x){return x.status==="pending";});
+  persist();lastSig="";refresh();
+});
+document.addEventListener("click",function(e){
+  if(panelOpen&&!panel.contains(e.target)&&!bell.contains(e.target))
+    closePanel();
+});
+document.addEventListener("keydown",function(e){
+  if(panelOpen&&e.key==="Escape"){e.stopPropagation();closePanel();}
+},true);
+/* ---- 既存の申請/追加通知と同期（トーストやフレンド欄で対応した場合も反映） ---- */
+function pendingInNames(){
+  try{
+    if(window.__social&&window.__social.pending)
+      return window.__social.pending().inn||[];
+  }catch(e){}
+  try{
+    var a=JSON.parse(localStorage.getItem("strikeArenaFriendReqIn")||"[]");
+    return Array.isArray(a)?a:[];
+  }catch(e){return [];}
+}
+function sync(){
+  var changed=false;
+  var inn=pendingInNames();
+  inn.forEach(function(name){
+    name=cleanName(name);
+    if(!name||name===myName())return;
+    var it=findItem("req:"+name);
+    if(!it){
+      items.push({id:"req:"+name,kind:"friendReq",from:name,code:null,
+        at:Date.now(),read:panelOpen,status:"pending"});
+      changed=true;
+    }else if(it.status!=="pending"){
+      it.status="pending";it.read=panelOpen;it.at=Date.now();changed=true;
+    }
+  });
+  items.forEach(function(it){
+    if(it.kind==="friendReq"&&it.status==="pending"&&inn.indexOf(it.from)<0){
+      it.status="done";changed=true; /* トースト/フレンド欄で対応済み */
+    }
+    if(it.kind==="homeInvite"&&it.status==="pending"&&
+       Date.now()-(it.at||0)>10*60*1000){
+      it.status="expired";changed=true;
+    }
+  });
+  try{
+    var notices=JSON.parse(localStorage.getItem("strikeArenaFriendNotices")||"[]");
+    if(Array.isArray(notices))notices.forEach(function(x){
+      if(!x||!x.from)return;
+      var name=cleanName(x.from);
+      if(!name||name===myName())return;
+      if(Date.now()-(x.at||0)>7*24*3600*1000)return;
+      var it=findItem("added:"+name);
+      if(!it){
+        items.push({id:"added:"+name,kind:"friendAdded",from:name,code:null,
+          at:x.at||Date.now(),read:panelOpen,status:"pending"});
+        changed=true;
+      }else if(it.status!=="pending"&&(x.at||0)>(it.at||0)){
+        it.status="pending";it.read=panelOpen;it.at=x.at;changed=true;
+      }
+    });
+  }catch(e){}
+  if(changed)persist();
+  refresh();
+}
+/* ---- 受信を記録（既存トーストはそのまま。ここは記録だけして元の処理へ流す） ---- */
+if(typeof window.handleNet==="function"){
+  var origHandleNet=window.handleNet;
+  window.handleNet=function(msg){
+    try{
+      if(msg&&msg.type){
+        var from=cleanName(msg.from);
+        if(from&&from!==myName()&&!isMutedName(from)){
+          if(msg.type==="friendRequest"){
+            var already=false;
+            try{already=typeof isFriend==="function"&&isFriend(from);}catch(e){}
+            if(!already)upsert("req:"+from,"friendReq",from,null);
+          }else if(msg.type==="friendAdded"){
+            upsert("added:"+from,"friendAdded",from,null);
+          }else if(msg.type==="homeInvite"){
+            var code=String(msg.code||"").trim().toUpperCase().slice(0,4);
+            if(code.length===4)
+              upsert("home:"+from+":"+code,"homeInvite",from,code);
+          }else if(msg.type==="friendAccept"||msg.type==="friendDecline"){
+            var out=[];
+            try{out=(window.__social&&window.__social.pending().out)||[];}
+            catch(e){}
+            if(out.indexOf(from)>=0)addInfo(msg.type,from);
+          }else if(msg.type==="homeInviteAccept"){
+            addInfo("homeAccept",from);
+          }else if(msg.type==="homeInviteDecline"){
+            addInfo("homeDecline",from);
+          }
+        }
+      }
+    }catch(e){}
+    return origHandleNet.apply(this,arguments);
+  };
+}
+/* ---- ロビーのみ表示（試合中・結果画面・観戦中は出さない） ---- */
+function updateVisibility(){
+  var show=false;
+  try{
+    var lobby=$("lobby");
+    show=typeof game!=="undefined"&&game.state==="lobby"&&
+      lobby&&lobby.style.display!=="none"&&
+      !document.body.classList.contains("maintenanceShown")&&
+      !(($("accountOv")||{}).classList||{contains:function(){return false;}})
+        .contains("on")&&
+      !(($("renameOv")||{}).classList||{contains:function(){return false;}})
+        .contains("on")&&
+      !(($("syncOv")||{}).classList||{contains:function(){return false;}})
+        .contains("on");
+  }catch(e){show=false;}
+  bell.classList.toggle("on",show);
+  if(!show&&panelOpen)closePanel();
+}
+sync();updateVisibility();refresh();
+setInterval(function(){sync();updateVisibility();},700);
+window.__notifBell={
+  open:openPanel,close:closePanel,
+  unread:unreadCount,
+  list:function(){return items.map(function(x){
+    return {id:x.id,kind:x.kind,from:x.from,code:x.code,
+      status:x.status,read:x.read,at:x.at};});},
+  refresh:sync
+};
+})();
+</script>
+
 </body>
 </html>
