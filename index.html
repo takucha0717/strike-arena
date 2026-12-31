@@ -853,6 +853,30 @@ body[data-lang="en"] .setRow label,body[data-lang="es"] .setRow label{flex-basis
 .setToggle{flex:1;min-height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);font-weight:900;font-size:13.5px}
 .setToggle.on{background:var(--accent);color:#1a1400;border-color:var(--accent)}
 @media (max-width:560px){.setRow label{flex-basis:118px;font-size:12px}.setRow output{flex-basis:48px}}
+/* ===== サーバー再起動中（メンテナンス）オーバーレイ ===== */
+#maintenanceOv{position:fixed;inset:0;z-index:200;display:none;place-items:center;text-align:center;
+  padding:calc(20px + var(--sat)) calc(22px + var(--sar)) calc(20px + var(--sab)) calc(22px + var(--sal));
+  background:radial-gradient(120% 90% at 50% 18%,#3a2a12 0%,#1d1608 52%,#0a0805 100%)}
+#maintenanceOv.on{display:grid}
+.maintInner{max-width:460px;width:100%}
+.maintLogo{font-size:15px;font-weight:900;letter-spacing:.34em;color:#9fd8ff}
+.maintLogo span{color:var(--accent,#ffd23f)}
+.maintIcon{font-size:64px;line-height:1;margin:22px 0 6px;animation:maintSpin 3.2s linear infinite;display:inline-block}
+@keyframes maintSpin{0%{transform:rotate(0deg)}25%{transform:rotate(24deg)}55%{transform:rotate(-14deg)}100%{transform:rotate(0deg)}}
+@media (prefers-reduced-motion:reduce){.maintIcon{animation:none}.maintDots i{animation:none!important;opacity:.8!important}}
+#maintenanceOv h1{font-size:clamp(24px,5.5vw,36px);font-weight:900;letter-spacing:.05em;margin:8px 0 10px;line-height:1.35}
+#maintenanceOv p{font-size:15px;line-height:1.8;color:#e8dcc0;margin:0}
+#maintStatus{margin-top:18px;font-size:14px;font-weight:900;color:var(--accent,#ffd23f)}
+.maintDots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent,#ffd23f);margin:0 3px;vertical-align:middle;animation:maintBlink 1.2s ease-in-out infinite}
+.maintDots i:nth-child(2){animation-delay:.2s}.maintDots i:nth-child(3){animation-delay:.4s}
+@keyframes maintBlink{0%,100%{opacity:.2}50%{opacity:1}}
+#maintRetryBtn{margin-top:22px;width:100%;border:none;border-radius:14px;padding:15px;font-size:16.5px;
+  font-weight:900;letter-spacing:.06em;background:linear-gradient(180deg,#ffe066,#ffb703);color:#241a00;
+  min-height:56px;box-shadow:0 10px 30px rgba(255,183,3,.3)}
+#maintRetryBtn:active{transform:scale(.98)}
+#maintRetryBtn:disabled{opacity:.55}
+#maintNote{font-size:12px;color:#b8a888;margin-top:12px;line-height:1.65}
+body.maintenanceBlocked{cursor:default}
 </style>
 </head>
 <body>
@@ -868,6 +892,19 @@ body[data-lang="en"] .setRow label,body[data-lang="es"] .setRow label{flex-basis
     <p>このゲームは横画面専用です。<br>スマホ・タブレットは端末を横向きに、PCはウィンドウを横長にしてください。横向きになると自動でゲームに戻ります。</p>
     <button id="rotateFsBtn">⛶ 全画面にして横画面にする</button>
     <div id="rotateNote">画面回転ロックがONの場合はOFFにしてください。</div>
+  </div>
+</div>
+
+<!-- サーバー再起動中（メンテナンス中）：全画面でゲーム開始をブロック -->
+<div id="maintenanceOv" role="alertdialog" aria-modal="true" aria-labelledby="maintTitle" aria-describedby="maintDesc">
+  <div class="maintInner">
+    <div class="maintLogo">STRIKE<span>ARENA</span></div>
+    <div><span class="maintIcon" aria-hidden="true">🔧</span></div>
+    <h1 id="maintTitle">サーバー再起動中（メンテナンス中）</h1>
+    <p id="maintDesc">ただいまサーバーを再起動しています。再起動が終わるまで、ボット対戦・オンライン対戦・クイックマッチ・観戦はできません。</p>
+    <div id="maintStatus"><span id="maintStatusTxt">サーバーの復旧を確認しています</span> <span class="maintDots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <button id="maintRetryBtn">今すぐ再確認する</button>
+    <div id="maintNote">復旧したら自動でロビーに戻ります。再読み込みは不要です。このままお待ちください。</div>
   </div>
 </div>
 
@@ -8668,7 +8705,13 @@ var DICT=[
 ["必須","required","必填","필수","obligatorio"],
 ["任意","optional","可选","선택","opcional"],
 ["パラシュート降下","Parachute drop","跳伞降落","파라슈트 하강","Salto en paracaídas"],
-["件","rooms","个","건","salas"]
+["件","rooms","个","건","salas"],
+["サーバー再起動中（メンテナンス中）","Server restarting (maintenance)","服务器重启中（维护中）","서버 재시작 중 (점검 중)","Servidor reiniciándose (mantenimiento)"],
+["ただいまサーバーを再起動しています。再起動が終わるまで、ボット対戦・オンライン対戦・クイックマッチ・観戦はできません。","The server is restarting. Bot matches, online play, quick match and spectating are unavailable until it is back.","服务器正在重启。重启完成前无法进行人机对战、在线对战、快速匹配和观战。","서버를 재시작 중입니다. 재시작이 끝날 때까지 봇 대전·온라인 대전·퀵 매치·관전은 할 수 없습니다.","El servidor se está reiniciando. No puedes jugar contra bots, online, partida rápida ni espectar hasta que vuelva."],
+["サーバーの復旧を確認しています","Checking for server recovery","正在确认服务器恢复","서버 복구를 확인 중입니다","Comprobando si el servidor se ha recuperado"],
+["今すぐ再確認する","Check again now","立即重新确认","지금 다시 확인하기","Comprobar ahora"],
+["復旧したら自動でロビーに戻ります。再読み込みは不要です。このままお待ちください。","You will return to the lobby automatically when the server is back. No reload needed — please wait here.","恢复后将自动返回大厅，无需刷新，请在此等候。","복구되면 자동으로 로비로 돌아갑니다. 새로고침은 필요 없습니다. 이대로 기다려 주세요.","Volverás al lobby automáticamente cuando el servidor vuelva. No hace falta recargar; espera aquí."],
+["サーバーの状態を確認しています","Checking server status","正在确认服务器状态","서버 상태를 확인 중입니다","Comprobando el estado del servidor"]
 ];
 var DICT_SORTED=DICT.slice().sort(function(a,b){return b[0].length-a[0].length;});
 var langChoice="auto",curLang="ja";
@@ -10468,6 +10511,209 @@ renderProfile();
 checkAchievements(false);
 translateAll();
 updateFpsChip();
+})();
+
+/* ================= サーバー再起動中（メンテナンス）ブロック =================
+   /status を起動時＋定期的に確認し、応答なし・エラー・maintenance:true の間は
+   全画面オーバーレイでボット戦・オンライン・クイックマッチ・観戦をすべて止める。
+   一時的な通信エラー1回では止めず、連続失敗（ロビー3回／試合中2回）で表示。
+   オンライン試合・観戦中の切断は即表示。復旧したら自動でロビーに戻る。 */
+(function(){
+var STATUS_URL="https://takucha-strike-arena-ws.onrender.com/status";
+var maint={blocked:false,knownOk:false,fails:0,checking:false,timer:null,
+  shown:false,reason:"",online:null,lastCheckAt:0};
+function mel(id){return document.getElementById(id);}
+function inMatch(){
+  try{return !!spectate.on||game.state==="play"||game.state==="paused"||game.state==="over";}
+  catch(e){return false;}
+}
+function failThreshold(){return inMatch()?2:3;}
+function syncRetryBtn(){
+  var b=mel("maintRetryBtn");if(b)b.disabled=maint.checking;
+}
+function showOverlay(checkingOnly){
+  maint.shown=true;
+  var ov=mel("maintenanceOv");if(ov)ov.className="on";
+  var t=mel("maintStatusTxt");
+  if(t)t.textContent=(checkingOnly&&!maint.blocked)
+    ?"サーバーの状態を確認しています":"サーバーの復旧を確認しています";
+  if(typeof translateNode==="function"&&ov)translateNode(ov);
+  syncRetryBtn();
+}
+function hideOverlay(){
+  maint.shown=false;
+  var ov=mel("maintenanceOv");if(ov)ov.className="";
+  document.body.classList.remove("maintenanceBlocked");
+}
+function stopPlayForMaintenance(){
+  try{player.firing=false;player.ads=false;}catch(e){}
+  try{for(var k in keys)keys[k]=false;}catch(e){}
+  try{if(document.exitPointerLock)document.exitPointerLock();}catch(e){}
+  try{net.pending=null;}catch(e){}
+  try{quickWaiting=false;clearTimeout(quickCountdown);quickCountdown=null;
+    if(typeof syncQuickBtn==="function")syncQuickBtn();}catch(e){}
+  try{
+    if(spectate.on||game.state==="play"||game.state==="paused"||game.state==="over")
+      toLobby(false); /* 試合・観戦を止めてロビーへ（復旧後そのまま遊べる） */
+    else if(net.inRoom)leaveRoom(true);
+  }catch(e){}
+  try{closePanel(false);}catch(e){}
+  try{closeChatInput();}catch(e){}
+}
+function enterMaintenance(reason){
+  maint.reason=reason||"network";
+  if(!maint.blocked){
+    maint.blocked=true;
+    document.body.classList.add("maintenanceBlocked");
+    stopPlayForMaintenance();
+  }
+  showOverlay(false);
+}
+function exitMaintenance(){
+  var wasBlocked=maint.blocked;
+  maint.blocked=false;maint.fails=0;maint.knownOk=true;maint.reason="";
+  hideOverlay();
+  if(wasBlocked){
+    try{
+      if(spectate.on||game.state==="play"||game.state==="paused"||game.state==="over")
+        toLobby(false);
+      else if(game.state==="lobby")buildLobby();
+    }catch(e){}
+    try{ensurePresence();requestGlobalStats();renderWorld();}catch(e){}
+  }
+}
+function scheduleCheck(ms){
+  clearTimeout(maint.timer);
+  maint.timer=setTimeout(checkStatus,ms);
+}
+function onStatusOk(data){
+  maint.fails=0;maint.knownOk=true;
+  if(data&&typeof data.online==="number")maint.online=data.online;
+  if(maint.blocked||maint.shown)exitMaintenance();
+  scheduleCheck(12000); /* 通常時も12秒ごとに確認 */
+}
+function onStatusFail(reason){
+  maint.fails++;
+  if(maint.fails>=failThreshold())enterMaintenance(reason);
+  else if(maint.shown)showOverlay(true);
+  scheduleCheck(maint.blocked?5000:4000); /* 失敗中は短い間隔で再確認 */
+}
+function checkStatus(){
+  if(maint.checking)return;
+  maint.checking=true;maint.lastCheckAt=Date.now();syncRetryBtn();
+  var ctrl=null,abortTimer=null;
+  try{
+    ctrl=new AbortController();
+    abortTimer=setTimeout(function(){try{ctrl.abort();}catch(e){}},8000);
+  }catch(e){}
+  var done=function(){
+    if(abortTimer)clearTimeout(abortTimer);
+    maint.checking=false;syncRetryBtn();
+  };
+  var p;
+  try{
+    p=fetch(STATUS_URL+"?t="+Date.now(),{method:"GET",cache:"no-store",
+      headers:{"Accept":"application/json"},
+      signal:ctrl?ctrl.signal:undefined});
+  }catch(e){done();onStatusFail("network");return;}
+  p.then(function(res){
+    return res.text().then(function(text){return {res:res,text:text};});
+  }).then(function(r){
+    var data=null;
+    try{data=JSON.parse(r.text);}catch(e){}
+    if(data&&data.maintenance===true){
+      maint.fails=failThreshold();
+      enterMaintenance("maintenance"); /* 明示的なメンテナンスは即ブロック */
+      scheduleCheck(5000);
+      return;
+    }
+    if(r.res.ok&&(!data||data.ok!==false)){onStatusOk(data);return;}
+    onStatusFail("http"+r.res.status);
+  }).catch(function(){
+    /* 応答が読めない場合でもWebSocket接続中ならサーバーは稼働中。
+       ただしメンテナンス明示で止めた場合はWSが残っていても解除しない。 */
+    var wsOpen=false;
+    try{wsOpen=!!(net.ws&&net.ws.readyState===1);}catch(e){}
+    if(wsOpen&&maint.reason!=="maintenance")onStatusOk(null);
+    else onStatusFail("network");
+  }).then(done,done);
+}
+/* ゲーム開始操作のガード：ブロック中、または初回確認が済むまでは開始させない */
+function guardStart(){
+  if(maint.blocked){showOverlay(false);return true;}
+  if(!maint.knownOk){
+    try{quickWaiting=false;if(typeof syncQuickBtn==="function")syncQuickBtn();}catch(e){}
+    showOverlay(true);
+    checkStatus();
+    return true;
+  }
+  return false;
+}
+if(typeof wrapFn==="function"){
+  wrapFn("startGame",function(orig,self,args){
+    if(guardStart())return;
+    return orig.apply(self,args);
+  });
+  wrapFn("connectNet",function(orig,self,args){
+    if(args[0]&&guardStart())return; /* 部屋作成・参加・クイック・観戦 */
+    return orig.apply(self,args);   /* プレゼンスだけの接続は許可（復旧検知用） */
+  });
+  wrapFn("hostStart",function(orig,self,args){
+    if(guardStart())return;
+    return orig.apply(self,args);
+  });
+  wrapFn("startSpectate",function(orig,self,args){
+    if(guardStart())return;
+    return orig.apply(self,args);
+  });
+  wrapFn("handleClose",function(orig,self,args){
+    var wasOnlineMatch=false;
+    try{
+      wasOnlineMatch=!!spectate.on||
+        ((game.state==="play"||game.state==="paused")&&net.inRoom);
+    }catch(e){}
+    var r=orig.apply(self,args);
+    if(wasOnlineMatch){
+      /* 試合・観戦中の切断は速やかにメンテナンス表示（復旧確認で自動解除） */
+      enterMaintenance("disconnect");
+      if(maint.checking)scheduleCheck(1000);else checkStatus();
+    }else{
+      /* ロビー・ボット戦中の切断はすぐ状態確認（連続失敗で表示） */
+      if(maint.checking)scheduleCheck(1000);
+      else setTimeout(checkStatus,300);
+    }
+    return r;
+  });
+}
+/* オーバーレイ表示中は下のUIへのクリック・キーを止める（プログラム的なclick含む） */
+document.addEventListener("click",function(e){
+  if(!maint.blocked&&!maint.shown)return;
+  var ov=mel("maintenanceOv");
+  if(ov&&e.target&&ov.contains(e.target))return;
+  e.preventDefault();e.stopPropagation();
+},true);
+document.addEventListener("keydown",function(e){
+  if(!maint.blocked&&!maint.shown)return;
+  if(e.code==="KeyF"||e.key==="F5")return; /* 全画面・再読み込みは許可 */
+  e.stopPropagation();
+  if(["Space","Enter","Tab","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]
+      .indexOf(e.code)>=0)e.preventDefault();
+},true);
+var retryBtn=mel("maintRetryBtn");
+if(retryBtn)retryBtn.onclick=function(){checkStatus();};
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)checkStatus();
+});
+window.addEventListener("online",function(){checkStatus();});
+window.addEventListener("offline",function(){checkStatus();});
+/* 検証・保守用フック */
+window.__maintenance={
+  check:checkStatus,
+  state:function(){return {blocked:maint.blocked,knownOk:maint.knownOk,
+    fails:maint.fails,shown:maint.shown,reason:maint.reason,
+    online:maint.online,checking:maint.checking};}
+};
+checkStatus(); /* 起動時にまず確認 */
 })();
 </script>
 
