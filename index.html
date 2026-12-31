@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v37</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v38</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v37</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v38</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v37 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v38 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -11206,6 +11206,11 @@ function setLangChoice(choice,save){
   if(save!==false){try{localStorage.setItem("strikeArenaLang",langChoice);}catch(e){}}
   ["langSelect","setLangSelect"].forEach(function(id){var el=$(id);if(el&&el.value!==langChoice)el.value=langChoice;});
   translateAll();
+  /* モードボタン・説明パネル等はbuildLobby側で言語を反映するため再構築する */
+  if(save!==false&&typeof buildLobby==="function"
+     &&typeof game!=="undefined"&&game.state==="lobby"){
+    try{buildLobby();}catch(e){}
+  }
 }
 window.__setLangChoice=function(c){setLangChoice(c,true);};
 window.__curLang=function(){return curLang;};
@@ -13917,10 +13922,10 @@ var SYNC_KEYS=["strikeArenaAttach","strikeArenaBgmMuted","strikeArenaBgmVol","st
  "strikeArenaSensCfg","strikeArenaSkins","strikeArenaSpecialMode","strikeArenaStats",
  "strikeArenaSubtitles","strikeArenaXlUI","strikeArenaCharQuests","strikeArenaBtnHints","strikeArenaSniperFireAds",
  "strikeArenaUiV1","strikeArenaFriendReqOut","strikeArenaFriendReqIn","strikeArenaFriendNotices",
- "strikeArenaRank","strikeArenaVictoryEmote","strikeArenaFriendNick"];
+ "strikeArenaRank","strikeArenaVictoryEmote","strikeArenaFriendNick","strikeArenaOniChars"];
 var PROGRESS_KEYS=["strikeArenaStats","strikeArenaSkins","strikeArenaFriends","strikeArenaQuests",
  "strikeArenaOwned","strikeArenaItems","strikeArenaCredits","strikeArenaGrenades","strikeArenaMuted",
- "strikeArenaAttach","strikeArenaCharQuests","strikeArenaRank"];
+ "strikeArenaAttach","strikeArenaCharQuests","strikeArenaRank","strikeArenaOniChars"];
 var SYNC_MARK="strikeArenaSyncMark",SYNC_FLASH="strikeArenaSyncFlash";
 var syncTimer=null,syncApplying=false,syncConflict=false,syncUploading=false,syncDirty=false;
 function collectLocalKeys(){
@@ -20465,10 +20470,14 @@ if(typeof window.toLobby==="function"){
   window.toLobby=function(){
     var res=null;
     try{
-      if(rankedMatch&&typeof game!=="undefined"&&!game.over&&
+      var maintBlocked=false;
+      try{var mnt2=window.__maintenance&&window.__maintenance.state();
+        maintBlocked=!!(mnt2&&mnt2.blocked);}catch(e){}
+      if(rankedMatch&&!maintBlocked&&typeof game!=="undefined"&&!game.over&&
          (game.state==="play"||game.state==="paused")&&
          !(typeof spectate!=="undefined"&&spectate.on))
         res=finishRanked("quit");
+      else if(maintBlocked)rankedMatch=null; /* メンテナンス強制終了は途中退出にしない */
       setWaiting(false);
     }catch(e){}
     var r=origToLobby.apply(this,arguments);
@@ -22642,7 +22651,11 @@ body.maintenanceShown:not(.maintPreview) #renameCard{
 }
 </style>
 
-<!-- ===== v33〜v37 addon: 👹 鬼3連戦（赤鬼→青鬼→黒鬼・制限時間なし・超高難易度・人数スケーリング／期間限定） ===== -->
+<!-- ===== v33〜v38 addon: 👹 鬼3連戦（赤鬼→青鬼→黒鬼・制限時間なし・超高難易度・人数スケーリング／期間限定） =====
+     v38 バグ修正: 鬼名表示／青鬼のスキル適正（超クリティカル・ガードくずしは赤鬼等のみ）／引き寄せ技／
+     鬼キャラのパッシブ・バフ・デバフ適用／言語切替時のロビー再構築／鬼所持のアカウント同期／
+     撃破直後退出時のクリア報酬／観戦・終了後参加の報酬対象外／ボス戦後のマップ・試合数復元／
+     メンテナンス強制終了時のランク途中退出ペナルティ回避／死亡時の技一覧クローズ -->
 <style>
 #bossBar{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
   z-index:12;display:none;width:min(760px,96vw);pointer-events:none;
@@ -22732,7 +22745,7 @@ var L={
   modeName:"鬼3連戦",bossName:"赤鬼",mapName:"👹 鬼の巣窟（期間限定）",
   mapDesc:"溶岩と岩場の洞窟・赤鬼ボス戦アリーナ",
   info:"👹 <b>鬼3連戦（期間限定 12/31〜1/3）</b>：赤鬼→青鬼→黒鬼を続けて倒す超高難易度の協力戦（復活なし・制限時間なし）。味方の人数が多いほど鬼のHP・攻撃力・速度・技の頻度が上がります。まず専用マップ「鬼の巣窟」で赤鬼と戦います。赤鬼のスキルは<b>ガードくずし</b>（バリア／シールド無視）・<b>超クリティカル</b>（たまに大ダメージ）・<b>まえのめり</b>（HPが減るほど攻撃力アップ）。技は全24種（こうげき／ぶんまわし／ドクロ割り／れんごくの術／怒りの金棒／悪夢の金棒／鬼の力／金棒スイング／鬼やばスタンプ／ぶっとびフルスイング／こなごなフルスイング／鬼爆弾／鬼時限爆弾／怒りの突進／こんしんの一撃／まもりの構え／衝撃スタンプ／放水の術／大破撃／守護の陣／妖撃破／超・よろい砕き／ガード／回復）。HPが減ると怒り状態になり速く・強く、新しい技を使ってきます。赤い範囲表示を見て避けよう。溶岩に入ると焼けます。勝利3000コイン〜（人数が多いほど増）／敗北150〜800コイン（年越しイベント中は2倍）。ボット味方あり／オンライン部屋でも開始できます。",
-  phase:["","🔥 怒り状態！","💀 本気の赤鬼！"],appear:"👹 赤鬼が現れた！",
+  phase:["","🔥 怒り状態！","💀 本気！"],appear:"👹 赤鬼が現れた！",
   appearSub:"超高難易度！全員で協力して倒そう（復活なし・制限時間なし）",
   enrage:"🔥 赤鬼が怒った！",enrageSub:"速く・強くなり、新しい技を使ってくる",
   desperate:"💀 赤鬼が本気を出した！",desperateSub:"悪夢の金棒など必殺技に注意",
@@ -23610,7 +23623,7 @@ function updateTelegraph(now){
 function hurtMe(dmg,knockX,knockZ,knockPow,armorDown,opts){
   if(spectate.on||!player.alive||game.over)return;
   opts=opts||{};
-  player.shield=0; /* ガードくずし：シールドを砕く */
+  if(B.oni===1&&opts.guardBreak)player.shield=0; /* ガードくずし（赤鬼の技のみ）：シールドを砕く */
   if(armorDown)player._oniDefDownT=8;
   if(opts.slow)player._oniSlowT=4;
   if(opts.freeze)player._oniFreezeT=1.4;
@@ -23620,7 +23633,7 @@ function hurtMe(dmg,knockX,knockZ,knockPow,armorDown,opts){
     :opts.atkDown?lang().atkDown:opts.slow?lang().slow:null;
   if(debuffTxt)dmgFloater(new THREE.Vector3(player.pos.x,2.7,player.pos.z),
     debuffTxt,"#54c8ff");
-  damagePlayer(Math.max(1,Math.round(dmg)),"👹 赤鬼",null,true,null,B.pos);
+  damagePlayer(Math.max(1,Math.round(dmg)),"👹 "+oniName(B.oni),null,B.oni===1&&!opts.lava,null,B.pos); /* ガードくずしは赤鬼の技のみ */
   if(knockPow>0&&player.alive){
     player.pos.x=clamp(player.pos.x+knockX*knockPow*0.32,-ARENA+1,ARENA-1);
     player.pos.z=clamp(player.pos.z+knockZ*knockPow*0.32,-ARENA+1,ARENA-1);
@@ -23654,7 +23667,7 @@ function hurtBot(b,dmg,knockX,knockZ,knockPow,armorDown,opts){
     b.model.userData.deadAt=performance.now();b.label.visible=false;
     burst(new THREE.Vector3(b.pos.x,1.2,b.pos.z),b.color,28,6.5,0.08);
     ring(b.pos,b.color,3.2);
-    feed('<span style="color:#ff8fa0">👹 '+escH(lang().bossName)+"</span> ▸ "+escH(b.name));
+    feed('<span style="color:#ff8fa0">👹 '+escH(oniName(B.oni))+"</span> ▸ "+escH(b.name));
   }
 }
 function hurtEntry(e,baseDmg,knockX,knockZ,knockPow,opts){
@@ -23662,7 +23675,7 @@ function hurtEntry(e,baseDmg,knockX,knockZ,knockPow,opts){
   if(!e||!e.alive||!e.pos||game.phase!=="play"||game.over)return;
   var dmg=baseDmg*atkMul(); /* まえのめり */
   var crit=false;
-  if(!opts.noCrit&&Math.random()<(B.funnuT>0?0.24:0.14)){dmg*=1.8;crit=true;} /* 超クリティカル */
+  if(B.oni!==2&&!opts.noCrit&&Math.random()<(B.funnuT>0?0.24:0.14)){dmg*=1.8;crit=true;} /* 超クリティカル（赤鬼・黒鬼のみ） */
   var defDownT=e.me?(player._oniDefDownT||0):e.bot?(e.bot._oniDefDownT||0):0;
   if(defDownT>0)dmg*=1.6;
   dmg=Math.max(1,Math.round(dmg));
@@ -23671,6 +23684,7 @@ function hurtEntry(e,baseDmg,knockX,knockZ,knockPow,opts){
     oniVoice("laugh",distToPlayer());
   }
   if(opts.water&&B.oni===2)dmg=Math.round(dmg*1.25); /* 水あそび：水攻撃強化 */
+  opts.guardBreak=B.oni===1;
   if(e.me)hurtMe(dmg,knockX,knockZ,knockPow,opts.armorDown,opts);
   else if(e.bot)hurtBot(e.bot,dmg,knockX,knockZ,knockPow,opts.armorDown,opts);
   else if(e.peer){
@@ -23749,16 +23763,18 @@ function setPhase(ph){
   burst(new THREE.Vector3(B.pos.x,2.4,B.pos.z),0xff6a22,46,8,0.1);
   ring(B.pos,0xff4757,9);
   try{explosionLight(new THREE.Vector3(B.pos.x,2.5,B.pos.z),4);}catch(e){}
-  centerMsg(ph===1?lang().enrage:lang().desperate,
+  centerMsg("👹 "+oniName(B.oni)+" "+(ph===1?lang().phase[1]:lang().phase[2]),
     ph===1?lang().enrageSub:lang().desperateSub);
-  feed('<span style="color:#ff8fa0">👹 '+escH(lang().bossName)+"</span> "
-    +escH(ph===1?lang().enrage:lang().desperate));
+  feed('<span style="color:#ff8fa0">👹 '+escH(oniName(B.oni))+"</span> "
+    +escH(ph===1?lang().phase[1]:lang().phase[2]));
   B.cdT=Math.min(B.cdT,0.4);
   if(authority()&&typeof isOnline==="function"&&isOnline())sendBossState();
 }
 window.__bossHit=function(dmg,headshot,point,fromPlayer){
   if(!bossOn()||B.state==="dead"||B.state==="transition")return;
   if(fromPlayer&&player._oniAtkDownT>0)dmg=Math.max(1,Math.round(dmg*0.55)); /* 超・刀狩り */
+  if(fromPlayer&&typeof myOni==="function"&&myOni()) /* 鬼キャラのパッシブ・鬼の力・超クリティカル */
+    dmg=Math.max(1,Math.round(dmg*oniPassiveMul()*oniCritMul()));
   if(typeof isOnline==="function"&&isOnline()&&!net.host
      &&!(typeof spectate!=="undefined"&&spectate.on)){
     netSend({type:"bossDamage",dmg:Math.round(dmg),headshot:!!headshot});
@@ -23864,7 +23880,7 @@ function bossDefeated(){
     updateBossBar(true);
     return;
   }
-  B.state="dead";B.deadT=0;B.winner=true;B.reason="win";
+  B.state="dead";B.deadT=0;B.winner=true;B.reason="win";B._clearPending=true;
   centerMsg("🏆 "+lang().winKuro,"");
   showCutscene("final");
   if(authority()&&typeof isOnline==="function"&&isOnline())sendBossState();
@@ -23935,7 +23951,7 @@ function bossVictory(reason){
   B.winner=false;B.reason=reason;
   oniVoice("laugh",distToPlayer());
   if(authority()&&typeof isOnline==="function"&&isOnline())sendBossState();
-  endGame(false,lang().loseWipe); /* 敗北は全滅のみ（制限時間なし） */
+  endGame(false,lang().loseWipe.replace(lang().bossName,oniName(B.oni))); /* 敗北は全滅のみ（制限時間なし） */
 }
 
 /* ================= AI ================= */
@@ -24127,7 +24143,7 @@ function executeTech(){
       aliveEntries().forEach(function(e){
         var dx=B.pos.x-e.pos.x,dz=B.pos.z-e.pos.z,d=Math.hypot(dx,dz);
         if(d<tech.radius&&d>2.5)
-          hurtEntry(e,tech.dmg,dx/d,dz/d,tech.knock);
+          hurtEntry(e,tech.dmg,dx/d,dz/d,Math.abs(tech.knock)); /* 誘い打ち：鬼へ引き寄せる */
       });
       dur=0.5;break;
     case "warume":
@@ -24234,7 +24250,8 @@ function authorityTick(dt){
           if(performance.now()/1000-last>0.55){
             B.hitKeys[e.key]=performance.now()/1000;
             var ex=e.pos.x-B.pos.x,ez=e.pos.z-B.pos.z,ed=Math.hypot(ex,ez)||1;
-            hurtEntry(e,tech.dmg,ex/ed,ez/ed,tech.knock);
+            if(tech.knock<0)hurtEntry(e,tech.dmg,-ex/ed,-ez/ed,-tech.knock); /* トルネード：引き寄せ */
+            else hurtEntry(e,tech.dmg,ex/ed,ez/ed,tech.knock);
           }
         });
       }else if(tech.kind==="charge"){
@@ -24418,7 +24435,7 @@ function hazardsTick(dt){
     if(sel.map===ONI_IDX){
       if(player.alive&&inLava(player.pos)&&!(typeof spectate!=="undefined"&&spectate.on)){
         burst(new THREE.Vector3(player.pos.x,0.6,player.pos.z),0xff6a22,12,3.4,0.08,1.6);
-        hurtMe(13,0,0,0,false);
+        hurtMe(13,0,0,0,false,{lava:true});
       }
       if(authority())bots.forEach(function(b){
         if(b.alive&&inLava(b.pos))hurtBot(b,13,0,0,0,false);
@@ -24597,7 +24614,9 @@ function sendBossState(){
       ?{key:B.timeBomb.entry.key,fuse:Math.round(B.timeBomb.fuse*10)/10}:null});
 }
 function applyBossState(msg){
+  var wasActive=B.active;
   if(!B.active)setupBoss(msg.oni===3?3:msg.oni===2?2:1);
+  if(!wasActive&&msg.winner!=null)B._oniRewardDone=true; /* 終了後に参加した人は報酬対象外 */
   if(typeof msg.nextOni==="number")B.nextOni=msg.nextOni;
   if(msg.oni>B.oni&&msg.state!=="transition"){
     /* 次の鬼出現：場面転換してモデル差し替え */
@@ -24653,7 +24672,7 @@ function applyBossState(msg){
   if(B.state!=="windup")clearTelegraph();
   if(B.phase>prevPhase&&B.started){
     oniVoice("roar",distToPlayer());
-    centerMsg(B.phase===1?lang().enrage:lang().desperate,
+    centerMsg("👹 "+oniName(B.oni)+" "+(B.phase===1?lang().phase[1]:lang().phase[2]),
       B.phase===1?lang().enrageSub:lang().desperateSub);
   }
   if(msg.winner!=null&&B.winner==null){
@@ -24663,9 +24682,13 @@ function applyBossState(msg){
       oniVoice("death",distToPlayer());
       centerMsg("🏆 "+lang().winKuro,"");
       showCutscene("final");
-      setTimeout(function(){if(bossOn()&&!game.over)endGame(true,lang().winKuro);},2600);
-    }else if(!game.over){
-      endGame(false,lang().loseWipe);
+      B._clearPending=true;
+      setTimeout(function(){
+        if(bossOn()&&!game.over&&!(typeof spectate!=="undefined"&&spectate.on))
+          endGame(true,lang().winKuro);
+      },2600);
+    }else if(!game.over&&!(typeof spectate!=="undefined"&&spectate.on)){
+      endGame(false,lang().loseWipe.replace(lang().bossName,oniName(B.oni)));
     }
   }
   updateBossBar(true);
@@ -24717,6 +24740,7 @@ wrap("addCredits",function(orig,self,args){
 });
 wrap("endGame",function(orig,self,args){
   if(bossOn()&&B.winner!=null&&!game.over){
+    B._clearPending=false;
     var win=!!B.winner;
     B.finalBonus=rewardFor(win); /* 超高難易度に見合う報酬（人数でも増） */
     B.rewardPending=B.finalBonus;
@@ -24725,8 +24749,8 @@ wrap("endGame",function(orig,self,args){
     try{
       var t=lang(),desc=$("resultDesc");
       var note="<br><br>👹 <b>"+escH(t.modeName)+"</b> "
-        +escH(win?t.winKuro:t.loseWipe)
-        +" ／ "+escH(B.oni===3?t.kuroName:B.oni===2?t.aoName:t.bossName)
+        +escH(win?t.winKuro:t.loseWipe.replace(t.bossName,oniName(B.oni)))
+        +" ／ "+escH(oniName(B.oni))
         +" HP "+Math.max(0,Math.ceil(B.hp))+" / "+B.maxHp
         +" ／ ⏱ "+fmtClock(B.elapsed)+" ／ 👥"+partyN()
         +"<br><b style='color:#ffd23f'>"
@@ -24789,8 +24813,14 @@ wrap("buildMap",function(orig,self,args){
   return r;
 });
 wrap("toLobby",function(orig,self,args){
+  /* 黒鬼撃破直後（結果表示前）に退出してもクリア報酬を取りこぼさない */
+  if(B._clearPending&&B.winner===true&&!game.over&&bossOn()
+     &&!(typeof spectate!=="undefined"&&spectate.on)){
+    B._clearPending=false;
+    try{endGame(true,lang().winKuro);}catch(e){}
+  }
   var r=orig.apply(self,args);
-  B.active=false;B.winner=null;B.started=false;
+  B.active=false;B.winner=null;B.started=false;B._clearPending=false;
   cleanupBossVisuals();updateBossBar(true);
   if(B._modeBeforeTutorial){sel.battleMode=B._modeBeforeTutorial;
     B._modeBeforeTutorial=null;try{buildLobby();}catch(e){}}
@@ -24833,7 +24863,7 @@ wrap("handleNet",function(orig,self,args){
           var k=msg.knock||[0,0,0];
           hurtMe(clamp(Math.round(msg.dmg||0),0,300),+k[0]||0,+k[1]||0,+k[2]||0,
             !!msg.armorDown,{slow:!!msg.slow,freeze:!!msg.freeze,
-              bind:!!msg.bind,atkDown:!!msg.atkDown});
+              bind:!!msg.bind,atkDown:!!msg.atkDown,guardBreak:B.oni===1});
         }
         return;
       }
@@ -24846,6 +24876,19 @@ wrap("handleNet",function(orig,self,args){
 function patchLobby(){
   var t=lang(),active=periodActive();
   var boss=typeof isBoss==="function"&&isBoss();
+  if(boss&&game.state==="lobby"&&B._preBossMap==null
+     &&sel.map!==ONI_IDX&&sel.map!==AO_IDX&&sel.map!==KURO_IDX){
+    B._preBossMap=sel.map;B._preBossMatches=sel.matches;
+  }
+  if(!boss&&B._preBossMap!=null&&game.state==="lobby"
+     &&!(typeof net!=="undefined"&&net.inRoom)){
+    sel.map=B._preBossMap;
+    if(B._preBossMatches)sel.matches=B._preBossMatches;
+    B._preBossMap=null;B._preBossMatches=null;
+    var row0=$("mapRow");
+    if(row0)Array.prototype.forEach.call(row0.children,function(c,i){
+      c.classList.toggle("sel",i===sel.map);c.disabled=false;c.style.opacity="";});
+  }
   /* 期間外は鬼3連戦選択不可。選択済みなら通常へ戻す */
   if(!active&&boss&&game.state==="lobby"&&!(typeof net!=="undefined"&&net.inRoom)){
     sel.battleMode="solo";boss=false;
@@ -25676,6 +25719,7 @@ var oniTechCdUntil={},oniPending=[];
 function oniHpFrac(){return clamp(player.hp/Math.max(1,player.maxHp),0,1);}
 function oniPassiveMul(){
   var oni=myOni(),mul=1;
+  if(Date.now()<oniBuff.atkUntil)mul*=oniBuff.atkMul; /* 鬼の力：射撃・技どちらにも乗る */
   if(oni===1)mul*=1+(1-oniHpFrac())*0.5;       /* まえのめり */
   if(oni===3)mul*=1+(1-oniHpFrac())*0.6;       /* よゆうの風格 */
   if(oni===2&&inAoWater(player.pos))mul*=1.3;  /* 水あそび */
@@ -25691,9 +25735,12 @@ function oniCritMul(){
 }
 wrap("damageBot",function(orig,self,args){
   var oni=myOni();
-  if(!oni)return orig.apply(self,args);
   var bot=args[0];
-  args[1]=Math.max(1,Math.round(args[1]*oniPassiveMul()*oniCritMul()));
+  var mul=(oni?oniPassiveMul()*oniCritMul():1)
+    *(player._oniAtkDownT>0?0.55:1)              /* 超・刀狩り */
+    *(bot&&bot._oniDefDownT>0?1.6:1);           /* 超・よろい砕き */
+  if(mul!==1)args[1]=Math.max(1,Math.round(args[1]*mul));
+  if(!oni)return orig.apply(self,args);
   var savedShield=null,savedShieldT=null;
   if(oni===1){ /* ガードくずし：バリア・シールド無視 */
     savedShield=bot.shield;savedShieldT=bot.shieldT;
@@ -25707,9 +25754,11 @@ wrap("damageBot",function(orig,self,args){
 });
 wrap("damagePeer",function(orig,self,args){
   var oni=myOni();
-  if(!oni)return orig.apply(self,args);
   var peer=args[0];
-  args[1]=Math.max(1,Math.round(args[1]*oniPassiveMul()*oniCritMul()));
+  var mul=(oni?oniPassiveMul()*oniCritMul():1)
+    *(player._oniAtkDownT>0?0.55:1);            /* 超・刀狩り */
+  if(mul!==1)args[1]=Math.max(1,Math.round(args[1]*mul));
+  if(!oni)return orig.apply(self,args);
   var savedShield=null,savedShieldT=null;
   if(oni===1){ /* ガードくずし */
     if((peer.shield||0)>0||peer.shieldT>0){
@@ -25728,6 +25777,8 @@ wrap("damagePeer",function(orig,self,args){
 });
 wrap("damagePlayer",function(orig,self,args){
   var hpBefore=player.hp;
+  if(player._oniDefDownT>0&&args[0]<9000&&!bossOn()) /* 超・よろい砕き（通常戦） */
+    args[0]=Math.max(1,Math.round(args[0]*1.6));
   if(myOni()===3&&args[0]<9000) /* におうだち：ダメージ軽減 */
     args[0]=Math.max(1,Math.round(args[0]*0.85));
   var savedShield=null,savedShieldT=null;
@@ -25740,6 +25791,7 @@ wrap("damagePlayer",function(orig,self,args){
     player.shield=savedShield;player.shieldT=savedShieldT;
     player._oniGuardBreakT=0;
   }
+  if(!player.alive&&oniWheelOpen)closeOniWheel(false);
   if(myOni()===2&&player.alive&&player.hp<hpBefore
      &&!oniBuff.chargeReady){ /* 鬼チャージ */
     oniBuff.chargeReady=true;
@@ -25857,13 +25909,12 @@ function castOniTech(techId){
   oniTechCdUntil[techId]=Date.now()+cd*1000;
   player.skillAnimT=0.45;
   closeOniWheel(true);
-  var buffMul=Date.now()<oniBuff.atkUntil?oniBuff.atkMul:1;
   var chargeMul=1;
   if(tech.dmg&&oniBuff.chargeReady){
     chargeMul=1.6;oniBuff.chargeReady=false; /* 鬼チャージ消費 */
   }
   var dmg=tech.dmg?Math.max(1,Math.round(
-    tech.dmg*0.45*buffMul*chargeMul)):0;
+    tech.dmg*0.45*chargeMul)):0; /* パッシブ・鬼の力はdamageBot/Peer/__bossHit側で乗る */
   var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   var col=oniFxColor(oni,tech);
   var target=null;
