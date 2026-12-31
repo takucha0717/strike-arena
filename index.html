@@ -205,6 +205,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
 #jumpBtn{right:134px;bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:58px;height:58px;font-size:12px}
 #skillBtn{right:38px;bottom:calc(238px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:64px;height:64px;font-size:12px;border-color:var(--accent,#ffd23f);color:var(--accent,#ffd23f)}
 #adsBtn{right:122px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:56px;height:56px;font-size:11px}
+#stanceBtn{right:196px;bottom:calc(284px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:60px;height:60px;font-size:12px;border-color:rgba(255,210,63,.9);color:var(--accent,#ffd23f)}
 #adsBtn.on{background:rgba(255,210,63,.7);color:#1a1400}
 #reloadBtn{right:196px;bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:52px;height:52px;font-size:11px}
 #crouchBtn{right:196px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:56px;height:56px;font-size:11px}
@@ -337,7 +338,7 @@ body.cursorHidden,body.cursorHidden *{cursor:none!important}
 .skinBtn.sel{border-color:var(--accent,#ffd23f);color:var(--accent,#ffd23f)}
 .skinBtn:disabled{opacity:.5}
 .skinBtn i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
-#questPanel,#tutorialPanel{background:rgba(13,22,38,.88);border:1.5px solid rgba(255,210,63,.45);border-radius:14px;padding:9px 12px;margin-top:9px;backdrop-filter:blur(6px)}
+#questPanel,#tutorialPanel,#charQuestPanel{background:rgba(13,22,38,.88);border:1.5px solid rgba(255,210,63,.45);border-radius:14px;padding:9px 12px;margin-top:9px;backdrop-filter:blur(6px)}
 .questRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:11px;padding:7px 10px;margin-top:6px;font-size:13px;font-weight:800}
 .questRow .qbar{flex:1;min-width:90px;height:9px;background:rgba(0,0,0,.5);border-radius:5px;overflow:hidden}
 .questRow .qbar b{display:block;height:100%;background:linear-gradient(90deg,#ffb703,var(--accent,#ffd23f))}
@@ -500,7 +501,7 @@ body.touchMode #slideBtn{bottom:calc(284px + max(var(--sab),var(--bottom-padding
   #mapRow{gap:6px}.mapThumb{height:18px}.mapDesc{display:none}
   .mapMeta{padding:4px 8px 5px}.mapName{font-size:12px}
   .optGroup{padding:5px 7px}
-  #onlinePanel,#friendPanel,#questPanel,#tutorialPanel{padding:7px 10px;margin-top:6px}
+  #onlinePanel,#friendPanel,#questPanel,#tutorialPanel,#charQuestPanel{padding:7px 10px;margin-top:6px}
   .netBtn{min-height:42px;padding:8px 14px;font-size:14px}
   .txtInput{min-height:42px;padding:8px 11px}
   #roomCode{font-size:26px}
@@ -919,7 +920,7 @@ body.maintenanceBlocked{cursor:default}
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v17</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v19</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -932,7 +933,7 @@ body.maintenanceBlocked{cursor:default}
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v17</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v19</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1059,7 +1060,7 @@ body.maintenanceBlocked{cursor:default}
       <span class="friendNote">移動・射撃・しゃがみ・スライド・ショップ・エモートを順に練習できます</span></div>
     </div>
     <div id="startBar"><div id="setupSummary"></div><button id="startBtn">▶ バトル開始</button></div>
-    <div id="howto">PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜6・ホイール武器切替 ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点 ／ 射撃・しゃがみ・スライド・ピンボタン<br>コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者<br>試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG350／SG450／SR600／スコープ・マズルフラッシュ等の アタッチメント／セル150／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット<br>2〜10試合のシリーズでは試合間で所持金・武器・アイテム・アタッチメントを引き継ぎます（リセットはシリーズ開始時のみ）。チーム戦は青vs赤・味方へのダメージ無効。BGMはMキーでミュート。木製の障害物は弾が貫通します。ミニマップに敵は表示されず、ダメージを与えた敵だけ1秒間表示されます。</div>
+    <div id="howto">PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整／ナイフ装備中は強化構え：威力100・攻撃間隔+0.3秒） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜6・ホイール武器切替 ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点（射撃ボタンを押しながらスライドでも視点移動） ／ 射撃・しゃがみ・スライド・ピンボタン<br>コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準・ナイフ構え／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者<br>試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG400／SG450／SR550／スコープ・マズルフラッシュ等の アタッチメント／セル120／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット<br>2〜10試合のシリーズでは試合間で所持金・武器・アイテム・アタッチメントを引き継ぎます（リセットはシリーズ開始時のみ）。チーム戦は青vs赤・味方へのダメージ無効。BGMはMキーでミュート。木製の障害物は弾が貫通します。ミニマップに敵は表示されず、ダメージを与えた敵だけ1秒間表示されます。</div>
   </div>
 </div>
 
@@ -1130,6 +1131,7 @@ body.maintenanceBlocked{cursor:default}
     <button class="tbtn" id="jumpBtn">ジャンプ</button>
     <button class="tbtn" id="skillBtn">スキル</button>
     <button class="tbtn" id="adsBtn">照準</button>
+    <button class="tbtn" id="stanceBtn" style="display:none">🗡構え</button>
     <button class="tbtn" id="reloadBtn">リロード</button>
     <button class="tbtn" id="crouchBtn">しゃがみ</button>
     <button class="tbtn" id="slideBtn">スライド</button>
@@ -1145,7 +1147,7 @@ body.maintenanceBlocked{cursor:default}
 <div class="overlay" id="shopOv" style="z-index:40"><div class="card panelCard">
   <h2>🛒 ショップ</h2>
   <p>所持クレジット　<b id="shopCredits" style="color:#ffd23f;font-size:19px">💰 600</b><br>
-  <span class="panelNote">初期装備はピストル＋ナイフ、初期所持金600。キル +200 ／ 勝利 +500 ／ 試合終了 +100。2〜10試合のシリーズでは所持金・武器・アイテム・アタッチメントを次の試合へ引き継ぎます。アタッチメントは購入後、インベントリ（Eキー）で武器に装着してください。</span></p>
+  <span class="panelNote">初期装備はピストル＋ナイフ、初期所持金600。キル +120 ／ 勝利 +300 ／ 試合終了 +100。2〜10試合のシリーズでは所持金・武器・アイテム・アタッチメントを次の試合へ引き継ぎます。アタッチメントは購入後、インベントリ（Eキー）で武器に装着してください。</span></p>
   <div class="shopGrid" id="shopGrid"></div>
   <button class="subBtn" id="shopCloseBtn">閉じる（Bキー）</button>
 </div></div>
@@ -1206,7 +1208,7 @@ body.maintenanceBlocked{cursor:default}
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v17 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v19 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -1367,23 +1369,23 @@ document.body.classList.toggle("touchMode",IS_TOUCH);
 /* ================= DATA ================= */
 var CHARS=[
  {id:"rei", name:"レイ", role:"スピード", color:0x22c8ff, css:"#22c8ff", hp:100, speed:8.6, glyph:"疾",
-  skill:"ライトニングダッシュ", cd:8, desc:"前方へ高速ダッシュ。敵の射線を一瞬で切る。",
+  skill:"ライトニングダッシュ", cd:7, desc:"前方へ高速ダッシュ。敵の射線を一瞬で切る。",
   passive:"疾風の加護", passiveDesc:"移動速度+15%・ジャンプ力+25%",
   stats:[["HP",45],["速さ",95],["火力",60]]},
- {id:"gard", name:"ガルド", role:"タンク", color:0xff8a2a, css:"#ff8a2a", hp:175, speed:6.4, glyph:"盾",
-  skill:"バリアシールド", cd:13, desc:"4秒間ダメージ無効のバリアを展開する。",
+ {id:"gard", name:"ガルド", role:"タンク", color:0xff8a2a, css:"#ff8a2a", hp:165, speed:6.4, glyph:"盾",
+  skill:"バリアシールド", cd:14, desc:"3.5秒間ダメージ無効のバリアを展開する。",
   passive:"重装甲", passiveDesc:"受けるダメージを常時25%軽減",
-  stats:[["HP",92],["速さ",38],["火力",65]]},
+  stats:[["HP",88],["速さ",38],["火力",65]]},
  {id:"mia", name:"ミア", role:"メディック", color:0x2ee66b, css:"#2ee66b", hp:115, speed:7.4, glyph:"癒",
-  skill:"ヒールパルス", cd:12, desc:"HPを50回復し、周囲に回復波を放つ。",
-  passive:"再生", passiveDesc:"被弾後4秒たつとHPが毎秒6回復",
+  skill:"ヒールパルス", cd:13, desc:"HPを40回復し、周囲に回復波を放つ。",
+  passive:"再生", passiveDesc:"被弾後5秒たつとHPが毎秒5回復",
   stats:[["HP",60],["速さ",65],["火力",55]]},
  {id:"kai", name:"カイ", role:"ボマー", color:0xff4757, css:"#ff4757", hp:120, speed:7.2, glyph:"爆",
-  skill:"ブラストショット", cd:12, desc:"照準地点で大爆発。範囲内の敵に大ダメージ。",
+  skill:"ブラストショット", cd:14, desc:"照準地点で大爆発。範囲内の敵に大ダメージ。",
   passive:"爆発物専門", passiveDesc:"爆発の威力+40%・範囲拡大／キルでスキルCD-2.5秒",
   stats:[["HP",65],["速さ",60],["火力",100]]},
  {id:"polter", name:"ポルター", role:"ポータル", color:0x9b5cff, css:"#9b5cff", hp:110, speed:7.6, glyph:"門",
-  skill:"ポータル設置", cd:20, desc:"1回目で入口、2回目で出口を設置。入るともう一方へテレポート（味方も使える）。",
+  skill:"ポータル設置", cd:18, desc:"1回目で入口、2回目で出口を設置。入るともう一方へテレポート（味方も使える）。",
   passive:"警告", passiveDesc:"敵の視界に自分が入ると「見られてしまった👀」と表示",
   stats:[["HP",55],["速さ",70],["火力",60]]}
 ];
@@ -1424,23 +1426,23 @@ var MAPS=[
 var WEAPONS=[
  {id:"ar", name:"アサルトライフル", short:"AR", icon:"🔫", dmg:12, rate:0.105, mag:30, reload:1.45, spread:0.016, pellets:1, auto:true, kick:0.011, range:120, zoom:52,
   desc:"万能型の自動小銃。中距離で安定した火力。威力12／連射ふつう／射程120m"},
- {id:"sg", name:"ショットガン", short:"SG", icon:"💥", dmg:9, rate:0.8, mag:6, reload:2.0, spread:0.055, pellets:8, auto:false, kick:0.05, range:45, zoom:55,
-  desc:"近距離で絶大な火力。8発の散弾を一度に撃つ。威力9×8／連射おそい／射程45m（距離で減衰）"},
- {id:"sr", name:"スナイパーライフル", short:"SR", icon:"🎯", dmg:90, rate:1.25, mag:5, reload:2.2, spread:0.0006, pellets:1, auto:false, kick:0.07, range:220, zoom:16,
+ {id:"sg", name:"ショットガン", short:"SG", icon:"💥", dmg:10, rate:0.8, mag:6, reload:2.0, spread:0.055, pellets:8, auto:false, kick:0.05, range:45, zoom:55,
+  desc:"近距離で絶大な火力。8発の散弾を一度に撃つ。威力10×8／連射おそい／射程45m（距離で減衰）"},
+ {id:"sr", name:"スナイパーライフル", short:"SR", icon:"🎯", dmg:90, rate:1.15, mag:5, reload:2.2, spread:0.0006, pellets:1, auto:false, kick:0.07, range:220, zoom:16,
   desc:"一撃90ダメージ＋スコープ付き（覗いても周りが見える）。威力90／連射おそい／射程220m"},
- {id:"smg", name:"サブマシンガン", short:"SMG", icon:"⚡", dmg:8, rate:0.058, mag:36, reload:1.2, spread:0.028, pellets:1, auto:true, kick:0.007, range:70, zoom:54,
-  desc:"超高速連射で近距離が強い。腰だめでも当てやすい。威力8／連射はやい／射程70m（遠距離は減衰）"},
+ {id:"smg", name:"サブマシンガン", short:"SMG", icon:"⚡", dmg:7, rate:0.058, mag:36, reload:1.2, spread:0.028, pellets:1, auto:true, kick:0.007, range:70, zoom:54,
+  desc:"超高速連射で近距離が強い。腰だめでも当てやすい。威力7／連射はやい／射程70m（遠距離は減衰）"},
  {id:"pistol", name:"ピストル", short:"PST", icon:"🔫", dmg:18, rate:0.21, mag:12, reload:1.0, spread:0.012, pellets:1, auto:false, kick:0.016, range:90, zoom:54,
   desc:"初期装備のハンドガン。1発18ダメージで扱いやすい。威力18／連射ふつう／射程90m"},
  {id:"knife", name:"ナイフ", short:"KNIFE", icon:"🗡", dmg:50, rate:0.42, mag:1, reload:0, spread:0, pellets:1, auto:false, kick:0, range:2.6, zoom:62, melee:true,
-  desc:"初期装備の近接武器。クリックで振る。威力50、背後から当てると大ダメージ（×2.4）"}
+  desc:"初期装備の近接武器。クリックで振る。威力50（背後120）。右クリック長押しの強化構えで威力100（背後160）になるが攻撃間隔が0.3秒遅くなる（0.72秒）"}
 ];
-var WEAPON_PRICES=[500,450,600,350,0,0]; /* AR500／SG450／SR600／SMG350。ピストル・ナイフは初期装備 */
-var ITEM_PRICES={shield:150,heal:100};
+var WEAPON_PRICES=[500,450,550,400,0,0]; /* AR500／SG450／SR550／SMG400。ピストル・ナイフは初期装備 */
+var ITEM_PRICES={shield:120,heal:100};
 /* アタッチメント（ショップ購入→インベントリで武器に装着） */
 var ATTACHMENTS=[
  {id:"scope12",icon:"🔭",name:"1〜2倍スコープ",price:200,desc:"照準（右クリック）で可変ズーム。照準中にホイールで1〜2倍を調整できる。"},
- {id:"scope2",icon:"🎯",name:"2倍スコープ",price:250,desc:"照準で固定2倍ズーム。中距離の敵を狙いやすい。"},
+ {id:"scope2",icon:"🎯",name:"2倍スコープ",price:150,desc:"照準で固定2倍ズーム。中距離の敵を狙いやすい。"},
  {id:"muzzle",icon:"🔥",name:"マズルフラッシュ",price:100,desc:"発射時の光が大きく派手になる。威嚇効果バツグン。"}
 ];
 function attachDef(id){for(var i=0;i<ATTACHMENTS.length;i++)if(ATTACHMENTS[i].id===id)return ATTACHMENTS[i];return null;}
@@ -1671,7 +1673,7 @@ function setOrientationBlocked(blocked){
   orientationBlocked=blocked;
   /* 入力を止める（押しっぱなし・射撃・スティックを解除） */
   keys={};player.firing=false;player.ads=false;
-  joy.active=false;joy.x=0;joy.y=0;lookTouch.id=-1;
+  joy.active=false;joy.x=0;joy.y=0;lookTouch.id=-1;if(typeof fireTouch!=="undefined")fireTouch.id=-1;
   var knob=$("joyKnob");if(knob)knob.style.transform="translate(0px,0px)";
   var ab=$("adsBtn");if(ab)ab.className="tbtn";
   if(blocked){
@@ -2902,7 +2904,7 @@ document.addEventListener("click",function(e){
 
 /* ---- コントローラーボタン配置変更（リマップ） ---- */
 var PAD_ACTIONS=[
-  ["fire","射撃",7],["ads","照準",6],["jump","ジャンプ",0],
+  ["fire","射撃",7],["ads","照準／ナイフ構え",6],["jump","ジャンプ",0],
   ["crouch","しゃがみ／スライド",1],["reload","リロード",2],
   ["weapon","武器切替（次）",3],["weaponPrev","武器切替（前）",12],
   ["skill","スキル",4],["emote","エモート",5],["dash","ダッシュ切替",10],
@@ -2992,14 +2994,14 @@ function padSettingsTick(pressedNames,connected,id){
 var KEY_ACTIONS=[
   ["forward","前進","KeyW"],["back","後退","KeyS"],["left","左移動","KeyA"],["right","右移動","KeyD"],
   ["jump","ジャンプ","Space"],["crouch","しゃがみ／スライド","KeyC"],["dash","ダッシュ","ShiftLeft"],
-  ["ads","照準（押しっぱなし）","KeyX"],["reload","リロード","KeyR"],["skill","スキル","KeyQ"],
+  ["ads","照準／ナイフ強化構え（押しっぱなし）","KeyX"],["reload","リロード","KeyR"],["skill","スキル","KeyQ"],
   ["inventory","インベントリ","KeyE"],["shop","ショップ","KeyB"],["chat","チャット","Enter"],
   ["emote","エモート","KeyT"],["pin","ピン","KeyG"],["view","視点切替","KeyV"],
   ["fullscreen","全画面","KeyF"],["pause","一時停止","Escape"],["tab","参加者表示","Tab"],
   ["ready","準備OK","KeyY"],["mute","BGMミュート","KeyM"],
   ["shield","シールドセル使用","Digit4"],["heal","回復キット使用","Digit5"],
   ["weapon1","武器1（AR）","Digit1"],["weapon2","武器2（SG）","Digit2"],["weapon3","武器3（SR）","Digit3"],
-  ["weapon4","武器4（SMG）",null],["weapon5","武器5（ピストル）",null],["weapon6","武器6（ナイフ）","Digit6"],
+  ["weapon4","武器4（SMG）※初期なし（4=シールド）",null],["weapon5","武器5（ピストル）※初期なし（5=回復）",null],["weapon6","武器6（ナイフ）","Digit6"],
   ["grenade","投げ物を投げる","KeyH"],["grenadeSwitch","投げ物切替","KeyJ"],
   ["leanLeft","左リーン","KeyZ"],["leanRight","右リーン","KeyL"],["prone","伏せ","KeyP"],
   ["fireMode","射撃モード切替","KeyU"],["inspect","武器インスペクト","KeyI"],
@@ -3414,7 +3416,7 @@ function spawnBot(i,team){
   var bot={name:BOT_NAMES[i%BOT_NAMES.length],model:model,color:color,weapon:wtype,team:team,kills:0,
     pos:new THREE.Vector3(sp[0]+rand(-2,2),42+rand(0,6),sp[1]+rand(-2,2)),yaw:rand(0,6.28),hp:100,maxHp:100,alive:true,
     chute:makeParachute(color),markT:0,
-    shield:[0,25,50][sel.diff],emoteCd:rand(5,14),
+    shield:[0,25,40][sel.diff],emoteCd:rand(5,14),
     respawnT:0,fireCd:rand(0.6,1.6),strafeDir:1,strafeT:rand(0.5,1.5),wanderT:0,tx:0,tz:0,walkCycle:rand(0,6),flashT:0,seenT:0,pose:"stand",poseT:rand(1,2.5),lowAmt:0,
     skillType:i%4,skillCd:rand(6,13),shieldT:0,speedBoostT:0,
     lastSeenX:0,lastSeenZ:0,lastSeenT:0,stuckT:0,stuckX:0,stuckZ:0,detourT:0,detourDir:1,portalCd:0};
@@ -3790,9 +3792,12 @@ function tryFire(){
   if(player.ammo[player.weapon]<=0)setTimeout(startReload,220);
   updateHUD();
 }
+function knifeStance(){return player.weapon===5&&player.ads;} /* 右クリック長押し＝強化構え */
 function swingKnife(){
   if(!player.alive||player.fireCd>0)return;
-  player.fireCd=WEAPONS[5].rate;player.knifeT=0.32;game.shots++;
+  var stance=knifeStance();
+  player.fireCd=WEAPONS[5].rate+(stance?0.3:0); /* 構え中は攻撃間隔+0.3秒（0.42→0.72秒） */
+  player.knifeT=0.32;game.shots++;
   sfxShot(5,0);
   if(isOnline())netSend({type:"shoot",weapon:5,
     origin:[player.pos.x,player.pos.y+1.4,player.pos.z],
@@ -3810,7 +3815,7 @@ function swingKnife(){
     if(!b.alive||(isTeam()&&b.team===player.team))return;
     var r=knifeHit(b.pos,b.lowAmt);if(!r)return;
     var behind=(-Math.sin(b.yaw))*fx+(-Math.cos(b.yaw))*fz; /* 背後判定 */
-    var dmg=Math.round(50*(behind>0.45?2.4:1));
+    var dmg=stance?(behind>0.45?160:100):Math.round(50*(behind>0.45?2.4:1)); /* 構え:威力100/背後160、通常50/背後120 */
     hitAny=true;
     damageBot(b,dmg,behind>0.45,new THREE.Vector3(b.pos.x,1.3,b.pos.z));
     if(behind>0.45)centerMsg("🗡 背後からの一撃！","大ダメージ "+dmg);
@@ -3820,7 +3825,7 @@ function swingKnife(){
     if(!p.alive||p.hp<=0||(isTeam()&&p.team===player.team))return;
     var r=knifeHit(p.pos,p.lowAmt);if(!r)return;
     var behind=(-Math.sin(p.yaw))*fx+(-Math.cos(p.yaw))*fz;
-    var dmg=Math.round(50*(behind>0.45?2.4:1));
+    var dmg=stance?(behind>0.45?160:100):Math.round(50*(behind>0.45?2.4:1));
     hitAny=true;
     damagePeer(p,dmg,behind>0.45,new THREE.Vector3(p.pos.x,1.3,p.pos.z));
     if(behind>0.45)centerMsg("🗡 背後からの一撃！","大ダメージ "+dmg);
@@ -3860,7 +3865,7 @@ function damageBot(bot,dmg,headshot,point){
   clearTimeout(hm._t);hm._t=setTimeout(function(){hm.style.opacity=0;},130);
   sfxHit(bot.hp<=0,headshot);
   if(bot.hp<=0){
-    bot.alive=false;bot.respawnT=3.2;game.kills++;addCredits(200); /* キル報酬 */
+    bot.alive=false;bot.respawnT=3.2;game.kills++;addCredits(120); /* キル報酬 */
     padVibrate(80,0.35,0.2);
     questProgress("kill",1);if(headshot)questProgress("headshot",1);
     if(isTeam())game.teamKills[player.team]++;
@@ -3871,7 +3876,7 @@ function damageBot(bot,dmg,headshot,point){
     burst(new THREE.Vector3(bot.pos.x,1.2,bot.pos.z),bot.color,30,6.5,0.08);
     ring(bot.pos,bot.color,3.2);
     bot.model.visible=false;bot.label.visible=false;
-    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+bot.name+(headshot?' <span style="color:#ff4757">ヘッドショット</span>':"")+' <span style="color:#ffd23f">+200💰</span>');
+    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+bot.name+(headshot?' <span style="color:#ff4757">ヘッドショット</span>':"")+' <span style="color:#ffd23f">+120💰</span>');
     centerMsg(game.kills+" キル！",isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
     tone(990,0.12,0.16,"square");
@@ -4005,15 +4010,15 @@ function useSkill(){
     centerMsg(c.skill+"！","");
   }else if(c.id==="gard"){
     if(isOnline())netSend({type:"skill",skill:c.id,pos:[player.pos.x,player.pos.y,player.pos.z]});
-    player.shieldT=4;ring(player.pos,0xffb03a,2.6);
-    centerMsg("バリアシールド！","4秒間ダメージ無効");
+    player.shieldT=3.5;ring(player.pos,0xffb03a,2.6);
+    centerMsg("バリアシールド！","3.5秒間ダメージ無効");
   }else if(c.id==="mia"){
     if(isOnline())netSend({type:"skill",skill:c.id,pos:[player.pos.x,player.pos.y,player.pos.z]});
-    player.hp=Math.min(player.maxHp,player.hp+50);
+    player.hp=Math.min(player.maxHp,player.hp+40);
     ring(player.pos,0x2ee66b,5);
     burst(new THREE.Vector3(player.pos.x,1.2,player.pos.z),0x2ee66b,28,3.4,0.06,1.6);
     var v=$("healVin");v.style.opacity=0.9;setTimeout(function(){v.style.opacity=0;},350);
-    centerMsg("ヒールパルス！","HP +50");
+    centerMsg("ヒールパルス！","HP +40");
   }else if(c.id==="polter"){
     placePortal();
   }else{ // kai blast at aim point
@@ -4030,13 +4035,13 @@ function useSkill(){
       if(!b.alive||(isTeam()&&b.team===player.team))return;
       var d=b.pos.distanceTo(new THREE.Vector3(point.x,0,point.z));
       var dy=Math.abs((b.pos.y+bodyH(b.lowAmt))-point.y);
-      if(d<8.5&&dy<5)damageBot(b,Math.round(110*(1-d/12)),false,new THREE.Vector3(b.pos.x,1.4,b.pos.z));
+      if(d<8.5&&dy<5)damageBot(b,Math.round(85*(1-d/12)),false,new THREE.Vector3(b.pos.x,1.4,b.pos.z));
     });
     if(isOnline())Object.keys(net.peers).forEach(function(id){
       var p=net.peers[id];if(!p.alive||p.hp<=0||(isTeam()&&p.team===player.team))return;
       var d=p.pos.distanceTo(new THREE.Vector3(point.x,0,point.z));
       var dy=Math.abs((p.pos.y+bodyH(p.lowAmt))-point.y);
-      if(d<8.5&&dy<5)damagePeer(p,Math.round(110*(1-d/12)),false,new THREE.Vector3(p.pos.x,1.4,p.pos.z));
+      if(d<8.5&&dy<5)damagePeer(p,Math.round(85*(1-d/12)),false,new THREE.Vector3(p.pos.x,1.4,p.pos.z));
     });
     procPassive();
     centerMsg("ブラストショット！","爆発威力+40%・範囲拡大");
@@ -4193,6 +4198,8 @@ function renderShop(){
   });
 }
 function buyItem(it){
+  if(it.kind==="weapon"&&typeof specialMode!=="undefined"&&specialMode!=="normal"&&!game.tutorial){
+    centerMsg("🔒 特殊モード中は武器を購入できません","モードの武器で戦ってください");return;}
   if(profile.credits<it.price)return;
   if(it.kind==="weapon"&&profile.owned[it.i])return;
   if(it.kind==="attach"&&profile.attach[it.id])return;
@@ -4583,7 +4590,7 @@ function endGame(result,descOverride){
     series.wins[winner.key]=(series.wins[winner.key]||0)+1;
     if(!series.names[winner.key])series.names[winner.key]=winner.name+(win&&!isTeam()?"（あなた）":"");
   }
-  addCredits(100+(win?500:0)); /* 試合終了+100、勝利+500（キル報酬は都度加算済み） */
+  addCredits(100+(win?300:0)); /* 試合終了+100、勝利+300（キル報酬は都度加算済み） */
   if(win)questProgress("win",1);
   var isFinal=series.current>=series.total;
   var desc=descOverride||(win?"15キル達成！ "+CHARS[sel.char].name+"で見事な勝利です。":
@@ -4803,7 +4810,7 @@ addEventListener("keydown",function(e){
   if(e.code==="KeyY"&&game.phase==="prep"){pressReady();return;} /* Yキーで準備OK */
   if(e.code==="Enter"){openChatInput();return;} /* Enterでチャット入力 */
   if(e.code==="KeyB"){togglePanel("shop");return;}
-  if(e.code==="KeyE"||e.code==="KeyI"){togglePanel("inv");return;} /* インベントリはEキー（Iキーも可） */
+  if(e.code==="KeyE"){togglePanel("inv");return;} /* インベントリはEキー（Iキーは武器インスペクト） */
   if(e.code==="KeyT"){togglePanel("emote");return;}
   if(e.code==="KeyG"){placePin();return;}
   if(uiOpen){
@@ -4886,7 +4893,7 @@ document.addEventListener("mousedown",function(e){
   if(!pointerLocked&&!lockDenied&&game.phase==="play")lockPointer();
   if(e.button===0){player.firing=true;tryFire();}
   if(e.button===1){e.preventDefault();placePin();} /* ホイールクリックでピン */
-  if(e.button===2)player.ads=true;
+  if(e.button===2){player.ads=true;if(player.weapon===5)centerMsg("🗡 強化構え","威力100（背後160）／攻撃間隔0.72秒");}
 });
 document.addEventListener("mouseup",function(e){
   if(e.button===0)player.firing=false;
@@ -4981,7 +4988,37 @@ function bindBtn(id,down,up){
     el.addEventListener("pointercancel",function(){up();});
     el.addEventListener("pointerleave",function(){up();});}
 }
-bindBtn("fireBtn",function(){player.firing=true;tryFire();},function(){player.firing=false;});
+/* 射撃ボタン：押しながらスライドで視点も動かせる（射撃＋エイム同時） */
+var fireTouch={id:-1,lx:0,ly:0};
+(function(){
+  var el=$("fireBtn");if(!el)return;
+  el.addEventListener("pointerdown",function(e){
+    e.stopPropagation();e.preventDefault();
+    if(orientationBlocked||fireTouch.id!==-1)return;
+    audio();
+    fireTouch.id=e.pointerId;fireTouch.lx=e.clientX;fireTouch.ly=e.clientY;
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
+    player.firing=true;tryFire();
+  });
+  el.addEventListener("pointermove",function(e){
+    if(e.pointerId!==fireTouch.id)return;
+    e.stopPropagation();e.preventDefault();
+    var dx=e.clientX-fireTouch.lx,dy=e.clientY-fireTouch.ly;
+    fireTouch.lx=e.clientX;fireTouch.ly=e.clientY;
+    if(game.state!=="play"||orientationBlocked||uiOpen||chatOpen)return;
+    var sc=player.ads&&player.weapon===2?0.0022:0.0052;
+    var lm=lookMul("touch",dx,dy);
+    player.lookTurn+=Math.abs(dx*sc*lm.x);
+    player.yaw-=dx*sc*lm.x;
+    player.pitch=clamp(player.pitch-dy*sc*lm.y,-1.45,1.45);
+  });
+  function fireEnd(e){
+    if(e.pointerId!==fireTouch.id)return;
+    fireTouch.id=-1;player.firing=false;
+  }
+  el.addEventListener("pointerup",fireEnd);
+  el.addEventListener("pointercancel",fireEnd);
+})();
 bindBtn("jumpBtn",function(){jump();});
 bindBtn("skillBtn",function(){useSkill();});
 bindBtn("reloadBtn",function(){startReload();});
@@ -5060,7 +5097,7 @@ function setTouchMode(on){
   IS_TOUCH=on;
   document.body.classList.toggle("touchMode",on);
   player.firing=false;player.ads=false;
-  joy.active=false;joy.x=0;joy.y=0;lookTouch.id=-1;
+  joy.active=false;joy.x=0;joy.y=0;lookTouch.id=-1;if(typeof fireTouch!=="undefined")fireTouch.id=-1;
   var knob=$("joyKnob");if(knob)knob.style.transform="translate(0px,0px)";
   if(game.state==="play"||spectate.on)$("touchUI").className=on?"on":"";
   setCursorHidden(!on&&game.state==="play"&&!uiOpen&&!chatOpen&&!orientationBlocked);
@@ -5178,8 +5215,8 @@ function updatePlayer(dt){
     if(player.respawnT<=0)respawnPlayer();
     return;
   }
-  if(c.id==="mia"&&player.hp<player.maxHp&&player.lastHurtT>4){ /* パッシブ「再生」 */
-    player.hp=Math.min(player.maxHp,player.hp+6*dt);
+  if(c.id==="mia"&&player.hp<player.maxHp&&player.lastHurtT>5){ /* パッシブ「再生」 */
+    player.hp=Math.min(player.maxHp,player.hp+5*dt);
     player.regenFxT-=dt;
     if(player.regenFxT<=0){player.regenFxT=0.28;procPassive();
       burst(new THREE.Vector3(player.pos.x,1.1,player.pos.z),0x2ee66b,3,1.4,0.05,1.8);
@@ -5416,7 +5453,7 @@ function updatePlayer(dt){
 }
 function updateBots(dt){
   var diff=sel.diff;
-  var react=[1.05,0.6,0.38][diff],hitBase=[0.12,0.25,0.38][diff],botSpeed=[4.4,5.3,6.0][diff];
+  var react=[0.95,0.6,0.45][diff],hitBase=[0.14,0.25,0.36][diff],botSpeed=[4.4,5.3,6.0][diff];
   bots.forEach(function(b){
     if(b.markT>0)b.markT-=dt;
     if(b.alive&&b.pos.y>0.01){ /* パラシュート降下中 */
@@ -5439,7 +5476,7 @@ function updateBots(dt){
         b.pos.set(sp[0]+rand(-2,2),0,sp[1]+rand(-2,2));b.hp=b.maxHp;b.alive=true;b.seenT=0;b.markT=0;
         b.pose="stand";b.lowAmt=0;b.poseT=rand(1,2.5);
         b.shieldT=0;b.speedBoostT=0;b.lastSeenT=0;b.skillCd=rand(6,13);b.detourT=0;
-        b.shield=[0,25,50][sel.diff]; /* ボットは難易度に応じたシールドで復活 */
+        b.shield=[0,25,40][sel.diff]; /* ボットは難易度に応じたシールドで復活 */
         b.model.visible=true;b.label.visible=true;updateNameSprite(b.label,1,b.shield/100);
         ring(b.pos,b.color,2.4);
       }
@@ -5486,7 +5523,7 @@ function updateBots(dt){
     b.lowAmt+=(lowTarget(b.pose)-b.lowAmt)*Math.min(1,dt*11);
     b.strafeT-=dt;
     if(b.strafeT<=0){b.strafeT=rand(0.7,1.7)*[1.25,1,0.72][diff];b.strafeDir=Math.random()<0.5?-1:1;}
-    var pref=[15,7,30][b.weapon];
+    var pref=[15,7,30,10,12,2.4][b.weapon];
     var mvx=0,mvz=0;
     var lowHp=b.hp<35&&diff>=1;
     if(game.phase==="play"&&(canSee||dist<48||b.lastSeenT>0)){ /* 準備中はうろうろするだけ */
@@ -5594,7 +5631,7 @@ function updateBots(dt){
             burst(bp,0xff7733,42,10,0.11);burst(bp,0xffd23f,24,7,0.09);
             ring(bp,0xff7733,7);explosionLight(bp,4.5);
             if(bp.distanceTo(player.pos)<46)sfxSkill("kai");
-            var bdmg=[26,38,52][diff];
+            var bdmg=[24,34,46][diff];
             if(player.alive&&!(isTeam()&&bt.team===player.team)){
               var pd=Math.hypot(player.pos.x-bx2,player.pos.z-bz2);
               if(pd<5.2)damagePlayer(Math.max(4,Math.round(bdmg*(1-pd/7))),bt.name,null,false,bt,bp);
@@ -5611,9 +5648,9 @@ function updateBots(dt){
     }
     // shooting（味方には撃たない）
     b.fireCd-=dt;
-    var range=[50,20,85][b.weapon];
+    var range=[50,20,85,36,45,2.8][b.weapon];
     if(game.phase==="play"&&canSee&&b.seenT>react&&dist<range&&b.fireCd<=0){
-      b.fireCd=[0.6,1.35,2.1][b.weapon]*rand(0.85,1.25)/[0.8,1,1.25][diff];
+      b.fireCd=[0.6,1.35,2.1,0.5,0.7,0.85][b.weapon]*rand(0.85,1.25)/[0.8,1,1.25][diff];
       var from=new THREE.Vector3(b.pos.x,gunH(b.lowAmt),b.pos.z).add(dir.clone().multiplyScalar(0.75));
       var target=targetEye.clone();target.y-=0.15;
       var hitChance=hitBase*clamp(1.25-dist/range,0.25,1.1)
@@ -5631,7 +5668,7 @@ function updateBots(dt){
       sfxShot(b.weapon,b.pos.distanceTo(player.pos));
       flashMuzzle(from,b.weapon); /* ボットの発射も光る */
       if(willHit){
-        var dmg=[7,17,34][b.weapon]*[0.75,1,1.3][diff];
+        var dmg=[7,17,34,9,13,34][b.weapon]*[0.8,1,1.25][diff];
         dmg*=penFactor(b.weapon,los.wood.length); /* 木を貫通するとダメージ減衰 */
         dmg=Math.max(1,Math.round(dmg*rand(0.8,1.2)));
         if(targetIsPlayer)damagePlayer(dmg,b.name,null,false,b);
@@ -6389,7 +6426,7 @@ function flushPending(){
 function handleClose(ws){
   if(net.ws!==ws)return; /* 自分で閉じた接続は無視 */
   var wasConnecting=net.connecting,wasInRoom=net.inRoom,hadPending=!!net.pending;
-  var wasPlaying=(game.state==="play"||game.state==="paused")&&!game.over;
+  var wasPlaying=(game.state==="play"||game.state==="paused")&&!game.over&&(wasInRoom||isOnline()); /* ボット戦中はプレゼンス切断でロビーに戻さない */
   net.ws=null;net.connecting=false;net.connected=false;net.inRoom=false;
   net.host=false;net.code=null;net.id=null;net.players=[];net.pending=null;net.readyMap={};
   clearTimeout(net.waitTimer);clearTimeout(net.connectTimer);clearTimeout(net.startFallback);
@@ -6696,7 +6733,7 @@ function onNetDied(msg){
     ring(victim.pos,victim.color,3.2);
   }
   if(killerId!=null&&killerId===net.id&&victimId!==net.id){
-    game.kills++;addCredits(200);padVibrate(80,0.35,0.2);
+    game.kills++;addCredits(120);padVibrate(80,0.35,0.2);
     if(isTeam())game.teamKills[player.team]++;
     updateHUD(); /* キル報酬 */
     var passiveNote="";
@@ -6707,7 +6744,7 @@ function onNetDied(msg){
     questProgress("kill",1);
     if(player.lastHeadshotId===victimId&&Date.now()-(player.lastHeadshotAt||0)<2500)
       questProgress("headshot",1);
-    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+esc(playerName(victimId))+' <span style="color:#ffd23f">+200💰</span>');
+    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+esc(playerName(victimId))+' <span style="color:#ffd23f">+120💰</span>');
     centerMsg(game.kills+" キル！",isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
     tone(990,0.12,0.16,"square");
@@ -6751,7 +6788,7 @@ function onPeerSkill(msg){
   }else if(c.id==="rei"||c.id==="sora"){
     burst(center,c.color,22,3,0.06,0.3);
   }else if(c.id==="gard"){
-    ring(pos,0xffb03a,2.6);if(p)p.shieldT=4;
+    ring(pos,0xffb03a,2.6);if(p)p.shieldT=3.5;
   }else if(c.id==="mia"){
     ring(pos,0x2ee66b,5);burst(center,0x2ee66b,28,3.4,0.06,1.6);
   }else{
@@ -6894,7 +6931,7 @@ function placePortal(){
   burst(new THREE.Vector3(pos.x,1.35,pos.z),stage===0?0x9b5cff:0x22e6ff,26,3.4,0.07,1.2);
   if(stage===0){
     player.portalStage=1;
-    centerMsg("🌀 ポータル入口を設置","もう一度Qキーで出口を設置（CD20秒）");
+    centerMsg("🌀 ポータル入口を設置","もう一度Qキーで出口を設置（CD18秒）");
   }else{
     player.portalStage=0;
     centerMsg("✨ ポータル完成！","入るともう一方へテレポート（味方も使える）");
@@ -7953,7 +7990,7 @@ window.__uiEdit={open:openEditor,close:closeEditor,isOpen:function(){return edit
 #leanLBtn{left:160px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:58px;height:58px;font-size:11px}
 #leanRBtn{left:226px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:58px;height:58px;font-size:11px}
 #proneBtn{left:160px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:58px;height:58px;font-size:12px}
-body:not(.touchMode) #grenadeBtn,body:not(.touchMode) #leanLBtn,body:not(.touchMode) #leanRBtn,body:not(.touchMode) #proneBtn{display:none}
+body:not(.touchMode) #grenadeBtn,body:not(.touchMode) #leanLBtn,body:not(.touchMode) #leanRBtn,body:not(.touchMode) #proneBtn,body:not(.touchMode) #stanceBtn{display:none}
 body.uiEdit #grenadeBtn,body.uiEdit #leanLBtn,body.uiEdit #leanRBtn,body.uiEdit #proneBtn{display:grid}
 .extraList{font-size:13px;line-height:1.9;font-weight:700}
 .extraList .done{color:#7dffb0}
@@ -8113,7 +8150,7 @@ var DICT=[
 ["しゃがみ","Crouch","蹲下","앉기","Agacharse"],
 ["スライド","Slide","滑行","슬라이드","Deslizarse"],
 ["所持クレジット","Credits","持有金币","보유 크레딧","Créditos"],
-["初期装備はピストル＋ナイフ、初期所持金600。キル +200 ／ 勝利 +500 ／ 試合終了 +100。2〜10試合のシリーズでは所持金・武器・アイテム・アタッチメントを次の試合へ引き継ぎます。アタッチメントは購入後、インベントリ（Eキー）で武器に装着してください。","Starting gear: pistol + knife, 600 credits. Kill +200 / Win +500 / Finish +100. In a 2–10 match series, credits, weapons, items and attachments carry over. Equip attachments in inventory (E).","初始装备：手枪＋匕首，初始金600。击杀+200／胜利+500／完赛+100。2–10场系列赛中金币、武器、道具、配件会继承。配件在背包（E）装备。","초기 장비 피스톨+나이프, 초기 자금 600. 킬 +200/승리 +500/종료 +100. 2~10경기 시리즈에서는 자금·무기·아이템·부착물을 이어받습니다. 부착물은 인벤토리(E)에서 장착하세요.","Equipo inicial: pistola + cuchillo, 600 créditos. Eliminación +200 / Victoria +500 / Fin +100. En series de 2–10, todo se conserva. Equipa accesorios en el inventario (E)."],
+["初期装備はピストル＋ナイフ、初期所持金600。キル +120 ／ 勝利 +300 ／ 試合終了 +100。2〜10試合のシリーズでは所持金・武器・アイテム・アタッチメントを次の試合へ引き継ぎます。アタッチメントは購入後、インベントリ（Eキー）で武器に装着してください。","Starting gear: pistol + knife, 600 credits. Kill +120 / Win +300 / Finish +100. In a 2–10 match series, credits, weapons, items and attachments carry over. Equip attachments in inventory (E).","初始装备：手枪＋匕首，初始金600。击杀+120／胜利+300／完赛+100。2–10场系列赛中金币、武器、道具、配件会继承。配件在背包（E）装备。","초기 장비 피스톨+나이프, 초기 자금 600. 킬 +120/승리 +300/종료 +100. 2~10경기 시리즈에서는 자금·무기·아이템·부착물을 이어받습니다. 부착물은 인벤토리(E)에서 장착하세요.","Equipo inicial: pistola + cuchillo, 600 créditos. Eliminación +120 / Victoria +300 / Fin +100. En series de 2–10, todo se conserva. Equipa accesorios en el inventario (E)."],
 ["閉じる","Close","关闭","닫기","Cerrar"],
 ["インベントリ","Inventory","背包","인벤토리","Inventario"],
 ["対戦中も開けます（ゲームは止まりません）。4キー：シールドセル使用 ／ 5キー：回復キット使用","Can open mid-match (game continues). 4: shield cell / 5: heal kit","对战中也可打开（游戏不暂停）。4键：护盾电池／5键：治疗包","대전 중에도 열 수 있습니다(게임 계속). 4키: 실드 셀/5키: 회복 키트","Puedes abrirlo en partida. 4: celda de escudo / 5: botiquín"],
@@ -8263,13 +8300,13 @@ var DICT=[
 ["疾風の加護","Gale Blessing","疾风加护","질풍의 가호","Bendición del viento"],
 ["移動速度+15%・ジャンプ力+25%","Move speed +15%, jump +25%","移速+15%·跳跃+25%","이동 속도 +15%·점프력 +25%","Velocidad +15%, salto +25%"],
 ["バリアシールド","Barrier Shield","屏障护盾","배리어 실드","Escudo barrera"],
-["4秒間ダメージ無効のバリアを展開する。","Deploy a 4s invincible barrier.","展开4秒无敌屏障。","4초간 데미지 무효 배리어를 전개합니다.","Barrera invencible de 4 s."],
+["3.5秒間ダメージ無効のバリアを展開する。","Deploy a 3.5s invincible barrier.","展开3.5秒无敌屏障。","3.5초간 데미지 무효 배리어를 전개합니다.","Barrera invencible de 3,5 s."],
 ["重装甲","Heavy Armor","重装甲","중장갑","Armadura pesada"],
 ["受けるダメージを常時25%軽減","Take 25% less damage","受到伤害减少25%","받는 데미지 25% 경감","Recibes 25% menos daño"],
 ["ヒールパルス","Heal Pulse","治疗脉冲","힐 펄스","Pulso curativo"],
-["HPを50回復し、周囲に回復波を放つ。","Heal 50 HP with a healing wave.","恢复50HP并释放治疗波。","HP를 50 회복하고 회복파를 방출합니다.","Cura 50 HP con una onda."],
+["HPを40回復し、周囲に回復波を放つ。","Heal 40 HP with a healing wave.","恢复40HP并释放治疗波。","HP를 40 회복하고 회복파를 방출합니다.","Cura 40 HP con una onda."],
 ["再生","Regeneration","再生","재생","Regeneración"],
-["被弾後4秒たつとHPが毎秒6回復","Regen 6 HP/s after 4s without damage","受击4秒后每秒恢复6HP","피격 후 4초 지나면 HP가 초당 6 회복","Regenera 6 HP/s tras 4 s sin daño"],
+["被弾後5秒たつとHPが毎秒5回復","Regen 5 HP/s after 5s without damage","受击5秒后每秒恢复5HP","피격 후 5초 지나면 HP가 초당 5 회복","Regenera 5 HP/s tras 5 s sin daño"],
 ["ブラストショット","Blast Shot","爆破射击","블래스트 샷","Disparo explosivo"],
 ["照準地点で大爆発。範囲内の敵に大ダメージ。","Big explosion at aim point.","在瞄准点大爆炸，范围伤害。","조준 지점에서 대폭발. 범위 내 적에게 큰 데미지.","Gran explosión en el punto de mira."],
 ["爆発物専門","Explosives Expert","爆破专家","폭발물 전문","Experto en explosivos"],
@@ -8638,7 +8675,7 @@ var DICT=[
 ["ヒールパルスは温存しました","Heal Pulse saved","保留了治疗脉冲","힐 펄스는 아꼈습니다","Pulso guardado"],
 ["ライトニングダッシュ！","Lightning Dash!","闪电冲刺！","라이트닝 대시!","¡Dash relámpago!"],
 ["バリアシールド！","Barrier Shield!","屏障护盾！","배리어 실드!","¡Escudo barrera!"],
-["4秒間ダメージ無効","Invincible for 4s","4秒无敌","4초간 데미지 무효","Invencible 4 s"],
+["3.5秒間ダメージ無効","Invincible for 3.5s","3.5秒无敌","3.5초간 데미지 무효","Invencible 3,5 s"],
 ["ヒールパルス！","Heal Pulse!","治疗脉冲！","힐 펄스!","¡Pulso curativo!"],
 ["ブラストショット！","Blast Shot!","爆破射击！","블래스트 샷!","¡Disparo explosivo!"],
 ["爆発威力+40%・範囲拡大","Explosion +40% / bigger","爆炸威力+40%·范围扩大","폭발 위력 +40%·범위 확대","Explosión +40%"],
@@ -8775,13 +8812,13 @@ var DICT=[
 ["この端末では自動で横画面にできません。端末を横向きにしてください（画面回転ロックがONの場合はOFFに）。","This device cannot rotate automatically. Turn it sideways (turn off rotation lock if on).","此设备无法自动横屏。请将设备横置（如开启旋转锁定请关闭）。","이 기기에서는 자동으로 가로 화면으로 할 수 없습니다. 기기를 가로로 돌려주세요(화면 회전 잠금이 ON이면 OFF로).","Este dispositivo no puede girar automáticamente. Gíralo de lado (desactiva el bloqueo de rotación)."],
 ["自動で横画面にならない場合は、端末を横向きにしてください（画面回転ロックがONの場合はOFFに）。","If it does not rotate automatically, turn the device sideways (turn off rotation lock if on).","如未自动横屏，请将设备横置（如开启旋转锁定请关闭）。","자동으로 가로 화면이 되지 않으면 기기를 가로로 돌려주세요(화면 회전 잠금이 ON이면 OFF로).","Si no gira automáticamente, gira el dispositivo de lado (desactiva el bloqueo de rotación)."],
 ["クイックマッチをキャンセル","Cancel quick match","取消快速匹配","퀵 매치 취소","Cancelar partida rápida"],
-["PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜6・ホイール武器切替 ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止","PC: WASD move / mouse look / click fire / right-click aim (wheel adjusts 1-2x scope) / Shift dash / C・Ctrl crouch (slide while dashing) / Space jump / Q skill / R reload / 1-6・wheel weapons / wheel-click ping / Enter chat / hold Tab players・FPS・ping / V view / F fullscreen / Esc pause","PC：WASD移动／鼠标视角／点击射击／右键瞄准（1-2倍镜时滚轮调倍率）／Shift冲刺／C・Ctrl蹲下（冲刺中滑铲）／Space跳跃／Q技能／R换弹／1-6・滚轮切武器／滚轮点击标记／Enter聊天／长按Tab玩家・FPS・ping／V视角／F全屏／Esc暂停","PC: WASD 이동 / 마우스 시점 / 클릭 사격 / 우클릭 조준(1-2배 스코프 시 휠로 배율) / Shift 대시 / C・Ctrl 앉기(대시 중 슬라이딩) / Space 점프 / Q 스킬 / R 재장전 / 1-6・휠 무기 전환 / 휠 클릭 핑 / Enter 채팅 / Tab 길게 참가자・FPS・ping / V 시점 / F 전체 화면 / Esc 일시정지","PC: WASD moverse / ratón mirar / clic disparar / clic der. apuntar (rueda ajusta mira 1-2x) / Shift correr / C・Ctrl agacharse (deslizar corriendo) / Space saltar / Q habilidad / R recargar / 1-6・rueda armas / clic rueda ping / Enter chat / Tab jugadores・FPS・ping / V vista / F pantalla completa / Esc pausa"],
-["コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者","Controller: left stick move / right stick look / RT fire / LT aim / A jump / B crouch・slide / X reload / Y weapon / LB skill / RB emote / R3 ping / Start pause / Back players","手柄：左摇杆移动／右摇杆视角／RT射击／LT瞄准／A跳跃／B蹲下・滑铲／X换弹／Y切武器／LB技能／RB表情／R3标记／Start暂停／Back玩家","컨트롤러: 왼쪽 스틱 이동/오른쪽 스틱 시점/RT 사격/LT 조준/A 점프/B 앉기・슬라이드/X 재장전/Y 무기 전환/LB 스킬/RB 이모트/R3 핑/Start 일시정지/Back 참가자","Mando: stick izq. moverse / stick der. mirar / RT disparar / LT apuntar / A saltar / B agacharse・deslizar / X recargar / Y arma / LB habilidad / RB emote / R3 ping / Start pausa / Back jugadores"],
-["試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG350／SG450／SR600／スコープ・マズルフラッシュ等の アタッチメント／セル150／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット","Start by parachuting in (steer with WASD/stick), then prep phase. Start: pistol + knife, 600 credits. Shop (B): AR 500 / SMG 350 / SG 450 / SR 600 / attachments / cell 150 / heal 100. E inventory / T emote / 4 shield cell / 5 heal kit","开局跳伞降落（WASD/摇杆操控）→落地后准备阶段。初始手枪+匕首、600金币。商店（B）：AR500／SMG350／SG450／SR600／配件／护盾150／治疗100。E背包／T表情／4护盾／5治疗","시작 시 파라슈트 하강(WASD/스틱 조종)→착지 후 준비 페이즈. 초기 피스톨+나이프, 600 크레딧. 상점(B키): AR500/SMG350/SG450/SR600/부착물/셀150/회복100. E 인벤토리/T 이모트/4 실드 셀/5 회복 키트","Empiezas en paracaídas (WASD/stick), luego preparación. Inicio: pistola + cuchillo, 600. Tienda (B): AR 500 / SMG 350 / SG 450 / SR 600 / accesorios / célula 150 / cura 100. E inventario / T emote / 4 escudo / 5 cura"],
+["PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整／ナイフ装備中は強化構え：威力100・攻撃間隔+0.3秒） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜6・ホイール武器切替 ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止","PC: WASD move / mouse look / click fire / right-click aim (wheel adjusts 1-2x scope / knife stance: DMG 100, +0.3s interval) / Shift dash / C・Ctrl crouch (slide while dashing) / Space jump / Q skill / R reload / 1-6・wheel weapons / wheel-click ping / Enter chat / hold Tab players・FPS・ping / V view / F fullscreen / Esc pause","PC：WASD移动／鼠标视角／点击射击／右键瞄准（1-2倍镜滚轮调倍率／匕首强化架势：威力100、间隔+0.3秒）／Shift冲刺／C・Ctrl蹲下（冲刺中滑铲）／Space跳跃／Q技能／R换弹／1-6・滚轮切武器／滚轮点击标记／Enter聊天／长按Tab玩家・FPS・ping／V视角／F全屏／Esc暂停","PC: WASD 이동 / 마우스 시점 / 클릭 사격 / 우클릭 조준(1-2배 스코프 휠 배율/나이프 강화 자세: 위력100·간격+0.3초) / Shift 대시 / C・Ctrl 앉기(대시 중 슬라이딩) / Space 점프 / Q 스킬 / R 재장전 / 1-6・휠 무기 전환 / 휠 클릭 핑 / Enter 채팅 / Tab 길게 참가자・FPS・ping / V 시점 / F 전체 화면 / Esc 일시정지","PC: WASD moverse / ratón mirar / clic disparar / clic der. apuntar (rueda mira 1-2x / postura cuchillo: daño 100, +0,3 s) / Shift correr / C・Ctrl agacharse (deslizar corriendo) / Space saltar / Q habilidad / R recargar / 1-6・rueda armas / clic rueda ping / Enter chat / Tab jugadores・FPS・ping / V vista / F pantalla completa / Esc pausa"],
+["コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準・ナイフ構え／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者","Controller: left stick move / right stick look / RT fire / LT aim/knife stance / A jump / B crouch・slide / X reload / Y weapon / LB skill / RB emote / R3 ping / Start pause / Back players","手柄：左摇杆移动／右摇杆视角／RT射击／LT瞄准／A跳跃／B蹲下・滑铲／X换弹／Y切武器／LB技能／RB表情／R3标记／Start暂停／Back玩家","컨트롤러: 왼쪽 스틱 이동/오른쪽 스틱 시점/RT 사격/LT 조준/A 점프/B 앉기・슬라이드/X 재장전/Y 무기 전환/LB 스킬/RB 이모트/R3 핑/Start 일시정지/Back 참가자","Mando: stick izq. moverse / stick der. mirar / RT disparar / LT apuntar / A saltar / B agacharse・deslizar / X recargar / Y arma / LB habilidad / RB emote / R3 ping / Start pausa / Back jugadores"],
+["試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG400／SG450／SR550／スコープ・マズルフラッシュ等の アタッチメント／セル120／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット","Start by parachuting in (steer with WASD/stick), then prep phase. Start: pistol + knife, 600 credits. Shop (B): AR 500 / SMG 400 / SG 450 / SR 550 / attachments / cell 120 / heal 100. E inventory / T emote / 4 shield cell / 5 heal kit","开局跳伞降落（WASD/摇杆操控）→落地后准备阶段。初始手枪+匕首、600金币。商店（B）：AR500／SMG400／SG450／SR550／配件／护盾120／治疗100。E背包／T表情／4护盾／5治疗","시작 시 파라슈트 하강(WASD/스틱 조종)→착지 후 준비 페이즈. 초기 피스톨+나이프, 600 크레딧. 상점(B키): AR500/SMG400/SG450/SR550/부착물/셀120/회복100. E 인벤토리/T 이모트/4 실드 셀/5 회복 키트","Empiezas en paracaídas (WASD/stick), luego preparación. Inicio: pistola + cuchillo, 600. Tienda (B): AR 500 / SMG 400 / SG 450 / SR 550 / accesorios / célula 120 / cura 100. E inventario / T emote / 4 escudo / 5 cura"],
 ["万能型の自動小銃。中距離で安定した火力。威力12／連射ふつう／射程120m","All-round auto rifle. Stable mid-range firepower. DMG 12 / rate normal / range 120m","万能自动步枪。中距离稳定火力。威力12／射速普通／射程120m","만능형 자동소총. 중거리 안정 화력. 위력12/연사 보통/사거리120m","Rifle automático versátil. Potencia estable a media distancia. Daño 12 / cadencia normal / alcance 120m"],
-["近距離で絶大な火力。8発の散弾を一度に撃つ。威力9×8／連射おそい／射程45m（距離で減衰）","Devastating up close. Fires 8 pellets at once. DMG 9x8 / rate slow / range 45m (falls off)","近距离火力巨大。一次射出8发散弹。威力9×8／射速慢／射程45m（距离衰减）","근거리에서 절대한 화력. 산탄 8발을 한 번에. 위력9×8/연사 느림/사거리45m(거리 감쇠)","Devastadora de cerca. 8 perdigones a la vez. Daño 9x8 / cadencia lenta / alcance 45m"],
+["近距離で絶大な火力。8発の散弾を一度に撃つ。威力10×8／連射おそい／射程45m（距離で減衰）","Devastating up close. Fires 8 pellets at once. DMG 10x8 / rate slow / range 45m (falls off)","近距离火力巨大。一次射出8发散弹。威力10×8／射速慢／射程45m（距离衰减）","근거리에서 절대한 화력. 산탄 8발을 한 번에. 위력10×8/연사 느림/사거리45m(거리 감쇠)","Devastadora de cerca. 8 perdigones a la vez. Daño 9x8 / cadencia lenta / alcance 45m"],
 ["一撃90ダメージ＋スコープ付き（覗いても周りが見える）。威力90／連射おそい／射程220m","90 damage per shot + scope (peripheral vision kept). DMG 90 / rate slow / range 220m","一击90伤害+瞄准镜（开镜也能看周围）。威力90／射速慢／射程220m","일격 90 대미지+스코프(봐도 주변이 보임). 위력90/연사 느림/사거리220m","90 de daño + mira (visión periférica). Daño 90 / cadencia lenta / alcance 220m"],
-["超高速連射で近距離が強い。腰だめでも当てやすい。威力8／連射はやい／射程70m（遠距離は減衰）","Very fast fire, strong up close. Easy hip-fire hits. DMG 8 / rate fast / range 70m","超高速连射，近距离强。腰射也易命中。威力8／射速快／射程70m","초고속 연사로 근거리 강함. 힙파이어도 맞히기 쉬움. 위력8/연사 빠름/사거리70m","Cadencia altísima, fuerte de cerca. Daño 8 / cadencia rápida / alcance 70m"],
+["超高速連射で近距離が強い。腰だめでも当てやすい。威力7／連射はやい／射程70m（遠距離は減衰）","Very fast fire, strong up close. Easy hip-fire hits. DMG 7 / rate fast / range 70m","超高速连射，近距离强。腰射也易命中。威力7／射速快／射程70m","초고속 연사로 근거리 강함. 힙파이어도 맞히기 쉬움. 위력7/연사 빠름/사거리70m","Cadencia altísima, fuerte de cerca. Daño 7 / cadencia rápida / alcance 70m"],
 ["初期装備のハンドガン。1発18ダメージで扱いやすい。威力18／連射ふつう／射程90m","Starting handgun. Easy to use, 18 damage. DMG 18 / rate normal / range 90m","初始手枪。1发18伤害易上手。威力18／射速普通／射程90m","초기 장비 핸드건. 1발 18 대미지. 위력18/연사 보통/사거리90m","Pistola inicial. 18 de daño, fácil de usar. Daño 18 / cadencia normal / alcance 90m"],
 ["初期装備の近接武器。クリックで振る。威力50、背後から当てると大ダメージ（×2.4）","Starting melee. Click to swing. DMG 50, backstab x2.4","初始近战。点击挥砍。威力50，背后命中大伤害（×2.4）","초기 근접 무기. 클릭으로 휘두름. 위력50, 뒤에서 맞히면 대미지 ×2.4","Cuerpo a cuerpo inicial. Clic para atacar. Daño 50, por la espalda x2,4"],
 ["照準（右クリック）で可変ズーム。照準中にホイールで1〜2倍を調整できる。","Variable zoom while aiming (right-click). Wheel adjusts 1-2x.","瞄准（右键）可变倍。瞄准中滚轮调1-2倍。","조준(우클릭) 시 가변 줌. 조준 중 휠로 1-2배 조정.","Zoom variable al apuntar (clic der.). Rueda ajusta 1-2x."],
@@ -8843,7 +8880,7 @@ var DICT=[
 ["招待リンクをコピーしました。友達に送ると部屋コードが自動入力されます。","Invite link copied. Friends opening it get the room code filled in.","邀请链接已复制。朋友打开会自动填入房间代码。","초대 링크를 복사했습니다. 친구가 열면 방 코드가 자동 입력됩니다.","Enlace de invitación copiado. El código se rellena solo."],
 ["コピーできませんでした。招待リンク：","Copy failed. Invite link: ","复制失败。邀请链接：","복사할 수 없습니다. 초대 링크: ","No se pudo copiar. Enlace: "],
 ["🌀 ポータル入口を設置","🌀 Portal entrance placed","🌀 已放置传送门入口","🌀 포털 입구 설치","🌀 Entrada del portal colocada"],
-["もう一度Qキーで出口を設置（CD20秒）","Press Q again for exit (20s CD)","再按Q放置出口（CD20秒）","다시 Q키로 출구 설치(CD 20초)","Pulsa Q otra vez para la salida (CD 20s)"],
+["もう一度Qキーで出口を設置（CD18秒）","Press Q again for exit (18s CD)","再按Q放置出口（CD18秒）","다시 Q키로 출구 설치(CD 18초)","Pulsa Q otra vez para la salida (CD 18s)"],
 ["入るともう一方へテレポート（味方も使える）","Enter to teleport to the other side (allies too)","进入传送到另一端（队友可用）","들어가면 반대쪽으로 텔레포트(아군도 사용 가능)","Entra para teletransportarte (aliados también)"],
 ["🌀 テレポート！","🌀 Teleport!","🌀 传送！","🌀 텔레포트!","🌀 ¡Teletransporte!"],
 [" がピンを立てました"," placed a ping"," 放置了标记"," 핑을 찍었습니다"," marcó un ping"],
@@ -8897,7 +8934,7 @@ var DICT=[
 ["新アクション：","New actions: ","新动作：","새 액션: ","Acciones nuevas: "],
 ["H投げ物／J投げ物切替／Z・Lリーン／P伏せ／U射撃モード／I武器インスペクト／Kキルストリーク（3連続キルでUAV）／N長押し武器ホイール。キー・コントローラー・タッチボタンは設定で変更できます。","H throwable / J switch throwable / Z・L lean / P prone / U fire mode / I inspect / K killstreak (UAV at 3 streak) / hold N weapon wheel. Remap in settings.","H投掷／J切换投掷／Z・L探头／P卧倒／U射击模式／I检视武器／K连杀奖励（3连杀UAV）／长按N武器轮。设置中可改键。","H 투척물/J 투척물 전환/Z・L 린/P 엎드리기/U 사격 모드/I 무기 인스펙트/K 킬스트릭(3연속 킬 UAV)/N 길게 무기 휠. 설정에서 변경 가능.","H arrojadizo / J cambiar / Z・L asomarse / P tumbarse / U modo de fuego / I inspeccionar / K racha (UAV con 3) / mantén N rueda. Cambia en ajustes."],
 ["投げ物：","Throwables: ","投掷物：","투척물: ","Arrojadizos: "],
-["グレネード💰120／フラッシュ💰100／スモーク💰80（ショップ）。爆発樽は撃つと爆発、木箱を壊すと回復/弾薬が出ます。弾薬は予備弾薬制で、補給ポイントとキルで補給できます。","Grenade 💰120 / flash 💰100 / smoke 💰80 (shop). Barrels explode when shot; crates drop heal/ammo. Reserve ammo refills at supply points and on kills.","手雷💰120／闪光💰100／烟雾💰80（商店）。油桶射击爆炸，木箱掉治疗/弹药。备弹在补给点和击杀时补充。","그레네이드💰120/플래시💰100/스모크💰80(상점). 폭발 통은 쏘면 폭발, 나무 상자를 부수면 회복/탄약. 예비 탄약은 보급 포인트와 킬로 보급.","Granada 💰120 / flash 💰100 / humo 💰80 (tienda). Barriles explotan; cajas dan cura/munición. Reserva en puntos de suministro y al eliminar."],
+["グレネード💰100／フラッシュ💰110／スモーク💰80（ショップ）。爆発樽は撃つと爆発、木箱を壊すと回復/弾薬が出ます。弾薬は予備弾薬制で、補給ポイントとキルで補給できます。","Grenade 💰100 / flash 💰110 / smoke 💰80 (shop). Barrels explode when shot; crates drop heal/ammo. Reserve ammo refills at supply points and on kills.","手雷💰100／闪光💰110／烟雾💰80（商店）。油桶射击爆炸，木箱掉治疗/弹药。备弹在补给点和击杀时补充。","그레네이드💰100/플래시💰110/스모크💰80(상점). 폭발 통은 쏘면 폭발, 나무 상자를 부수면 회복/탄약. 예비 탄약은 보급 포인트와 킬로 보급.","Granada 💰100 / flash 💰110 / humo 💰80 (tienda). Barriles explotan; cajas dan cura/munición. Reserva en puntos de suministro y al eliminar."],
 ["ルール：","Rules: ","规则：","규칙: ","Reglas: "],
 ["🚫 チート・AIエイム使用は即BAN（24時間）です。通報は参加者一覧からできます。","🚫 Cheating / AI aimbot = instant 24h BAN. Report from the player list.","🚫 作弊/AI自瞄立即封禁24小时。在玩家列表举报。","🚫 치트·AI 에임 사용은 즉시 BAN(24시간). 신고는 참가자 목록에서.","🚫 Trampas / aimbot IA = BAN instantáneo 24h. Denuncia desde la lista."],
 ["武器バランス表","Weapon balance","武器平衡表","무기 밸런스표","Balance de armas"],
@@ -8917,7 +8954,7 @@ var DICT=[
 ["あなたの順位：","Your rank: ","你的排名：","당신의 순위: ","Tu puesto: "],
 ["サーバーに接続できませんでした。時間をおいて再試行してください。","Could not connect. Wait a bit and retry.","无法连接服务器。请稍后重试。","서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요.","No se pudo conectar. Espera y reintenta."],
 ["🔫 ガンゲーム（キルで武器が変わる）","🔫 Gun game (weapon changes on kill)","🔫 军备竞赛（击杀换武器）","🔫 건 게임(킬로 무기 변경)","🔫 Gun game (arma cambia al eliminar)"],
-["💰 挽回ボーナス +150（大差負けの最低保証）","💰 Comeback bonus +150 (big-deficit guarantee)","💰 挽回奖励 +150（大比分落后保底）","💰 만회 보너스 +150(큰 차이 패배 최소 보장)","💰 Bonus remontada +150"],
+["💰 挽回ボーナス +200（大差負けの最低保証）","💰 Comeback bonus +200 (big-deficit guarantee)","💰 挽回奖励 +200（大比分落后保底）","💰 만회 보너스 +200(큰 차이 패배 최소 보장)","💰 Bonus remontada +200"],
 ["右後ろ","back-right","右后","오른쪽 뒤","atrás derecha"],
 ["後ろ","behind","后方","뒤","detrás"],
 ["左後ろ","back-left","左后","왼쪽 뒤","atrás izquierda"],
@@ -8936,7 +8973,7 @@ var DICT=[
 ["6秒間、敵の位置がミニマップに表示されます","Enemy positions shown on minimap for 6s","6秒内小地图显示敌人位置","6초간 적 위치가 미니맵에 표시됩니다","Posiciones enemigas en el minimapa 6s"],
 ["射撃するとキャンセルされます","Firing cancels it","射击会取消","사격하면 취소됩니다","Disparar lo cancela"],
 ["爆発する投げ物。範囲ダメージ（最大約72）。Hキーで投げる。","Explosive throwable. Area damage (max ~72). H to throw.","爆炸投掷物。范围伤害（最大约72）。H投掷。","폭발하는 투척물. 범위 대미지(최대 약72). H키로 던지기.","Arrojadizo explosivo. Daño en área (máx. ~72). H para lanzar."],
-["目くらまし。ボットを約2.6秒止める。Hキーで投げる。","Blinds. Stops bots ~2.6s. H to throw.","致盲。使机器人停约2.6秒。H投掷。","눈부심. 봇을 약 2.6초 멈춤. H키로 던지기.","Ciega. Detiene bots ~2,6s. H para lanzar."],
+["目くらまし。ボットを約2秒止める。Hキーで投げる。","Blinds. Stops bots ~2s. H to throw.","致盲。使机器人停约2秒。H投掷。","눈부심. 봇을 약 2초 멈춤. H키로 던지기.","Ciega. Detiene bots ~2s. H para lanzar."],
 ["煙幕を張る。敵の視界を遮る。Hキーで投げる。","Smoke screen. Blocks enemy vision. H to throw.","烟幕。遮挡敌人视线。H投掷。","연막. 적의 시야를 차단. H키로 던지기.","Humo. Bloquea la visión enemiga. H para lanzar."],
 ["（Jキーで切替）","(J to switch)","（J切换）","(J키로 전환)","(J para cambiar)"],
 ["[乗り越え]","[Vault]","[翻越]","[넘기]","[Saltar]"],
@@ -8990,6 +9027,93 @@ var DICT=[
 ["勝利"," wins","胜利","승리"," victorias"],
 ["遊ぶにはログインが必要です。アカウントが無い場合は新規登録してください。","Login is required to play. If you have no account, please sign up.","游玩需要登录。没有账户请先注册。","플레이하려면 로그인이 필요합니다. 계정이 없으면 회원가입해 주세요.","Para jugar necesitas iniciar sesión. Si no tienes cuenta, regístrate."],
 ["ログインが必要です。もう一度ログインしてください。","Login required. Please log in again.","需要登录，请重新登录。","로그인이 필요합니다. 다시 로그인해 주세요.","Inicio de sesión requerido. Inicia sesión de nuevo."],
+["👀 次の試合開始","👀 Next match starting","👀 下一场比赛开始","👀 다음 경기 시작","👀 Siguiente partida"],
+["💚 HPは満タンです","💚 HP is full","💚 HP已满","💚 HP가 가득 찼습니다","💚 HP al máximo"],
+["🗡 背後からの一撃！","🗡 Backstab!","🗡 背后一击！","🗡 뒤에서 일격!","🗡 ¡Puñalada por la espalda!"],
+["🎉 チュートリアルクリア！","🎉 Tutorial clear!","🎉 教程完成！","🎉 튜토리얼 클리어!","🎉 ¡Tutorial completado!"],
+["📦 補給完了","📦 Resupplied","📦 补给完成","📦 보급 완료","📦 Reabastecido"],
+["🎮 コントローラー接続","🎮 Controller connected","🎮 手柄已连接","🎮 컨트롤러 연결됨","🎮 Mando conectado"],
+["🎓 チュートリアル開始","🎓 Tutorial start","🎓 教程开始","🎓 튜토리얼 시작","🎓 Inicio del tutorial"],
+["🛒 ショップは準備フェーズのみ","🛒 Shop is prep-phase only","🛒 商店仅在准备阶段","🛒 상점은 준비 페이즈에서만","🛒 Tienda solo en preparación"],
+["🛰 UAV起動！","🛰 UAV online!","🛰 UAV启动！","🛰 UAV 가동!","🛰 ¡UAV activado!"],
+["🪂 パラシュート降下中","🪂 Parachuting in","🪂 跳伞降落中","🪂 파라슈트 하강 중","🪂 Bajando en paracaídas"],
+["💚 回復 +40","💚 Heal +40","💚 恢复 +40","💚 회복 +40","💚 Cura +40"],
+["🗳 次の試合のマップ投票中","🗳 Voting for next map","🗳 正在投票下一张地图","🗳 다음 경기 맵 투표 중","🗳 Votando el siguiente mapa"],
+["🛡 シールドセルが無い","🛡 No shield cell","🛡 没有护盾电池","🛡 실드 셀이 없습니다","🛡 Sin célula de escudo"],
+["🛠 準備フェーズ","🛠 Prep phase","🛠 准备阶段","🛠 준비 페이즈","🛠 Preparación"],
+["🛡 シールド +50","🛡 Shield +50","🛡 护盾 +50","🛡 실드 +50","🛡 Escudo +50"],
+["バトル開始！","Battle start!","战斗开始！","배틀 시작!","¡Empieza la batalla!"],
+["🛡 アーマープレート装着中…","🛡 Equipping armor plate…","🛡 正在装备装甲板…","🛡 아머 플레이트 장착 중…","🛡 Equipando placa de blindaje…"],
+["👑 7連続キル！","👑 7-kill streak!","👑 7连杀！","👑 7연속 킬!","👑 ¡Racha de 7!"],
+["💊 回復キットが無い","💊 No heal kit","💊 没有治疗包","💊 회복 키트가 없습니다","💊 Sin botiquín"],
+["💊 HPは満タンです","💊 HP is full","💊 HP已满","💊 HP가 가득 찼습니다","💊 HP al máximo"],
+["🎮 コントローラー切断","🎮 Controller disconnected","🎮 手柄已断开","🎮 컨트롤러 연결 해제","🎮 Mando desconectado"],
+["🗡 ナイフには装着できません","🗡 Can't equip on knife","🗡 不能装在匕首上","🗡 나이프에는 장착할 수 없습니다","🗡 No se puede equipar en el cuchillo"],
+["✨ ポータル完成！","✨ Portal complete!","✨ 传送门完成！","✨ 포털 완성!","✨ ¡Portal completo!"],
+["🔫 弾薬補給","🔫 Ammo resupply","🔫 弹药补给","🔫 탄약 보급","🔫 Munición repuesta"],
+["🏆 試合終了！","🏆 Match over!","🏆 比赛结束！","🏆 경기 종료!","🏆 ¡Fin de la partida!"],
+["🔒 特殊モード中は武器を購入できません","🔒 No weapon purchases in special modes","🔒 特殊模式中不能购买武器","🔒 특수 모드에서는 무기를 구매할 수 없습니다","🔒 Sin compra de armas en modos especiales"],
+["モードの武器で戦ってください","Fight with the mode's weapon","请用该模式的武器战斗","모드의 무기로 싸워 주세요","Lucha con el arma del modo"],
+["全員準備OK！","Everyone ready!","全员准备就绪！","전원 준비 OK!","¡Todos listos!"],
+["🛡 シールドは満タンです","🛡 Shield is full","🛡 护盾已满","🛡 실드가 가득 찼습니다","🛡 Escudo al máximo"],
+["🛡 装着キャンセル","🛡 Equip cancelled","🛡 装备取消","🛡 장착 취소","🛡 Equipamiento cancelado"],
+["🛰 3連続キル！ UAV使用可能","🛰 3-kill streak! UAV ready","🛰 3连杀！UAV可用","🛰 3연속 킬! UAV 사용 가능","🛰 ¡Racha de 3! UAV listo"],
+["📅 クエスト達成！","📅 Quest complete!","📅 任务完成！","📅 퀘스트 달성!","📅 ¡Misión completa!"],
+["🔥 5連続キル！","🔥 5-kill streak!","🔥 5连杀！","🔥 5연속 킬!","🔥 ¡Racha de 5!"],
+["HP+40・シールド+50","HP +40 / Shield +50","HP+40／护盾+50","HP+40·실드+50","HP +40 / Escudo +50"],
+["💾 データの引き継ぎ","💾 Data transfer","💾 数据继承","💾 데이터 이어받기","💾 Transferencia de datos"],
+["アカウントに保存されたデータと、この端末のデータが違います。どちらを使いますか？選ばなかった方は上書きされます。","The data saved on your account differs from this device. Which should be used? The other will be overwritten.","账户中保存的数据与此设备的数据不同。要使用哪一个？未选择的一方将被覆盖。","계정에 저장된 데이터와 이 기기의 데이터가 다릅니다. 어느 쪽을 사용할까요? 선택하지 않은 쪽은 덮어써집니다.","Los datos de tu cuenta difieren de los de este dispositivo. ¿Cuáles usar? Los otros se sobrescribirán."],
+["アカウントのデータで上書きする","Overwrite with account data","用账户数据覆盖","계정 데이터로 덮어쓰기","Sobrescribir con datos de la cuenta"],
+["この端末のデータでアカウントを上書きする","Overwrite account with this device's data","用此设备数据覆盖账户","이 기기 데이터로 계정 덮어쓰기","Sobrescribir la cuenta con datos de este dispositivo"],
+["戦績・XP・実績・称号・コイン・解放済みスキン・フレンド・クエスト進捗・設定が対象です。","Covers stats, XP, achievements, titles, coins, unlocked skins, friends, quest progress and settings.","包括战绩、XP、成就、称号、金币、已解锁皮肤、好友、任务进度和设置。","전적·XP·실적·칭호·코인·해방된 스킨·친구·퀘스트 진행·설정이 대상입니다.","Incluye estadísticas, XP, logros, títulos, monedas, aspectos, amigos, misiones y ajustes."],
+["今までのデータを引き継ぎました","Your existing data has been transferred","已继承你之前的数据","지금까지의 데이터를 이어받았습니다","Tus datos anteriores se han transferido"],
+["✅ アカウントを作成しました。今までのデータを引き継ぎました","✅ Account created. Your existing data has been transferred","✅ 已创建账户，并继承了你之前的数据","✅ 계정을 만들었습니다. 지금까지의 데이터를 이어받았습니다","✅ Cuenta creada. Tus datos anteriores se han transferido"],
+["アカウントのデータをこの端末に引き継ぎました","Account data transferred to this device","已将账户数据继承到此设备","계정 데이터를 이 기기로 이어받았습니다","Datos de la cuenta transferidos a este dispositivo"],
+["この端末のデータでアカウントを上書きしました","Account overwritten with this device's data","已用此设备数据覆盖账户","이 기기 데이터로 계정을 덮어썼습니다","Cuenta sobrescrita con datos de este dispositivo"],
+["データの引き継ぎに失敗しました。次回ログイン時に再試行します。","Data transfer failed. It will retry at next login.","数据继承失败，下次登录时重试。","데이터 이어받기에 실패했습니다. 다음 로그인 때 다시 시도합니다.","La transferencia falló. Se reintentará al iniciar sesión."],
+["アカウントの保存データを読み取れませんでした。データは上書きしていません。","Could not read saved account data. Nothing was overwritten.","无法读取账户保存的数据，未覆盖任何数据。","계정 저장 데이터를 읽을 수 없었습니다. 데이터는 덮어쓰지 않았습니다.","No se pudieron leer los datos guardados. No se sobrescribió nada."],
+["データが大きすぎて引き継げませんでした。","Data too large to transfer.","数据过大，无法继承。","데이터가 너무 커서 이어받을 수 없었습니다.","Datos demasiado grandes para transferir."],
+["🗡 強化構え","🗡 Power stance","🗡 强化架势","🗡 강화 자세","🗡 Postura potente"],
+["威力100（背後160）／攻撃間隔0.72秒","DMG 100 (back 160) / 0.72s interval","威力100（背后160）／间隔0.72秒","위력100(뒤 160)/간격 0.72초","Daño 100 (espalda 160) / intervalo 0,72 s"],
+["🗡 強化構え中（威力100／間隔0.72秒）","🗡 Power stance (DMG 100 / 0.72s)","🗡 强化架势中（威力100／间隔0.72秒）","🗡 강화 자세 중(위력100/간격 0.72초)","🗡 Postura potente (daño 100 / 0,72 s)"],
+["🗡構え","🗡Stance","🗡架势","🗡자세","🗡Postura"],
+["照準／ナイフ構え","Aim / knife stance","瞄准／匕首架势","조준/나이프 자세","Apuntar / postura cuchillo"],
+["照準／ナイフ強化構え（押しっぱなし）","Aim / knife power stance (hold)","瞄准／匕首强化架势（长按）","조준/나이프 강화 자세(길게 누르기)","Apuntar / postura potente (mantener)"],
+["初期装備の近接武器。クリックで振る。威力50（背後120）。右クリック長押しの強化構えで威力100（背後160）になるが攻撃間隔が0.3秒遅くなる（0.72秒）","Starting melee weapon. Click to swing. DMG 50 (back 120). Hold right-click for power stance: DMG 100 (back 160) but interval +0.3s (0.72s).","初始近战武器。点击挥砍。威力50（背后120）。长按右键强化架势威力100（背后160），但间隔+0.3秒（0.72秒）。","초기 근접 무기. 클릭으로 휘두르기. 위력50(뒤 120). 우클릭 길게 강화 자세로 위력100(뒤 160), 간격 +0.3초(0.72초).","Arma cuerpo a cuerpo inicial. Clic para atacar. Daño 50 (espalda 120). Mantén clic derecho: postura potente daño 100 (espalda 160), intervalo +0,3 s (0,72 s)."],
+["🎖 キャラ別クエスト（","🎖 Character quests (","🎖 角色任务（","🎖 캐릭터별 퀘스트(","🎖 Misiones de personaje ("],
+["全キャラ達成状況：","All characters: ","全角色达成情况：","전 캐릭터 달성 상황: ","Todos los personajes: "],
+["初級","Beginner","初级","초급","Principiante"],["中級","Intermediate","中级","중급","Intermedio"],["上級","Advanced","上級","상급","Avanzado"],
+["🎖 キャラクエスト達成！","🎖 Character quest complete!","🎖 角色任务完成！","🎖 캐릭터 퀘스트 달성!","🎖 ¡Misión de personaje completa!"],
+["（ロビーで報酬を受け取れます）","(claim reward in lobby)","（可在大厅领取奖励）","(로비에서 보상 수령 가능)","(reclama en el lobby)"],
+["🎖 キャラクエスト報酬","🎖 Character quest reward","🎖 角色任务奖励","🎖 캐릭터 퀘스트 보상","🎖 Recompensa de misión"],
+["スキン解放済みのためコイン+100","Skin already unlocked: +100 coins","皮肤已解锁：金币+100","스킨 해방 완료로 코인+100","Aspecto ya desbloqueado: +100 monedas"],
+["報酬 コイン+","Reward: coins +","奖励 金币+","보상 코인+","Recompensa: monedas +"],
+["スキン解放"," skin unlock","皮肤解锁"," 스킨 해방"," desbloqueo de aspecto"],
+["レイで15キルする","Get 15 kills as Rei","用レイ完成15次击杀","레이로 15킬하기","Consigue 15 eliminaciones con Rei"],
+["ライトニングダッシュを20回使う","Use Lightning Dash 20 times","使用闪电冲刺20次","라이트닝 대시를 20회 사용","Usa Lightning Dash 20 veces"],
+["レイで3回勝利する","Win 3 matches as Rei","用レイ获胜3次","레이로 3회 승리","Gana 3 partidas con Rei"],
+["ガルドで10キルする","Get 10 kills as Gard","用ガルド完成10次击杀","가르드로 10킬하기","Consigue 10 eliminaciones con Gard"],
+["バリアシールドを15回使う","Use Barrier Shield 15 times","使用屏障护盾15次","배리어 실드를 15회 사용","Usa Barrier Shield 15 veces"],
+["ガルドで3回勝利する","Win 3 matches as Gard","用ガルド获胜3次","가르드로 3회 승리","Gana 3 partidas con Gard"],
+["ミアで10キルする","Get 10 kills as Mia","用ミア完成10次击杀","미아로 10킬하기","Consigue 10 eliminaciones con Mia"],
+["ヒールパルスを20回使う","Use Heal Pulse 20 times","使用治疗脉冲20次","힐 펄스를 20회 사용","Usa Heal Pulse 20 veces"],
+["ミアで3回勝利する","Win 3 matches as Mia","用ミア获胜3次","미아로 3회 승리","Gana 3 partidas con Mia"],
+["カイで15キルする","Get 15 kills as Kai","用カイ完成15次击杀","카이로 15킬하기","Consigue 15 eliminaciones con Kai"],
+["ブラストショットを15回使う","Use Blast Shot 15 times","使用爆破射击15次","블라스트 샷을 15회 사용","Usa Blast Shot 15 veces"],
+["カイで3回勝利する","Win 3 matches as Kai","用カイ获胜3次","카이로 3회 승리","Gana 3 partidas con Kai"],
+["ポルターで10キルする","Get 10 kills as Polter","用ポルター完成10次击杀","폴터로 10킬하기","Consigue 10 eliminaciones con Polter"],
+["ポータルを10回完成させる","Complete 10 portals","完成10次传送门","포털을 10회 완성하기","Completa 10 portales"],
+["ポルターで3回勝利する","Win 3 matches as Polter","用ポルター获胜3次","폴터로 3회 승리","Gana 3 partidas con Polter"],
+["ソラで15キルする","Get 15 kills as Sora","用ソラ完成15次击杀","소라로 15킬하기","Consigue 15 eliminaciones con Sora"],
+["スカイダッシュを20回使う","Use Sky Dash 20 times","使用天空冲刺20次","스카이 대시를 20회 사용","Usa Sky Dash 20 veces"],
+["ソラで3回勝利する","Win 3 matches as Sora","用ソラ获胜3次","소라로 3회 승리","Gana 3 partidas con Sora"],
+["射撃ボタンを押しながらスライドでも視点移動","slide while holding the fire button to look around","按住射击按钮滑动也可移动视角","사격 버튼을 누른 채 슬라이드해도 시점 이동","desliza manteniendo el botón de fuego para mirar"],
+["武器4（SMG）※初期なし（4=シールド）","Weapon 4 (SMG) *unassigned (4=shield)","武器4（SMG）※未分配（4=护盾）","무기4(SMG) ※미할당(4=실드)","Arma 4 (SMG) *sin asignar (4=escudo)"],
+["武器5（ピストル）※初期なし（5=回復）","Weapon 5 (Pistol) *unassigned (5=heal)","武器5（手枪）※未分配（5=治疗）","무기5(피스톨) ※미할당(5=회복)","Arma 5 (Pistola) *sin asignar (5=cura)"],
+["報酬 スキン解放（","Reward: skin unlock (","奖励 皮肤解锁（","보상 스킨 해방(","Recompensa: aspecto ("],
+["🔄 試合が終わったら新しいバージョンに更新します","🔄 Will update to the new version after this match","🔄 本场比赛结束后将更新到新版本","🔄 경기가 끝나면 새 버전으로 업데이트합니다","🔄 Se actualizará tras esta partida"],
+["🔄 新しいバージョンに更新します","🔄 Updating to the new version","🔄 正在更新到新版本","🔄 새 버전으로 업데이트합니다","🔄 Actualizando a la nueva versión"],
+["秒後に再読み込みします","s until reload","秒后重新加载","초 후 새로고침합니다","s para recargar"],
 ];
 var DICT_SORTED=DICT.slice().sort(function(a,b){return b[0].length-a[0].length;});
 var langChoice="auto",curLang="ja";
@@ -9133,7 +9257,7 @@ window.__curLang=function(){return curLang;};
 try{
   if(typeof CHARS!=="undefined"&&CHARS.length===5){
     CHARS.push({id:"sora",name:"ソラ",role:"スカウト",color:0x37e0ff,css:"#37e0ff",hp:105,speed:8.2,glyph:"空",
-      skill:"スカイダッシュ",cd:8,desc:"空を切る高速ダッシュ。",passive:"疾風の加護",
+      skill:"スカイダッシュ",cd:10,desc:"空を切る高速ダッシュ。",passive:"疾風の加護",
       passiveDesc:"移動速度+15%・ジャンプ力+25%",stats:[["HP",50],["速さ",90],["火力",62]]});
     CHAR_SKINS.push([{name:"標準",color:0x37e0ff,css:"#37e0ff"},{name:"スカイ",color:0x7ce7ff,css:"#7ce7ff"},
       {name:"サンセット",color:0xff9a3f,css:"#ff9a3f",quest:true}]);
@@ -9341,11 +9465,104 @@ $("helpBtn").onclick=function(){
   showExtra("❓ ヘルプ／遊び方",
    "<p><b>基本：</b>パラシュート降下→準備フェーズで買い物→対戦。先に15キルで勝利。木製障害物は弾が貫通します。</p>"+
    "<p><b>新アクション：</b>H投げ物／J投げ物切替／Z・Lリーン／P伏せ／U射撃モード／I武器インスペクト／Kキルストリーク（3連続キルでUAV）／N長押し武器ホイール。キー・コントローラー・タッチボタンは設定で変更できます。</p>"+
-   "<p><b>投げ物：</b>グレネード💰120／フラッシュ💰100／スモーク💰80（ショップ）。爆発樽は撃つと爆発、木箱を壊すと回復/弾薬が出ます。弾薬は予備弾薬制で、補給ポイントとキルで補給できます。</p>"+
+   "<p><b>投げ物：</b>グレネード💰100／フラッシュ💰110／スモーク💰80（ショップ）。爆発樽は撃つと爆発、木箱を壊すと回復/弾薬が出ます。弾薬は予備弾薬制で、補給ポイントとキルで補給できます。</p>"+
    "<p><b>ルール：</b>🚫 チート・AIエイム使用は即BAN（24時間）です。通報は参加者一覧からできます。</p>"+
    "<p><b>武器バランス表</b></p><table class='balanceTbl'><tr><th>武器</th><th>威力</th><th>連射</th><th>弾数</th><th>リロード</th><th>価格</th></tr>"+rows+"</table>"+
    "<p><b>キャラクター</b></p><table class='balanceTbl'><tr><th>キャラ</th><th>HP</th><th>スキル</th><th>パッシブ</th></tr>"+crows+"</table>");
 };
+
+
+/* ================= キャラ別クエスト（初級/中級/上級） ================= */
+var CHAR_QUESTS={
+ rei:[["kill",15,"レイで15キルする",30],["skill",20,"ライトニングダッシュを20回使う",50],["win",3,"レイで3回勝利する","skin"]],
+ gard:[["kill",10,"ガルドで10キルする",30],["skill",15,"バリアシールドを15回使う",50],["win",3,"ガルドで3回勝利する","skin"]],
+ mia:[["kill",10,"ミアで10キルする",30],["skill",20,"ヒールパルスを20回使う",50],["win",3,"ミアで3回勝利する","skin"]],
+ kai:[["kill",15,"カイで15キルする",30],["skill",15,"ブラストショットを15回使う",50],["win",3,"カイで3回勝利する","skin"]],
+ polter:[["kill",10,"ポルターで10キルする",30],["skill",10,"ポータルを10回完成させる",50],["win",3,"ポルターで3回勝利する","skin"]],
+ sora:[["kill",15,"ソラで15キルする",30],["skill",20,"スカイダッシュを20回使う",50],["win",3,"ソラで3回勝利する","skin"]]
+};
+var charQuestState=lsGet("strikeArenaCharQuests",{})||{};
+function saveCharQuests(){lsSet("strikeArenaCharQuests",charQuestState);}
+function charQuestOf(id){
+  if(!charQuestState[id]||typeof charQuestState[id]!=="object")
+    charQuestState[id]={kill:0,skill:0,win:0,claimed:[]};
+  if(!Array.isArray(charQuestState[id].claimed))charQuestState[id].claimed=[];
+  return charQuestState[id];
+}
+function charQuestProgress(metric,n){
+  try{
+    if(game.tutorial)return;
+    var id=CHARS[sel.char].id,q=charQuestOf(id);
+    q[metric]=(q[metric]|0)+(n||1);
+    saveCharQuests();
+    var defs=CHAR_QUESTS[id]||[];
+    defs.forEach(function(d,i){
+      if(d[0]===metric&&q[metric]>=d[1]&&q.claimed.indexOf(i)<0&&q[metric]-(n||1)<d[1])
+        centerMsg("🎖 キャラクエスト達成！",d[2]+"（ロビーで報酬を受け取れます）");
+    });
+  }catch(e){}
+}
+function claimCharQuest(ci,qi){
+  var c=CHARS[ci],def=(CHAR_QUESTS[c.id]||[])[qi];if(!def)return;
+  var q=charQuestOf(c.id);
+  if(q[def[0]]<def[1]||q.claimed.indexOf(qi)>=0)return;
+  q.claimed.push(qi);saveCharQuests();
+  if(def[3]==="skin"){
+    var si=-1;
+    CHAR_SKINS[ci].forEach(function(sk,i){if(sk.quest)si=i;});
+    if(si>=0&&!skinUnlocked("char",ci,si)){
+      profile.unlocked.push("char:"+ci+":"+si);saveProfile();
+      centerMsg("🎖 キャラクエスト報酬",c.name+"スキン「"+CHAR_SKINS[ci][si].name+"」を解放しました");
+    }else{
+      stats.coins+=100;saveStats();
+      centerMsg("🎖 キャラクエスト報酬","スキン解放済みのためコイン+100");
+    }
+  }else{
+    stats.coins+=def[3];saveStats();
+    centerMsg("🎖 キャラクエスト報酬","コイン+"+def[3]);
+  }
+  renderProfile();buildLobby();renderCharQuests();
+}
+var charQuestPanel=document.createElement("div");
+charQuestPanel.id="charQuestPanel";
+(function placeCharQuests(){
+  var qp=$("questPanel");
+  if(qp&&qp.parentNode)qp.parentNode.insertBefore(charQuestPanel,qp.nextSibling);
+})();
+function renderCharQuests(){
+  var panel=$("charQuestPanel");if(!panel)return;
+  var ci=sel.char,c=CHARS[ci],q=charQuestOf(c.id),defs=CHAR_QUESTS[c.id]||[];
+  var stages=["初級","中級","上級"];
+  var summary=CHARS.map(function(cc,i){
+    var qq=charQuestOf(cc.id);
+    return cc.name+" "+qq.claimed.length+"/3";
+  }).join(" ／ ");
+  panel.innerHTML='<div class="secLabel" style="margin:0">🎖 キャラ別クエスト（'+esc(c.name)+'）</div>'+
+    '<div style="font-size:11.5px;font-weight:800;color:#8fb4d8;margin-top:3px">全キャラ達成状況：'+esc(summary)+'</div>'+
+    '<div id="charQuestList"></div>';
+  var list=$("charQuestList");
+  defs.forEach(function(d,i){
+    var prog=Math.min(q[d[0]]|0,d[1]),done=prog>=d[1],claimed=q.claimed.indexOf(i)>=0;
+    var reward=d[3]==="skin"?"報酬 スキン解放（"+c.name+"）":"報酬 コイン+"+d[3];
+    var row=document.createElement("div");row.className="questRow";
+    row.innerHTML="<span>"+(claimed?"✅":done?"🎉":"🎖")+" "+stages[i]+"："+esc(d[2])+"</span>"+
+      '<span class="qbar"><b style="width:'+Math.round(prog/d[1]*100)+'%"></b></span>'+
+      "<span>"+prog+" / "+d[1]+"</span>"+
+      '<span style="color:#ffd23f">'+esc(reward)+"</span>";
+    var b=document.createElement("button");b.className="questClaim";
+    b.textContent=claimed?"受取済み":done?"報酬を受け取る":"進行中";
+    b.disabled=!done||claimed;
+    b.onclick=function(){claimCharQuest(ci,i);};
+    row.appendChild(b);list.appendChild(row);
+  });
+  translateNode(panel);
+}
+wrapFn("renderQuests",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{renderCharQuests();}catch(e){}
+  return r;
+});
+renderCharQuests();
 
 /* ================= 通報・バグ報告・要望 ================= */
 var REPORT_CATS={
@@ -9797,7 +10014,7 @@ wrapFn("useSkill",function(orig,self,args){
   var before=0;try{before=player.skillCd;}catch(e){}
   var r=orig.apply(self,args);
   try{
-    if(player.skillCd>before){stats.skillUses++;saveStats();checkAchievements(true);}
+    if(player.skillCd>before){stats.skillUses++;saveStats();checkAchievements(true);charQuestProgress("skill",1);}
   }catch(e){}
   return r;
 });
@@ -9805,7 +10022,7 @@ wrapFn("claimQuest",function(orig,self,args){
   var q=null;try{q=questState.quests[args[0]];}catch(e){}
   var wasClaimed=q?q.claimed:true;
   var r=orig.apply(self,args);
-  if(q&&!wasClaimed&&q.claimed){stats.coins+=30;saveStats();renderProfile();}
+  if(q&&!wasClaimed&&q.claimed){stats.coins+=20;saveStats();renderProfile();}
   return r;
 });
 wrapFn("endGame",function(orig,self,args){
@@ -9818,7 +10035,7 @@ wrapFn("endGame",function(orig,self,args){
     var xpGain=50+game.kills*20+(win?100:0)+matchHeadshots*10;
     var oldLv=levelOf(stats.xp);
     stats.xp+=xpGain;stats.kills+=game.kills;stats.deaths+=game.deaths;
-    stats.matches++;if(win)stats.wins++;
+    stats.matches++;if(win){stats.wins++;charQuestProgress("win",1);}
     stats.bestKills=Math.max(stats.bestKills,game.kills);
     stats.headshots+=matchHeadshots;
     stats.bestStreak=Math.max(stats.bestStreak,matchBestStreak);
@@ -9843,8 +10060,8 @@ wrapFn("endGame",function(orig,self,args){
     if(isTeam())margin=Math.abs(game.teamKills[0]-game.teamKills[1]);
     else if(mvp&&!mvp.me)margin=mvp.kills-game.kills;
     if(!win&&margin>=8&&typeof addCredits==="function"){
-      addCredits(150);
-      if(desc){desc.innerHTML+="<br>💰 挽回ボーナス +150（大差負けの最低保証）";translateNode(desc);}
+      addCredits(200);
+      if(desc){desc.innerHTML+="<br>💰 挽回ボーナス +200（大差負けの最低保証）";translateNode(desc);}
     }
     checkAchievements(true);
     renderProfile();
@@ -9882,8 +10099,8 @@ function showKillcam(fromName,fromPos){
 var grenades=lsGet("strikeArenaGrenades",{frag:1,flash:0,smoke:0});
 var grenadeType="frag";
 var GRENADE_DEFS={
-  frag:{name:"グレネード",icon:"💣",price:120,color:0x3f6b3a},
-  flash:{name:"フラッシュ",icon:"✨",price:100,color:0xd8d8d8},
+  frag:{name:"グレネード",icon:"💣",price:100,color:0x3f6b3a},
+  flash:{name:"フラッシュ",icon:"✨",price:110,color:0xd8d8d8},
   smoke:{name:"スモーク",icon:"💨",price:80,color:0x8a8f98}
 };
 function saveGrenades(){lsSet("strikeArenaGrenades",grenades);}
@@ -9906,7 +10123,7 @@ function showSubtitle(text){
 function resetFpsState(){
   reserveAmmo=WEAPONS.map(function(w){return w.mag*3;});
   leanAmt=0;leanTarget=0;prone=false;inspectT=0;
-  streakCount=0;uavReady=false;uavT=0;spawnProtT=2.5;
+  streakCount=0;uavReady=false;uavT=0;spawnProtT=2.0;
   armorChannel=null;semiLock=false;burstCount=0;
   lastKillsSeen=0;lastDeathsSeen=0;reloadPending=null;wasReloading=false;
   clearProjectiles();
@@ -9936,6 +10153,8 @@ function updateFpsChip(){
   var chips=[];
   chips.push(GRENADE_DEFS[grenadeType].icon+" "+GRENADE_DEFS[grenadeType].name+" ×"+(grenades[grenadeType]|0));
   if(!w.melee)chips.push("🔫 "+modeTxt+" ／ 予備弾薬 "+(reserveAmmo[player.weapon]|0));
+  if(player.weapon===5&&player.ads)chips.push("🗡 強化構え中（威力100／間隔0.72秒）");
+  var stb=$("stanceBtn");if(stb)stb.style.display=(player.weapon===5)?"grid":"none";
   if(uavReady)chips.push("🛰 UAV使用可能（Kキー）");
   if(spawnProtT>0)chips.push("🛡 スポーン保護中");
   if(prone)chips.push("伏せ中（精度アップ・移動遅い）");
@@ -10029,9 +10248,9 @@ function flashAt(pos,remote){
     if(isOnline()&&!remote)netSend({type:"skill",skill:"flash",pos:[pos.x,pos.y,pos.z]});
     bots.forEach(function(b){
       if(!b.alive||(isTeam()&&b.team===player.team))return;
-      if(b.pos.distanceTo(pos)<17){
-        stunnedBots[b.name]=performance.now()+2600;
-        b.fireCd=Math.max(b.fireCd,2.6);
+      if(b.pos.distanceTo(pos)<14){
+        stunnedBots[b.name]=performance.now()+2000;
+        b.fireCd=Math.max(b.fireCd,2.0);
       }
     });
     var d=player.pos.distanceTo(pos);
@@ -10346,7 +10565,7 @@ wrapFn("damagePlayer",function(orig,self,args){
 wrapFn("respawnPlayer",function(orig,self,args){
   var r=orig.apply(self,args);
   try{
-    spawnProtT=2.5;
+    spawnProtT=2.0;
     /* 敵の近く/視界内スポーン回避：敵から一番遠いスポーンへ */
     var enemies=[];
     bots.forEach(function(b){if(b.alive&&(!isTeam()||b.team!==player.team))enemies.push(b.pos);});
@@ -10394,7 +10613,7 @@ wrapFn("renderShop",function(orig,self,args){
       var def=GRENADE_DEFS[kind];
       var d=document.createElement("div");d.className="shopItem";
       var desc={frag:"爆発する投げ物。範囲ダメージ（最大約72）。Hキーで投げる。",
-        flash:"目くらまし。ボットを約2.6秒止める。Hキーで投げる。",
+        flash:"目くらまし。ボットを約2秒止める。Hキーで投げる。",
         smoke:"煙幕を張る。敵の視界を遮る。Hキーで投げる。"}[kind];
       d.innerHTML='<div class="siName">'+def.icon+" "+def.name+'</div><div class="siDesc">'+desc+
         '</div><div class="siOwn">所持 ×'+(grenades[kind]|0)+"（Jキーで切替）</div>";
@@ -10425,6 +10644,7 @@ document.addEventListener("keydown",function(e){
     var tag=(e.target&&e.target.tagName)||"";
     if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
     if($("settingsOv").className.indexOf("on")>=0)return;
+    if(typeof game!=="undefined"&&game.state!=="play")return; /* ロビー等では追加アクション無効 */
     if(keyIs("grenade",e.code)){throwGrenade();}
     else if(keyIs("grenadeSwitch",e.code)){switchGrenade();}
     else if(keyIs("leanLeft",e.code)){leanTarget=leanTarget===-1?0:-1;}
@@ -10454,6 +10674,9 @@ function bindTouchBtn(id,down,up){
   }
 }
 bindTouchBtn("grenadeBtn",function(){throwGrenade();});
+bindTouchBtn("stanceBtn",function(){player.ads=true;
+  if(player.weapon===5)centerMsg("🗡 強化構え","威力100（背後160）／攻撃間隔0.72秒");},
+  function(){player.ads=false;});
 bindTouchBtn("leanLBtn",function(){leanTarget=-1;},function(){if(leanTarget===-1)leanTarget=0;});
 bindTouchBtn("leanRBtn",function(){leanTarget=1;},function(){if(leanTarget===1)leanTarget=0;});
 bindTouchBtn("proneBtn",function(){prone=!prone;updateFpsChip();});
@@ -10534,7 +10757,7 @@ function addonLoop(now){
       if(game.kills>lastKillsSeen){
         var gained=game.kills-lastKillsSeen;
         lastKillsSeen=game.kills;
-        streakCount+=gained;
+        streakCount+=gained;charQuestProgress("kill",gained);
         matchBestStreak=Math.max(matchBestStreak,streakCount);
         reserveAmmo[player.weapon]=(reserveAmmo[player.weapon]|0)+WEAPONS[player.weapon].mag;
         if(streakCount===3&&!uavReady){
@@ -10542,9 +10765,9 @@ function addonLoop(now){
           centerMsg("🛰 3連続キル！ UAV使用可能","Kキーで起動（敵位置を6秒表示）");
         }
         if(streakCount===5){
-          player.hp=Math.min(player.maxHp,player.hp+50);
-          player.shield=100;
-          centerMsg("🔥 5連続キル！","HP+50・シールド全回復");
+          player.hp=Math.min(player.maxHp,player.hp+40);
+          player.shield=Math.min(100,player.shield+50);
+          centerMsg("🔥 5連続キル！","HP+40・シールド+50");
           updateHUD();
         }
         if(streakCount===7){
@@ -10802,7 +11025,7 @@ updateFpsChip();
 /* ================= サーバー再起動中（メンテナンス）ブロック =================
    /status を起動時＋定期的に確認し、応答なし・エラー・maintenance:true の間は
    全画面オーバーレイでボット戦・オンライン・クイックマッチ・観戦をすべて止める。
-   一時的な通信エラー1回では止めず、連続失敗（ロビー3回／試合中2回）で表示。
+   一時的な通信エラーでは止めず、連続失敗3回で表示。
    オンライン試合・観戦中の切断は即表示。復旧したら自動でロビーに戻る。 */
 (function(){
 var STATUS_URL="https://takucha-strike-arena-ws.onrender.com/status";
@@ -10813,7 +11036,7 @@ function inMatch(){
   try{return !!spectate.on||game.state==="play"||game.state==="paused"||game.state==="over";}
   catch(e){return false;}
 }
-function failThreshold(){return inMatch()?2:3;}
+function failThreshold(){return 3;} /* 試合中も連続3回失敗で表示（一時的な通信不良で試合を切らない） */
 function syncRetryBtn(){
   var b=mel("maintRetryBtn");if(b)b.disabled=maint.checking;
 }
@@ -11050,6 +11273,14 @@ checkStatus(); /* 起動時にまず確認 */
 #accountUserName{font-size:19px;font-weight:900;color:#7dffb0;word-break:break-all}
 #accountEntry{font-size:13px;font-weight:800;color:#cfe6ff;line-height:1.7;margin-top:4px}
 .accountDanger{margin-top:16px;border-top:1px solid rgba(255,255,255,.14);padding-top:6px}
+#syncOv{position:fixed;inset:0;z-index:130;display:none;align-items:center;justify-content:center;
+  background:rgba(3,6,12,.8);padding:12px}
+#syncOv.on{display:flex}
+#syncCard{background:rgba(10,16,28,.98);border:1.5px solid var(--accent,#ffd23f);border-radius:16px;
+  width:min(460px,96vw);max-height:calc(100dvh - 24px);overflow-y:auto;padding:16px 18px;color:#eef4ff;
+  box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#syncCard h2{margin:0 0 6px;font-size:18px;font-weight:900}
+#syncCard p{font-size:13px;font-weight:700;line-height:1.7;color:#cfe6ff}
 @media (max-height:520px){
   #accountCard{padding:10px 14px}
   #accountCard h2{font-size:17px}
@@ -11105,6 +11336,15 @@ checkStatus(); /* 起動時にまず確認 */
     </div>
     <div id="accountStatus" role="status"></div>
     <button type="button" class="accountSub" id="accountClose">閉じる</button>
+  </div>
+</div>
+<div id="syncOv" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+  <div id="syncCard">
+    <h2 id="syncTitle">💾 データの引き継ぎ</h2>
+    <p>アカウントに保存されたデータと、この端末のデータが違います。どちらを使いますか？選ばなかった方は上書きされます。</p>
+    <button type="button" class="accountSubmit" id="syncUseAccount">アカウントのデータで上書きする</button>
+    <button type="button" class="accountSub" id="syncUseDevice">この端末のデータでアカウントを上書きする</button>
+    <div class="accountNote">戦績・XP・実績・称号・コイン・解放済みスキン・フレンド・クエスト進捗・設定が対象です。</div>
   </div>
 </div>
 <script>
@@ -11229,7 +11469,192 @@ function setBusy(on){
   ["loginSubmit","regSubmit","logoutBtn","deleteBtn","tabLogin","tabRegister"]
     .forEach(function(id){var el=$(id);if(el)el.disabled=on;});
 }
-function applyLogin(name,entry,msg,autoClose){
+
+/* ================= アカウントデータ引き継ぎ・自動保存 =================
+   登録時: 端末の既存データをアカウントへアップロード。
+   ログイン時: アカウントのデータを端末へ適用。競合時は選択肢を出す。
+   ログイン中: 変更をデバウンスして自動保存。対象外: トークン/ゲスト名/名前。 */
+var SYNC_KEYS=["strikeArenaAttach","strikeArenaBgmMuted","strikeArenaBgmVol","strikeArenaColors",
+ "strikeArenaCredits","strikeArenaFriends","strikeArenaGfx","strikeArenaGrenades","strikeArenaItems",
+ "strikeArenaKeyMap","strikeArenaLang","strikeArenaMuted","strikeArenaOwned","strikeArenaPadMap",
+ "strikeArenaQuests","strikeArenaReduceShake","strikeArenaRespawnSec","strikeArenaSens",
+ "strikeArenaSensCfg","strikeArenaSkins","strikeArenaSpecialMode","strikeArenaStats",
+ "strikeArenaSubtitles","strikeArenaUiV1","strikeArenaXlUI","strikeArenaCharQuests"];
+var PROGRESS_KEYS=["strikeArenaStats","strikeArenaSkins","strikeArenaFriends","strikeArenaQuests",
+ "strikeArenaOwned","strikeArenaItems","strikeArenaCredits","strikeArenaGrenades","strikeArenaMuted",
+ "strikeArenaAttach","strikeArenaCharQuests"];
+var SYNC_MARK="strikeArenaSyncMark",SYNC_FLASH="strikeArenaSyncFlash";
+var syncTimer=null,syncApplying=false,syncConflict=false,syncUploading=false,syncDirty=false;
+function collectLocalKeys(){
+  var keys={};
+  SYNC_KEYS.forEach(function(k){
+    try{var v=localStorage.getItem(k);if(v!=null)keys[k]=v;}catch(e){}
+  });
+  return keys;
+}
+function hashKeys(keys){
+  var str=Object.keys(keys).sort().map(function(k){return k+"="+keys[k];}).join("\n");
+  var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;
+  return h.toString(36)+":"+str.length;
+}
+function progressOf(keys){
+  var out={};PROGRESS_KEYS.forEach(function(k){if(keys[k]!=null)out[k]=keys[k];});return out;
+}
+function parseLoose(v){
+  try{var o=JSON.parse(v);if(typeof o==="string")o=JSON.parse(o);return o;}catch(e){return null;}
+}
+function hasMeaningful(keys){
+  var st=parseLoose(keys.strikeArenaStats);
+  if(st&&((st.xp|0)>0||(st.kills|0)>0||(st.matches|0)>0||(st.coins|0)>0||
+     (st.ach&&Object.keys(st.ach).length)))return true;
+  var sk=parseLoose(keys.strikeArenaSkins);
+  if(sk&&((sk.unlocked&&sk.unlocked.length)||(sk.bonusCredits|0)>0))return true;
+  var fr=parseLoose(keys.strikeArenaFriends);
+  if(Array.isArray(fr)&&fr.length)return true;
+  var q=parseLoose(keys.strikeArenaQuests);
+  if(q&&Array.isArray(q.quests)&&q.quests.some(function(x){return (x.progress|0)>0||x.claimed;}))return true;
+  var ow=parseLoose(keys.strikeArenaOwned);
+  if(Array.isArray(ow)&&ow.slice(0,4).some(Boolean))return true;
+  var it=parseLoose(keys.strikeArenaItems);
+  if(it&&((it.shield|0)>0||(it.heal|0)>0))return true;
+  var cr=parseInt(keys.strikeArenaCredits,10);
+  if(isFinite(cr)&&cr!==600)return true;
+  var gr=parseLoose(keys.strikeArenaGrenades);
+  if(gr&&((gr.frag|0)!==1||(gr.flash|0)>0||(gr.smoke|0)>0))return true;
+  var mu=parseLoose(keys.strikeArenaMuted);
+  if(Array.isArray(mu)&&mu.length)return true;
+  return false;
+}
+function getMark(){
+  try{return JSON.parse(localStorage.getItem(SYNC_MARK)||"null");}catch(e){return null;}
+}
+function setMark(hash){
+  try{localStorage.setItem(SYNC_MARK,JSON.stringify(
+    {account:account?account.name:"",hash:hash,at:Date.now()}));}catch(e){}
+}
+function validSnapshot(d){
+  return !!(d&&typeof d==="object"&&d.keys&&typeof d.keys==="object"&&!Array.isArray(d.keys));
+}
+function uploadSync(showMsg){
+  if(!account||!token||syncConflict)return Promise.resolve(false);
+  var keys=collectLocalKeys();
+  var data={v:1,savedAt:Date.now(),keys:keys};
+  var body=JSON.stringify({token:token,data:data});
+  if(body.length>190000){
+    if(showMsg)setStatus("データが大きすぎて引き継げませんでした。","err");
+    return Promise.resolve(false);
+  }
+  if(syncUploading){syncDirty=true;return Promise.resolve(false);}
+  syncUploading=true;
+  return apiPost("/account/data",{token:token,data:data},30000).then(function(r){
+    syncUploading=false;
+    if(r.data&&r.data.ok){
+      setMark(hashKeys(keys));
+      if(showMsg)setStatus(showMsg,"ok");
+      if(syncDirty){syncDirty=false;scheduleSync();}
+      return true;
+    }
+    if(showMsg)setStatus("データの引き継ぎに失敗しました。次回ログイン時に再試行します。","err");
+    return false;
+  },function(){
+    syncUploading=false;
+    if(showMsg)setStatus("データの引き継ぎに失敗しました。次回ログイン時に再試行します。","err");
+    return false;
+  });
+}
+function scheduleSync(){
+  if(!account||syncApplying||syncConflict)return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){uploadSync(null);},2500);
+}
+/* ログイン中の変更を検知して自動保存（対象キーのみ） */
+try{
+  var origSetItem=localStorage.setItem.bind(localStorage);
+  var origRemoveItem=localStorage.removeItem.bind(localStorage);
+  localStorage.setItem=function(k,v){
+    origSetItem(k,v);
+    if(SYNC_KEYS.indexOf(k)>=0)scheduleSync();
+  };
+  localStorage.removeItem=function(k){
+    origRemoveItem(k);
+    if(SYNC_KEYS.indexOf(k)>=0)scheduleSync();
+  };
+}catch(e){}
+setInterval(function(){ /* 取りこぼし防止の定期チェック */
+  if(!account||syncApplying||syncConflict||syncUploading)return;
+  var mark=getMark();
+  if(mark&&mark.account===account.name&&mark.hash!==hashKeys(collectLocalKeys()))
+    scheduleSync();
+},30000);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&account&&!syncConflict){
+    var mark=getMark();
+    if(!mark||mark.hash!==hashKeys(collectLocalKeys()))uploadSync(null);
+  }
+});
+function applySnapshot(data,flashMsg){
+  syncApplying=true;
+  var keys=data.keys;
+  SYNC_KEYS.forEach(function(k){
+    try{
+      if(keys[k]!=null)localStorage.setItem(k,String(keys[k]));
+      else localStorage.removeItem(k);
+    }catch(e){}
+  });
+  /* 名前はアカウント名に固定し直す */
+  try{
+    if(account)localStorage.setItem("strikeArenaName",account.name);
+  }catch(e){}
+  setMark(hashKeys(collectLocalKeys()));
+  try{sessionStorage.setItem(SYNC_FLASH,flashMsg||"");}catch(e){}
+  location.reload();
+}
+var pendingServerData=null;
+function showSyncConflict(serverData){
+  pendingServerData=serverData;
+  syncConflict=true;
+  var ov=$("syncOv");ov.className="on";
+  try{if(typeof translateNode==="function")translateNode(ov);}catch(e){}
+}
+$("syncUseAccount").onclick=function(){
+  var d=pendingServerData;pendingServerData=null;syncConflict=false;
+  $("syncOv").className="";
+  if(d)applySnapshot(d,"アカウントのデータをこの端末に引き継ぎました");
+};
+$("syncUseDevice").onclick=function(){
+  pendingServerData=null;syncConflict=false;
+  $("syncOv").className="";
+  uploadSync("この端末のデータでアカウントを上書きしました");
+};
+function handleSync(kind,serverData){
+  if(!account)return;
+  if(kind==="register"){
+    uploadSync("✅ アカウントを作成しました。今までのデータを引き継ぎました");
+    return;
+  }
+  if(serverData!=null&&!validSnapshot(serverData)){
+    setStatus("アカウントの保存データを読み取れませんでした。データは上書きしていません。","err");
+    return;
+  }
+  if(!validSnapshot(serverData)){
+    /* アカウントにまだデータが無い → 端末データを引き継ぐ */
+    uploadSync(hasMeaningful(collectLocalKeys())
+      ?"今までのデータを引き継ぎました":null);
+    return;
+  }
+  var localKeys=collectLocalKeys(),serverKeys=serverData.keys;
+  var localHash=hashKeys(localKeys),serverHash=hashKeys(serverKeys);
+  if(localHash===serverHash){setMark(localHash);return;}
+  var progressSame=hashKeys(progressOf(localKeys))===hashKeys(progressOf(serverKeys));
+  var mark=getMark();
+  var localAlreadySynced=!!(mark&&mark.account===account.name&&mark.hash===localHash);
+  if(progressSame||!hasMeaningful(localKeys)||localAlreadySynced){
+    applySnapshot(serverData,"アカウントのデータをこの端末に引き継ぎました");
+    return;
+  }
+  showSyncConflict(serverData);
+}
+function applyLogin(name,entry,msg,autoClose,syncInfo){
   /* ゲスト名を覚えておき、ログアウト時に戻す */
   try{
     if(!account&&profile.name&&profile.name!==name)
@@ -11247,6 +11672,7 @@ function applyLogin(name,entry,msg,autoClose){
   if(autoClose)closeAccount();
   if(msg)setStatus(msg,"ok");
   try{sendPresence();requestFriendStatus();}catch(e){}
+  if(syncInfo)handleSync(syncInfo.kind,syncInfo.data);
 }
 function applyGuest(msg,opts){
   account=null;
@@ -11299,7 +11725,8 @@ function doAuth(kind){
     if(r.data&&r.data.ok&&r.data.token){
       saveToken(r.data.token);
       applyLogin(r.data.name||name,r.data.entry||null,
-        kind==="register"?"✅ アカウントを作成してログインしました":"✅ ログインしました");
+        kind==="register"?"✅ アカウントを作成してログインしました":"✅ ログインしました",
+        false,{kind:kind,data:r.data.data||null});
     }else{
       setStatus(errText(r.data),"err");
     }
@@ -11314,6 +11741,7 @@ $("registerForm").addEventListener("submit",function(e){e.preventDefault();doAut
 $("logoutBtn").onclick=function(){
   if(busy||!account)return;
   var t=token;
+  if(!syncConflict)uploadSync(null); /* ログアウト前に最新データを保存 */
   applyGuest("ログアウトしました。遊ぶには再度ログインしてください。");
   if(t)apiPost("/logout",{token:t},15000).then(function(){},function(){});
 };
@@ -11344,6 +11772,7 @@ $("deleteBtn").onclick=function(){
     setBusy(false);
     if(r.data&&r.data.ok){
       $("delPass").value="";
+      try{localStorage.removeItem(SYNC_MARK);}catch(e){}
       applyGuest("アカウントを削除しました。遊ぶには新規登録またはログインしてください。");
     }else{
       disarmDelete();
@@ -11422,7 +11851,7 @@ function checkMe(attempt){
   .then(function(r){
     pendingMe=false;
     if(r.data&&r.data.ok&&r.data.name){
-      applyLogin(r.data.name,r.data.entry||null,null,true);
+      applyLogin(r.data.name,r.data.entry||null,null,true,{kind:"login",data:r.data.data||null});
       return;
     }
     if(r.status===401||(r.data&&r.data.error==="not_logged_in")){
@@ -11532,9 +11961,123 @@ maybeShowLoginGate();
 /* 検証・保守用フック */
 window.__account={
   state:function(){return {loggedIn:!!account,
-    name:account?account.name:null,pending:pendingMe,hasToken:!!token};},
-  open:openAccount,close:closeAccount
+    name:account?account.name:null,pending:pendingMe,hasToken:!!token,
+    syncConflict:syncConflict};},
+  open:openAccount,close:closeAccount,
+  syncNow:function(){return uploadSync(null);},
+  collectKeys:collectLocalKeys,hasMeaningful:hasMeaningful
 };
+try{
+  var flash=sessionStorage.getItem(SYNC_FLASH);
+  if(flash){
+    sessionStorage.removeItem(SYNC_FLASH);
+    setTimeout(function(){
+      setStatus(flash,"ok");
+      try{if(typeof centerMsg==="function")centerMsg("💾 "+flash,"");}catch(e){}
+    },900);
+  }
+}catch(e){}
+})();
+</script>
+
+<!-- ===== forceReload: 更新時の再読み込み（試合中は試合終了後） ===== -->
+<style>
+#reloadOv{position:fixed;inset:0;z-index:240;display:none;place-items:center;text-align:center;
+  background:rgba(3,6,12,.82);padding:20px}
+#reloadOv.on{display:grid}
+#reloadOv .rTitle{font-size:clamp(20px,4vw,30px);font-weight:900;color:#eef4ff}
+#reloadOv .rSub{margin-top:8px;font-size:14px;font-weight:800;color:#9fd8ff}
+#reloadNote{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);
+  z-index:95;display:none;background:rgba(8,14,26,.88);border:1.5px solid var(--accent,#ffd23f);
+  color:#ffe9a8;border-radius:999px;padding:6px 16px;font-size:12.5px;font-weight:900;white-space:nowrap;
+  pointer-events:none;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#reloadNote.on{display:block}
+</style>
+<div id="reloadNote" role="status">🔄 試合が終わったら新しいバージョンに更新します</div>
+<div id="reloadOv" role="alertdialog" aria-modal="true">
+  <div><div class="rTitle">🔄 新しいバージョンに更新します</div>
+  <div class="rSub" id="reloadCount">3秒後に再読み込みします</div></div>
+</div>
+<script>
+(function(){
+"use strict";
+var pendingReload=false,countdownStarted=false;
+function inMatch(){
+  try{return !!spectate.on||game.state==="play"||game.state==="paused"||game.state==="over";}
+  catch(e){return false;}
+}
+function startCountdown(){
+  if(countdownStarted)return;
+  countdownStarted=true;pendingReload=false;
+  var note=document.getElementById("reloadNote");if(note)note.className="";
+  var ov=document.getElementById("reloadOv");if(ov)ov.className="on";
+  try{if(typeof translateNode==="function"&&ov)translateNode(ov);}catch(e){}
+  var sec=3,el=document.getElementById("reloadCount");
+  function tick(){
+    if(el){
+      el.textContent=sec+"秒後に再読み込みします";
+      try{if(typeof translateNode==="function")translateNode(el);}catch(e){}
+    }
+    if(sec<=0){location.reload();return;}
+    sec--;setTimeout(tick,1000);
+  }
+  tick();
+}
+function onForceReload(){
+  if(countdownStarted)return;
+  if(inMatch()){
+    /* 試合は中断しない。ロビー復帰時に再読み込み */
+    pendingReload=true;
+    var note=document.getElementById("reloadNote");
+    if(note){note.className="on";
+      try{if(typeof translateNode==="function")translateNode(note);}catch(e){}}
+  }else{
+    startCountdown();
+  }
+}
+function maybeReloadAfterLobby(){
+  if(pendingReload&&!inMatch())startCountdown();
+}
+/* WSメッセージ受信に割り込む */
+if(typeof window.handleNet==="function"){
+  var origHandleNet=window.handleNet;
+  window.handleNet=function(msg){
+    if(msg&&msg.type==="forceReload"){onForceReload();return;}
+    return origHandleNet.apply(this,arguments);
+  };
+}
+/* ロビー復帰・観戦終了の直後に再読み込み */
+["toLobby","stopSpectate"].forEach(function(name){
+  var orig=window[name];
+  if(typeof orig!=="function")return;
+  window[name]=function(){
+    var r=orig.apply(this,arguments);
+    setTimeout(maybeReloadAfterLobby,60);
+    return r;
+  };
+});
+/* 任意: /status のバージョンが新しければ古いタブを更新（サーバーがversionを返す場合） */
+function currentVersionNum(){
+  try{
+    var t=(document.getElementById("verTag")||{}).textContent||"";
+    var m=String(t).match(/(\d+)/);return m?parseInt(m[1],10):0;
+  }catch(e){return 0;}
+}
+function checkVersion(){
+  try{
+    fetch("https://takucha-strike-arena-ws.onrender.com/status?t="+Date.now(),
+      {method:"GET",cache:"no-store",headers:{"Accept":"application/json"}})
+    .then(function(res){return res.json();})
+    .then(function(data){
+      if(!data||data.version==null)return;
+      var m=String(data.version).match(/(\d+)/);
+      if(m&&parseInt(m[1],10)>currentVersionNum())onForceReload();
+    }).catch(function(){});
+  }catch(e){}
+}
+setInterval(checkVersion,60000);
+window.__forceReload={pending:function(){return pendingReload;},
+  trigger:onForceReload,checkVersion:checkVersion};
 })();
 </script>
 
