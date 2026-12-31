@@ -875,11 +875,15 @@ body[data-lang="en"] .setRow label,body[data-lang="es"] .setRow label{flex-basis
 .setToggle.on{background:var(--accent);color:#1a1400;border-color:var(--accent)}
 @media (max-width:560px){.setRow label{flex-basis:118px;font-size:12px}.setRow output{flex-basis:48px}}
 /* ===== サーバー再起動中（メンテナンス）オーバーレイ ===== */
-#maintenanceOv{position:fixed;inset:0;z-index:200;display:none;place-items:center;text-align:center;
+/* 回転案内（z210）より前面：メンテナンス中は縦画面でもこの表示を確認できる */
+#maintenanceOv{position:fixed;inset:0;z-index:220;display:none;place-items:center;text-align:center;
   padding:calc(20px + var(--sat)) calc(22px + var(--sar)) calc(20px + var(--sab)) calc(22px + var(--sal));
-  background:radial-gradient(120% 90% at 50% 18%,#3a2a12 0%,#1d1608 52%,#0a0805 100%)}
+  background:radial-gradient(120% 90% at 50% 18%,#3a2a12 0%,#1d1608 52%,#0a0805 100%);
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #maintenanceOv.on{display:grid}
-.maintInner{max-width:460px;width:100%}
+.maintInner{max-width:460px;width:100%;margin:auto}
+/* メンテナンス表示中だけ縦画面案内を出さない（通常時は横画面専用のまま） */
+body.maintenanceShown #rotateOv{display:none}
 .maintLogo{font-size:15px;font-weight:900;letter-spacing:.34em;color:#9fd8ff}
 .maintLogo span{color:var(--accent,#ffd23f)}
 .maintIcon{font-size:64px;line-height:1;margin:22px 0 6px;animation:maintSpin 3.2s linear infinite;display:inline-block}
@@ -898,6 +902,26 @@ body[data-lang="en"] .setRow label,body[data-lang="es"] .setRow label{flex-basis
 #maintRetryBtn:disabled{opacity:.55}
 #maintNote{font-size:12px;color:#b8a888;margin-top:12px;line-height:1.65}
 body.maintenanceBlocked{cursor:default}
+/* 縦画面でもメンテナンス表示が画面内に収まり、文字とボタンが使える大きさに */
+@media (orientation:portrait){
+  #maintenanceOv{padding:calc(16px + var(--sat)) calc(18px + var(--sar))
+    calc(16px + max(var(--sab),var(--bottom-padding,0px))) calc(18px + var(--sal))}
+  .maintInner{max-width:420px}
+  .maintIcon{font-size:52px;margin:14px 0 2px}
+  #maintenanceOv h1{font-size:clamp(22px,6.5vw,30px);margin:6px 0 8px;overflow-wrap:anywhere}
+  #maintenanceOv p{font-size:14.5px;line-height:1.7;overflow-wrap:anywhere}
+  #maintStatus{margin-top:14px;overflow-wrap:anywhere}
+  #maintRetryBtn{margin-top:16px;min-height:56px}
+  #maintNote{overflow-wrap:anywhere}
+}
+@media (orientation:portrait) and (max-height:560px){
+  .maintIcon{font-size:40px;margin:8px 0 0}
+  #maintenanceOv h1{font-size:22px}
+  #maintenanceOv p{font-size:14px;line-height:1.6}
+  #maintStatus{margin-top:10px}
+  #maintRetryBtn{margin-top:12px;min-height:52px;padding:12px}
+  #maintNote{margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -1717,7 +1741,10 @@ function pixelRatioCap(){
 }
 function setOrientationBlocked(blocked){
   document.body.classList.toggle("portraitBlocked",blocked);
-  var ov=$("rotateOv");if(ov)ov.setAttribute("aria-hidden",blocked?"false":"true");
+  var ov=$("rotateOv");
+  /* メンテナンス表示中は縦画面案内を隠すので、読み上げ対象からも外す */
+  if(ov)ov.setAttribute("aria-hidden",
+    (blocked&&!document.body.classList.contains("maintenanceShown"))?"false":"true");
   if(blocked===orientationBlocked)return;
   orientationBlocked=blocked;
   /* 入力を止める（押しっぱなし・射撃・スティックを解除） */
@@ -12295,6 +12322,9 @@ function syncRetryBtn(){
 }
 function showOverlay(checkingOnly){
   maint.shown=true;
+  /* 表示中だけ縦画面案内より優先（縦画面でも確認・操作できる） */
+  document.body.classList.add("maintenanceShown");
+  var rov=mel("rotateOv");if(rov)rov.setAttribute("aria-hidden","true");
   var ov=mel("maintenanceOv");if(ov)ov.className="on";
   var t=mel("maintStatusTxt");
   if(t)t.textContent=(checkingOnly&&!maint.blocked)
@@ -12306,6 +12336,11 @@ function hideOverlay(){
   maint.shown=false;
   var ov=mel("maintenanceOv");if(ov)ov.className="";
   document.body.classList.remove("maintenanceBlocked");
+  document.body.classList.remove("maintenanceShown");
+  /* 復旧後は通常の横画面専用に戻す（縦画面なら回転案内を再表示） */
+  var rov=mel("rotateOv");
+  if(rov)rov.setAttribute("aria-hidden",
+    (typeof orientationBlocked!=="undefined"&&orientationBlocked)?"false":"true");
 }
 function stopPlayForMaintenance(){
   try{player.firing=false;player.ads=false;}catch(e){}
