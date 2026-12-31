@@ -1135,7 +1135,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
       <span class="friendNote">移動・射撃・しゃがみ・スライド・ショップ・エモートを順に練習できます</span></div>
     </div>
     <div id="startBar"><div id="setupSummary"></div><button id="startBtn">▶ バトル開始</button></div>
-    <div id="howto">PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整／ナイフ装備中は強化構え：威力85・攻撃間隔+0.3秒） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜3・6・ホイール武器切替（4=シールドセル／5=回復キット） ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点（射撃ボタンを押しながらスライドでも視点移動） ／ 射撃・しゃがみ・スライド・ピンボタン<br>コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準・ナイフ構え／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者<br>試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ＋💊回復キット×1、所持金600。フィールドの🧪回復ポーションも拾えます。ショップ（Bキー）：AR500／SMG450／SG500／SR550／スコープ・マズルフラッシュ等の アタッチメント／セル100／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット<br>2〜10試合のシリーズでは試合間で所持金・武器・アイテム・アタッチメントを引き継ぎます（リセットはシリーズ開始時のみ）。チーム戦は青vs赤・味方へのダメージ無効。BGMはMキーでミュート。木製の障害物は弾が貫通します。ミニマップに敵は表示されず、ダメージを与えた敵だけ1秒間表示されます。建物は入口から中に入れて階段で屋上へ行けます。箱・コンテナ・バリケードはジャンプ＋前進で登れます。落ちている武器は近づくと移動しながら自動で拾えます。マップは170m四方です。</div>
+    <div id="howto">PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整／ナイフ装備中は強化構え：威力85・攻撃間隔+0.3秒） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜3・6・ホイール武器切替（4=シールドセル／5=回復キット） ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点（射撃ボタンを押しながらスライドでも視点移動） ／ 射撃・しゃがみ・スライド・ピンボタン<br>コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準・ナイフ構え／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者<br>試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ＋💊回復キット×1、所持金600。フィールドの🧪回復ポーションも拾えます。ショップ（Bキー）：AR500／SMG500／SG500／SR550／スコープ・マズルフラッシュ等の アタッチメント／セル100／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット<br>2〜10試合のシリーズでは試合間で所持金・武器・アイテム・アタッチメントを引き継ぎます（リセットはシリーズ開始時のみ）。チーム戦は青vs赤・味方へのダメージ無効。BGMはMキーでミュート。木製の障害物は弾が貫通します。ミニマップに敵は表示されず、ダメージを与えた敵だけ1秒間表示されます。建物は入口から中に入れて階段で屋上へ行けます。箱・コンテナ・バリケードはジャンプ＋前進で登れます。落ちている武器は近づくと移動しながら自動で拾えます。マップは170m四方です。</div>
   </div>
 </div>
 
@@ -1448,12 +1448,12 @@ document.body.classList.toggle("touchMode",IS_TOUCH);
 
 /* ================= DATA ================= */
 var CHARS=[
- {id:"rei", name:"レイ", role:"スピード", color:0x22c8ff, css:"#22c8ff", hp:100, speed:8.6, glyph:"疾",
+ {id:"rei", name:"レイ", role:"スピード", color:0x22c8ff, css:"#22c8ff", hp:105, speed:8.6, glyph:"疾",
   skill:"ライトニングダッシュ", cd:8, desc:"前方へ高速ダッシュ。敵の射線を一瞬で切る。",
   passive:"疾風の加護", passiveDesc:"移動速度+15%・ジャンプ力+25%",
   stats:[["HP",45],["速さ",95],["火力",60]]},
  {id:"gard", name:"ガルド", role:"タンク", color:0xff8a2a, css:"#ff8a2a", hp:155, speed:6.4, glyph:"盾",
-  skill:"バリアシールド", cd:14, desc:"3.5秒間ダメージ無効のバリアを展開する。",
+  skill:"バリアシールド", cd:14, desc:"3秒間ダメージ無効のバリアを展開する。",
   passive:"重装甲", passiveDesc:"受けるダメージを常時20%軽減",
   stats:[["HP",88],["速さ",38],["火力",65]]},
  {id:"mia", name:"ミア", role:"メディック", color:0x2ee66b, css:"#2ee66b", hp:115, speed:7.4, glyph:"癒",
@@ -1465,7 +1465,7 @@ var CHARS=[
   passive:"爆発物専門", passiveDesc:"爆発の威力+40%・範囲拡大／キルでスキルCD-2.5秒",
   stats:[["HP",65],["速さ",60],["火力",100]]},
  {id:"polter", name:"ポルター", role:"ポータル", color:0x9b5cff, css:"#9b5cff", hp:110, speed:7.6, glyph:"門",
-  skill:"ポータル設置", cd:20, desc:"1回目で入口、2回目で出口を設置。設置した本人と味方だけが入れて、もう一方へテレポート。",
+  skill:"ポータル設置", cd:18, desc:"1回目で入口、2回目で出口を設置。設置した本人と味方だけが入れて、もう一方へテレポート。",
   passive:"警告", passiveDesc:"敵の視界に自分が入ると「見られてしまった👀」と表示",
   stats:[["HP",55],["速さ",70],["火力",60]]}
 ];
@@ -1524,18 +1524,18 @@ var MAPS=[
 var WEAPONS=[
  {id:"ar", name:"アサルトライフル", short:"AR", icon:"🔫", dmg:12, rate:0.105, mag:30, reload:1.45, spread:0.016, pellets:1, auto:true, kick:0.011, range:120, zoom:52,
   desc:"万能型の自動小銃。中距離で安定した火力。威力12／連射ふつう／射程120m"},
- {id:"sg", name:"ショットガン", short:"SG", icon:"💥", dmg:11, rate:0.8, mag:6, reload:2.0, spread:0.055, pellets:8, auto:false, kick:0.05, range:45, zoom:55,
-  desc:"近距離で絶大な火力。8発の散弾を一度に撃つ。威力11×8／連射おそい／射程45m（距離で減衰）"},
+ {id:"sg", name:"ショットガン", short:"SG", icon:"💥", dmg:13, rate:0.8, mag:6, reload:2.0, spread:0.055, pellets:8, auto:false, kick:0.05, range:45, zoom:55,
+  desc:"近距離で絶大な火力。8発の散弾を一度に撃つ。威力13×8／連射おそい／射程45m（距離で減衰）"},
  {id:"sr", name:"スナイパーライフル", short:"SR", icon:"🎯", dmg:90, rate:1.3, mag:4, reload:2.4, spread:0.0006, pellets:1, auto:false, kick:0.07, range:220, zoom:16,
   desc:"一撃90ダメージ＋スコープ付き（覗いても周りが見える）。威力90／連射おそい／射程220m"},
  {id:"smg", name:"サブマシンガン", short:"SMG", icon:"⚡", dmg:8, rate:0.058, mag:32, reload:1.3, spread:0.028, pellets:1, auto:true, kick:0.007, range:70, zoom:54,
   desc:"超高速連射で近距離が強い。腰だめでも当てやすい。威力8／連射はやい／射程70m（遠距離は減衰）"},
- {id:"pistol", name:"ピストル", short:"PST", icon:"🔫", dmg:16, rate:0.21, mag:12, reload:1.0, spread:0.012, pellets:1, auto:false, kick:0.016, range:75, zoom:54,
-  desc:"初期装備のハンドガン。1発16ダメージで扱いやすい。威力16／連射ふつう／射程75m"},
+ {id:"pistol", name:"ピストル", short:"PST", icon:"🔫", dmg:17, rate:0.21, mag:12, reload:1.0, spread:0.012, pellets:1, auto:false, kick:0.016, range:75, zoom:54,
+  desc:"初期装備のハンドガン。1発17ダメージで扱いやすい。威力17／連射ふつう／射程75m"},
  {id:"knife", name:"ナイフ", short:"KNIFE", icon:"🗡", dmg:50, rate:0.42, mag:1, reload:0, spread:0, pellets:1, auto:false, kick:0, range:2.7, zoom:62, melee:true,
   desc:"初期装備の近接武器。クリックで振る。威力50（背後120）。右クリック長押しの強化構えで威力85（背後140）になるが攻撃間隔が0.3秒遅くなる（0.72秒）"}
 ];
-var WEAPON_PRICES=[500,500,550,450,0,0]; /* AR500／SG500／SR550／SMG450。ピストル・ナイフは初期装備 */
+var WEAPON_PRICES=[500,500,550,500,0,0]; /* AR500／SG500／SR550／SMG500。ピストル・ナイフは初期装備 */
 var ITEM_PRICES={shield:100,heal:100};
 /* アタッチメント（ショップ購入→インベントリで武器に装着） */
 var ATTACHMENTS=[
@@ -4583,7 +4583,7 @@ function useSkill(){
   if(c.id==="mia"&&player.hp>=player.maxHp){
     centerMsg("💚 HPは満タンです","ヒールパルスは温存しました");return;
   }
-  /* ポルターは1回目（入口）ではCDに入らず、2回目（出口）で20秒CD */
+  /* ポルターは1回目（入口）ではCDに入らず、2回目（出口）で18秒CD */
   if(c.id==="polter"&&player.portalStage===0){sfxSkill(c.id);placePortal();updateHUD();return;}
   player.skillCd=c.cd;sfxSkill(c.id);
   if(c.id==="rei"||c.id==="sora"){
@@ -4593,8 +4593,8 @@ function useSkill(){
     centerMsg(c.skill+"！","");
   }else if(c.id==="gard"){
     if(isOnline())netSend({type:"skill",skill:c.id,pos:[player.pos.x,player.pos.y,player.pos.z]});
-    player.shieldT=3.5;ring(player.pos,0xffb03a,2.6);
-    centerMsg("バリアシールド！","3.5秒間ダメージ無効");
+    player.shieldT=3.0;ring(player.pos,0xffb03a,2.6);
+    centerMsg("バリアシールド！","3秒間ダメージ無効");
   }else if(c.id==="mia"){
     if(isOnline())netSend({type:"skill",skill:c.id,pos:[player.pos.x,player.pos.y,player.pos.z]});
     player.hp=Math.min(player.maxHp,player.hp+40);
@@ -4618,13 +4618,13 @@ function useSkill(){
       if(!b.alive||(isTeam()&&b.team===player.team))return;
       var d=b.pos.distanceTo(new THREE.Vector3(point.x,0,point.z));
       var dy=Math.abs((b.pos.y+bodyH(b.lowAmt))-point.y);
-      if(d<8.5&&dy<5)damageBot(b,Math.round(85*(1-d/12)),false,new THREE.Vector3(b.pos.x,1.4,b.pos.z));
+      if(d<8.5&&dy<5)damageBot(b,Math.round(75*(1-d/12)),false,new THREE.Vector3(b.pos.x,1.4,b.pos.z));
     });
     if(isOnline())Object.keys(net.peers).forEach(function(id){
       var p=net.peers[id];if(!p.alive||p.hp<=0||(isTeam()&&p.team===player.team))return;
       var d=p.pos.distanceTo(new THREE.Vector3(point.x,0,point.z));
       var dy=Math.abs((p.pos.y+bodyH(p.lowAmt))-point.y);
-      if(d<8.5&&dy<5)damagePeer(p,Math.round(85*(1-d/12)),false,new THREE.Vector3(p.pos.x,1.4,p.pos.z));
+      if(d<8.5&&dy<5)damagePeer(p,Math.round(75*(1-d/12)),false,new THREE.Vector3(p.pos.x,1.4,p.pos.z));
     });
     procPassive();
     centerMsg("ブラストショット！","爆発威力+40%・範囲拡大");
@@ -6255,7 +6255,7 @@ function botRouteGoal(b,tx,tz,ty){
 }
 function updateBots(dt){
   var diff=sel.diff;
-  var react=[0.95,0.6,0.45][diff],hitBase=[0.14,0.23,0.34][diff],botSpeed=[5.0,6.0,6.8][diff];
+  var react=[0.95,0.6,0.45][diff],hitBase=[0.16,0.23,0.32][diff],botSpeed=[5.0,6.0,6.8][diff];
   bots.forEach(function(b){
     if(b.markT>0)b.markT-=dt;
     if(b.alive&&b.pos.y>0.01){ /* パラシュート降下中 */
@@ -6517,7 +6517,7 @@ function updateBots(dt){
     var range=[50,20,85,36,45,2.8][b.weapon];
     if(game.phase==="play"&&canSee&&b.seenT>react&&dist<range&&b.fireCd<=0){
       b.kickT=0.18; /* 射撃反動アニメ用 */
-      b.fireCd=[0.6,1.35,2.1,0.5,0.7,0.85][b.weapon]*rand(0.85,1.25)/[0.8,1,1.25][diff];
+      b.fireCd=[0.6,1.35,2.1,0.5,0.7,0.85][b.weapon]*rand(0.85,1.25)/[0.85,1,1.15][diff];
       var from=new THREE.Vector3(b.pos.x,gunH(b.lowAmt),b.pos.z).add(dir.clone().multiplyScalar(0.75));
       var target=targetEye.clone();target.y-=0.15;
       var hitChance=hitBase*clamp(1.25-dist/range,0.25,1.1)
@@ -6535,7 +6535,7 @@ function updateBots(dt){
       sfxShot(b.weapon,b.pos.distanceTo(player.pos));
       flashMuzzle(from,b.weapon); /* ボットの発射も光る */
       if(willHit){
-        var dmg=[7,17,34,9,13,34][b.weapon]*[0.8,1,1.25][diff];
+        var dmg=[7,17,34,9,13,34][b.weapon]*[0.85,1,1.15][diff];
         dmg*=penFactor(b.weapon,los.wood.length); /* 木を貫通するとダメージ減衰 */
         dmg=Math.max(1,Math.round(dmg*rand(0.8,1.2)));
         if(targetIsPlayer)damagePlayer(dmg,b.name,null,false,b);
@@ -7807,7 +7807,7 @@ function onPeerSkill(msg){
   }else if(c.id==="rei"||c.id==="sora"){
     burst(center,c.color,22,3,0.06,0.3);
   }else if(c.id==="gard"){
-    ring(pos,0xffb03a,2.6);if(p)p.shieldT=3.5;
+    ring(pos,0xffb03a,2.6);if(p)p.shieldT=3.0;
   }else if(c.id==="mia"){
     ring(pos,0x2ee66b,5);burst(center,0x2ee66b,28,3.4,0.06,1.6);
   }else{
@@ -9422,7 +9422,7 @@ var DICT=[
 ["疾風の加護","Gale Blessing","疾风加护","질풍의 가호","Bendición del viento"],
 ["移動速度+15%・ジャンプ力+25%","Move speed +15%, jump +25%","移速+15%·跳跃+25%","이동 속도 +15%·점프력 +25%","Velocidad +15%, salto +25%"],
 ["バリアシールド","Barrier Shield","屏障护盾","배리어 실드","Escudo barrera"],
-["3.5秒間ダメージ無効のバリアを展開する。","Deploy a 3.5s invincible barrier.","展开3.5秒无敌屏障。","3.5초간 데미지 무효 배리어를 전개합니다.","Barrera invencible de 3,5 s."],
+["3秒間ダメージ無効のバリアを展開する。","Deploy a 3s invincible barrier.","展开3秒无敌屏障。","3초간 데미지 무효 배리어를 전개합니다.","Barrera invencible de 3 s."],
 ["重装甲","Heavy Armor","重装甲","중장갑","Armadura pesada"],
 ["受けるダメージを常時20%軽減","Take 20% less damage","受到伤害减少20%","받는 데미지 20% 경감","Recibes 20% menos daño"],
 ["ヒールパルス","Heal Pulse","治疗脉冲","힐 펄스","Pulso curativo"],
@@ -9797,7 +9797,7 @@ var DICT=[
 ["ヒールパルスは温存しました","Heal Pulse saved","保留了治疗脉冲","힐 펄스는 아꼈습니다","Pulso guardado"],
 ["ライトニングダッシュ！","Lightning Dash!","闪电冲刺！","라이트닝 대시!","¡Dash relámpago!"],
 ["バリアシールド！","Barrier Shield!","屏障护盾！","배리어 실드!","¡Escudo barrera!"],
-["3.5秒間ダメージ無効","Invincible for 3.5s","3.5秒无敌","3.5초간 데미지 무효","Invencible 3,5 s"],
+["3秒間ダメージ無効","Invincible for 3s","3秒无敌","3초간 데미지 무효","Invencible 3 s"],
 ["ヒールパルス！","Heal Pulse!","治疗脉冲！","힐 펄스!","¡Pulso curativo!"],
 ["ブラストショット！","Blast Shot!","爆破射击！","블래스트 샷!","¡Disparo explosivo!"],
 ["爆発威力+40%・範囲拡大","Explosion +40% / bigger","爆炸威力+40%·范围扩大","폭발 위력 +40%·범위 확대","Explosión +40%"],
@@ -9938,12 +9938,12 @@ var DICT=[
 ["クイックマッチをキャンセル","Cancel quick match","取消快速匹配","퀵 매치 취소","Cancelar partida rápida"],
 ["PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整／ナイフ装備中は強化構え：威力85・攻撃間隔+0.3秒） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜3・6・ホイール武器切替（4=シールドセル／5=回復キット） ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止","PC: WASD move / mouse look / click fire / right-click aim (wheel adjusts 1-2x scope / knife stance: DMG 85, +0.3s interval) / Shift dash / C・Ctrl crouch (slide while dashing) / Space jump / Q skill / R reload / 1-3・6・wheel weapons (4=shield cell / 5=heal kit) / wheel-click ping / Enter chat / hold Tab players・FPS・ping / V view / F fullscreen / Esc pause","PC：WASD移动／鼠标视角／点击射击／右键瞄准（1-2倍镜滚轮调倍率／匕首强化架势：威力85、间隔+0.3秒）／Shift冲刺／C・Ctrl蹲下（冲刺中滑铲）／Space跳跃／Q技能／R换弹／1-3・6・滚轮切武器（4=护盾／5=治疗）／滚轮点击标记／Enter聊天／长按Tab玩家・FPS・ping／V视角／F全屏／Esc暂停","PC: WASD 이동 / 마우스 시점 / 클릭 사격 / 우클릭 조준(1-2배 스코프 휠 배율/나이프 강화 자세: 위력85·간격+0.3초) / Shift 대시 / C・Ctrl 앉기(대시 중 슬라이딩) / Space 점프 / Q 스킬 / R 재장전 / 1-3・6・휠 무기 전환(4=실드 셀/5=회복 키트) / 휠 클릭 핑 / Enter 채팅 / Tab 길게 참가자・FPS・ping / V 시점 / F 전체 화면 / Esc 일시정지","PC: WASD moverse / ratón mirar / clic disparar / clic der. apuntar (rueda mira 1-2x / postura cuchillo: daño 85, +0,3 s) / Shift correr / C・Ctrl agacharse (deslizar corriendo) / Space saltar / Q habilidad / R recargar / 1-3・6・rueda armas (4=célula escudo / 5=cura) / clic rueda ping / Enter chat / Tab jugadores・FPS・ping / V vista / F pantalla completa / Esc pausa"],
 ["コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準・ナイフ構え／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者","Controller: left stick move / right stick look / RT fire / LT aim/knife stance / A jump / B crouch・slide / X reload / Y weapon / LB skill / RB emote / R3 ping / Start pause / Back players","手柄：左摇杆移动／右摇杆视角／RT射击／LT瞄准／A跳跃／B蹲下・滑铲／X换弹／Y切武器／LB技能／RB表情／R3标记／Start暂停／Back玩家","컨트롤러: 왼쪽 스틱 이동/오른쪽 스틱 시점/RT 사격/LT 조준/A 점프/B 앉기・슬라이드/X 재장전/Y 무기 전환/LB 스킬/RB 이모트/R3 핑/Start 일시정지/Back 참가자","Mando: stick izq. moverse / stick der. mirar / RT disparar / LT apuntar / A saltar / B agacharse・deslizar / X recargar / Y arma / LB habilidad / RB emote / R3 ping / Start pausa / Back jugadores"],
-["試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG450／SG500／SR550／スコープ・マズルフラッシュ等の アタッチメント／セル100／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット","Start by parachuting in (steer with WASD/stick), then prep phase. Start: pistol + knife, 600 credits. Shop (B): AR 500 / SMG 450 / SG 500 / SR 550 / attachments / cell 100 / heal 100. E inventory / T emote / 4 shield cell / 5 heal kit","开局跳伞降落（WASD/摇杆操控）→落地后准备阶段。初始手枪+匕首、600金币。商店（B）：AR500／SMG450／SG500／SR550／配件／护盾100／治疗100。E背包／T表情／4护盾／5治疗","시작 시 파라슈트 하강(WASD/스틱 조종)→착지 후 준비 페이즈. 초기 피스톨+나이프, 600 크레딧. 상점(B키): AR500/SMG450/SG500/SR550/부착물/셀100/회복100. E 인벤토리/T 이모트/4 실드 셀/5 회복 키트","Empiezas en paracaídas (WASD/stick), luego preparación. Inicio: pistola + cuchillo, 600. Tienda (B): AR 500 / SMG 450 / SG 500 / SR 550 / accesorios / célula 100 / cura 100. E inventario / T emote / 4 escudo / 5 cura"],
+["試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG500／SG500／SR550／スコープ・マズルフラッシュ等の アタッチメント／セル100／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット","Start by parachuting in (steer with WASD/stick), then prep phase. Start: pistol + knife, 600 credits. Shop (B): AR 500 / SMG 500 / SG 500 / SR 550 / attachments / cell 100 / heal 100. E inventory / T emote / 4 shield cell / 5 heal kit","开局跳伞降落（WASD/摇杆操控）→落地后准备阶段。初始手枪+匕首、600金币。商店（B）：AR500／SMG500／SG500／SR550／配件／护盾100／治疗100。E背包／T表情／4护盾／5治疗","시작 시 파라슈트 하강(WASD/스틱 조종)→착지 후 준비 페이즈. 초기 피스톨+나이프, 600 크레딧. 상점(B키): AR500/SMG500/SG500/SR550/부착물/셀100/회복100. E 인벤토리/T 이모트/4 실드 셀/5 회복 키트","Empiezas en paracaídas (WASD/stick), luego preparación. Inicio: pistola + cuchillo, 600. Tienda (B): AR 500 / SMG 500 / SG 500 / SR 550 / accesorios / célula 100 / cura 100. E inventario / T emote / 4 escudo / 5 cura"],
 ["万能型の自動小銃。中距離で安定した火力。威力12／連射ふつう／射程120m","All-round auto rifle. Stable mid-range firepower. DMG 12 / rate normal / range 120m","万能自动步枪。中距离稳定火力。威力12／射速普通／射程120m","만능형 자동소총. 중거리 안정 화력. 위력12/연사 보통/사거리120m","Rifle automático versátil. Potencia estable a media distancia. Daño 12 / cadencia normal / alcance 120m"],
-["近距離で絶大な火力。8発の散弾を一度に撃つ。威力11×8／連射おそい／射程45m（距離で減衰）","Devastating up close. Fires 8 pellets at once. DMG 11x8 / rate slow / range 45m (falls off)","近距离火力巨大。一次射出8发散弹。威力11×8／射速慢／射程45m（距离衰减）","근거리에서 절대한 화력. 산탄 8발을 한 번에. 위력11×8/연사 느림/사거리45m(거리 감쇠)","Devastadora de cerca. 8 perdigones a la vez. Daño 11x8 / cadencia lenta / alcance 45m"],
+["近距離で絶大な火力。8発の散弾を一度に撃つ。威力13×8／連射おそい／射程45m（距離で減衰）","Devastating up close. Fires 8 pellets at once. DMG 13x8 / rate slow / range 45m (falls off)","近距离火力巨大。一次射出8发散弹。威力13×8／射速慢／射程45m（距离衰减）","근거리에서 절대한 화력. 산탄 8발을 한 번에. 위력13×8/연사 느림/사거리45m(거리 감쇠)","Devastadora de cerca. 8 perdigones a la vez. Daño 13x8 / cadencia lenta / alcance 45m"],
 ["一撃90ダメージ＋スコープ付き（覗いても周りが見える）。威力90／連射おそい／射程220m","90 damage per shot + scope (peripheral vision kept). DMG 90 / rate slow / range 220m","一击90伤害+瞄准镜（开镜也能看周围）。威力90／射速慢／射程220m","일격 90 대미지+스코프(봐도 주변이 보임). 위력90/연사 느림/사거리220m","90 de daño + mira (visión periférica). Daño 90 / cadencia lenta / alcance 220m"],
 ["超高速連射で近距離が強い。腰だめでも当てやすい。威力8／連射はやい／射程70m（遠距離は減衰）","Very fast fire, strong up close. Easy hip-fire hits. DMG 8 / rate fast / range 70m","超高速连射，近距离强。腰射也易命中。威力8／射速快／射程70m","초고속 연사로 근거리 강함. 힙파이어도 맞히기 쉬움. 위력8/연사 빠름/사거리70m","Cadencia altísima, fuerte de cerca. Daño 8 / cadencia rápida / alcance 70m"],
-["初期装備のハンドガン。1発16ダメージで扱いやすい。威力16／連射ふつう／射程75m","Starting handgun. Easy to use, 16 damage. DMG 16 / rate normal / range 75m","初始手枪。1发16伤害易上手。威力16／射速普通／射程75m","초기 장비 핸드건. 1발 16 대미지. 위력16/연사 보통/사거리75m","Pistola inicial. 16 de daño, fácil de usar. Daño 16 / cadencia normal / alcance 75m"],
+["初期装備のハンドガン。1発17ダメージで扱いやすい。威力17／連射ふつう／射程75m","Starting handgun. Easy to use, 17 damage. DMG 17 / rate normal / range 75m","初始手枪。1发17伤害易上手。威力17／射速普通／射程75m","초기 장비 핸드건. 1발 17 대미지. 위력17/연사 보통/사거리75m","Pistola inicial. 16 de daño, fácil de usar. Daño 17 / cadencia normal / alcance 75m"],
 ["初期装備の近接武器。クリックで振る。威力50、背後から当てると大ダメージ（×2.4）","Starting melee. Click to swing. DMG 50, backstab x2.4","初始近战。点击挥砍。威力50，背后命中大伤害（×2.4）","초기 근접 무기. 클릭으로 휘두름. 위력50, 뒤에서 맞히면 대미지 ×2.4","Cuerpo a cuerpo inicial. Clic para atacar. Daño 50, por la espalda x2,4"],
 ["照準（右クリック）で可変ズーム。照準中にホイールで1〜2倍を調整できる。","Variable zoom while aiming (right-click). Wheel adjusts 1-2x.","瞄准（右键）可变倍。瞄准中滚轮调1-2倍。","조준(우클릭) 시 가변 줌. 조준 중 휠로 1-2배 조정.","Zoom variable al apuntar (clic der.). Rueda ajusta 1-2x."],
 ["照準で固定2倍ズーム。中距離の敵を狙いやすい。","Fixed 2x zoom while aiming. Easier mid-range shots.","瞄准固定2倍。更易打中距离敌人。","조준 시 고정 2배 줌. 중거리 적을 노리기 쉬움.","Zoom fijo 2x al apuntar. Más fácil a media distancia."],
@@ -17452,7 +17452,7 @@ wrap("endGame",function(orig,self,args){
     var isFinal=winsAfter>=3||series.current>=5;
     if(player.team!==B.winner){
       /* 挽回補填：勝者とのラウンド報酬差を埋める */
-      B.comeback=Math.max(0,200*mul-100);
+      B.comeback=Math.max(0,200*mul-150);
       if(B.comeback>0)addCredits(B.comeback);
     }
     if(isFinal){
