@@ -12,6 +12,8 @@
 <title>FPS・TPSゲーム</title>
 <style>
 :root{--accent:#ffd23f;--hpCol:#2ee66b;--shieldCol:#54d8ff}
+/* 低スペック/影オフ時はbackdropぼかしを止めて描画を軽く（背景色は不透明寄りで可読性維持） */
+body.gfxLite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1018;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:#eef4ff;user-select:none;-webkit-user-select:none;touch-action:none}
 #game{position:fixed;inset:0}
@@ -1729,6 +1731,7 @@ var curPixelRatio=IS_TOUCH?Math.min(window.devicePixelRatio||1,1.5)
 renderer.setPixelRatio(curPixelRatio);
 renderer.setSize(innerWidth,innerHeight,false);
 renderer.shadowMap.enabled=true;
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true; /* 影は毎フレーム再生成せず間引き更新（loop側） */
 renderer.shadowMap.type=LOW_END?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 if(THREE.ACESFilmicToneMapping!==undefined){
@@ -1883,17 +1886,24 @@ function enterFullscreenLandscape(){
   };
 })();
 /* FPSを見て解像度を自動調整（低スペック端末でも遊べるように） */
-var qualityT=0,qualityLow=0;
+var qualityT=0,qualityLow=0,qualityHigh=0;
 function adaptQuality(dt){
   if(typeof gfx!=="undefined"&&gfx.preset!=="auto")return; /* 手動画質では解像度を固定 */
   qualityT+=dt;
-  if(qualityT<3)return;
+  if(qualityT<1.2)return; /* 1.2秒ごとに判定（重い端末は早めに下げる） */
   qualityT=0;
   var cap=pixelRatioCap(),next=curPixelRatio;
-  if(fpsNow<40){qualityLow++;if(qualityLow>=2)next=Math.max(1,curPixelRatio-0.25);}
+  var floor=Math.min(cap,IS_TOUCH?0.7:0.85); /* 低スペックでも遊べる下限 */
+  if(fpsNow<28){next=Math.max(floor,curPixelRatio-0.35);qualityHigh=0;}
+  else if(fpsNow<42){qualityLow++;qualityHigh=0;
+    if(qualityLow>=2)next=Math.max(floor,curPixelRatio-0.2);}
   else{
     qualityLow=0;
-    if(fpsNow>58&&curPixelRatio<cap)next=Math.min(cap,curPixelRatio+0.25);
+    /* 上げるのは試合中だけ（ロビーの軽さで上げて試合開始時にカクつかせない）。
+       2回連続で余裕がある時だけ少しずつ上げて、上下の振動を防ぐ */
+    if(fpsNow>57&&curPixelRatio<cap&&(game.state==="play"||game.state==="spectate")){
+      qualityHigh++;if(qualityHigh>=2){next=Math.min(cap,curPixelRatio+0.15);qualityHigh=0;}
+    }else qualityHigh=0;
   }
   if(next!==curPixelRatio){
     curPixelRatio=next;qualityLow=0;
@@ -1909,8 +1919,17 @@ function matCached(c,rough,metal){
   if(!matCache[k])matCache[k]=mat(c,rough,metal);
   return matCache[k];
 }
+var boxGeoCache={},boxGeoCacheN=0;
+function boxGeo(w,h,d){ /* 同寸法の箱ジオメトリを共有（GPUバッファと生成コスト削減） */
+  var k=w.toFixed(3)+"|"+h.toFixed(3)+"|"+d.toFixed(3);
+  if(!boxGeoCache[k]){
+    if(boxGeoCacheN>600){boxGeoCache={};boxGeoCacheN=0;} /* ランダム寸法で溜め込まない */
+    boxGeoCache[k]=new THREE.BoxGeometry(w,h,d);boxGeoCacheN++;
+  }
+  return boxGeoCache[k];
+}
 function box(w,h,d,c,x,y,z,parent,rough){
-  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),matCached(c,rough));
+  var m=new THREE.Mesh(boxGeo(w,h,d),matCached(c,rough));
   m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;
 }
 function groundTexture(base,line){
@@ -2108,7 +2127,7 @@ function skyDome(idx){
   return dome;
 }
 function addObstacleMat(w,h,d,mats,x,z){
-  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);
+  var m=new THREE.Mesh(boxGeo(w,h,d),mats);
   m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;worldGroup.add(m);
   colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,h:h,wood:false});
   obstacleMeshes.push(m);return m;
@@ -2123,7 +2142,7 @@ function addObstacle(w,h,d,c,x,z,rough,wood){
   if(insideBuilding(x,z,0.6))return null;
   var m;
   if(wood){
-    m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),woodMaterial());
+    m=new THREE.Mesh(boxGeo(w,h,d),woodMaterial());
     m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;worldGroup.add(m);
     m.userData.wood=true; /* 弾が貫通する */
   }else{
@@ -2139,10 +2158,10 @@ function addWoodBarricade(x,z,vertical){
   addObstacle(w,1.5,d,0,x,z,0.92,true);
   [-1.55,1.55].forEach(function(off){
     var px=vertical?x:x+off,pz=vertical?z+off:z;
-    var post=new THREE.Mesh(new THREE.BoxGeometry(0.22,1.78,0.22),woodMaterial());
+    var post=new THREE.Mesh(boxGeo(0.22,1.78,0.22),woodMaterial());
     post.position.set(px,0.89,pz);post.castShadow=true;post.receiveShadow=true;worldGroup.add(post);
   });
-  var top=new THREE.Mesh(new THREE.BoxGeometry(vertical?0.46:4.0,0.14,vertical?4.0:0.46),woodMaterial());
+  var top=new THREE.Mesh(boxGeo(vertical?0.46:4.0,0.14,vertical?4.0:0.46),woodMaterial());
   top.position.set(x,1.57,z);top.castShadow=true;worldGroup.add(top);
 }
 
@@ -2749,6 +2768,10 @@ function buildMap(idx){
     var sil=box(rand(10,22),idx===4?h*1.7:h,rand(10,22),idx===2?0x10182e:idx===1?0xc7a873:idx===3?0x9a6a72:idx===4?0x5d7a6e:0x7e97ad,Math.cos(a)*r,(idx===4?h*1.7:h)/2-1,Math.sin(a)*r,worldGroup,1);
     sil.castShadow=false;
   }
+  /* マップ内オブジェクトは静的：行列の再計算を止めて毎フレームの走査を軽くする
+     （buildMap後に追加される装飾・車・ポータル等は対象外で従来どおり動く） */
+  worldGroup.traverse(function(o){o.matrixAutoUpdate=false;o.updateMatrix();});
+  renderer.shadowMap.needsUpdate=true;
 }
 
 /* ================= MODELS ================= */
@@ -3411,6 +3434,8 @@ function applyGfx(saveIt){
       if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
     }
   }
+  renderer.shadowMap.needsUpdate=true;
+  document.body.classList.toggle("gfxLite",gfx.shadow==="off"||LOW_END);
   curPixelRatio=gfx.preset==="auto"
     ?Math.min(gfxTargetRatio(),IS_TOUCH?1.5:2) /* 自動は控えめから始めてFPSで上下 */
     :gfxTargetRatio();
@@ -4240,7 +4265,7 @@ function removePeer(id){
   delete net.peers[id];
 }
 function updatePeers(dt){
-  Object.keys(net.peers).forEach(function(id){
+  Object.keys(net.peers).forEach(function(id,pi){
     var p=net.peers[id],k=1-Math.exp(-dt*13);
     if(p.markT>0)p.markT-=dt;
     p.pos.lerp(p.targetPos,k); /* stateを補間して滑らかに動かす */
@@ -4254,7 +4279,7 @@ function updatePeers(dt){
       pSpeed=Math.hypot(p.pos.x-p.prevPos.x,p.pos.z-p.prevPos.z)/dt;
       pVy=(p.pos.y-p.prevPos.y)/dt;
     }
-    p.prevPos=p.pos.clone();
+    if(!p.prevPos)p.prevPos=p.pos.clone();else p.prevPos.copy(p.pos); /* 毎フレーム確保しない */
     p.animSpeed=(p.animSpeed||0)+(clamp(pSpeed,0,16)-(p.animSpeed||0))*Math.min(1,dt*10);
     if(p.alive&&p.pose!=="slide"&&p.animSpeed>0.4)p.walkCycle+=dt*p.animSpeed*1.55;
     p.lowAmt+=(lowTarget(p.pose)-p.lowAmt)*Math.min(1,dt*14); /* 姿勢を滑らかに反映 */
@@ -4270,9 +4295,14 @@ function updatePeers(dt){
       if(!p.deadAt)p.deadAt=performance.now();
       pDead=(performance.now()-p.deadAt)/850; /* 倒れるアニメ */
     }
-    animateChar(p.model,p.walkCycle,p.alive&&p.pose!=="slide"&&p.animSpeed>0.4,p.pitch,p.lowAmt,{
-      speed:p.animSpeed,air:p.alive&&Math.abs(pVy)>2.2,vy:pVy,
-      firing:p.firing,ads:p.ads,dead:p.alive?0:pDead});
+    var pCamD2=(p.pos.x-camera.position.x)*(p.pos.x-camera.position.x)
+      +(p.pos.z-camera.position.z)*(p.pos.z-camera.position.z);
+    /* 遠くのキャラはアニメを3フレームに1回（位置・向きは毎フレーム更新） */
+    if(pCamD2<4225||(frameNo+pi)%3===0)
+      animateChar(p.model,p.walkCycle,p.alive&&p.pose!=="slide"&&p.animSpeed>0.4,p.pitch,p.lowAmt,{
+        speed:p.animSpeed,air:p.alive&&Math.abs(pVy)>2.2,vy:pVy,
+        firing:p.firing,ads:p.ads,dead:p.alive?0:pDead});
+    setModelShadow(p.model,pCamD2<2704?true:(pCamD2>3364?false:p.model.userData._shadowOn!==false));
     if(p.chute){p.chute.visible=p.alive&&p.pos.y>1.2;p.chute.position.copy(p.pos);
       p.chute.rotation.z=Math.sin(performance.now()*0.0016+id.length)*0.06;}
     p.label.position.set(p.pos.x,p.pos.y+2.82-0.55*Math.min(p.lowAmt,1.5),p.pos.z);
@@ -4361,9 +4391,10 @@ function insideBuilding(x,z,m){
 function penFactor(weapon,woodCount){ /* 木1枚ごとに約半分、スナイパーは減衰少なめ */
   return Math.pow(weapon===2?0.75:0.5,Math.min(woodCount,3));
 }
+var _candScratch=[],_rc=new THREE.Raycaster(),_rcDir=new THREE.Vector3();
 function rayCandidates(origin,dir,maxDist){
   /* 線分近くの障害物だけをレイキャスト対象にして、建物が増えても重くしない */
-  var out=[];
+  var out=_candScratch;out.length=0; /* 呼び出し側は即時消費するので配列を使い回す */
   for(var i=0;i<obstacleMeshes.length;i++){
     var m=obstacleMeshes[i];
     if(!m.userData.bs){
@@ -4388,8 +4419,8 @@ function rayCandidates(origin,dir,maxDist){
 }
 function rayObstacles(origin,dir,maxDist){
   /* 戻り値：blockDist=弾を止める障害物までの距離、woodHits=その手前にある木製障害物への命中（1個につき1件） */
-  var rc=new THREE.Raycaster(origin,dir,0.3,maxDist);
-  var hits=rc.intersectObjects(rayCandidates(origin,dir,maxDist),false);
+  _rcDir.copy(dir);_rc.set(origin,_rcDir);_rc.near=0.3;_rc.far=maxDist;
+  var hits=_rc.intersectObjects(rayCandidates(origin,_rcDir,maxDist),false);
   var woodHits=[],seen={},blockHit=null;
   for(var i=0;i<hits.length;i++){
     if(hits[i].object.userData.wood){
@@ -4400,9 +4431,9 @@ function rayObstacles(origin,dir,maxDist){
 }
 function losInfo(a,b){
   /* 視線：木製障害物だけなら見通せる（貫通射撃できる）。それ以外があれば blocked */
-  var dir=new THREE.Vector3().subVectors(b,a),dist=dir.length();dir.normalize();
-  var rc=new THREE.Raycaster(a,dir,0.5,Math.max(0.1,dist-0.6));
-  var hits=rc.intersectObjects(rayCandidates(a,dir,dist),false);
+  var dir=_rcDir.subVectors(b,a),dist=dir.length();dir.normalize();
+  _rc.set(a,dir);_rc.near=0.5;_rc.far=Math.max(0.1,dist-0.6);
+  var hits=_rc.intersectObjects(rayCandidates(a,dir,dist),false);
   var wood=[],seen={};
   for(var i=0;i<hits.length;i++){
     if(hits[i].object.userData.wood){
@@ -4411,11 +4442,13 @@ function losInfo(a,b){
   }
   return {blocked:false,wood:wood};
 }
-function woodHitFx(hit){ /* 木片＋弾痕 */
+var holePool=[],holeGeo=null,holeMat=null;
+function woodHitFx(hit){ /* 木片＋弾痕（弾痕はプールで使い回し） */
   burst(hit.point,0xc98d4e,7,3,0.045);
   burst(hit.point,0x8a5a2e,4,2,0.035);
-  var hole=new THREE.Mesh(new THREE.CircleGeometry(0.09,10),
-    new THREE.MeshBasicMaterial({color:0x2e1c0d,transparent:true,opacity:0.92,depthWrite:false}));
+  if(!holeGeo){holeGeo=new THREE.CircleGeometry(0.09,10);
+    holeMat=new THREE.MeshBasicMaterial({color:0x2e1c0d,transparent:true,opacity:0.92,depthWrite:false});}
+  var hole=holePool.pop()||new THREE.Mesh(holeGeo,holeMat);
   hole.position.copy(hit.point);
   if(hit.face&&hit.face.normal){
     var n=hit.face.normal.clone(); /* 木製障害物は回転なしなので法線はそのまま世界座標 */
@@ -4423,7 +4456,8 @@ function woodHitFx(hit){ /* 木片＋弾痕 */
     hole.lookAt(hit.point.clone().add(n));
   }
   hole.renderOrder=3;scene.add(hole);
-  particles.push({m:hole,v:new THREE.Vector3(),t:5,grav:0});
+  hole.visible=true;
+  particles.push({m:hole,v:new THREE.Vector3(),t:5,grav:0,pool:"hole"});
 }
 
 /* ================= EFFECTS ================= */
@@ -4449,27 +4483,46 @@ function addTracer(from,to,color){
   tr.mesh.visible=true;
   tracers.push(tr);
 }
+var particlePool=[],ringPool=[],particleGeo=null,ringGeo=null;
 function burst(pos,color,count,speed,size,up){
   if(typeof gfx!=="undefined")count=Math.max(gfx.fx>0?1:0,Math.round(count*gfx.fx));
   if(particles.length>420)count=Math.min(count,4); /* パーティクル上限でカクつき防止 */
+  if(!particleGeo)particleGeo=new THREE.SphereGeometry(1,6,5); /* 単位球をスケールで使い回す */
+  var sz=size||0.06;
   for(var i=0;i<count;i++){
-    var m=new THREE.Mesh(new THREE.SphereGeometry(size||0.06,6,5),new THREE.MeshBasicMaterial({color:color,transparent:true}));
+    var m=particlePool.pop();
+    if(!m)m=new THREE.Mesh(particleGeo,new THREE.MeshBasicMaterial({transparent:true}));
+    m.material.color.setHex(color);m.material.opacity=1;
+    m.scale.set(sz,sz,sz);m.visible=true;
     m.position.copy(pos);
     var v=new THREE.Vector3(rand(-1,1),rand(0,1)*(up==null?1:up),rand(-1,1)).normalize().multiplyScalar(rand(0.4,1)*(speed||5));
-    scene.add(m);particles.push({m:m,v:v,t:rand(0.35,0.8),grav:-7});
+    scene.add(m);particles.push({m:m,v:v,t:rand(0.35,0.8),grav:-7,pool:"p"});
   }
 }
 function ring(pos,color,maxR){
-  var m=new THREE.Mesh(new THREE.RingGeometry(0.85,1,40),
-    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false}));
+  if(!ringGeo)ringGeo=new THREE.RingGeometry(0.85,1,40);
+  var m=ringPool.pop();
+  if(!m)m=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide,depthWrite:false}));
+  m.material.color.setHex(color);m.material.opacity=0.85;
+  m.scale.set(1,1,1);m.visible=true;
   m.rotation.x=-Math.PI/2;m.position.set(pos.x,(pos.y||0)+0.12,pos.z);scene.add(m);
-  particles.push({m:m,v:new THREE.Vector3(),t:0.55,grav:0,ring:maxR||6});
+  particles.push({m:m,v:new THREE.Vector3(),t:0.55,grav:0,ring:maxR||6,pool:"ring"});
 }
+var floaterTexCache={};
 function dmgFloater(pos,text,color){
-  var cv=document.createElement("canvas");cv.width=160;cv.height=80;var g=cv.getContext("2d");
-  g.font="900 52px sans-serif";g.textAlign="center";g.shadowColor="#000";g.shadowBlur=8;
-  g.fillStyle=color||"#ffd23f";g.fillText(text,80,56);
-  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+  /* 同じ数字・色のテクスチャは使い回す（canvas生成とGPUアップロード削減） */
+  var key=text+"|"+(color||"#ffd23f"),tex=floaterTexCache[key];
+  if(!tex){
+    if(Object.keys(floaterTexCache).length>72){
+      Object.keys(floaterTexCache).forEach(function(k){floaterTexCache[k].dispose();});
+      floaterTexCache={};
+    }
+    var cv=document.createElement("canvas");cv.width=160;cv.height=80;var g=cv.getContext("2d");
+    g.font="900 52px sans-serif";g.textAlign="center";g.shadowColor="#000";g.shadowBlur=8;
+    g.fillStyle=color||"#ffd23f";g.fillText(text,80,56);
+    tex=new THREE.CanvasTexture(cv);floaterTexCache[key]=tex;
+  }
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
   sp.scale.set(1.15,0.58,1);sp.position.copy(pos);sp.renderOrder=6;scene.add(sp);
   floaters.push({sp:sp,t:0.8,big:text.length>=3});
 }
@@ -4915,7 +4968,7 @@ function updateHUD(){
     .map(function(a){return a.icon+a.name;}).join(" ");
   $("weaponName").textContent=w.name+(attTxt?"　["+attTxt+"]":"");
   $("reloadTxt").textContent=player.reloading>0?"リロード中…":(player.ammo[player.weapon]===0?"マガジン空！ Rでリロード":"");
-  $("timer").textContent=fmtTime(game.time);
+  setTimer(fmtTime(game.time));
   $("scoreTxt").innerHTML=isTeam()
     ?'<span class="teamBlue">🔵青 '+game.teamKills[player.team]+'</span> - <span class="teamRed">'+game.teamKills[1-player.team]+' 赤🔴</span>'
     :game.kills+" / 15 キル";
@@ -4935,15 +4988,35 @@ function updateHUD(){
     ws.appendChild(b);
   });
 }
+var minimapStatic=null,minimapStaticKey="";
 function drawMinimap(){
   var cv=$("minimap"),g=cv.getContext("2d"),S=cv.width,sc=S/118;
   var mcx=clamp(player.pos.x,-ARENA+59,ARENA-59),mcz=clamp(player.pos.z,-ARENA+59,ARENA-59);
   function X(v){return (v-mcx+59)*sc;}function Y(v){return (v-mcz+59)*sc;}
   g.clearRect(0,0,S,S);
   g.fillStyle="rgba(16,28,46,0.9)";g.fillRect(0,0,S,S);
-  colliders.forEach(function(c){
-    if(c.maxX-c.minX>ARENA) return;
-    g.fillStyle=c.wood?"rgba(205,150,80,0.85)":"rgba(160,190,225,0.5)"; /* 木製は茶色 */
+  /* 障害物レイヤーは事前に描いて切り抜く（毎回全コライダーを描かない）。
+     車など動くものは除外してライブ描画。コライダー数が変わったら作り直す */
+  var mmKey=sel.map+"|"+colliders.length;
+  if(!minimapStatic||mmKey!==minimapStaticKey){
+    minimapStaticKey=mmKey;
+    if(!minimapStatic){minimapStatic=document.createElement("canvas");
+      minimapStatic.width=minimapStatic.height=352;}
+    var sg=minimapStatic.getContext("2d");
+    sg.clearRect(0,0,352,352);
+    var pass;
+    for(pass=0;pass<2;pass++){
+      sg.fillStyle=pass?"rgba(205,150,80,0.85)":"rgba(160,190,225,0.5)"; /* 木製は茶色 */
+      colliders.forEach(function(c){
+        if(c.car||c.maxX-c.minX>ARENA||!!c.wood!==(pass===1))return;
+        sg.fillRect((c.minX+88)*2,(c.minZ+88)*2,(c.maxX-c.minX)*2,(c.maxZ-c.minZ)*2);
+      });
+    }
+  }
+  g.drawImage(minimapStatic,(mcx-59+88)*2,(mcz-59+88)*2,236,236,0,0,S,S);
+  colliders.forEach(function(c){ /* 動く車だけ毎回描く */
+    if(!c.car)return;
+    g.fillStyle="rgba(160,190,225,0.5)";
     g.fillRect(X(c.minX),Y(c.minZ),(c.maxX-c.minX)*sc,(c.maxZ-c.minZ)*sc);
   });
   /* 敵の位置は表示しない。味方は表示、ダメージを与えた敵だけ1秒間表示 */
@@ -6314,7 +6387,7 @@ function updatePlayerStep(dt){
     camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;camera.rotation.z=0;
     camera.fov+=(74-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix();
     if(viewGun)viewGun.visible=false;
-    $("scope").style.display="none";
+    $("scope").style.display="none";player._scopeOn=false;
     return;
   }
   if(playerChute)playerChute.visible=false;
@@ -6488,7 +6561,9 @@ function updatePlayerStep(dt){
       playerModel.userData.gunHolder.rotation.z=0;
     }
   }
-  $("scope").style.display=(player.ads&&player.weapon===2&&sel.view==="fps")?"block":"none";
+  var scopeOn=(player.ads&&player.weapon===2&&sel.view==="fps");
+  if(player._scopeOn!==scopeOn){player._scopeOn=scopeOn;
+    $("scope").style.display=scopeOn?"block":"none";}
   /* FPSでもエモートが分かるようカメラ／銃を動かす（エモート中のみ上書き） */
   if(player.emote){
     var et=(performance.now()-player.emote.start)/1000;
@@ -6502,12 +6577,15 @@ function updatePlayerStep(dt){
     }
   }
   // crosshair spread
-  var sp=6+player.spreadKick*20+(moving&&player.slideT<=0?5:0)-(player.ads?3:0)-(player.crouching?3:0);
-  var ch=$("crosshair").children;
-  ch[0].style.top=(-11-sp)+"px";ch[1].style.top=sp+"px";
-  ch[2].style.left=(-11-sp)+"px";ch[3].style.left=sp+"px";
+  var sp=Math.round((6+player.spreadKick*20+(moving&&player.slideT<=0?5:0)-(player.ads?3:0)-(player.crouching?3:0))*2)/2;
   var hideCh=player.ads&&player.weapon===2;
-  $("crosshair").style.opacity=hideCh?0:1;
+  if(player._chSp!==sp||player._chHide!==hideCh){ /* 変わった時だけDOM更新 */
+    player._chSp=sp;player._chHide=hideCh;
+    var chEl=$("crosshair"),ch=chEl.children;
+    ch[0].style.top=(-11-sp)+"px";ch[1].style.top=sp+"px";
+    ch[2].style.left=(-11-sp)+"px";ch[3].style.left=sp+"px";
+    chEl.style.opacity=hideCh?0:1;
+  }
   updatePortals(dt);
   updateWarn(dt);
   if(player.alive&&player.hp<32&&game.phase==="play")
@@ -6547,10 +6625,20 @@ function botRouteGoal(b,tx,tz,ty){
     Math.hypot(route[b.routeIdx].x-b.pos.x,route[b.routeIdx].z-b.pos.z)<1.5)b.routeIdx++;
   return route[b.routeIdx];
 }
+var frameNo=0;
+function setModelShadow(model,on){ /* 遠くのキャラは影生成から外す（元のcastShadow設定は保持） */
+  if(!model||model.userData._shadowOn===on)return;
+  model.userData._shadowOn=on;
+  model.traverse(function(o){
+    if(!o.isMesh)return;
+    if(o.userData._cast==null)o.userData._cast=!!o.castShadow;
+    o.castShadow=on&&o.userData._cast;
+  });
+}
 function updateBots(dt){
   var diff=sel.diff;
   var react=[0.95,0.6,0.45][diff],hitBase=[0.16,0.23,0.32][diff],botSpeed=[5.0,6.0,6.8][diff];
-  bots.forEach(function(b){
+  bots.forEach(function(b,bi){
     if(b.markT>0)b.markT-=dt;
     if(b.alive&&b.pos.y>0.01){ /* パラシュート降下中 */
       b.pos.y=Math.max(0,b.pos.y-7*dt);
@@ -6619,11 +6707,20 @@ function updateBots(dt){
     if(!targetPos)targetPos=player.pos;
     var toP=new THREE.Vector3().subVectors(targetPos,b.pos);toP.y=0;
     var dist=toP.length(),dir=dist>0.01?toP.clone().normalize():new THREE.Vector3(0,0,-1);
-    var eye=new THREE.Vector3(b.pos.x,b.pos.y+eyeH(b.lowAmt),b.pos.z);
-    var targetEye=targetIsPlayer?eyePos()
-      :new THREE.Vector3(targetPos.x,(targetPos.y||0)+eyeH(targetBot?targetBot.lowAmt:0),targetPos.z);
-    var los=losInfo(eye,targetEye); /* 木製障害物越しでも見えて貫通射撃してくる */
     var targetAlive=targetIsPlayer?player.alive:!!(targetBot&&targetBot.alive);
+    /* 視線判定は間引き（近い敵0.09秒・遠い敵0.22秒ごと、ボットごとにずらす）。
+       木製障害物越しでも見えて貫通射撃してくる判定は従来どおり */
+    b._losT=(b._losT==null?(bi%7)*0.013:b._losT)-dt;
+    var losKey=targetIsPlayer?"player":targetBot;
+    if(b._losT<=0||b._losKey!==losKey||!b._losCache){
+      var eye=new THREE.Vector3(b.pos.x,b.pos.y+eyeH(b.lowAmt),b.pos.z);
+      var targetEye=targetIsPlayer?eyePos()
+        :new THREE.Vector3(targetPos.x,(targetPos.y||0)+eyeH(targetBot?targetBot.lowAmt:0),targetPos.z);
+      b._losCache=losInfo(eye,targetEye);
+      b._losKey=losKey;
+      b._losT=(dist<45?0.09:0.22)+(bi%5)*0.008;
+    }
+    var los=b._losCache;
     var canSee=targetAlive&&dist<105&&!los.blocked;
     b.seenT=canSee?b.seenT+dt:0;
     if(canSee){b.lastSeenX=targetPos.x;b.lastSeenZ=targetPos.z;b.lastSeenY=targetPos.y||0;b.lastSeenT=4;}
@@ -6755,10 +6852,14 @@ function updateBots(dt){
     while(bfd>Math.PI)bfd-=Math.PI*2;while(bfd<-Math.PI)bfd+=Math.PI*2;
     b.model.rotation.y+=bfd*Math.min(1,dt*10);
     b.kickT=Math.max(0,(b.kickT||0)-dt);
-    animateChar(b.model,b.walkCycle,ml>0.05&&b.pose!=="crouch",0,b.lowAmt,{
-      speed:ml>0.05?bSpeed:0,air:!b.grounded,vy:b.velY,
-      firing:b.kickT>0,kick:b.kickT>0?b.kickT/0.18:0,
-      skill:b.shieldT>0?0.5:0});
+    var bCamD2=(b.pos.x-camera.position.x)*(b.pos.x-camera.position.x)
+      +(b.pos.z-camera.position.z)*(b.pos.z-camera.position.z);
+    if(bCamD2<4225||(frameNo+bi)%3===0) /* 遠くのボットはアニメ間引き */
+      animateChar(b.model,b.walkCycle,ml>0.05&&b.pose!=="crouch",0,b.lowAmt,{
+        speed:ml>0.05?bSpeed:0,air:!b.grounded,vy:b.velY,
+        firing:b.kickT>0,kick:b.kickT>0?b.kickT/0.18:0,
+        skill:b.shieldT>0?0.5:0});
+    setModelShadow(b.model,bCamD2<2704?true:(bCamD2>3364?false:b.model.userData._shadowOn!==false));
     /* ボットもポータルを使う */
     /* ボットはポータルを使わない（本人＋味方プレイヤーのみ） */
     b.label.position.set(b.pos.x,b.pos.y+2.82-0.55*Math.min(b.lowAmt,1.5),b.pos.z);
@@ -6860,15 +6961,18 @@ function updateFx(dt){
     if(t.t<=0){t.mesh.visible=false;tracers.splice(i,1);}}
   for(i=particles.length-1;i>=0;i--){var p=particles[i];p.t-=dt;
     if(p.ring){var s=1+(1-p.t/0.55)*p.ring;p.m.scale.set(s,s,1);p.m.material.opacity=p.t/0.55*0.85;}
-    else{p.v.y+=p.grav*dt;p.m.position.add(p.v.clone().multiplyScalar(dt));
+    else{p.v.y+=p.grav*dt;p.m.position.addScaledVector(p.v,dt);
       if(p.m.position.y<0.05){p.m.position.y=0.05;p.v.y*=-0.4;}
       p.m.material.opacity=clamp(p.t*2.2,0,1);}
-    if(p.t<=0){scene.remove(p.m);particles.splice(i,1);}}
+    if(p.t<=0){scene.remove(p.m);particles.splice(i,1);
+      if(p.pool==="p"&&particlePool.length<300)particlePool.push(p.m);
+      else if(p.pool==="ring"&&ringPool.length<40)ringPool.push(p.m);
+      else if(p.pool==="hole"&&holePool.length<40)holePool.push(p.m);}}
   for(i=floaters.length-1;i>=0;i--){var f=floaters[i];f.t-=dt;
     f.sp.position.y+=dt*1.5;f.sp.material.opacity=clamp(f.t*1.8,0,1);
     var fpop=(f.big?1.3:1.12)*(1+Math.max(0,f.t-0.62)*1.6); /* 出た瞬間にポップ */
     f.sp.scale.set(fpop,fpop*0.5,1);
-    if(f.t<=0){scene.remove(f.sp);floaters.splice(i,1);}}
+    if(f.t<=0){scene.remove(f.sp);f.sp.material.dispose();floaters.splice(i,1);}}
 }
 
 
@@ -7192,8 +7296,8 @@ function updateSpectate(dt){
   }
   camera.fov+=(68-camera.fov)*Math.min(1,dt*6+0.001);camera.updateProjectionMatrix();
   if(viewGun)viewGun.visible=false;
-  $("scope").style.display="none";
-  $("timer").textContent="👀";
+  $("scope").style.display="none";player._scopeOn=false;
+  setTimer("👀");
   $("modeTxt").textContent="観戦";
   $("matchTxt").textContent="部屋 "+(spectate.code||"");
   $("scoreTxt").innerHTML=spectateScoreText();
@@ -8954,11 +9058,17 @@ function tickTutorial(){
 
 /* ================= MAIN LOOP ================= */
 var lastT=performance.now(),lobbyAngle=0,mapTick=0;
-var lastFrameT=0;
+var lastFrameT=0,lastRenderT=0;
+var timerEl=$("timer"),skillCdEl=$("skillCd"),skillTxtEl=$("skillTxt");
+var lastTimerTxt="",lastTimerCol="",lastSkillH="",lastSkillTxt="";
+function setTimer(txt,col){
+  if(txt!==lastTimerTxt){lastTimerTxt=txt;timerEl.textContent=txt;}
+  if(col&&col!==lastTimerCol){lastTimerCol=col;timerEl.style.color=col;}
+}
 function loop(now){
   requestAnimationFrame(loop);
   if(typeof gfx!=="undefined"&&gfx.fps>0&&now-lastFrameT<1000/gfx.fps-0.5)return; /* FPS上限 */
-  lastFrameT=now;
+  lastFrameT=now;frameNo++;
   try{
     var rawDt=(now-lastT)/1000;
     var dt=clamp(rawDt,0,0.05);lastT=now;
@@ -8970,8 +9080,8 @@ function loop(now){
         updatePeers(dt);
         net.sendT-=dt;
         if(net.sendT<=0){net.sendT=1/15;sendStateNow();}
-        $("timer").textContent=game.phase==="drop"?"🪂":
-          game.phase==="prep"?fmtTime(game.prepT):fmtTime(game.time);
+        setTimer(game.phase==="drop"?"🪂":
+          game.phase==="prep"?fmtTime(game.prepT):fmtTime(game.time));
       }
       return;
     }
@@ -8998,16 +9108,19 @@ function loop(now){
         net.sendT-=dt;
         if(net.sendT<=0){net.sendT=1/15;sendStateNow();} /* 自分の状態を15回/秒送信 */
       }
-      $("timer").textContent=game.phase==="drop"?"🪂":game.phase==="prep"?fmtTime(game.prepT):fmtTime(game.time);
-      $("timer").style.color=(game.phase==="play"&&game.time<30)||game.phase==="prep"?"#ffd23f":"#fff";
+      setTimer(game.phase==="drop"?"🪂":game.phase==="prep"?fmtTime(game.prepT):fmtTime(game.time),
+        (game.phase==="play"&&game.time<30)||game.phase==="prep"?"#ffd23f":"#fff");
       var c=CHARS[sel.char];
+      var skillH,skillTxt;
       if(player.skillCd>0){
-        $("skillCd").style.height=clamp(player.skillCd/c.cd*100,0,100)+"%";
-        $("skillTxt").innerHTML=c.skill+"<br><span style='color:#ffd23f'>あと "+player.skillCd.toFixed(1)+" 秒</span>";
+        skillH=(Math.round(clamp(player.skillCd/c.cd*100,0,100)*2)/2)+"%";
+        skillTxt=c.skill+"<br><span style='color:#ffd23f'>あと "+player.skillCd.toFixed(1)+" 秒</span>";
       }else{
-        $("skillCd").style.height="0%";
-        $("skillTxt").innerHTML=c.skill+"<br><span style='color:#2ee66b'>準備OK！"+(window.__btnHint?window.__btnHint("skill"):"")+"</span>";
+        skillH="0%";
+        skillTxt=c.skill+"<br><span style='color:#2ee66b'>準備OK！"+(window.__btnHint?window.__btnHint("skill"):"")+"</span>";
       }
+      if(skillH!==lastSkillH){lastSkillH=skillH;skillCdEl.style.height=skillH;}
+      if(skillTxt!==lastSkillTxt){lastSkillTxt=skillTxt;skillTxtEl.innerHTML=skillTxt;}
       mapTick-=dt;if(mapTick<=0){mapTick=0.12;drawMinimap();
         if($("tabOv").className==="on")showTab(true);}
     }else if(game.state==="spectate"){
@@ -9018,13 +9131,23 @@ function loop(now){
       /* オンラインは一時停止中も試合が進む（感度調整用） */
       tickPhase(dt);
       updatePeers(dt);
-      $("timer").textContent=fmtTime(game.time);
+      setTimer(fmtTime(game.time));
       net.sendT-=dt;
       if(net.sendT<=0){net.sendT=1/15;sendStateNow();}
       mapTick-=dt;if(mapTick<=0){mapTick=0.12;drawMinimap();}
     }
     updateFx(game.state==="paused"?0:dt);
-    renderer.render(scene,camera);
+    /* ロビー/結果画面は30fps描画、オフライン一時停止中は15fpsで十分（操作・更新は従来どおり） */
+    var minRenderGap=(game.state==="lobby"||game.state==="over")?33
+      :(game.state==="paused"&&!isOnline())?66:0;
+    if(!minRenderGap||now-lastRenderT>=minRenderGap){
+      lastRenderT=now;
+      /* 影の再生成：試合中は2フレームに1回、ロビーは3フレームに1回 */
+      var shadowEvery=(game.state==="play"||game.state==="spectate"
+        ||game.state==="over"||(game.state==="paused"&&isOnline()))?2:3;
+      if(frameNo%shadowEvery===0)renderer.shadowMap.needsUpdate=true;
+      renderer.render(scene,camera);
+    }
   }catch(err){
     var b=$("errBox");b.style.display="block";b.textContent="エラー: "+err.message;
   }
@@ -12431,7 +12554,8 @@ function addonLoop(now){
           player.pos.z=prevPlayerPos.z+dz*factor;
         }
       }
-      prevPlayerPos={x:player.pos.x,z:player.pos.z};
+      if(!prevPlayerPos)prevPlayerPos={x:0,z:0};
+      prevPlayerPos.x=player.pos.x;prevPlayerPos.z=player.pos.z;
       /* リーン／伏せ／インスペクトのカメラ反映（メイン描画後） */
       leanAmt+=(leanTarget-leanAmt)*Math.min(1,dt*10);
       if(game.phase==="play"&&player.alive){
@@ -12458,8 +12582,8 @@ function addonLoop(now){
           var ox=Math.sin(t*1.7)*amp,oy=Math.cos(t*2.3)*amp;
           player.yaw+=ox-swayPrev.x;
           player.pitch=clamp(player.pitch+(oy-swayPrev.y),-1.45,1.45);
-          swayPrev={x:ox,y:oy};
-        }else swayPrev={x:0,y:0};
+          swayPrev.x=ox;swayPrev.y=oy;
+        }else{swayPrev.x=0;swayPrev.y=0;}
       }
       /* スモーク内のボットは見えない */
       smokes.forEach(function(s){
@@ -12475,7 +12599,8 @@ function addonLoop(now){
         if(until&&now<until&&botPrevPos[b.name]){
           b.pos.x=botPrevPos[b.name].x;b.pos.z=botPrevPos[b.name].z;
         }
-        botPrevPos[b.name]={x:b.pos.x,z:b.pos.z};
+        if(!botPrevPos[b.name])botPrevPos[b.name]={x:0,z:0};
+        botPrevPos[b.name].x=b.pos.x;botPrevPos[b.name].z=b.pos.z;
       });
       /* ドロップ回収（木箱の回復/グレネードのみ。武器は落ちない） */
       for(var di=drops.length-1;di>=0;di--){
@@ -14808,7 +14933,7 @@ function pvInit(){
   try{
     pv.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   }catch(e){return false;}
-  pv.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  pv.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   pv.canvas=pv.renderer.domElement;pv.canvas.id="previewCanvas";
   pvBox.insertBefore(pv.canvas,chipsBox);
   pv.scene=new THREE.Scene();
@@ -14874,6 +14999,8 @@ function pvLoop(){
     pv.renderer.setSize(w,h,false);
     pv.camera.aspect=w/h;pv.camera.updateProjectionMatrix();
   }
+  if(now-(pv.lastDraw||0)<33)return; /* プレビューは30fps描画で十分 */
+  pv.lastDraw=now;
   if(pv.dirty&&now-pv.lastBuild>60)pvRebuild();
   if(pv.model){
     if(!pv.drag)pv.rot+=dt*0.55; /* ゆっくり自動回転 */
@@ -16158,16 +16285,18 @@ function updateSnow(dt,ts){
   }
   snow.geometry.attributes.position.needsUpdate=true;
 }
-var lastFwT=0,lastBurst=0;
+var lastFwT=0,lastBurst=0,lastFwDraw=0;
 function fwLoop(ts){
   requestAnimationFrame(fwLoop);
-  var dt=Math.min(0.05,(ts-lastFwT)/1000||0.016);lastFwT=ts;
   if(!active()||document.hidden){
     if(lobbyParts.length){lobbyParts=[];drawLobbyFw(0);}
     if(fw3d)fw3d.visible=false;
     if(snow)snow.visible=false;
+    lastFwDraw=ts;
     return;
   }
+  if(ts-lastFwDraw<33)return; /* 花火・雪は30fps更新 */
+  var dt=Math.min(0.05,(ts-lastFwDraw)/1000||0.016);lastFwDraw=ts;lastFwT=ts;
   var showFw=false;
   try{showFw=game.state==="lobby"||game.state==="over";}catch(e){}
   if(ts-lastBurst>(reduced?999999:1700)){
@@ -17748,7 +17877,8 @@ function updateTeamHud(){
   var show=typeof isTeam==="function"&&isTeam()
     &&(game.state==="play"||game.state==="paused"||game.state==="spectate")
     &&game.phase==="play";
-  teamHud.className="noTr"+(show?" on":"");
+  var thCls="noTr"+(show?" on":"");
+  if(teamHud.className!==thCls)teamHud.className=thCls;
   document.body.classList.toggle("thOn",!!show);
   if(!show){B.hudSig="";return;}
   var list=roster();
@@ -17769,7 +17899,8 @@ function updateBombBar(force){
   var show=bombOn()&&(game.state==="play"||game.state==="paused"
       ||game.state==="spectate")
     &&(game.phase==="drop"||game.phase==="play"); /* 準備中はprepBannerと重なるため出さない */
-  bombBar.className="noTr"+(show?" on":"");
+  var bbCls="noTr"+(show?" on":"");
+  if(bombBar.className!==bbCls)bombBar.className=bbCls;
   if(!show){B.barSig="";return;}
   var t=lang();
   var wins=[series.wins.team0||0,series.wins.team1||0];
@@ -18676,7 +18807,8 @@ function fmtClock(s){s=Math.max(0,Math.ceil(s));
 function updateCarBar(force){
   var show=carOn()&&(game.state==="play"||game.state==="paused"||game.state==="spectate")
     &&(game.phase==="drop"||game.phase==="play");
-  carBar.className="noTr"+(show?" on":"");
+  var cbCls="noTr"+(show?" on":"");
+  if(carBar.className!==cbCls)carBar.className=cbCls;
   document.body.classList.toggle("carOn",!!show);
   if(!show){C.barSig="";return;}
   var t=lang(),role=myRole();
@@ -18702,9 +18834,10 @@ function updateCarBar(force){
   if(force||html!==C.barSig){
     C.barSig=html;$("carBarRow").innerHTML=html;
   }
-  var pct=clamp(C.s/ROUTE_L*100,0,100);
-  $("carFill").style.width=pct+"%";
-  $("carMark").style.left=pct+"%";
+  var pct=(Math.round(clamp(C.s/ROUTE_L*100,0,100)*10)/10)+"%";
+  if(C._barPct!==pct){C._barPct=pct;
+    $("carFill").style.width=pct;
+    $("carMark").style.left=pct;}
   $("carTick1").className="cbTick"+(C.cp>=1?" done":"");
   $("carTick2").className="cbTick"+(C.cp>=2?" done":"");
 }
@@ -20003,7 +20136,7 @@ function stageInit(){
   if(st.renderer)return true;
   try{st.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}
   catch(e){return false;}
-  st.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  st.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   st.renderer.setSize(300,190,false);
   stage.insertBefore(st.renderer.domElement,stage.firstChild);
   st.scene=new THREE.Scene();
@@ -20056,11 +20189,14 @@ function worldPlay(type,sendNet){
   }catch(e){}
 }
 /* 結果画面の間、エモートを繰り返し再生＋他キャラのアニメも進める */
+var lastOverDraw=0;
 function overLoop(){
   requestAnimationFrame(overLoop);
   try{
     if(typeof game==="undefined"||game.state!=="over")return;
     var now=performance.now();
+    if(now-lastOverDraw<33)return; /* 結果画面ステージは30fps更新 */
+    lastOverDraw=now;
     if(st.active&&now-st.lastPlay>2400){
       st.lastPlay=now;
       if(st.model&&typeof setModelEmote==="function")setModelEmote(st.model,st.type);
