@@ -919,20 +919,20 @@ body.maintenanceBlocked{cursor:default}
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v16</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v17</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
     <div id="userBar">
       <label for="nameInput">ユーザーネーム</label>
-      <input id="nameInput" class="txtInput" maxlength="12" placeholder="プレイヤー" autocomplete="off">
+      <input id="nameInput" class="txtInput" maxlength="16" placeholder="プレイヤー" autocomplete="off">
       <span id="ownedTxt"></span>
       <span id="walletTxt">💰 600</span><label for="langSelect" style="color:#9fd8ff">🌐 Language / 言語</label>
       <select id="langSelect" aria-label="Language / 言語" style="min-height:38px;border-radius:9px;background:rgba(255,255,255,.1);color:#eef4ff;border:1.5px solid rgba(255,255,255,.3);font-weight:800;padding:4px 8px">
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v16</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v17</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1029,7 +1029,7 @@ body.maintenanceBlocked{cursor:default}
     <div id="friendPanel">
       <div id="friendHead">
         <span class="secLabel">👥 フレンド</span>
-        <input id="friendInput" class="txtInput" maxlength="12" placeholder="フレンドのユーザーネーム" autocomplete="off">
+        <input id="friendInput" class="txtInput" maxlength="16" placeholder="フレンドのユーザーネーム" autocomplete="off">
         <button class="netBtn" id="friendAddBtn">＋ フレンド追加</button>
         <span id="friendNote">オンラインのフレンドが部屋にいると「参加」ボタンが出ます</span>
       </div>
@@ -1206,7 +1206,7 @@ body.maintenanceBlocked{cursor:default}
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v16 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v17 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -1459,7 +1459,7 @@ var profile={name:"",credits:600,owned:[false,false,false,false,true,true],items
 function loadProfile(){
   try{
     var n=localStorage.getItem("strikeArenaName");
-    profile.name=(n&&n.trim())?n.trim().slice(0,12):"プレイヤー"+Math.floor(rand(1000,10000));
+    profile.name=(n&&n.trim())?n.trim().slice(0,16):"プレイヤー"+Math.floor(rand(1000,10000));
     var c=parseInt(localStorage.getItem("strikeArenaCredits"),10);
     if(isFinite(c)&&c>=0)profile.credits=c;
     var o=JSON.parse(localStorage.getItem("strikeArenaOwned")||"null");
@@ -1572,7 +1572,7 @@ var friends=[],friendStatusMap={},friendConn="unknown"; /* unknown|connecting|on
 function loadFriends(){
   try{var a=JSON.parse(localStorage.getItem("strikeArenaFriends")||"[]");
     if(Array.isArray(a))friends=a.filter(function(x){return typeof x==="string"&&x.trim();})
-      .map(function(x){return x.trim().slice(0,12);})
+      .map(function(x){return x.trim().slice(0,16);})
       .filter(function(x,i,arr){return arr.indexOf(x)===i;}).slice(0,50);
   }catch(e){friends=[];}
 }
@@ -3315,7 +3315,7 @@ $("bgmMuteBtn").onclick=function(){toggleBgmMute();};
 $("pauseBgmMuteBtn").onclick=function(){toggleBgmMute();};
 /* ---- フレンドUI ---- */
 function addFriend(name){
-  name=String(name||"").trim().slice(0,12);
+  name=String(name||"").trim().slice(0,16);
   if(!name)return false;
   if(name===profile.name){setNetStatus("自分の名前はフレンドに追加できません。","err");return false;}
   if(isFriend(name)){setNetStatus("「"+name+"」はすでにフレンドです。","");return false;}
@@ -6772,13 +6772,13 @@ Array.prototype.forEach.call($("modeSeg").children,function(b){
   };
 });
 function myNameInput(){
-  var v=$("nameInput").value.trim().slice(0,12);
+  var v=$("nameInput").value.trim().slice(0,16);
   if(v){profile.name=v;saveProfile();}
   net.myName=profile.name;
   return profile.name;
 }
 $("nameInput").addEventListener("input",function(){
-  var v=this.value.trim().slice(0,12);
+  var v=this.value.trim().slice(0,16);
   if(v){profile.name=v;net.myName=v;saveProfile();}
 });
 $("nameInput").addEventListener("change",function(){
@@ -8951,6 +8951,45 @@ var DICT=[
 ["木箱ドロップ","Crate drop","木箱掉落","나무 상자 드롭","Botín de caja"],
 ["チャット表示サンプル","Chat preview sample","聊天显示示例","채팅 표시 샘플","Ejemplo de chat"],
 ["スカイダッシュ！","Sky Dash!","天空冲刺！","스카이 대시!","¡Dash celeste!"],
+["👤 ログイン / 新規登録","👤 Log in / Sign up","👤 登录 / 注册","👤 로그인 / 회원가입","👤 Iniciar sesión / Registrarse"],
+["👤 ログイン中：","👤 Logged in: ","👤 已登录：","👤 로그인 중: ","👤 Sesión iniciada: "],
+["👤 確認中…","👤 Checking…","👤 确认中…","👤 확인 중…","👤 Comprobando…"],
+["👤 アカウント","👤 Account","👤 账户","👤 계정","👤 Cuenta"],
+["🔒 アカウント名（変更不可）","🔒 Account name (locked)","🔒 账户名（不可更改）","🔒 계정 이름 (변경 불가)","🔒 Nombre de cuenta (fijo)"],
+["ログイン","Log in","登录","로그인","Iniciar sesión"],
+["新規登録","Sign up","注册","회원가입","Registrarse"],
+["ログイン中","Logged in","已登录","로그인 중","Sesión iniciada"],
+["アカウント名（2〜16文字）","Account name (2–16 chars)","账户名（2–16个字符）","계정 이름 (2~16자)","Nombre de cuenta (2–16 caracteres)"],
+["アカウント名","Account name","账户名","계정 이름","Nombre de cuenta"],
+["パスワード（6文字以上）","Password (6+ chars)","密码（6个字符以上）","비밀번호 (6자 이상)","Contraseña (6+ caracteres)"],
+["パスワード（確認用）","Password (confirm)","密码（确认）","비밀번호 (확인용)","Contraseña (confirmar)"],
+["ログインする","Log in","登录","로그인하기","Iniciar sesión"],
+["アカウントを作成する","Create account","创建账户","계정 만들기","Crear cuenta"],
+["遊ぶにはログインが必要です。アカウントが無い場合は新規登録してください（名前は2〜16文字、パスワードは6文字以上）。ログインすると名前が固定され、ランキング・戦績がその名前で記録されます。","Login is required to play. If you have no account, please sign up (name 2–16 chars, password 6+ chars). Logging in locks your name, and rankings and stats are recorded under it.","游玩需要登录。没有账户请先注册（名字2–16个字符，密码6个字符以上）。登录后名字固定，排行榜和战绩会以该名字记录。","플레이하려면 로그인이 필요합니다. 계정이 없으면 회원가입해 주세요 (이름 2~16자, 비밀번호 6자 이상). 로그인하면 이름이 고정되고 랭킹·전적이 그 이름으로 기록됩니다.","Para jugar necesitas iniciar sesión. Si no tienes cuenta, regístrate (nombre de 2–16 caracteres, contraseña de 6+). Al iniciar sesión, tu nombre queda fijo y la clasificación y las estadísticas se registran con él."],
+["ログアウト","Log out","退出登录","로그아웃","Cerrar sesión"],
+["削除用パスワード","Password to delete","删除用密码","삭제용 비밀번호","Contraseña para eliminar"],
+["アカウントを削除する","Delete account","删除账户","계정 삭제하기","Eliminar cuenta"],
+["本当に削除する（取り消し不可）","Really delete (cannot undo)","真的删除（不可撤销）","정말 삭제하기 (취소 불가)","Eliminar de verdad (sin vuelta atrás)"],
+["削除するとアカウントとランキング記録は戻せません。","Deleting removes your account and ranking records for good.","删除后账户和排行榜记录无法恢复。","삭제하면 계정과 랭킹 기록을 되돌릴 수 없습니다.","Al eliminar, tu cuenta y tus registros de clasificación no se pueden recuperar."],
+["その名前はすでに使われています。別の名前を試してください。","That name is already taken. Try another name.","该名字已被使用，请换一个名字。","그 이름은 이미 사용 중입니다. 다른 이름을 시도해 주세요.","Ese nombre ya está en uso. Prueba con otro."],
+["名前は2〜16文字で入力してください。","Enter a name of 2–16 characters.","请输入2–16个字符的名字。","이름은 2~16자로 입력해 주세요.","Introduce un nombre de 2 a 16 caracteres."],
+["パスワードは6文字以上で入力してください。","Enter a password of at least 6 characters.","请输入至少6个字符的密码。","비밀번호는 6자 이상으로 입력해 주세요.","Introduce una contraseña de al menos 6 caracteres."],
+["パスワードが一致しません。もう一度入力してください。","Passwords do not match. Please re-enter.","两次密码不一致，请重新输入。","비밀번호가 일치하지 않습니다. 다시 입력해 주세요.","Las contraseñas no coinciden. Vuelve a introducirlas."],
+["その名前のアカウントは見つかりません。新規登録してください。","No account with that name. Please sign up.","找不到该名字的账户，请先注册。","그 이름의 계정을 찾을 수 없습니다. 회원가입해 주세요.","No hay cuenta con ese nombre. Regístrate primero."],
+["パスワードが違います。","Incorrect password.","密码不正确。","비밀번호가 다릅니다.","Contraseña incorrecta."],
+["試行回数が多すぎます。少し待ってからもう一度試してください。","Too many attempts. Wait a bit and try again.","尝试次数过多，请稍后再试。","시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.","Demasiados intentos. Espera un poco e inténtalo de nuevo."],
+["サーバーに接続できませんでした。通信環境を確認して、もう一度試してください。（サーバー起動に時間がかかる場合があります）","Could not connect to the server. Check your connection and try again. (Server startup may take a while.)","无法连接服务器，请检查网络后重试。（服务器启动可能需要一些时间）","서버에 연결할 수 없었습니다. 통신 환경을 확인하고 다시 시도해 주세요. (서버 시작에 시간이 걸릴 수 있습니다)","No se pudo conectar al servidor. Revisa tu conexión e inténtalo de nuevo. (El servidor puede tardar en arrancar.)"],
+["エラーが発生しました。もう一度試してください。","An error occurred. Please try again.","发生了错误，请重试。","오류가 발생했습니다. 다시 시도해 주세요.","Se produjo un error. Inténtalo de nuevo."],
+["ログインの有効期限が切れました。もう一度ログインしてください。","Your session has expired. Please log in again.","登录已过期，请重新登录。","로그인 유효기간이 만료됐습니다. 다시 로그인해 주세요.","Tu sesión ha caducado. Inicia sesión de nuevo."],
+["接続中…（サーバー起動に時間がかかる場合があります）","Connecting… (server startup may take a while)","连接中…（服务器启动可能需要一些时间）","연결 중… (서버 시작에 시간이 걸릴 수 있습니다)","Conectando… (el servidor puede tardar en arrancar)"],
+["✅ アカウントを作成してログインしました","✅ Account created and logged in","✅ 已创建账户并登录","✅ 계정을 만들고 로그인했습니다","✅ Cuenta creada y sesión iniciada"],
+["✅ ログインしました","✅ Logged in","✅ 已登录","✅ 로그인했습니다","✅ Sesión iniciada"],
+["ログアウトしました。遊ぶには再度ログインしてください。","Logged out. Log in again to play.","已退出登录，游玩需要重新登录。","로그아웃했습니다. 플레이하려면 다시 로그인해 주세요.","Sesión cerrada. Inicia sesión de nuevo para jugar."],
+["アカウントを削除しました。遊ぶには新規登録またはログインしてください。","Account deleted. Sign up or log in to play.","账户已删除，游玩需要注册或登录。","계정을 삭제했습니다. 플레이하려면 회원가입 또는 로그인해 주세요.","Cuenta eliminada. Regístrate o inicia sesión para jugar."],
+["🏆 ランキング戦績：","🏆 Ranking stats: ","🏆 排行榜战绩：","🏆 랭킹 전적: ","🏆 Estadísticas: "],
+["勝利"," wins","胜利","승리"," victorias"],
+["遊ぶにはログインが必要です。アカウントが無い場合は新規登録してください。","Login is required to play. If you have no account, please sign up.","游玩需要登录。没有账户请先注册。","플레이하려면 로그인이 필요합니다. 계정이 없으면 회원가입해 주세요.","Para jugar necesitas iniciar sesión. Si no tienes cuenta, regístrate."],
+["ログインが必要です。もう一度ログインしてください。","Login required. Please log in again.","需要登录，请重新登录。","로그인이 필요합니다. 다시 로그인해 주세요.","Inicio de sesión requerido. Inicia sesión de nuevo."],
 ];
 var DICT_SORTED=DICT.slice().sort(function(a,b){return b[0].length-a[0].length;});
 var langChoice="auto",curLang="ja";
@@ -8998,7 +9037,7 @@ function isExcluded(node){
   var el=node.nodeType===1?node:node.parentElement;
   while(el){
     if(el.id==="chatLog"||el.id==="lobbyChatLog"||el.id==="roomCode")return true;
-    if(el.className&&typeof el.className==="string"&&el.className.indexOf("wrNames")>=0)return true;
+    if(el.className&&typeof el.className==="string"&&(el.className.indexOf("wrNames")>=0||el.className.indexOf("noTr")>=0))return true;
     if(el.tagName==="SCRIPT"||el.tagName==="STYLE")return true;
     if(el.tagName==="TEXTAREA"&&node!==el)return true; /* textarea自体の属性は翻訳、入力値は触らない */
     el=el.parentElement;
@@ -10963,6 +11002,539 @@ window.__maintenance={
     online:maint.online,checking:maint.checking};}
 };
 checkStatus(); /* 起動時にまず確認 */
+})();
+</script>
+
+<!-- ===== v17 addon: アカウント登録＋ログイン ===== -->
+<style>
+#accountBtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid rgba(124,231,255,.65);
+  background:rgba(34,168,255,.16);color:#cfeeff;border-radius:999px;padding:8px 14px;
+  font-size:13px;font-weight:900;min-height:40px;white-space:nowrap;max-width:62vw}
+#accountBtn .noTr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#accountBtn.logged{border-color:rgba(125,255,176,.75);background:rgba(34,197,94,.18);color:#d8ffe4}
+#accountLockNote{display:none;font-size:11px;font-weight:900;color:#7dffb0;white-space:nowrap}
+#accountLockNote.on{display:inline}
+#nameInput:disabled{opacity:.75;color:#7dffb0;border-color:rgba(125,255,176,.6)}
+#accountOv{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  background:rgba(3,6,12,.74);padding:calc(10px + var(--sat,0px)) calc(10px + var(--sar,0px))
+  calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(10px + var(--sal,0px))}
+#accountOv.on{display:flex}
+#accountCard{background:rgba(10,16,28,.97);border:1.5px solid rgba(124,231,255,.55);border-radius:16px;
+  width:min(430px,96vw);max-height:calc(100dvh - 20px);overflow-y:auto;touch-action:pan-y;
+  overscroll-behavior:contain;padding:16px 18px;color:#eef4ff;box-shadow:0 18px 50px rgba(0,0,0,.6);
+  -webkit-overflow-scrolling:touch}
+#accountCard h2{margin:0 0 4px;font-size:20px;font-weight:900}
+#accountTabs{display:flex;gap:6px;margin:10px 0 4px}
+#accountTabs button{flex:1;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.22);
+  border-radius:10px;padding:10px 4px;font-weight:900;font-size:14px;min-height:44px}
+#accountTabs button.sel{background:var(--accent,#ffd23f);color:#1a1400;border-color:var(--accent,#ffd23f)}
+#accountCard label{display:block;font-size:12.5px;font-weight:800;color:#9fd8ff;margin:10px 0 4px}
+#accountCard input[type=text],#accountCard input[type=password]{width:100%;border-radius:10px;
+  background:rgba(255,255,255,.09);color:#eef4ff;border:1.5px solid rgba(255,255,255,.3);
+  padding:10px 12px;font-size:16px;font-family:inherit;min-height:46px;
+  user-select:text;-webkit-user-select:text}
+#accountCard input:focus{outline:2px solid var(--accent,#ffd23f);border-color:var(--accent,#ffd23f)}
+.accountSubmit{display:block;width:100%;margin-top:14px;border:none;border-radius:12px;padding:13px;
+  font-size:16px;font-weight:900;background:linear-gradient(180deg,#ffe066,#ffb703);color:#241a00;min-height:50px}
+.accountSubmit:disabled{opacity:.45}
+.accountSub{display:block;width:100%;margin-top:9px;border:1.5px solid rgba(255,255,255,.3);
+  border-radius:12px;padding:12px;font-size:14.5px;font-weight:800;background:rgba(255,255,255,.07);min-height:48px}
+.accountSub:disabled{opacity:.45}
+#deleteBtn{border-color:rgba(255,107,122,.65);color:#ffb3c0;background:rgba(255,71,87,.12)}
+#deleteBtn.armed{background:linear-gradient(180deg,#ff6b7a,#e0314b);color:#fff;border-color:#ff6b7a}
+#accountStatus{font-size:13px;font-weight:800;min-height:20px;margin-top:10px;line-height:1.55}
+#accountStatus.err{color:#ff8fa0}
+#accountStatus.ok{color:#7dffb0}
+#accountStatus.wait{color:var(--accent,#ffd23f)}
+.accountNote{font-size:11.5px;color:#8fb4d8;line-height:1.65;margin-top:9px}
+#accountUserName{font-size:19px;font-weight:900;color:#7dffb0;word-break:break-all}
+#accountEntry{font-size:13px;font-weight:800;color:#cfe6ff;line-height:1.7;margin-top:4px}
+.accountDanger{margin-top:16px;border-top:1px solid rgba(255,255,255,.14);padding-top:6px}
+@media (max-height:520px){
+  #accountCard{padding:10px 14px}
+  #accountCard h2{font-size:17px}
+  #accountCard label{margin:7px 0 3px}
+  #accountCard input[type=text],#accountCard input[type=password]{min-height:42px;padding:8px 11px}
+  #accountTabs{margin:7px 0 2px}
+  #accountTabs button{min-height:40px;padding:7px 4px}
+  .accountSubmit{margin-top:10px;min-height:46px;padding:11px}
+  .accountSub{min-height:44px;padding:10px}
+  .accountNote{margin-top:6px}
+  .accountDanger{margin-top:10px}
+}
+</style>
+<div id="accountOv" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+  <div id="accountCard">
+    <h2 id="accountTitle">👤 アカウント</h2>
+    <div id="accountGuestView">
+      <div id="accountTabs" role="tablist">
+        <button type="button" id="tabLogin" class="sel">ログイン</button>
+        <button type="button" id="tabRegister">新規登録</button>
+      </div>
+      <form id="loginForm" novalidate>
+        <label for="loginName">アカウント名（2〜16文字）</label>
+        <input type="text" id="loginName" maxlength="16" placeholder="アカウント名"
+          autocomplete="username" autocapitalize="none" spellcheck="false">
+        <label for="loginPass">パスワード</label>
+        <input type="password" id="loginPass" placeholder="パスワード" autocomplete="current-password">
+        <button type="submit" class="accountSubmit" id="loginSubmit">ログインする</button>
+      </form>
+      <form id="registerForm" novalidate style="display:none">
+        <label for="regName">アカウント名（2〜16文字）</label>
+        <input type="text" id="regName" maxlength="16" placeholder="アカウント名"
+          autocomplete="username" autocapitalize="none" spellcheck="false">
+        <label for="regPass">パスワード（6文字以上）</label>
+        <input type="password" id="regPass" placeholder="パスワード" autocomplete="new-password">
+        <label for="regPass2">パスワード（確認用）</label>
+        <input type="password" id="regPass2" placeholder="パスワード" autocomplete="new-password">
+        <button type="submit" class="accountSubmit" id="regSubmit">アカウントを作成する</button>
+      </form>
+      <div class="accountNote">遊ぶにはログインが必要です。アカウントが無い場合は新規登録してください（名前は2〜16文字、パスワードは6文字以上）。ログインすると名前が固定され、ランキング・戦績がその名前で記録されます。</div>
+    </div>
+    <div id="accountUserView" style="display:none">
+      <div class="accountNote" style="margin-top:2px">ログイン中</div>
+      <div id="accountUserName" class="noTr"></div>
+      <div id="accountEntry"></div>
+      <button type="button" class="accountSub" id="logoutBtn">ログアウト</button>
+      <div class="accountDanger">
+        <label for="delPass">削除用パスワード</label>
+        <input type="password" id="delPass" placeholder="パスワード" autocomplete="current-password">
+        <button type="button" class="accountSub" id="deleteBtn">アカウントを削除する</button>
+        <div class="accountNote">削除するとアカウントとランキング記録は戻せません。</div>
+      </div>
+    </div>
+    <div id="accountStatus" role="status"></div>
+    <button type="button" class="accountSub" id="accountClose">閉じる</button>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+var API="https://takucha-strike-arena-ws.onrender.com";
+var TOKEN_KEY="strikeArenaAccountToken",GUEST_KEY="strikeArenaGuestName";
+var account=null; /* {name,entry} ログイン中のみ */
+var loginGateShown=false,meSettled=false,lastMeAt=0,lastLoginRequiredAt=0;
+var token=null,pendingMe=false,busy=false,deleteArmed=false,deleteArmTimer=null;
+try{token=localStorage.getItem(TOKEN_KEY)||null;}catch(e){}
+meSettled=!token; /* トークンが無ければ即ログイン画面 */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function saveToken(t){
+  token=t||null;
+  try{
+    if(token)localStorage.setItem(TOKEN_KEY,token);
+    else localStorage.removeItem(TOKEN_KEY);
+  }catch(e){}
+}
+/* ---- ロビーのアカウントボタン＋名前ロック表示 ---- */
+var btn=document.createElement("button");
+btn.type="button";btn.id="accountBtn";
+btn.innerHTML='<span id="accountBtnLabel">👤 ログイン / 新規登録</span>'+
+  '<span id="accountBtnName" class="noTr"></span>';
+var lockNote=document.createElement("span");
+lockNote.id="accountLockNote";lockNote.textContent="🔒 アカウント名（変更不可）";
+(function placeBtn(){
+  var ni=$("nameInput");
+  if(ni&&ni.parentNode){
+    ni.parentNode.insertBefore(btn,ni.nextSibling);
+    ni.parentNode.insertBefore(lockNote,btn.nextSibling);
+  }
+})();
+function syncAccountUI(){
+  var label=$("accountBtnLabel"),nm=$("accountBtnName"),ni=$("nameInput");
+  if(account){
+    btn.className="logged";
+    label.textContent="👤 ログイン中：";
+    nm.textContent=account.name;
+    lockNote.className="on";
+    if(ni){ni.disabled=true;ni.value=account.name;}
+  }else{
+    btn.className="";
+    label.textContent=pendingMe?"👤 確認中…":"👤 ログイン / 新規登録";
+    nm.textContent="";
+    lockNote.className="";
+    if(ni)ni.disabled=false;
+  }
+  $("accountGuestView").style.display=account?"none":"block";
+  $("accountUserView").style.display=account?"block":"none";
+  if(account){
+    $("accountUserName").textContent=account.name;
+    renderEntry(account.entry);
+  }
+}
+function renderEntry(entry){
+  var el=$("accountEntry");el.innerHTML="";
+  if(!entry||typeof entry!=="object")return;
+  var parts=[];
+  if(typeof entry.kills==="number")parts.push("キル <b>"+entry.kills+"</b>");
+  if(typeof entry.wins==="number")parts.push("勝利 <b>"+entry.wins+"</b>");
+  if(typeof entry.matches==="number")parts.push("試合 <b>"+entry.matches+"</b>");
+  if(typeof entry.xp==="number")parts.push("XP <b>"+entry.xp+"</b>");
+  if(parts.length)el.innerHTML="🏆 ランキング戦績："+parts.join(" ／ ");
+}
+function setStatus(msg,kind){
+  var el=$("accountStatus");
+  el.textContent=msg||"";
+  el.className=kind||"";
+}
+var ERR_MSG={
+  exists:"その名前はすでに使われています。別の名前を試してください。",
+  name:"名前は2〜16文字で入力してください。",
+  password:"パスワードは6文字以上で入力してください。",
+  rate:"試行回数が多すぎます。少し待ってからもう一度試してください。",
+  not_found:"その名前のアカウントは見つかりません。新規登録してください。",
+  wrong_password:"パスワードが違います。",
+  not_logged_in:"ログインの有効期限が切れました。もう一度ログインしてください。"
+};
+function errText(data){
+  var code=data&&data.error;
+  if(code&&ERR_MSG[code])return ERR_MSG[code];
+  return "エラーが発生しました。もう一度試してください。"+(code?"（"+code+"）":"");
+}
+var NET_ERR="サーバーに接続できませんでした。通信環境を確認して、もう一度試してください。（サーバー起動に時間がかかる場合があります）";
+/* ---- API ---- */
+function apiPost(path,body,timeoutMs){
+  var ctrl=null,timer=null;
+  try{
+    ctrl=new AbortController();
+    timer=setTimeout(function(){try{ctrl.abort();}catch(e){}},timeoutMs||30000);
+  }catch(e){}
+  var p;
+  try{
+    p=fetch(API+path,{method:"POST",cache:"no-store",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify(body||{}),
+      signal:ctrl?ctrl.signal:undefined});
+  }catch(e){
+    if(timer)clearTimeout(timer);
+    return Promise.reject(e);
+  }
+  return p.then(function(res){
+    return res.text().then(function(text){
+      var data=null;
+      try{data=JSON.parse(text);}catch(e){}
+      return {status:res.status,data:data};
+    });
+  }).then(function(r){
+    if(timer)clearTimeout(timer);
+    return r;
+  },function(e){
+    if(timer)clearTimeout(timer);
+    throw e;
+  });
+}
+function setBusy(on){
+  busy=on;
+  ["loginSubmit","regSubmit","logoutBtn","deleteBtn","tabLogin","tabRegister"]
+    .forEach(function(id){var el=$(id);if(el)el.disabled=on;});
+}
+function applyLogin(name,entry,msg,autoClose){
+  /* ゲスト名を覚えておき、ログアウト時に戻す */
+  try{
+    if(!account&&profile.name&&profile.name!==name)
+      localStorage.setItem(GUEST_KEY,profile.name);
+  }catch(e){}
+  account={name:name,entry:entry||null};
+  try{
+    profile.name=name;saveProfile();
+    net.myName=name;
+  }catch(e){}
+  $("loginPass").value="";$("regPass").value="";$("regPass2").value="";$("delPass").value="";
+  disarmDelete();
+  loginGateShown=false;
+  syncAccountUI();
+  if(autoClose)closeAccount();
+  if(msg)setStatus(msg,"ok");
+  try{sendPresence();requestFriendStatus();}catch(e){}
+}
+function applyGuest(msg,opts){
+  account=null;
+  saveToken(null);
+  meSettled=true;
+  disarmDelete();
+  var guest="";
+  try{guest=localStorage.getItem(GUEST_KEY)||"";}catch(e){}
+  try{
+    if(guest&&guest.trim()){
+      profile.name=guest.trim().slice(0,16);
+      saveProfile();
+      var ni=$("nameInput");if(ni)ni.value=profile.name;
+    }
+    net.myName=profile.name;
+  }catch(e){}
+  syncAccountUI();
+  /* ログアウト・削除・ログイン要求時は即座に遊べない状態へ。
+     試合・観戦・部屋の中ならロビーへ戻してログイン画面を出す */
+  try{
+    if(spectate.on||game.state==="play"||game.state==="paused"||game.state==="over")
+      toLobby(false);
+    else if(net.inRoom)leaveRoom(true);
+  }catch(e){}
+  loginGateShown=true;
+  openAccount();
+  if(msg)setStatus(msg,(opts&&opts.kind)||"ok");
+  if(!opts||!opts.skipPresence){
+    try{sendPresence();requestFriendStatus();}catch(e){}
+  }
+}
+/* ---- 登録・ログイン ---- */
+function validName(name){
+  return name.length>=2&&name.length<=16;
+}
+function doAuth(kind){
+  if(busy)return;
+  var name=(kind==="register"?$("regName").value:$("loginName").value).trim();
+  var pass=kind==="register"?$("regPass").value:$("loginPass").value;
+  if(!validName(name)){setStatus(ERR_MSG.name,"err");return;}
+  if(!pass||pass.length<6){setStatus(ERR_MSG.password,"err");return;}
+  if(kind==="register"&&pass!==$("regPass2").value){
+    setStatus("パスワードが一致しません。もう一度入力してください。","err");return;
+  }
+  setBusy(true);
+  setStatus("接続中…（サーバー起動に時間がかかる場合があります）","wait");
+  apiPost(kind==="register"?"/register":"/login",{name:name,password:pass},60000)
+  .then(function(r){
+    setBusy(false);
+    if(r.data&&r.data.ok&&r.data.token){
+      saveToken(r.data.token);
+      applyLogin(r.data.name||name,r.data.entry||null,
+        kind==="register"?"✅ アカウントを作成してログインしました":"✅ ログインしました");
+    }else{
+      setStatus(errText(r.data),"err");
+    }
+  },function(){
+    setBusy(false);
+    setStatus(NET_ERR,"err");
+  });
+}
+$("loginForm").addEventListener("submit",function(e){e.preventDefault();doAuth("login");});
+$("registerForm").addEventListener("submit",function(e){e.preventDefault();doAuth("register");});
+/* ---- ログアウト・アカウント削除 ---- */
+$("logoutBtn").onclick=function(){
+  if(busy||!account)return;
+  var t=token;
+  applyGuest("ログアウトしました。遊ぶには再度ログインしてください。");
+  if(t)apiPost("/logout",{token:t},15000).then(function(){},function(){});
+};
+function disarmDelete(){
+  deleteArmed=false;
+  clearTimeout(deleteArmTimer);
+  var b=$("deleteBtn");
+  if(b){b.className="accountSub";b.textContent="アカウントを削除する";}
+}
+$("deleteBtn").onclick=function(){
+  if(busy||!account)return;
+  var pass=$("delPass").value;
+  if(!pass){setStatus("パスワードが違います。","err");$("delPass").focus();return;}
+  if(!deleteArmed){
+    deleteArmed=true;
+    var b=$("deleteBtn");
+    b.className="accountSub armed";
+    b.textContent="本当に削除する（取り消し不可）";
+    setStatus("削除するとアカウントとランキング記録は戻せません。","err");
+    clearTimeout(deleteArmTimer);
+    deleteArmTimer=setTimeout(disarmDelete,6000);
+    return;
+  }
+  setBusy(true);
+  setStatus("接続中…（サーバー起動に時間がかかる場合があります）","wait");
+  apiPost("/account/delete",{token:token,password:pass},60000)
+  .then(function(r){
+    setBusy(false);
+    if(r.data&&r.data.ok){
+      $("delPass").value="";
+      applyGuest("アカウントを削除しました。遊ぶには新規登録またはログインしてください。");
+    }else{
+      disarmDelete();
+      if(r.data&&r.data.error==="not_logged_in")applyGuest(errText(r.data),{kind:"err"});
+      else setStatus(errText(r.data),"err");
+    }
+  },function(){
+    setBusy(false);
+    disarmDelete();
+    setStatus(NET_ERR,"err");
+  });
+};
+/* ---- モーダル開閉・タブ ---- */
+function showTab(which){
+  $("tabLogin").className=which==="login"?"sel":"";
+  $("tabRegister").className=which==="register"?"sel":"";
+  $("loginForm").style.display=which==="login"?"block":"none";
+  $("registerForm").style.display=which==="register"?"block":"none";
+}
+$("tabLogin").onclick=function(){showTab("login");setStatus("","");};
+$("tabRegister").onclick=function(){showTab("register");setStatus("","");};
+function openAccount(){
+  /* 現在の名前を初期入力（ゲスト名からそのまま登録できるように） */
+  try{
+    var cur=(profile.name||"").trim();
+    if(!account&&validName(cur)){
+      if(!$("loginName").value)$("loginName").value=cur;
+      if(!$("regName").value)$("regName").value=cur;
+    }
+  }catch(e){}
+  setStatus("","");
+  disarmDelete();
+  $("accountOv").className="on";
+  try{if(document.exitPointerLock)document.exitPointerLock();}catch(e){}
+}
+function closeAccount(){
+  $("accountOv").className="";
+  disarmDelete();
+}
+btn.onclick=openAccount;
+$("accountClose").onclick=closeAccount;
+$("accountOv").addEventListener("click",function(e){if(e.target===this)closeAccount();});
+$("accountOv").addEventListener("keydown",function(e){
+  e.stopPropagation();
+  if(e.key==="Escape")closeAccount();
+});
+/* ソフトキーボード表示時に入力欄が見えるようにする */
+Array.prototype.forEach.call(
+  document.querySelectorAll("#accountCard input"),function(inp){
+    inp.addEventListener("focus",function(){
+      setTimeout(function(){
+        try{inp.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}
+      },280);
+    });
+  });
+/* ---- ログイン中は名前をアカウント名に固定 ---- */
+if(typeof window.myNameInput==="function"){
+  var origMyNameInput=window.myNameInput;
+  window.myNameInput=function(){
+    if(account){
+      try{
+        profile.name=account.name;
+        net.myName=account.name;
+        var ni=$("nameInput");if(ni)ni.value=account.name;
+      }catch(e){}
+      return account.name;
+    }
+    return origMyNameInput.apply(this,arguments);
+  };
+}
+/* ---- 起動時の自動ログイン確認（/me） ---- */
+function checkMe(attempt){
+  if(!token||account||pendingMe)return;
+  pendingMe=true;lastMeAt=Date.now();syncAccountUI();
+  apiPost("/me",{token:token},20000)
+  .then(function(r){
+    pendingMe=false;
+    if(r.data&&r.data.ok&&r.data.name){
+      applyLogin(r.data.name,r.data.entry||null,null,true);
+      return;
+    }
+    if(r.status===401||(r.data&&r.data.error==="not_logged_in")){
+      saveToken(null); /* 無効なトークンは捨ててログイン画面へ */
+      meSettled=true;
+      syncAccountUI();
+      maybeShowLoginGate();
+      return;
+    }
+    retryMe(attempt);
+  },function(){
+    pendingMe=false;
+    retryMe(attempt); /* 通信エラーではトークンを捨てない（サーバー起動待ち等） */
+  });
+}
+function retryMe(attempt){
+  syncAccountUI();
+  if(!token||account)return;
+  var delays=[4000,10000];
+  if(attempt<delays.length)
+    setTimeout(function(){checkMe(attempt+1);},delays[attempt]);
+  else{meSettled=true;maybeShowLoginGate();} /* 通信失敗でもログイン画面へ（トークンは保持し後で再確認） */
+}
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)checkMe(0);
+});
+window.addEventListener("online",function(){checkMe(0);});
+/* ================= ログイン必須 =================
+   未ログインではボット戦・オンライン・クイックマッチ・観戦・
+   チュートリアル等すべての開始操作を止め、ログイン画面へ誘導する。
+   ロビーの閲覧や設定変更は可能。メンテナンス表示中はそちらを優先し、
+   復旧後に未ログインならログイン画面を出す。 */
+function maintenanceShown(){
+  var ov=document.getElementById("maintenanceOv");
+  return !!(ov&&ov.className==="on");
+}
+function requireLogin(){
+  if(account)return false;
+  if(maintenanceShown())return true; /* 再起動中はメンテナンス表示を優先 */
+  loginGateShown=true;
+  openAccount();
+  if(pendingMe)
+    setStatus("接続中…（サーバー起動に時間がかかる場合があります）","wait");
+  else
+    setStatus("遊ぶにはログインが必要です。アカウントが無い場合は新規登録してください。","err");
+  return true;
+}
+function maybeShowLoginGate(){
+  if(account||pendingMe||!meSettled||loginGateShown)return;
+  if(maintenanceShown())return; /* 復旧後のポーリングで出す */
+  requireLogin();
+}
+function guardStartFn(name,needsArg){
+  var orig=window[name];
+  if(typeof orig!=="function")return;
+  window[name]=function(){
+    if(!account&&(!needsArg||arguments[0])){
+      requireLogin();
+      return;
+    }
+    return orig.apply(this,arguments);
+  };
+}
+guardStartFn("startGame",false);    /* ボット戦・チュートリアル・シリーズ次戦 */
+guardStartFn("hostStart",false);    /* オンライン対戦開始 */
+guardStartFn("startSpectate",false);/* 観戦 */
+guardStartFn("connectNet",true);    /* 部屋作成・参加・クイックマッチ（プレゼンスのみは許可） */
+/* オンライン接続メッセージ（create/join/quickMatch/spectate等）に必ずtokenを含める */
+if(typeof window.netSend==="function"){
+  var origNetSend=window.netSend;
+  window.netSend=function(obj){
+    if(obj&&typeof obj==="object"&&token&&!obj.token){
+      var copy={};
+      for(var k in obj)copy[k]=obj[k];
+      copy.token=token;
+      obj=copy;
+    }
+    return origNetSend.call(this,obj);
+  };
+}
+/* サーバーが未ログインを拒否したらログイン画面を表示 */
+if(typeof window.handleNet==="function"){
+  var origHandleNet=window.handleNet;
+  window.handleNet=function(msg){
+    if(msg&&msg.type==="error"&&
+       (msg.code==="login_required"||msg.error==="login_required")){
+      var now=Date.now();
+      if(now-lastLoginRequiredAt>3000){
+        lastLoginRequiredAt=now;
+        applyGuest("ログインが必要です。もう一度ログインしてください。",
+          {skipPresence:true,kind:"err"});
+      }
+    }
+    return origHandleNet.apply(this,arguments);
+  };
+}
+/* メンテナンス復旧後のログイン画面表示＋トークンの定期再確認 */
+setInterval(function(){
+  if(account)return;
+  if(token&&!pendingMe&&!maintenanceShown()&&Date.now()-lastMeAt>15000)
+    checkMe(0);
+  maybeShowLoginGate();
+},800);
+syncAccountUI();
+checkMe(0);
+maybeShowLoginGate();
+/* 検証・保守用フック */
+window.__account={
+  state:function(){return {loggedIn:!!account,
+    name:account?account.name:null,pending:pendingMe,hasToken:!!token};},
+  open:openAccount,close:closeAccount
+};
 })();
 </script>
 
