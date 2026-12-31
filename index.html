@@ -874,53 +874,88 @@ body[data-lang="en"] .setRow label,body[data-lang="es"] .setRow label{flex-basis
 .setToggle{flex:1;min-height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);font-weight:900;font-size:13.5px}
 .setToggle.on{background:var(--accent);color:#1a1400;border-color:var(--accent)}
 @media (max-width:560px){.setRow label{flex-basis:118px;font-size:12px}.setRow output{flex-basis:48px}}
-/* ===== サーバー再起動中（メンテナンス）オーバーレイ ===== */
-/* 回転案内（z210）より前面：メンテナンス中は縦画面でもこの表示を確認できる */
-#maintenanceOv{position:fixed;inset:0;z-index:220;display:none;place-items:center;text-align:center;
-  padding:calc(20px + var(--sat)) calc(22px + var(--sar)) calc(20px + var(--sab)) calc(22px + var(--sal));
-  background:radial-gradient(120% 90% at 50% 18%,#3a2a12 0%,#1d1608 52%,#0a0805 100%);
-  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-#maintenanceOv.on{display:grid}
-.maintInner{max-width:460px;width:100%;margin:auto}
-/* メンテナンス表示中だけ縦画面案内を出さない（通常時は横画面専用のまま） */
-body.maintenanceShown #rotateOv{display:none}
-.maintLogo{font-size:15px;font-weight:900;letter-spacing:.34em;color:#9fd8ff}
-.maintLogo span{color:var(--accent,#ffd23f)}
-.maintIcon{font-size:64px;line-height:1;margin:22px 0 6px;animation:maintSpin 3.2s linear infinite;display:inline-block}
+/* ===== サーバー再起動中（メンテナンス）表示 =====
+   上部バナー＋ログイン画面が基本。編集者用previewパラメータ付きの時だけ、
+   未ログインでも下のロビー（タブ・イベント等）が見える（body.maintPreview）。
+   どちらでもプレイ開始はJSガードで完全ブロックし、preview時もロビーでは
+   タブ切替とスクロールだけ許可する（クリック捕捉で他は止める）。
+   回転案内（z210）より前面：メンテナンス中は縦画面でも確認できる。 */
+#maintenanceOv{position:fixed;top:0;left:0;right:0;z-index:220;display:none;
+  justify-content:center;pointer-events:none;
+  padding:calc(10px + var(--sat)) calc(12px + var(--sar)) 0 calc(12px + var(--sal))}
+#maintenanceOv.on{display:flex}
+.maintInner{pointer-events:auto;width:min(780px,100%);display:grid;
+  grid-template-columns:auto 1fr auto;align-items:center;gap:6px 16px;
+  background:linear-gradient(135deg,rgba(58,42,18,.97),rgba(29,22,8,.97) 58%,rgba(16,12,5,.97));
+  border:1.5px solid rgba(255,210,63,.65);border-radius:18px;
+  padding:12px 16px;box-shadow:0 16px 44px rgba(0,0,0,.62);
+  max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;
+  touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:left}
+.maintIconWrap{display:grid;place-items:center}
+.maintIcon{font-size:42px;line-height:1;animation:maintSpin 3.2s linear infinite;display:inline-block}
 @keyframes maintSpin{0%{transform:rotate(0deg)}25%{transform:rotate(24deg)}55%{transform:rotate(-14deg)}100%{transform:rotate(0deg)}}
 @media (prefers-reduced-motion:reduce){.maintIcon{animation:none}.maintDots i{animation:none!important;opacity:.8!important}}
-#maintenanceOv h1{font-size:clamp(24px,5.5vw,36px);font-weight:900;letter-spacing:.05em;margin:8px 0 10px;line-height:1.35}
-#maintenanceOv p{font-size:15px;line-height:1.8;color:#e8dcc0;margin:0}
-#maintStatus{margin-top:18px;font-size:14px;font-weight:900;color:var(--accent,#ffd23f)}
-.maintDots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent,#ffd23f);margin:0 3px;vertical-align:middle;animation:maintBlink 1.2s ease-in-out infinite}
+.maintMain{min-width:0}
+.maintLogo{font-size:11px;font-weight:900;letter-spacing:.34em;color:#9fd8ff}
+.maintLogo span{color:var(--accent,#ffd23f)}
+#maintenanceOv h1{font-size:clamp(19px,3.4vw,26px);font-weight:900;letter-spacing:.04em;margin:3px 0 4px;line-height:1.3}
+#maintenanceOv p{font-size:13.5px;line-height:1.6;color:#e8dcc0;margin:0;overflow-wrap:anywhere}
+#maintStatus{margin-top:7px;font-size:13.5px;font-weight:900;color:var(--accent,#ffd23f);overflow-wrap:anywhere}
+.maintDots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent,#ffd23f);margin:0 3px;vertical-align:middle;animation:maintBlink 1.2s ease-in-out infinite}
 .maintDots i:nth-child(2){animation-delay:.2s}.maintDots i:nth-child(3){animation-delay:.4s}
 @keyframes maintBlink{0%,100%{opacity:.2}50%{opacity:1}}
-#maintRetryBtn{margin-top:22px;width:100%;border:none;border-radius:14px;padding:15px;font-size:16.5px;
-  font-weight:900;letter-spacing:.06em;background:linear-gradient(180deg,#ffe066,#ffb703);color:#241a00;
-  min-height:56px;box-shadow:0 10px 30px rgba(255,183,3,.3)}
+#maintNote{font-size:12px;color:#b8a888;margin-top:5px;line-height:1.55;overflow-wrap:anywhere}
+#maintRetryBtn{border:none;border-radius:14px;padding:14px 18px;font-size:15.5px;
+  font-weight:900;letter-spacing:.05em;background:linear-gradient(180deg,#ffe066,#ffb703);color:#241a00;
+  min-height:56px;min-width:168px;box-shadow:0 10px 30px rgba(255,183,3,.3);touch-action:manipulation}
 #maintRetryBtn:active{transform:scale(.98)}
 #maintRetryBtn:disabled{opacity:.55}
-#maintNote{font-size:12px;color:#b8a888;margin-top:12px;line-height:1.65}
 body.maintenanceBlocked{cursor:default}
-/* 縦画面でもメンテナンス表示が画面内に収まり、文字とボタンが使える大きさに */
-@media (orientation:portrait){
-  #maintenanceOv{padding:calc(16px + var(--sat)) calc(18px + var(--sar))
-    calc(16px + max(var(--sab),var(--bottom-padding,0px))) calc(18px + var(--sal))}
-  .maintInner{max-width:420px}
-  .maintIcon{font-size:52px;margin:14px 0 2px}
-  #maintenanceOv h1{font-size:clamp(22px,6.5vw,30px);margin:6px 0 8px;overflow-wrap:anywhere}
-  #maintenanceOv p{font-size:14.5px;line-height:1.7;overflow-wrap:anywhere}
-  #maintStatus{margin-top:14px;overflow-wrap:anywhere}
-  #maintRetryBtn{margin-top:16px;min-height:56px}
-  #maintNote{overflow-wrap:anywhere}
+/* メンテナンス表示中だけ縦画面案内を出さない（通常時は横画面専用のまま） */
+body.maintenanceShown #rotateOv{display:none}
+/* preview時だけログイン画面を前面に出さない（表示状態classは残るので、
+   復旧したら未ログインならログイン画面に戻る）。
+   データ引き継ぎ／他パネルはどちらでも前面に出さない */
+body.maintenanceShown.maintPreview #accountOv,
+body.maintenanceShown #syncOv,
+body.maintenanceShown .overlay,body.maintenanceShown #mmPanel,
+body.maintenanceShown #globalChatOv{display:none!important}
+/* 一般プレイヤー（previewなし）はログイン画面＋メンテナンス表示のみ：
+   ロビー・3D画面・花火は見せない */
+body.maintenanceShown:not(.maintPreview) #lobby,
+body.maintenanceShown:not(.maintPreview) #game,
+body.maintenanceShown:not(.maintPreview) #nyFireworks{visibility:hidden!important}
+body.maintenanceShown:not(.maintPreview) #friendToastWrap{display:none!important}
+/* ログインカードがバナーに隠れないよう下へずらす（--maintHはJSで実測） */
+body.maintenanceShown:not(.maintPreview) #accountOv{
+  padding-top:calc(var(--maintH,150px) + 8px)}
+body.maintenanceShown:not(.maintPreview) #accountCard{
+  max-height:calc(100dvh - var(--maintH,150px) - 28px)}
+/* preview時：バナーの下にロビーパネル全体が収まるよう高さを制限 */
+body.maintenanceShown.maintPreview #lobbyTop{display:none}
+body.maintenanceShown.maintPreview #lobbyPanel{max-height:calc(100dvh - var(--maintH,150px) - 14px)}
+body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - var(--maintH,150px) - 14px)/1.45)}
+@media (max-height:520px){body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - var(--maintH,150px) - 14px)/1.32)}}
+@media (max-height:380px){body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - var(--maintH,150px) - 14px)/1.15)}}
+/* 縦画面・狭い画面：バナーを縦積みにして、文字とボタンを使える大きさに */
+@media (orientation:portrait),(max-width:640px){
+  #maintenanceOv{padding:calc(10px + var(--sat)) calc(12px + var(--sar)) 0 calc(12px + var(--sal))}
+  .maintInner{grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 14px}
+  .maintIcon{font-size:34px}
+  #maintenanceOv h1{font-size:clamp(19px,5.6vw,24px)}
+  #maintenanceOv p{font-size:13px;line-height:1.55}
+  #maintRetryBtn{grid-column:1/-1;width:100%;min-height:54px;margin-top:6px}
 }
-@media (orientation:portrait) and (max-height:560px){
-  .maintIcon{font-size:40px;margin:8px 0 0}
-  #maintenanceOv h1{font-size:22px}
-  #maintenanceOv p{font-size:14px;line-height:1.6}
-  #maintStatus{margin-top:10px}
-  #maintRetryBtn{margin-top:12px;min-height:52px;padding:12px}
-  #maintNote{margin-top:8px}
+/* 横画面の低い画面：バナーを圧縮してロビーの表示面積を確保 */
+@media (orientation:landscape) and (max-height:500px){
+  .maintInner{padding:9px 14px;gap:2px 14px}
+  .maintIcon{font-size:32px}
+  .maintLogo{display:none}
+  #maintenanceOv h1{font-size:20px;margin:0 0 2px}
+  #maintenanceOv p{font-size:12.5px;line-height:1.5}
+  #maintStatus{margin-top:4px;font-size:12.5px}
+  #maintNote{display:none}
+  #maintRetryBtn{min-height:50px;padding:10px 14px;min-width:150px}
 }
 </style>
 </head>
@@ -940,16 +975,20 @@ body.maintenanceBlocked{cursor:default}
   </div>
 </div>
 
-<!-- サーバー再起動中（メンテナンス中）：全画面でゲーム開始をブロック -->
-<div id="maintenanceOv" role="alertdialog" aria-modal="true" aria-labelledby="maintTitle" aria-describedby="maintDesc">
+<!-- サーバー再起動中（メンテナンス中）：上部バナー＋ログイン画面。
+     編集者用previewパラメータ付きの時だけ未ログインでロビーが見える。
+     どちらでも試合開始はすべてブロック -->
+<div id="maintenanceOv" role="alertdialog" aria-modal="false" aria-labelledby="maintTitle" aria-describedby="maintDesc">
   <div class="maintInner">
-    <div class="maintLogo">STRIKE<span>ARENA</span></div>
-    <div><span class="maintIcon" aria-hidden="true">🔧</span></div>
-    <h1 id="maintTitle">サーバー再起動中（メンテナンス中）</h1>
-    <p id="maintDesc">ただいまサーバーを再起動しています。再起動が終わるまで、ボット対戦・オンライン対戦・クイックマッチ・観戦はできません。</p>
-    <div id="maintStatus"><span id="maintStatusTxt">サーバーの復旧を確認しています</span> <span class="maintDots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="maintIconWrap"><span class="maintIcon" aria-hidden="true">🔧</span></div>
+    <div class="maintMain">
+      <div class="maintLogo">STRIKE<span>ARENA</span></div>
+      <h1 id="maintTitle">サーバー再起動中（メンテナンス中）</h1>
+      <p id="maintDesc">ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。復旧までお待ちください。</p>
+      <div id="maintStatus"><span id="maintStatusTxt">サーバーの復旧を確認しています</span> <span class="maintDots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div id="maintNote">復旧したら自動で戻ります。再読み込みは不要です。</div>
+    </div>
     <button id="maintRetryBtn">今すぐ再確認する</button>
-    <div id="maintNote">復旧したら自動でロビーに戻ります。再読み込みは不要です。このままお待ちください。</div>
   </div>
 </div>
 
@@ -1759,7 +1798,11 @@ function setOrientationBlocked(blocked){
   }
   /* 案内の後ろのUIを操作・フォーカスできないようにする */
   var els=document.querySelectorAll("#lobby,#hud,.overlay");
-  for(var i=0;i<els.length;i++)if("inert" in els[i])els[i].inert=blocked;
+  for(var i=0;i<els.length;i++)if("inert" in els[i])
+    /* previewのメンテナンス中だけ縦画面でもロビー閲覧・スクロール・タブ切替可能に */
+    els[i].inert=blocked&&!(els[i].id==="lobby"&&
+      document.body.classList.contains("maintenanceShown")&&
+      document.body.classList.contains("maintPreview"));
 }
 function applyViewport(){
   var w=window.innerWidth,h=window.innerHeight;
@@ -9879,11 +9922,13 @@ var DICT=[
 ["パラシュート降下","Parachute drop","跳伞降落","파라슈트 하강","Salto en paracaídas"],
 ["件","rooms","个","건","salas"],
 ["サーバー再起動中（メンテナンス中）","Server restarting (maintenance)","服务器重启中（维护中）","서버 재시작 중 (점검 중)","Servidor reiniciándose (mantenimiento)"],
-["ただいまサーバーを再起動しています。再起動が終わるまで、ボット対戦・オンライン対戦・クイックマッチ・観戦はできません。","The server is restarting. Bot matches, online play, quick match and spectating are unavailable until it is back.","服务器正在重启。重启完成前无法进行人机对战、在线对战、快速匹配和观战。","서버를 재시작 중입니다. 재시작이 끝날 때까지 봇 대전·온라인 대전·퀵 매치·관전은 할 수 없습니다.","El servidor se está reiniciando. No puedes jugar contra bots, online, partida rápida ni espectar hasta que vuelva."],
+["ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。ログインしなくてもロビーの表示だけ確認できます。","The server is restarting. Nobody can play during maintenance (no bot matches, online play, matchmaking, spectating, home or tutorial). You can view the lobby without logging in.","服务器正在重启。维护期间任何人都无法游玩（人机对战、在线对战、匹配、观战、家园、教程均不可）。无需登录即可查看大厅。","서버를 재시작 중입니다. 점검 중에는 누구도 플레이할 수 없습니다(봇 대전·온라인 대전·매치메이킹·관전·홈·튜토리얼 불가). 로그인 없이 로비만 확인할 수 있습니다.","El servidor se está reiniciando. Nadie puede jugar durante el mantenimiento (sin bots, online, emparejamiento, espectar, casa ni tutorial). Puedes ver el lobby sin iniciar sesión."],
 ["サーバーの復旧を確認しています","Checking for server recovery","正在确认服务器恢复","서버 복구를 확인 중입니다","Comprobando si el servidor se ha recuperado"],
 ["今すぐ再確認する","Check again now","立即重新确认","지금 다시 확인하기","Comprobar ahora"],
-["復旧したら自動でロビーに戻ります。再読み込みは不要です。このままお待ちください。","You will return to the lobby automatically when the server is back. No reload needed — please wait here.","恢复后将自动返回大厅，无需刷新，请在此等候。","복구되면 자동으로 로비로 돌아갑니다. 새로고침은 필요 없습니다. 이대로 기다려 주세요.","Volverás al lobby automáticamente cuando el servidor vuelva. No hace falta recargar; espera aquí."],
+["復旧したら自動で戻ります（未ログインの場合はログイン画面が出ます）。再読み込みは不要です。","It returns automatically when the server is back (the login screen appears if you are not logged in). No reload needed.","恢复后将自动返回（未登录时会显示登录画面），无需刷新。","복구되면 자동으로 돌아갑니다(미로그인 시 로그인 화면이 나옵니다). 새로고침은 필요 없습니다.","Vuelve automáticamente cuando el servidor regrese (si no has iniciado sesión, aparecerá la pantalla de inicio de sesión). No hace falta recargar."],
 ["サーバーの状態を確認しています","Checking server status","正在确认服务器状态","서버 상태를 확인 중입니다","Comprobando el estado del servidor"],
+["ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。復旧までお待ちください。","The server is restarting. Nobody can play during maintenance (no bot matches, online play, matchmaking, spectating, home or tutorial). Please wait for it to return.","服务器正在重启。维护期间任何人都无法游玩（人机对战、在线对战、匹配、观战、家园、教程均不可）。请等待恢复。","서버를 재시작 중입니다. 점검 중에는 누구도 플레이할 수 없습니다(봇 대전·온라인 대전·매치메이킹·관전·홈·튜토리얼 불가). 복구까지 기다려 주세요.","El servidor se está reiniciando. Nadie puede jugar durante el mantenimiento (sin bots, online, emparejamiento, espectar, casa ni tutorial). Espera a que vuelva."],
+["復旧したら自動で戻ります。再読み込みは不要です。","It returns automatically when the server is back. No reload needed.","恢复后将自动返回，无需刷新。","복구되면 자동으로 돌아갑니다. 새로고침은 필요 없습니다.","Vuelve automáticamente cuando el servidor regrese. No hace falta recargar."],
 ["FPS・TPSゲーム","FPS / TPS Game","FPS・TPS游戏","FPS·TPS 게임","Juego FPS / TPS"],
 ["このゲームは横画面専用です。","This game is landscape only.","本游戏仅支持横屏。","이 게임은 가로 화면 전용입니다.","Este juego es solo horizontal."],
 ["スマホ・タブレットは端末を横向きに、PCはウィンドウを横長にしてください。横向きになると自動でゲームに戻ります。","Turn your phone/tablet sideways, or make the PC window wider than tall. It returns to the game automatically.","请将手机/平板横置，PC请将窗口调为横向。横屏后会自动回到游戏。","스마트폰·태블릿은 기기를 가로로, PC는 창을 가로로 길게 해주세요. 가로가 되면 자동으로 게임으로 돌아갑니다.","Gira el móvil/tableta o haz la ventana del PC más ancha que alta. Volverá al juego automáticamente."],
@@ -12304,13 +12349,22 @@ updateFpsChip();
 
 /* ================= サーバー再起動中（メンテナンス）ブロック =================
    /status を起動時＋定期的に確認し、応答なし・エラー・maintenance:true の間は
-   全画面オーバーレイでボット戦・オンライン・クイックマッチ・観戦をすべて止める。
+   上部バナーを出して、ボット戦・オンライン・マッチメイキング・観戦・ホーム・
+   チュートリアル等すべての試合開始を止める（誰も遊べない）。
+   編集者用previewパラメータ付きの時だけ、未ログインでもロビーの見た目
+   （タブ・イベント等）が見え、ログイン画面は前面に出ない。
+   一般プレイヤーはログイン画面＋メンテナンス表示のみ。
+   復旧したら未ログインならログイン画面に戻る。
    一時的な通信エラーでは止めず、連続失敗3回で表示。
    オンライン試合・観戦中の切断は即表示。復旧したら自動でロビーに戻る。 */
 (function(){
 var STATUS_URL="https://takucha-strike-arena-ws.onrender.com/status";
 var maint={blocked:false,knownOk:false,fails:0,checking:false,timer:null,
   shown:false,reason:"",online:null,lastCheckAt:0};
+/* 編集者（Muse）確認用：previewパラメータ付きの時だけ未ログインでロビー表示 */
+var maintPreview=false;
+try{maintPreview=/[?&]preview=sa-preview-2027(?:&|$)/.test(location.search);}catch(e){}
+if(maintPreview)document.body.classList.add("maintPreview");
 function mel(id){return document.getElementById(id);}
 function inMatch(){
   try{return !!spectate.on||game.state==="play"||game.state==="paused"||game.state==="over";}
@@ -12320,12 +12374,46 @@ function failThreshold(){return 3;} /* 試合中も連続3回失敗で表示（�
 function syncRetryBtn(){
   var b=mel("maintRetryBtn");if(b)b.disabled=maint.checking;
 }
+function syncMaintHeight(){
+  /* バナーの実測高さをCSS変数へ（ロビーパネルをバナーの下に収める） */
+  var ov=mel("maintenanceOv");
+  if(!ov||ov.className!=="on")return;
+  var inner=ov.querySelector(".maintInner");
+  if(inner)document.documentElement.style.setProperty("--maintH",
+    Math.ceil(inner.getBoundingClientRect().bottom+8)+"px");
+}
 function showOverlay(checkingOnly){
   maint.shown=true;
   /* 表示中だけ縦画面案内より優先（縦画面でも確認・操作できる） */
   document.body.classList.add("maintenanceShown");
   var rov=mel("rotateOv");if(rov)rov.setAttribute("aria-hidden","true");
   var ov=mel("maintenanceOv");if(ov)ov.className="on";
+  if(maintPreview){
+    /* 縦画面のinertをロビーだけ解除（閲覧・スクロール・タブ切替用。
+       試合開始等のクリックは下の捕捉と開始ガードで止める） */
+    var lobby=mel("lobby");if(lobby&&"inert" in lobby)lobby.inert=false;
+    /* ログイン画面等にフォーカスが残っていたら外す（前面に出さない） */
+    try{
+      var ae=document.activeElement;
+      if(ae&&ae.closest&&ae.closest("#accountOv,#syncOv,.overlay"))ae.blur();
+    }catch(e){}
+  }
+  /* 文面の出し分け（preview時のみ「ログインしなくても見れる」旨を表示） */
+  var mode=maintPreview?"preview":"normal";
+  var desc=mel("maintDesc"),note=mel("maintNote");
+  if(desc&&desc.dataset.maintMode!==mode){
+    desc.dataset.maintMode=mode;
+    desc.textContent=maintPreview
+      ?"ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。ログインしなくてもロビーの表示だけ確認できます。"
+      :"ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。復旧までお待ちください。";
+  }
+  if(note&&note.dataset.maintMode!==mode){
+    note.dataset.maintMode=mode;
+    note.textContent=maintPreview
+      ?"復旧したら自動で戻ります（未ログインの場合はログイン画面が出ます）。再読み込みは不要です。"
+      :"復旧したら自動で戻ります。再読み込みは不要です。";
+  }
+  syncMaintHeight();
   var t=mel("maintStatusTxt");
   if(t)t.textContent=(checkingOnly&&!maint.blocked)
     ?"サーバーの状態を確認しています":"サーバーの復旧を確認しています";
@@ -12337,6 +12425,12 @@ function hideOverlay(){
   var ov=mel("maintenanceOv");if(ov)ov.className="";
   document.body.classList.remove("maintenanceBlocked");
   document.body.classList.remove("maintenanceShown");
+  document.documentElement.style.removeProperty("--maintH");
+  /* 復旧後は通常の横画面専用に戻す（縦画面ならロビーも再びinert） */
+  if(typeof orientationBlocked!=="undefined"&&orientationBlocked){
+    var els=document.querySelectorAll("#lobby,#hud,.overlay");
+    for(var i=0;i<els.length;i++)if("inert" in els[i])els[i].inert=true;
+  }
   /* 復旧後は通常の横画面専用に戻す（縦画面なら回転案内を再表示） */
   var rov=mel("rotateOv");
   if(rov)rov.setAttribute("aria-hidden",
@@ -12363,6 +12457,10 @@ function stopPlayForMaintenance(){
   }catch(e){}
   try{closePanel(false);}catch(e){}
   try{closeChatInput();}catch(e){}
+  /* シリーズ次戦・マップ投票の自動開始タイマーも止める（抜け道防止） */
+  try{if(typeof cancelSeriesTimer==="function")cancelSeriesTimer();}catch(e){}
+  try{clearInterval(net.voteTimer);net.vote=null;
+    var vov=mel("voteOv");if(vov)vov.className="overlay";}catch(e){}
 }
 function enterMaintenance(reason){
   maint.reason=reason||"network";
@@ -12493,24 +12591,34 @@ maintWrap("handleClose",function(orig,self,args){
     }
     return r;
   });
-/* オーバーレイ表示中は下のUIへのクリック・キーを止める（プログラム的なclick含む） */
+/* バナー表示中は試合開始等すべての操作を止める（プログラム的なclick含む）。
+   許可するのは再確認ボタン・回転案内と、preview時のロビータブ切替（閲覧のみ）だけ。
+   ロビーのスクロールはクリックではないのでそのまま可能。 */
 document.addEventListener("click",function(e){
   if(!maint.blocked&&!maint.shown)return;
   var ov=mel("maintenanceOv");
   if(ov&&e.target&&ov.contains(e.target))return;
   var rov=mel("rotateOv");
   if(rov&&e.target&&rov.contains(e.target))return; /* 縦画面の回転案内は操作可能に */
+  if(maintPreview&&e.target&&e.target.closest&&e.target.closest("#lobbyTabs button"))return;
   e.preventDefault();e.stopPropagation();
 },true);
 document.addEventListener("keydown",function(e){
   if(!maint.blocked&&!maint.shown)return;
   if(e.code==="KeyF"||e.key==="F5")return; /* 全画面・再読み込みは許可 */
+  /* 再確認ボタンと（preview時の）ロビータブはキーボードでも操作可能に */
+  if(e.target&&e.target.closest&&
+     (e.target.closest("#maintenanceOv")||
+      (maintPreview&&e.target.closest("#lobbyTabs"))))return;
   e.stopPropagation();
   if(["Space","Enter","Tab","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]
       .indexOf(e.code)>=0)e.preventDefault();
 },true);
 var retryBtn=mel("maintRetryBtn");
 if(retryBtn)retryBtn.onclick=function(){checkStatus();};
+addEventListener("resize",function(){if(maint.shown)syncMaintHeight();});
+addEventListener("orientationchange",function(){
+  if(maint.shown){syncMaintHeight();setTimeout(syncMaintHeight,150);}});
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden)checkStatus();
 });
@@ -12520,7 +12628,7 @@ window.addEventListener("offline",function(){checkStatus();});
 window.__maintenance={
   check:checkStatus,
   state:function(){return {blocked:maint.blocked,knownOk:maint.knownOk,
-    fails:maint.fails,shown:maint.shown,reason:maint.reason,
+    fails:maint.fails,shown:maint.shown,reason:maint.reason,preview:maintPreview,
     online:maint.online,checking:maint.checking};}
 };
 checkStatus(); /* 起動時にまず確認 */
