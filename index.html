@@ -701,6 +701,10 @@ body.touchMode #actionBar{top:calc(62px + var(--sat))}
 .spectateBtn{border:none;border-radius:999px;background:linear-gradient(180deg,#7ce7ff,#22a8ff);
   color:#04263d;font-weight:900;font-size:13px;padding:9px 16px;min-height:42px;white-space:nowrap}
 .spectateBtn:disabled{background:rgba(255,255,255,.14);color:#8fb4d8}
+.wrBtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
+.joinBtn{border:1.5px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.08);
+  color:#eaf6ff;font-weight:900;font-size:12.5px;padding:8px 14px;min-height:42px;white-space:nowrap}
+.joinBtn:disabled{background:rgba(255,255,255,.06);color:#8fb4d8;border-color:rgba(255,255,255,.18)}
 #worldEmpty{font-size:12.5px;font-weight:800;color:#8fb4d8;padding:8px 2px 2px}
 /* 観戦バー */
 #spectateBar{position:absolute;left:50%;transform:translateX(-50%);
@@ -6915,36 +6919,40 @@ function renderWorld(){
       +esc(r.mode==="car"?"🚗カーロード":r.mode==="bomb"?"💣爆弾解除":r.mode==="team"?"チーム戦":"個人戦")
       +" ／ "+(r.players|0)+"人 ／ 観戦 "+(r.spectators|0)+"人";
     var nm=document.createElement("span");nm.className="wrNames";nm.textContent=names;
-    var b=document.createElement("button");b.className="spectateBtn";
     var maxP=r.maxPlayers||r.max||8;
+    var full=(r.players|0)>=maxP;
+    /* 状態表示（参加可否は情報として出すだけ。観戦ボタンは常に出す） */
     if(r.private){
       /* プライベート部屋は参加せず観戦のみ（Official_Taku専用） */
       info.innerHTML+=r.started
         ?" ／ ⚔ 試合中（観戦のみ）"
         :" ／ 募集中（"+(r.players|0)+"/"+maxP+"人・観戦のみ）";
-      b.textContent=net.inRoom?"部屋退出後に観戦可":"👀 観戦する";
-      b.disabled=!!net.inRoom||spectate.on;
-      b.onclick=function(){startSpectate(r.code);};
-    }else if(r.started&&r.allowMidJoin!==false&&(r.players|0)<maxP){
+    }else if(r.started&&r.allowMidJoin!==false&&!full){
       info.innerHTML+=" ／ ⚔ 試合中・途中参戦OK";
-      b.textContent=net.inRoom?"部屋退出後に参加可":"▶ 途中参戦";
-      b.disabled=!!net.inRoom||spectate.on;
-      b.onclick=function(){joinPublicRoom(r.code);};
     }else if(r.started){
       info.innerHTML+=" ／ ⚔ 試合中・途中参戦不可（観戦のみ）";
-      b.textContent=net.inRoom?"部屋退出後に観戦可":"👀 観戦する";
-      b.disabled=!!net.inRoom||spectate.on;
-      b.onclick=function(){startSpectate(r.code);};
-    }else if((r.players|0)>=maxP){
-      info.innerHTML+=" ／ 🚫 満員";
-      b.textContent="満員";b.disabled=true;
+    }else if(full){
+      info.innerHTML+=" ／ 🚫 満員（観戦のみ）";
     }else{
       info.innerHTML+=" ／ 🌐 パブリック・募集中（"+(r.players|0)+"/"+maxP+"人）";
-      b.textContent=net.inRoom?"部屋退出後に参加可":"▶ 参加する";
-      b.disabled=!!net.inRoom||spectate.on;
-      b.onclick=function(){joinPublicRoom(r.code);};
     }
-    row.appendChild(info);row.appendChild(nm);row.appendChild(b);
+    var btns=document.createElement("span");btns.className="wrBtns";
+    /* 主ボタン：全ての部屋で必ず「👀 観戦する」。押すと spectate を送る（参戦しない） */
+    var b=document.createElement("button");b.className="spectateBtn";
+    b.textContent=net.inRoom?"部屋退出後に観戦可":"👀 観戦する";
+    b.disabled=!!net.inRoom||spectate.on;
+    b.onclick=(function(code){return function(){startSpectate(code);};})(r.code);
+    btns.appendChild(b);
+    /* 副ボタン：参加できるパブリック部屋だけ、観戦とは別に表示 */
+    var canJoin=!r.private&&!full&&(!r.started||r.allowMidJoin!==false);
+    if(canJoin){
+      var jb=document.createElement("button");jb.className="joinBtn";
+      jb.textContent=net.inRoom?"部屋退出後に参加可":(r.started?"▶ 途中参戦":"▶ 参加する");
+      jb.disabled=!!net.inRoom||spectate.on;
+      jb.onclick=(function(code){return function(){joinPublicRoom(code);};})(r.code);
+      btns.appendChild(jb);
+    }
+    row.appendChild(info);row.appendChild(nm);row.appendChild(btns);
     box.appendChild(row);
   });
 }
