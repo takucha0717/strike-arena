@@ -1012,7 +1012,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v28</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v29</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1025,7 +1025,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v28</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v29</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1303,7 +1303,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v28 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v29 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -21203,11 +21203,11 @@ body.spectating #killfeed{max-width:calc(46vw/var(--uiZoom))}
    小さいスマホ横画面(568x320)≒0.95（タッチ端末の下限で押しやすさを維持）。 */
 (function(){
 "use strict";
-var H_ANCHORS=[[300,0.90],[360,0.96],[430,1.00],[540,1.04],[650,1.08],
-  [768,1.12],[900,1.20],[1080,1.30],[1440,1.42]];
-var W_ANCHORS=[[600,0.94],[800,1.00],[1000,1.06],[1200,1.12],[1500,1.22],
-  [1920,1.34],[2560,1.45]];
-var P_ANCHORS=[[320,0.88],[390,0.96],[430,1.00],[600,1.05],[768,1.10],[1024,1.15]];
+var H_ANCHORS=[[300,0.86],[360,0.91],[430,0.95],[540,0.99],[650,1.02],
+  [768,1.06],[900,1.12],[1080,1.20],[1440,1.30]];
+var W_ANCHORS=[[600,0.90],[800,0.95],[1000,1.00],[1200,1.05],[1500,1.13],
+  [1920,1.22],[2560,1.32]];
+var P_ANCHORS=[[320,0.84],[390,0.91],[430,0.95],[600,0.99],[768,1.03],[1024,1.08]];
 function interp(anchors,v){
   if(v<=anchors[0][0])return anchors[0][1];
   for(var i=1;i<anchors.length;i++){
@@ -21226,10 +21226,10 @@ function compute(w,h,coarse){
   var s;
   if(h>w){ /* 縦画面（回転案内・ログイン・メンテナンス表示）: 幅基準 */
     s=interp(P_ANCHORS,w);
-    s=Math.max(coarse?0.90:0.85,Math.min(1.20,s));
+    s=Math.max(coarse?0.86:0.82,Math.min(1.12,s));
   }else{ /* 横画面: 高さ基準を幅で頭打ち（細長い画面で大きくなりすぎない） */
     s=Math.min(interp(H_ANCHORS,h),interp(W_ANCHORS,w));
-    s=Math.max(coarse?0.95:0.88,Math.min(1.45,s));
+    s=Math.max(coarse?0.92:0.84,Math.min(1.32,s));
   }
   return Math.round(s*1000)/1000;
 }
@@ -21272,6 +21272,413 @@ apply();
 window.__uiScale={value:function(){return current;},compute:compute,refresh:apply};
 })();
 </script>
+
+<!-- ===== v29: UI見やすさ全面調整 =====
+     機能・数値・仕様は不変。自動スケールの基準を約8%下げた上で、
+     HUDは小さめ・半透明・端寄せにして中央の視界を空け、
+     ロビーは文字階層（見出し12/本文13/補足11.5）と余白で整理する。
+     タッチボタンの当たり判定サイズと配置は変えず、見た目だけスリム化。
+     特大UI(--uiMul)とボタン配置エディタ(data-uiのオフセット)とは競合しない。 -->
+<style>
+/* ---------- 共通の階層 ---------- */
+.secLabel{font-size:12px;font-weight:800;letter-spacing:.14em;color:#8fd0ff;margin:8px 2px 4px}
+.tabDesc{font-size:12.5px;font-weight:700;color:#a9c3de;line-height:1.55;margin:0 2px 7px}
+.netNote,.friendNote,#friendNote,.panelNote{font-size:11.5px;color:#93aed0;line-height:1.55}
+button{border-radius:10px}
+#onlinePanel,#friendPanel,#questPanel,#tutorialPanel,#charQuestPanel,#extraPanel,
+#homePanel,#skinCustomPanel,#skinStylePanel,#rankPanel,#bombInfo,#carInfo,
+.tabBtnRow,#padPanel,#worldPanel{
+  background:rgba(10,18,32,.86);border:1px solid rgba(255,255,255,.15);
+  border-radius:14px;padding:9px 11px;margin-top:8px;backdrop-filter:blur(6px)}
+#worldPanel,#padPanel{margin-top:0;margin-bottom:7px}
+.tabBtnRow{margin:7px 0;gap:6px;align-items:center}
+.tabBtnRow button,.tabBtnRow select{min-height:42px;padding:6px 12px;font-size:13px;border-radius:10px}
+.tabBtnRow .exBig{font-size:15.5px;padding:10px 18px;min-height:50px}
+#quickBtn,#rankedBtn{flex:1 1 170px}
+#rankedBtn{background:linear-gradient(180deg,#ffe066,#ffb703);color:#241a00;border:none;
+  box-shadow:0 8px 22px rgba(255,183,3,.35)}
+#hostStartBtn{font-size:16px;min-height:50px;padding:12px 22px}
+
+/* ---------- ロビー上部 ---------- */
+#lobby{background:linear-gradient(180deg,rgba(5,10,20,.5) 0%,rgba(5,10,20,0) 22%,rgba(5,10,20,0) 48%,rgba(5,10,20,.8) 80%)}
+#lobbyTop{padding:10px 16px;padding-left:max(16px,var(--sal,0px));padding-right:calc(66px + var(--sar,0px))}
+.logo{font-size:clamp(22px,calc(3.6vw/var(--uiScale)),36px)}
+.logo small{font-size:10px;letter-spacing:.34em;margin-top:4px}
+#lobbyInfo{font-size:11.5px;line-height:1.55;color:#b9d2ee}
+#lobbyInfo b{font-size:13.5px}
+#notifBell{width:46px;height:46px;min-height:46px}
+#notifBell .nbIcon{font-size:22px}
+#notifPanel{width:min(360px,calc((100vw - 20px)/var(--uiScale)))}
+#notifHead{padding:9px 12px}#notifTitle{font-size:15px}
+#lobbyPanel{padding:6px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding-left:max(12px,var(--sal,0px));padding-right:max(12px,var(--sar,0px))}
+
+/* ---------- ユーザーバー / 世界パネル ---------- */
+#userBar{padding:7px 10px;margin-bottom:7px;gap:6px 8px;border-radius:12px;
+  background:rgba(10,18,32,.86);border:1px solid rgba(255,210,63,.4)}
+#userBar label{font-size:11.5px}
+#nameInput{width:180px;min-height:40px;padding:7px 10px}
+#walletTxt{font-size:13.5px}#ownedTxt{font-size:11px}
+#langSelect{min-height:36px!important;font-size:12.5px}
+#accountBtn{padding:6px 11px;min-height:36px;font-size:12.5px}
+#rankChip{padding:4px 9px;font-size:11.5px}
+#worldTitle{font-size:13.5px}#worldStats{font-size:13px}#worldStats b{font-size:16px}
+#worldStatus{font-size:11px}
+#worldToggle{padding:6px 12px;min-height:38px;font-size:12px}
+.spectateBtn{font-size:12.5px;padding:7px 14px;min-height:40px}
+.joinBtn{font-size:12px;padding:7px 13px;min-height:40px}
+#padPanel summary{font-size:12px;min-height:30px}
+
+/* ---------- ロビータブ ---------- */
+#lobbyTabs{gap:5px;padding:6px;margin:0 -4px 7px;border-radius:14px;
+  background:rgba(5,10,20,.94);border-color:rgba(124,231,255,.28)}
+#lobbyTabs button{min-height:46px;font-size:14px;padding:6px 4px;border-radius:11px;line-height:1.2}
+#lobbyTabs button small{font-size:9.5px;margin-top:1px}
+#lobbyTabs button.sel{box-shadow:0 4px 14px rgba(255,183,3,.35)}
+
+/* ---------- 設定グループ / セグメント ---------- */
+#setupRow,#optRow{gap:6px}
+.setupGroup,.optGroup{background:rgba(10,18,32,.84);border:1px solid rgba(255,255,255,.13);
+  border-radius:11px;padding:6px 8px}
+.setupGroup .secLabel,.optGroup .secLabel{margin:0 0 4px}
+.seg{gap:4px}
+.seg button,.setupGroup .seg button{padding:6px 11px;font-size:12.5px;min-height:36px;border-radius:8px}
+.stepper{gap:5px}
+.stepper button{width:36px;height:36px;font-size:17px;border-radius:8px}
+#matchesVal{min-width:56px;font-size:15px}
+.timeVal{min-width:64px;font-size:15px}
+.txtInput{min-height:42px;padding:8px 11px;border-radius:9px}
+.netBtn{padding:9px 16px;font-size:14px;min-height:44px;border-radius:10px}
+#netStatus{font-size:12px;margin-top:6px}
+#roomCode{font-size:30px}
+#playerList li{padding:5px 11px;font-size:12.5px}
+#friendInput{min-height:40px;padding:7px 10px}
+#friendAddBtn{min-height:40px;padding:8px 14px}
+#friendList li{padding:4px 5px 4px 11px;font-size:12.5px}
+.questRow{padding:6px 9px;margin-top:5px;font-size:12.5px;border-radius:10px}
+.questRow .qbar{height:8px}
+.skinRow{gap:5px;margin:3px 0 2px}
+.skinBtn{min-height:38px;font-size:12px;padding:6px 11px;border-width:1.5px}
+.scBtn{min-height:38px;font-size:12.5px}
+#extraPanel button,#extraPanel select,#extraPanel input[type=text]{min-height:38px;font-size:12.5px}
+#profileLine{font-size:12.5px;line-height:1.6}
+#rankPanel .rankIcon{font-size:26px}#rankPanel .rankName{font-size:16px}
+#rankPanel .rankNote{font-size:11.5px}
+.homeMember{min-width:96px;padding:8px 6px 7px;border-radius:12px}
+.homeMember .hmFace{width:40px;height:40px;font-size:19px}
+#homeChatLog{max-height:112px;font-size:12.5px}
+#howto{font-size:12.5px;line-height:1.7}
+#lobbySec-tutorial #howto{padding:10px 12px;border-radius:12px}
+
+/* ---------- キャラ / マップカード ---------- */
+#charRow{gap:7px}
+.charCard{padding:9px;border-radius:12px;border-width:1.5px}
+.charFace{height:28px;margin-bottom:6px;border-radius:8px}
+.charName{font-size:15px}.charSkill{font-size:10.5px}
+.charDesc{font-size:11px;line-height:1.45;color:#c2d4ea}
+.charPassive{font-size:10.5px;margin-top:4px}
+.statBar{margin-top:2px}
+#mapRow{gap:7px}
+.mapCard{border-radius:12px;border-width:1.5px}
+.mapThumb{height:24px}
+.mapMeta{padding:6px 9px 8px}.mapName{font-size:13.5px}.mapDesc{font-size:10.5px}
+@media (min-width:821px){
+  .previewSlot{width:232px}
+  #previewCanvas{height:272px}
+  #previewBox{top:64px;padding:8px 9px 9px;border-radius:14px}
+}
+#previewTitle{font-size:12px}
+#previewChips{gap:4px;margin-top:6px}
+#previewChips button{min-height:36px;padding:5px 10px;font-size:11.5px}
+#previewNote{font-size:11px;margin-top:5px}
+
+/* ---------- スタートバー（最重要アクション） ---------- */
+#startBar{gap:8px;margin-top:8px;padding:7px 9px;border-radius:14px;
+  background:rgba(5,10,20,.94);border-color:rgba(255,210,63,.5)}
+#setupSummary{font-size:12px;line-height:1.5}
+#startBtn{font-size:20px;min-height:54px;border-radius:12px;letter-spacing:.1em}
+
+/* ---------- オーバーレイ / カード ---------- */
+.card{padding:20px 22px;border-radius:16px}
+.card h2{font-size:27px}
+.card p{font-size:13.5px;line-height:1.65}
+.bigBtn{margin-top:10px;padding:13px;font-size:16px;min-height:50px;border-radius:12px}
+.subBtn{margin-top:8px;padding:11px;font-size:14.5px;min-height:46px;border-radius:12px}
+.panelCard h2{font-size:23px}
+.shopGrid{gap:8px;margin-top:11px}
+.shopItem{padding:10px;border-radius:12px}
+.shopItem .siName{font-size:15px}
+.shopItem .siDesc{font-size:11.5px;min-height:30px}
+.buyBtn{min-height:44px;padding:9px;font-size:13.5px}
+#resultStats b{font-size:25px}
+.reportCard,#accountCard,#syncCard,#renameCard{padding:14px 16px;border-radius:14px}
+
+/* ---------- HUD: 中央を空ける ---------- */
+#topBar{gap:10px;padding:4px 12px;border-radius:999px;
+  background:rgba(8,14,26,.48);border-color:rgba(255,255,255,.13);backdrop-filter:blur(3px)}
+#timer{font-size:17px}#scoreTxt{font-size:12px}#creditTxt{font-size:12px}
+#modeTxt{font-size:10px;letter-spacing:.12em}#matchTxt{font-size:11.5px}
+#minimap{width:96px;height:96px;border-radius:10px;border-color:rgba(255,255,255,.18);
+  background:rgba(8,14,26,.42);opacity:.94}
+#viewBtn{top:calc(112px + var(--sat,0px));padding:6px 11px;font-size:11.5px;min-height:36px;
+  background:rgba(8,14,26,.5);border-width:1px;border-radius:9px}
+#pauseBtn{padding:6px 11px;font-size:12px;min-height:36px;
+  background:rgba(8,14,26,.5);border-width:1px;border-radius:9px}
+#actionBar{top:calc(154px + var(--sat,0px));display:grid;grid-template-columns:1fr 1fr;
+  gap:5px;width:172px}
+.actBtn{padding:6px 7px;font-size:11.5px;min-height:36px;border-width:1px;border-radius:9px;
+  background:rgba(8,14,26,.52);overflow:hidden;text-overflow:ellipsis;min-width:0}
+#killfeed{top:calc(52px + var(--sat,0px));font-size:11.5px;line-height:1.65}
+#killfeed div{background:rgba(5,10,20,.38);border-radius:6px;padding:1px 7px;
+  margin-top:2px;width:fit-content;max-width:100%}
+#chatWrap{width:min(300px,calc(56vw/var(--uiZoom)))}
+#chatLog{font-size:12px;line-height:1.55;max-height:104px}
+#chatLog div{background:rgba(8,14,26,.4);padding:1px 7px}
+#centerMsg{top:32%;font-size:clamp(24px,calc(5vw/var(--uiZoom)),42px)}
+#subMsg{top:calc(32% + 44px);font-size:13px}
+#prepBanner,#tutorialBanner{padding:8px 12px;border-radius:13px;background:rgba(8,14,26,.68)}
+#prepTitle{font-size:17px}#prepTitle b{font-size:23px}
+#prepHint{font-size:11px}
+#prepReadyBtn{padding:10px 22px;font-size:15px;min-height:44px;margin-top:6px}
+#warnTxt{font-size:16px;padding:6px 16px;border-width:1.5px}
+#emoteBubble{font-size:26px;padding:6px 16px}
+#subtitleBar{font-size:12px;padding:4px 12px}
+#fpsChip span{padding:3px 9px;font-size:11px}
+#armorBar{width:min(240px,calc(70vw/var(--uiScale)));font-size:11.5px}
+#globalChatOv{width:min(330px,calc(72vw/var(--uiScale)))}
+
+/* HP / 弾数: 重要情報は読みやすく、枠は控えめに */
+#hpWrap{width:min(240px,calc(38vw/var(--uiZoom)));padding:6px 10px;border-radius:12px;
+  background:rgba(5,10,20,.44);backdrop-filter:blur(3px)}
+#ammoWrap{padding:6px 10px;border-radius:12px;background:rgba(5,10,20,.44);backdrop-filter:blur(3px)}
+#hpName{font-size:11px;margin-bottom:3px}
+#hpBarOuter{height:13px;border-radius:7px}
+#shieldBarOuter{height:9px}
+#hpNum{font-size:21px}#shieldNum{font-size:13.5px}
+#itemChips{gap:5px;margin-top:5px}
+.itemChip{min-height:34px;padding:4px 9px;font-size:11px;border-width:1px;border-radius:9px;
+  background:rgba(8,14,26,.52)}
+#skillWrap{margin-top:5px;gap:7px}
+#skillIcon{width:38px;height:38px;font-size:17px;border-radius:10px;border-width:1.5px;
+  background:rgba(8,14,26,.55)}
+#skillTxt{font-size:10.5px;line-height:1.4}
+#passiveTxt{margin-top:5px;font-size:10.5px;padding:3px 8px;border-radius:8px;
+  background:rgba(8,14,26,.5)}
+#poseTxt{font-size:10.5px;padding:3px 8px}
+#ammoNum{font-size:34px}#ammoNum small{font-size:15px}
+#weaponName{font-size:11px}
+#reloadTxt{font-size:12px;height:16px}
+#weaponSlots{gap:5px;margin-bottom:5px}
+.wslot{padding:5px 8px;font-size:10.5px;min-height:34px;border-width:1px;border-radius:9px;
+  background:rgba(8,14,26,.52)}
+
+/* チーム / 爆弾 / カー HUD */
+#teamHud{top:calc(48px + var(--sat,0px));gap:6px}
+.thGroup{gap:3px;padding:4px 6px;border-radius:10px;border-width:1px;background:rgba(8,14,26,.55)}
+.thChip{min-width:46px;max-width:66px;padding:2px 3px 3px;border-radius:7px}
+.thChip .thName{font-size:10px}.thChip .thNum{font-size:9px}
+#bombBar{top:calc(48px + var(--sat,0px));font-size:12px;padding:4px 13px;gap:8px;
+  background:rgba(20,12,4,.6);border-width:1px}
+body.thOn #bombBar{top:calc(104px + var(--sat,0px))}
+body.thOn #killfeed{top:calc(108px + var(--sat,0px))}
+#carBar{top:calc(48px + var(--sat,0px));width:min(620px,calc(96vw/var(--uiScale)));
+  padding:5px 12px 7px;font-size:12px;border-radius:12px;border-width:1px;background:rgba(6,24,16,.62)}
+body.thOn #carBar{top:calc(104px + var(--sat,0px))}
+body.carOn.thOn #killfeed{top:calc(168px + var(--sat,0px))}
+#carTrack{height:10px;margin-top:4px}
+#spectateInfo{padding:7px 14px;font-size:12.5px}
+.specBtn{min-height:40px;padding:7px 14px;font-size:12.5px}
+
+/* タッチボタン: 大きさ・配置はそのまま、見た目だけ半透明スリムに */
+.tbtn{border-width:1.5px;border-color:rgba(255,255,255,.32);
+  background:rgba(10,18,32,.34);backdrop-filter:blur(2px);
+  box-shadow:inset 0 0 0 5px rgba(255,255,255,.05);text-shadow:0 1px 5px #000}
+#fireBtn{border-color:rgba(255,210,63,.65);background:rgba(255,90,60,.3)}
+#joyBase{border-width:1.5px;border-color:rgba(255,255,255,.28);background:rgba(10,18,32,.22)}
+#joyKnob{background:rgba(255,255,255,.6);box-shadow:0 3px 10px rgba(0,0,0,.45)}
+
+/* ---------- タッチ端末: 押しやすさは維持 ---------- */
+@media (pointer:coarse){
+  .seg button,.setupGroup .seg button{min-height:42px}
+  .skinBtn,.scBtn{min-height:42px}
+  .netBtn{min-height:46px}
+  .txtInput{min-height:46px}
+  .actBtn{min-height:42px}
+  .itemChip{min-height:40px}
+  .wslot{min-height:40px}
+  #pauseBtn,#viewBtn{min-height:42px}
+  #worldToggle{min-height:42px}
+  .spectateBtn,.joinBtn{min-height:42px}
+  .tabBtnRow button,.tabBtnRow select{min-height:44px}
+  #lobbyTabs button{min-height:48px}
+  #previewChips button{min-height:40px}
+  .buyBtn,.invBtn{min-height:44px}
+  #accountBtn{min-height:42px}
+  #friendAddBtn{min-height:42px}
+  .questClaim{min-height:42px}
+}
+
+/* 狭い幅（縦画面・小さいウィンドウ） */
+@media (max-width:700px){
+  .logo{font-size:21px}.logo small{display:none}
+  #lobbyInfo{display:none}
+  #setupSummary{display:none}
+  #hpWrap{width:150px}
+  #chatWrap{width:calc(54vw/var(--uiZoom))}
+  .thChip{min-width:40px;max-width:54px}
+  .thChip .thName{font-size:9px}
+}
+@media (max-width:560px){
+  #lobbyTabs{gap:4px;padding:5px 4px}
+  #lobbyTabs button{font-size:12px;padding:5px 2px;min-height:50px}
+  #lobbyTabs button small{display:block;white-space:normal;overflow:visible;
+    font-size:8.5px;line-height:1.2}
+  .homeMember{min-width:80px}
+}
+/* ---------- 小さい横画面（スマホ横）: さらに端寄せ・スリム ---------- */
+@media (orientation:landscape) and (max-height:540px){
+  #lobbyTop{padding-top:calc(5px + var(--sat));padding-bottom:2px}
+  .logo{font-size:22px}
+  #lobbyPanel{padding-top:3px}
+  #userBar{padding:5px 9px;margin-bottom:5px}
+  #nameInput{min-height:38px;padding:6px 9px;width:164px}
+  .secLabel{margin:5px 2px 3px;font-size:11px}
+  .tabDesc{font-size:11.5px;margin-bottom:5px}
+  #lobbyTabs{padding:5px;margin-bottom:5px}
+  #lobbyTabs button{min-height:42px;font-size:13px;padding:5px 3px}
+  #lobbyTabs button small{display:none}
+  #setupRow{gap:5px}.setupGroup,.optGroup{padding:5px 7px}
+  .setupGroup .seg button,.seg button{min-height:36px;padding:5px 9px;font-size:11.5px}
+  .stepper button{width:36px;height:36px}
+  #matchesVal{min-width:50px;font-size:14px}.timeVal{min-width:56px;font-size:13.5px}
+  #charRow{gap:5px}.charCard{padding:6px 7px}
+  .charFace{height:18px;margin-bottom:3px}
+  .charName{font-size:12.5px}.charSkill{font-size:9.5px}
+  .charPassive{font-size:9.5px;margin-top:2px}
+  .skinBtn{min-height:34px;padding:4px 9px;font-size:11px}
+  #mapRow{gap:5px}.mapThumb{height:16px}
+  .mapMeta{padding:4px 7px 5px}.mapName{font-size:11.5px}
+  #onlinePanel,#friendPanel,#questPanel,#tutorialPanel,#charQuestPanel,
+  #extraPanel,#homePanel,#skinCustomPanel,#skinStylePanel,#rankPanel,
+  #bombInfo,#carInfo,.tabBtnRow,#worldPanel,#padPanel{padding:6px 9px;margin-top:5px}
+  #worldPanel,#padPanel{margin-top:0;margin-bottom:5px}
+  .netBtn{min-height:40px;padding:7px 13px;font-size:13px}
+  .txtInput{min-height:40px;padding:7px 10px}
+  #roomCode{font-size:24px}
+  .questRow{padding:4px 8px;margin-top:4px;font-size:11.5px}
+  .tabBtnRow button,.tabBtnRow select{min-height:40px;font-size:12.5px;padding:5px 10px}
+  .tabBtnRow .exBig{min-height:46px;font-size:14.5px;padding:8px 14px}
+  #previewCanvas{height:184px}
+  #previewBox{top:58px;padding:6px 7px 7px}
+  #startBar{bottom:4px;padding:5px 7px;margin-top:5px}
+  #startBtn{min-height:46px;font-size:17px}
+  #setupSummary{font-size:11px}
+  .card{padding:14px 16px}
+  .card h2{font-size:22px}.card p{font-size:12px;line-height:1.55}
+  .bigBtn{min-height:46px;padding:10px;font-size:15px;margin-top:8px}
+  .subBtn{min-height:42px;padding:9px;font-size:13.5px;margin-top:7px}
+  /* HUD */
+  #topBar{top:calc(5px + var(--sat));gap:8px;padding:3px 10px;max-width:calc((100vw - 320px)/var(--uiZoom))}
+  #timer{font-size:15px}#scoreTxt{font-size:11.5px}#creditTxt{font-size:11.5px}#matchTxt{font-size:10.5px}
+  #modeTxt{display:none}
+  #pauseBtn{top:calc(5px + var(--sat));left:calc(7px + var(--sal));min-height:36px;padding:5px 10px;font-size:11.5px}
+  #viewBtn{top:calc(5px + var(--sat));left:calc(60px + var(--sal));right:auto;min-height:36px;padding:5px 9px;font-size:11px}
+  #minimap{width:68px;height:68px;top:calc(5px + var(--sat));right:calc(7px + var(--sar))}
+  #actionBar,body.touchMode #actionBar{left:calc(7px + var(--sal));right:auto;
+    top:calc(46px + var(--sat));width:164px;gap:4px}
+  .actBtn,body.touchMode .actBtn{min-height:34px;padding:4px 5px;font-size:10.5px;border-radius:8px}
+  #killfeed,body.touchMode #killfeed{top:calc(48px + var(--sat));
+    left:calc(180px + var(--sal));font-size:10.5px;line-height:1.55;max-width:180px}
+  #chatWrap,body.touchMode #chatWrap{left:calc(180px + var(--sal));
+    width:min(240px,calc(33vw/var(--uiZoom)))}
+  #chatLog{max-height:56px;font-size:11px}
+  #hpWrap{width:200px;padding:5px 8px}
+  body.touchMode #hpWrap{width:184px}
+  #hpName{font-size:10.5px;margin-bottom:2px}
+  #shieldBarOuter{height:7px}#hpBarOuter{height:11px}
+  #hpNum{font-size:18px}#shieldNum{font-size:11.5px}
+  #itemChips{margin-top:3px}.itemChip{min-height:32px;padding:3px 7px;font-size:10.5px}
+  #skillWrap{margin-top:3px}#skillIcon{width:32px;height:32px;font-size:15px;border-radius:8px}
+  #skillTxt{font-size:9.5px;line-height:1.3}
+  #passiveTxt{margin-top:3px;font-size:9.5px;padding:2px 6px;max-width:100%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ammoWrap{padding:5px 8px}
+  #ammoNum{font-size:27px}#ammoNum small{font-size:13px}#weaponName{font-size:10.5px}
+  #reloadTxt{height:14px;font-size:11px}
+  #weaponSlots{gap:3px;margin-bottom:3px}
+  .wslot{min-height:30px;padding:3px 5px;font-size:9.5px}
+  #prepBanner,#tutorialBanner{top:calc(44px + var(--sat));padding:7px 10px}
+  #prepTitle{font-size:15px}#prepTitle b{font-size:20px}#prepHint{display:none}
+  #prepReadyBtn{min-height:40px;padding:8px 20px;margin-top:5px;font-size:14px}
+  #centerMsg{top:30%;font-size:clamp(20px,calc(4.6vw/var(--uiZoom)),34px)}
+  #subMsg{top:calc(30% + 38px);font-size:12px}
+  #warnTxt{font-size:14px;padding:5px 13px}
+  #emoteBubble{font-size:22px;padding:5px 13px}
+  #teamHud{top:calc(42px + var(--sat))}
+  #bombBar,#carBar{top:calc(42px + var(--sat));font-size:11px}
+  body.thOn #bombBar,body.thOn #carBar{top:calc(96px + var(--sat))}
+  body.thOn #killfeed{top:calc(100px + var(--sat))}
+  body.carOn.thOn #killfeed{top:calc(156px + var(--sat))}
+}
+@media (orientation:landscape) and (max-height:400px){
+  #minimap{width:58px;height:58px}
+  #actionBar,body.touchMode #actionBar{top:calc(44px + var(--sat));width:156px}
+  .actBtn,body.touchMode .actBtn{min-height:32px}
+  #killfeed,body.touchMode #killfeed{left:calc(172px + var(--sal));top:calc(44px + var(--sat))}
+  #chatWrap,body.touchMode #chatWrap{left:calc(172px + var(--sal))}
+  #chatLog{max-height:44px}
+  #hpWrap{width:186px}
+  body.touchMode #hpWrap{width:174px}
+  #hpName{display:none}
+  .card h2{font-size:20px}
+  #lobbyTabs button{min-height:40px}
+}
+/* タッチ×小さい横画面でも指で押せる下限を守る */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
+  .seg button,.setupGroup .seg button{min-height:40px}
+  .skinBtn{min-height:38px}
+  .netBtn{min-height:42px}
+  .txtInput{min-height:42px}
+  .actBtn,body.touchMode .actBtn{min-height:38px}
+  .itemChip{min-height:36px}
+  .wslot{min-height:36px}
+  #pauseBtn,#viewBtn{min-height:40px}
+  #worldToggle{min-height:40px}
+  .spectateBtn,.joinBtn{min-height:40px}
+  .tabBtnRow button,.tabBtnRow select{min-height:42px}
+  #lobbyTabs button{min-height:44px}
+  .buyBtn,.invBtn{min-height:42px}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:400px){
+  .seg button,.setupGroup .seg button{min-height:38px}
+  .actBtn,body.touchMode .actBtn{min-height:36px}
+  .itemChip{min-height:34px}
+  .wslot{min-height:34px}
+  #pauseBtn,#viewBtn{min-height:38px}
+}
+
+/* 下部バーにカード末尾のボタンが隠れないよう、高さから下部余白を引く */
+.overlay{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.card{max-height:calc((100dvh - 28px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))/var(--uiZoom))}
+#accountCard,#syncCard,#renameCard{
+  max-height:calc((100dvh - 20px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))/var(--uiScale))}
+#accountCard h2{font-size:18px}
+#accountTabs{margin:8px 0 2px}
+#accountTabs button{min-height:42px;padding:8px 4px;font-size:13.5px}
+#accountCard label{margin:8px 0 3px;font-size:12px}
+#accountCard input[type=text],#accountCard input[type=password]{min-height:44px;padding:9px 11px}
+.accountSubmit{margin-top:11px;padding:11px;font-size:15px;min-height:48px}
+.accountSub{margin-top:7px;padding:10px;font-size:14px;min-height:44px}
+.accountNote{font-size:11px;line-height:1.55;margin-top:7px}
+#accountStatus{font-size:12.5px;margin-top:8px}
+@media (pointer:coarse){
+  #accountTabs button{min-height:44px}
+  .accountSubmit{min-height:50px}
+  .accountSub{min-height:46px}
+}
+@media (prefers-reduced-motion:reduce){
+  .charCard{transition:none}
+}
+</style>
 
 </body>
 </html>
