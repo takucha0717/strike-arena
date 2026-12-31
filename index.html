@@ -839,18 +839,18 @@ button:active{transform:scale(.96)}
 #resultOv .bigBtn,#resultOv .subBtn{touch-action:manipulation}
 #resultOv button:focus-visible{outline:3px solid #7ce7ff;outline-offset:2px}
 @media (max-height:540px){#resultOv .card{max-height:calc(100dvh - 16px)}}
-/* 特大UI：全体スケール（配置調整のtransformと併用。調整モード中は通常倍率に戻してドラッグ計算を壊さない） */
-body.xlUI #hud,body.xlUI #lobbyPanel,body.xlUI .overlay .card{zoom:1.45}
-@media (max-height:520px){body.xlUI #hud,body.xlUI #lobbyPanel,body.xlUI .overlay .card{zoom:1.32}}
+/* 特大UI：全体スケール（v28の端末別自動スケール --uiScale と合成した --uiZoom を使う。
+   配置調整モード中は特大倍率だけ外して自動スケールで表示し、ドラッグ計算は実測倍率で補正する） */
+body.xlUI #hud,body.xlUI #lobbyPanel,body.xlUI .overlay .card{zoom:var(--uiZoom,1)}
 /* zoomで指定長さも拡大されるため、上限は倍率で割って画面内に収める */
-body.xlUI #lobbyPanel{max-width:calc(100vw/1.45);max-height:calc((100dvh - 64px)/1.45)}
-body.xlUI .overlay .card{max-width:calc(100vw/1.45 - 20px);max-height:calc((100dvh - 28px)/1.45)}
-@media (max-height:520px){body.xlUI #lobbyPanel{max-width:calc(100vw/1.32);max-height:calc((100dvh - 38px)/1.32)}
-body.xlUI .overlay .card{max-width:calc(100vw/1.32 - 16px);max-height:calc((100dvh - 16px)/1.32)}}
-@media (max-height:380px){body.xlUI #hud,body.xlUI #lobbyPanel,body.xlUI .overlay .card{zoom:1.15}
-body.xlUI #lobbyPanel{max-width:calc(100vw/1.15);max-height:calc((100dvh - 38px)/1.15)}
-body.xlUI .overlay .card{max-width:calc(100vw/1.15 - 16px);max-height:calc((100dvh - 16px)/1.15)}}
-body.xlUI.uiEdit #hud{zoom:1}
+body.xlUI #lobbyPanel{max-width:calc(min(100vw,1560px)/var(--uiZoom,1));max-height:calc((100dvh - 64px)/var(--uiZoom,1))}
+body.xlUI .overlay .card{max-width:calc(100vw/var(--uiZoom,1) - 20px);max-height:calc((100dvh - 28px)/var(--uiZoom,1))}
+@media (max-height:520px){body.xlUI #lobbyPanel{max-width:calc(min(100vw,1560px)/var(--uiZoom,1));max-height:calc((100dvh - 38px)/var(--uiZoom,1))}
+body.xlUI .overlay .card{max-width:calc(100vw/var(--uiZoom,1) - 16px);max-height:calc((100dvh - 16px)/var(--uiZoom,1))}}
+@media (max-height:380px){
+body.xlUI #lobbyPanel{max-width:calc(min(100vw,1560px)/var(--uiZoom,1));max-height:calc((100dvh - 38px)/var(--uiZoom,1))}
+body.xlUI .overlay .card{max-width:calc(100vw/var(--uiZoom,1) - 16px);max-height:calc((100dvh - 16px)/var(--uiZoom,1))}}
+body.xlUI.uiEdit #hud{zoom:var(--uiScale,1)}
 body[data-lang="en"] .actBtn,body[data-lang="es"] .actBtn{white-space:normal;line-height:1.25}
 body[data-lang="en"] .setRow label,body[data-lang="es"] .setRow label{flex-basis:190px}
 .seg button,.setSeg button,.setTabs button{overflow-wrap:anywhere}
@@ -947,13 +947,13 @@ body.maintenanceShown.maintChecking:not(.maintPreview) #friendToastWrap{display:
 body.maintenanceShown:not(.maintPreview) #accountOv{
   padding-top:calc(var(--maintH,150px) + 8px)}
 body.maintenanceShown:not(.maintPreview) #accountCard{
-  max-height:calc(100dvh - var(--maintH,150px) - 28px)}
+  max-height:calc((100dvh - var(--maintH,150px) - 28px)/var(--uiScale,1))}
 /* preview時：バナーの下にロビーパネル全体が収まるよう高さを制限 */
 body.maintenanceShown.maintPreview #lobbyTop{display:none}
-body.maintenanceShown.maintPreview #lobbyPanel{max-height:calc(100dvh - var(--maintH,150px) - 14px)}
-body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - var(--maintH,150px) - 14px)/1.45)}
-@media (max-height:520px){body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - var(--maintH,150px) - 14px)/1.32)}}
-@media (max-height:380px){body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - var(--maintH,150px) - 14px)/1.15)}}
+body.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - var(--maintH,150px) - 14px)/var(--uiZoom,1))}
+body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - var(--maintH,150px) - 14px)/var(--uiZoom,1))}
+@media (max-height:520px){body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - var(--maintH,150px) - 14px)/var(--uiZoom,1))}}
+@media (max-height:380px){body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - var(--maintH,150px) - 14px)/var(--uiZoom,1))}}
 /* 縦画面・狭い画面：バナーを縦積みにして、文字とボタンを使える大きさに */
 @media (orientation:portrait),(max-width:640px){
   #maintenanceOv{padding:calc(10px + var(--sat)) calc(12px + var(--sar)) 0 calc(12px + var(--sal))}
@@ -1012,7 +1012,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v27</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v28</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1025,7 +1025,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v27</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v28</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1303,7 +1303,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v27 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v28 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -5937,7 +5937,10 @@ renderer.domElement.addEventListener("touchcancel",touchEnd);
   function move(e){
     if(!joy.active||e.pointerId!==joy.id)return;
     var r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-    var dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy),max=42;
+    /* 端末別UIスケール（zoom）と配置調整スケールで実寸が変わるため、
+       指の移動量を表示pxから要素ローカルpxへ換算してから上限をかける */
+    var k=(base.offsetWidth>0&&r.width>0)?base.offsetWidth/r.width:1;
+    var dx=(e.clientX-cx)*k,dy=(e.clientY-cy)*k,d=Math.hypot(dx,dy),max=42;
     if(d>max){dx=dx/d*max;dy=dy/d*max;}
     setKnob(dx,dy);joy.x=dx/max;joy.y=dy/max;
   }
@@ -9244,8 +9247,13 @@ function apply(st){
         var nx=Math.max(24,Math.min(innerWidth-24,cx));
         var ny=Math.max(24,Math.min(innerHeight-24,cy));
         if(nx!==cx||ny!==cy){
-          el.style.transform=(BASE[e[0]]||"")+"translate("+(c.dx*innerWidth+(nx-cx))+"px,"
-            +(c.dy*innerHeight+(ny-cy))+"px) scale("+(st.hud*c.s)+")";
+          /* translateのpxはzoomで拡大されて表示されるため、実測倍率
+             （表示幅/素の幅 ÷ 配置スケール）で割って補正する */
+          var z=1;
+          if(el.offsetWidth>0&&st.hud*c.s>0)z=(r.width/el.offsetWidth)/(st.hud*c.s);
+          if(!(z>0.2&&z<5))z=1;
+          el.style.transform=(BASE[e[0]]||"")+"translate("+(c.dx*innerWidth+(nx-cx)/z)+"px,"
+            +(c.dy*innerHeight+(ny-cy)/z)+"px) scale("+(st.hud*c.s)+")";
         }
       }
     }
@@ -9254,12 +9262,18 @@ function apply(st){
   document.documentElement.style.setProperty("--chColor",st.chColor);
   var mm=$("minimap");if(mm)mm.style.display=(st.mapShow||editing)?"":"none";
 }
+function zoomOf(el,c){
+  var r=el.getBoundingClientRect(),z=1;
+  if(el.offsetWidth>0&&work.hud*c.s>0)z=(r.width/el.offsetWidth)/(work.hud*c.s);
+  return (z>0.2&&z<5)?z:1;
+}
 function clampElem(id){
   var el=$(id);if(!el)return;var r=el.getBoundingClientRect();
   if(r.width<2&&id!=="crosshair")return;
   var cx=r.left+r.width/2,cy=r.top+r.height/2,c=cfg(work,id);
   var nx=Math.max(16,Math.min(innerWidth-16,cx)),ny=Math.max(16,Math.min(innerHeight-16,cy));
-  if(nx!==cx||ny!==cy){c.dx+=(nx-cx)/innerWidth;c.dy+=(ny-cy)/innerHeight;work.elems[id]=c;apply(work);}
+  if(nx!==cx||ny!==cy){var z=zoomOf(el,c);
+    c.dx+=(nx-cx)/(innerWidth*z);c.dy+=(ny-cy)/(innerHeight*z);work.elems[id]=c;apply(work);}
 }
 function clampAll(){ELEMS.forEach(function(e){clampElem(e[0]);});}
 /* --- パネル生成 --- */
@@ -9390,14 +9404,14 @@ document.addEventListener("pointerdown",function(ev){
   ev.preventDefault();ev.stopPropagation();
   var id=t.getAttribute("data-ui");selectElem(id);
   var c=cfg(work,id);
-  drag={id:id,pid:ev.pointerId,x:ev.clientX,y:ev.clientY,dx:c.dx,dy:c.dy,moved:false};
+  drag={id:id,pid:ev.pointerId,x:ev.clientX,y:ev.clientY,dx:c.dx,dy:c.dy,moved:false,z:zoomOf(t,c)};
 },true);
 document.addEventListener("pointermove",function(ev){
   if(!editing||!drag||ev.pointerId!==drag.pid)return;
   ev.preventDefault();
   var mx=ev.clientX-drag.x,my=ev.clientY-drag.y;
   if(Math.abs(mx)+Math.abs(my)>4)drag.moved=true;
-  setCfg(drag.id,{dx:drag.dx+mx/innerWidth,dy:drag.dy+my/innerHeight});
+  setCfg(drag.id,{dx:drag.dx+mx/(innerWidth*drag.z),dy:drag.dy+my/(innerHeight*drag.z)});
   apply(work);clampElem(drag.id);
 },true);
 function endDrag(ev){
@@ -9415,14 +9429,16 @@ document.addEventListener("click",function(ev){
 var pdrag=null;
 $("uiEditHead").addEventListener("pointerdown",function(ev){
   var r=panel.getBoundingClientRect();
-  panel.style.left=r.left+"px";panel.style.top=r.top+"px";panel.style.bottom="auto";panel.style.transform="none";
-  pdrag={pid:ev.pointerId,x:ev.clientX,y:ev.clientY,l:r.left,t:r.top};
+  var z=(panel.offsetWidth>0&&r.width>0)?r.width/panel.offsetWidth:1;
+  if(!(z>0.2&&z<5))z=1;
+  panel.style.left=(r.left/z)+"px";panel.style.top=(r.top/z)+"px";panel.style.bottom="auto";panel.style.transform="none";
+  pdrag={pid:ev.pointerId,x:ev.clientX,y:ev.clientY,l:r.left/z,t:r.top/z,z:z};
   ev.preventDefault();
 });
 document.addEventListener("pointermove",function(ev){
   if(!pdrag||ev.pointerId!==pdrag.pid)return;
-  var l=Math.max(0,Math.min(innerWidth-80,pdrag.l+ev.clientX-pdrag.x));
-  var t=Math.max(0,Math.min(innerHeight-50,pdrag.t+ev.clientY-pdrag.y));
+  var l=Math.max(0,Math.min((innerWidth-80)/pdrag.z,pdrag.l+(ev.clientX-pdrag.x)/pdrag.z));
+  var t=Math.max(0,Math.min((innerHeight-50)/pdrag.z,pdrag.t+(ev.clientY-pdrag.y)/pdrag.z));
   panel.style.left=l+"px";panel.style.top=t+"px";
 });
 document.addEventListener("pointerup",function(ev){if(pdrag&&ev.pointerId===pdrag.pid)pdrag=null;});
@@ -13145,7 +13161,7 @@ checkStatus(); /* 起動時にまず確認 */
 #renameOv.on{display:flex}
 body.maintenanceShown.maintPreview #renameOv{display:none!important}
 body.maintenanceShown:not(.maintPreview) #renameOv{padding-top:calc(var(--maintH,150px) + 8px)}
-body.maintenanceShown:not(.maintPreview) #renameCard{max-height:calc(100dvh - var(--maintH,150px) - 28px)}
+body.maintenanceShown:not(.maintPreview) #renameCard{max-height:calc((100dvh - var(--maintH,150px) - 28px)/var(--uiScale,1))}
 #renameCard{background:rgba(10,16,28,.98);border:1.5px solid var(--accent,#ffd23f);border-radius:16px;
   width:min(450px,96vw);max-height:calc(100dvh - 20px);overflow-y:auto;touch-action:pan-y;
   overscroll-behavior:contain;padding:16px 18px;color:#eef4ff;box-shadow:0 18px 50px rgba(0,0,0,.65);
@@ -20914,6 +20930,346 @@ window.__notifBell={
       status:x.status,read:x.read,at:x.at};});},
   refresh:sync
 };
+})();
+</script>
+
+
+<!-- ===== v28: 全端末・全機種UI自動スケール =====
+     画面の幅・高さ・アスペクト比から --uiScale をJSで算出し、ロビー/HUD/メニュー/
+     通知ベル/チャット等すべてのUIコンテナへ zoom として適用する。
+     特大UIは --uiMul（1.45/1.32/1.15）として合成され、ボタン配置エディタの
+     保存値（相対位置・倍率）はそのまま効く。vw/dvh指定はzoomで二重に拡大される
+     ため、該当箇所は倍率で割って補正する。 -->
+<style>
+:root{--uiScale:1;--uiMul:1;--uiZoom:calc(var(--uiScale)*var(--uiMul))}
+body.xlUI{--uiMul:1.45}
+@media (max-height:520px){body.xlUI{--uiMul:1.32}}
+@media (max-height:380px){body.xlUI{--uiMul:1.15}}
+@supports (zoom:1){
+  #hud,#lobbyPanel,.overlay .card{zoom:var(--uiZoom)}
+  #lobbyTop,#notifBell,#notifPanel,#teamHud,#bombBar,#carBar,#friendToastWrap,
+  #globalChatOv,.reportCard,#accountCard,#syncCard,#renameCard,.maintInner,
+  .rotateInner,#uiEditPanel,#subtitleBar,#fpsChip,#armorBar,#wheelBox,#killcamBar,
+  #stanceHint,#bombActionBtn,#bombProgWrap,#deadSpecBtn,#errBox,#reloadNote,
+  #reloadOv,#mmPanel,#stepDir{zoom:var(--uiScale)}
+  /* 配置調整中は特大倍率だけ外し、端末別スケールで表示（ドラッグは実測補正） */
+  body.uiEdit #hud{zoom:var(--uiScale)}
+}
+/* ---- 大画面（デスクトップ/大タブレット横）: 余白を活かして広く使う ---- */
+@media (min-width:1500px) and (min-height:700px){
+  #charRow{grid-template-columns:repeat(5,1fr)}
+  .panelCard{width:min(760px,100%)}
+  .shopGrid{grid-template-columns:repeat(3,1fr)}
+  .previewSlot{width:280px}
+  #previewCanvas{height:340px}
+}
+@media (min-width:2200px){
+  #lobbyPanel{max-width:calc(1680px/var(--uiZoom))}
+}
+/* ---- vw/dvh補正: ロビー・HUD・カード（--uiZoomで割る） ---- */
+#lobbyPanel{max-width:calc(min(100vw,1560px)/var(--uiZoom));
+  max-height:calc((100dvh - 64px)/var(--uiZoom))}
+@media (max-width:700px){#lobbyPanel{max-height:calc((100dvh - 46px)/var(--uiZoom))}}
+@media (max-width:700px){#lobbyPanel{max-height:calc(88dvh/var(--uiZoom))}}
+@media (orientation:landscape) and (max-height:540px){
+  #lobbyPanel{max-height:calc((100dvh - 38px)/var(--uiZoom))}}
+.card{max-width:calc((100vw - 20px)/var(--uiZoom));
+  max-height:calc((100dvh - 28px)/var(--uiZoom))}
+.panelCard{max-height:calc((100dvh - 28px)/var(--uiZoom))}
+#resultOv .card{max-height:calc((100dvh - 28px)/var(--uiZoom))}
+@media (orientation:landscape) and (max-height:540px){
+  .card,.panelCard{max-height:calc((100dvh - 16px)/var(--uiZoom))}}
+@media (max-height:540px){#resultOv .card{max-height:calc((100dvh - 16px)/var(--uiZoom))}}
+#settingsCard{width:min(700px,calc(97vw/var(--uiZoom)));
+  max-height:calc(94dvh/var(--uiZoom))}
+#nameInput{max-width:calc(56vw/var(--uiZoom))}
+#friendInput{max-width:calc(52vw/var(--uiZoom))}
+@media (max-width:700px){#friendInput{max-width:calc(46vw/var(--uiZoom))}}
+#accountBtn{max-width:calc(62vw/var(--uiZoom))}
+#rankPanel .rankBar{width:min(260px,calc(55vw/var(--uiZoom)))}
+#victoryStage canvas{width:min(300px,calc(72vw/var(--uiZoom)))}
+#nyTitle{font-size:clamp(18px,calc(3.2vw/var(--uiZoom)),26px)}
+#nyCount{font-size:clamp(16px,calc(3vw/var(--uiZoom)),24px)}
+#topBar{max-width:calc((100vw - 300px)/var(--uiZoom))}
+@media (orientation:landscape) and (max-height:540px){
+  #topBar{max-width:calc((100vw - 330px)/var(--uiZoom))}}
+@media (orientation:landscape) and (max-width:620px){
+  #topBar{max-width:calc((100vw - 300px)/var(--uiZoom))}}
+#hpWrap{width:min(280px,calc(42vw/var(--uiZoom)))}
+@media (pointer:coarse) and (min-height:541px){
+  /* タブレット等の高いタッチ画面: HPはジョイスティック・リーン/伏せと重ならない位置へ */
+  #hpWrap{left:calc(240px + var(--sal));width:min(260px,calc(42vw/var(--uiZoom)));
+    bottom:calc(16px + max(var(--sab),var(--bottom-padding,0px)))}}
+@media (max-width:700px){#hpWrap{width:150px}}
+@media (orientation:landscape) and (max-height:540px){
+  #hpWrap{width:220px}body.touchMode #hpWrap{width:198px}}
+@media (orientation:landscape) and (max-height:400px){
+  #hpWrap,body.touchMode #hpWrap{width:178px}}
+#centerMsg{font-size:clamp(26px,calc(6vw/var(--uiZoom)),48px)}
+@media (orientation:landscape) and (max-height:540px){
+  #centerMsg{font-size:clamp(22px,calc(5vw/var(--uiZoom)),36px)}}
+#scope{background:radial-gradient(circle at 50% 50%,
+  transparent calc(30vmin/var(--uiZoom)),
+  rgba(8,12,22,.52) calc(34vmin/var(--uiZoom)),
+  rgba(8,12,22,.68) calc(60vmin/var(--uiZoom)))}
+#prepBanner{width:min(460px,calc((100vw - 20px)/var(--uiZoom)))}
+#tutorialBanner{width:min(520px,calc((100vw - 20px)/var(--uiZoom)))}
+@media (max-width:700px){#prepBanner{width:calc((100vw - 126px)/var(--uiZoom))}}
+body.touchMode #prepBanner,body.touchMode #tutorialBanner{
+  width:min(460px,calc((100vw - 340px)/var(--uiZoom)))}
+body:not(.touchMode) #prepBanner,body:not(.touchMode) #tutorialBanner{
+  width:min(460px,calc((100vw - 340px)/var(--uiZoom)))}
+@media (orientation:landscape) and (max-height:540px){
+  body #prepBanner,body #tutorialBanner,
+  body.touchMode #prepBanner,body.touchMode #tutorialBanner{
+    width:min(440px,calc((100vw - 292px)/var(--uiZoom)))}}
+#tabOv{width:min(460px,calc((100vw - 24px)/var(--uiZoom)))}
+@media (orientation:landscape) and (max-height:540px){
+  #tabOv{width:min(440px,calc((100vw - 24px)/var(--uiZoom)));
+    max-height:calc(88dvh/var(--uiZoom))}}
+#chatWrap{width:min(340px,calc(62vw/var(--uiZoom)))}
+@media (max-width:700px){#chatWrap{width:calc(56vw/var(--uiZoom))}}
+@media (orientation:landscape) and (max-height:540px){
+  #chatWrap,body.touchMode #chatWrap{width:min(250px,calc(34vw/var(--uiZoom)));
+    bottom:calc(176px + max(var(--sab),var(--bottom-padding,0px)))}}
+@media (orientation:landscape) and (max-height:400px){
+  #chatWrap,body.touchMode #chatWrap{
+    bottom:calc(108px + max(var(--sab),var(--bottom-padding,0px)))}}
+body.spectating #chatWrap{width:min(340px,calc(55vw/var(--uiZoom)))}
+body.spectating #killfeed{max-width:calc(46vw/var(--uiZoom))}
+#spectateBar{width:min(760px,calc((100vw - 20px)/var(--uiZoom)))}
+/* ---- vw/dvh補正: 固定パネル類（--uiScaleで割る） ---- */
+.logo{font-size:clamp(24px,calc(4.5vw/var(--uiScale)),42px)}
+@media (max-width:700px){.logo{font-size:23px}}
+@media (orientation:landscape) and (max-height:540px){.logo{font-size:25px}}
+.reportCard{width:min(520px,calc(96vw/var(--uiScale)));
+  max-height:calc(94dvh/var(--uiScale))}
+.reportCard textarea{max-height:calc(40dvh/var(--uiScale))}
+#subtitleBar{max-width:calc(92vw/var(--uiScale))}
+#killcamBar{max-width:calc(94vw/var(--uiScale))}
+#armorBar{width:min(280px,calc(70vw/var(--uiScale)))}
+#wheelBox{width:min(340px,calc(86vw/var(--uiScale)),calc(86dvh/var(--uiScale)));
+  height:min(340px,calc(86vw/var(--uiScale)),calc(86dvh/var(--uiScale)))}
+#accountCard{width:min(430px,calc(96vw/var(--uiScale)));
+  max-height:calc((100dvh - 20px)/var(--uiScale))}
+#syncCard{width:min(460px,calc(96vw/var(--uiScale)));
+  max-height:calc((100dvh - 24px)/var(--uiScale))}
+#renameCard{width:min(450px,calc(96vw/var(--uiScale)));
+  max-height:calc((100dvh - 20px)/var(--uiScale))}
+#globalChatOv{width:min(360px,calc(72vw/var(--uiScale)))}
+#globalChatOvLog{max-height:calc(38dvh/var(--uiScale))}
+#friendToastWrap{width:min(440px,calc((100vw - 20px)/var(--uiScale)))}
+#teamHud{max-width:min(calc(96vw/var(--uiScale)),760px)}
+#bombBar{max-width:calc(96vw/var(--uiScale))}
+#carBar{width:min(700px,calc(96vw/var(--uiScale)))}
+#bombProgWrap{width:min(340px,calc(78vw/var(--uiScale)))}
+#notifPanel{width:min(384px,calc((100vw - 20px)/var(--uiScale)));
+  max-height:min(calc(72dvh/var(--uiScale)),560px)}
+.maintInner{max-height:calc((100dvh - 24px)/var(--uiScale))}
+#maintenanceOv h1{font-size:clamp(19px,calc(3.4vw/var(--uiScale)),26px)}
+@media (orientation:portrait),(max-width:640px){
+  #maintenanceOv h1{font-size:clamp(19px,calc(5.6vw/var(--uiScale)),24px)}}
+@media (orientation:landscape) and (max-height:500px){
+  #maintenanceOv h1{font-size:20px}}
+#reloadOv .rTitle{font-size:clamp(20px,calc(4vw/var(--uiScale)),30px)}
+#reloadNote{max-width:calc(94vw/var(--uiScale))}
+#uiEditPanel{width:min(560px,calc(96vw/var(--uiScale)));
+  max-height:min(calc(82dvh/var(--uiScale)),720px)}
+@media (orientation:landscape) and (max-height:540px){
+  #uiEditPanel{width:min(330px,calc(52vw/var(--uiScale)));
+    max-height:calc((100dvh - 12px)/var(--uiScale))}}
+#mmPanel{min-width:min(calc(92vw/var(--uiScale)),380px)!important;
+  max-width:calc(96vw/var(--uiScale))}
+/* ---- タッチボタン配置: 投げ物/構え/リーン/伏せが他ボタンと重ならない・画面外に出ない ---- */
+#grenadeBtn{right:calc(196px + var(--sar));
+  bottom:calc(284px + max(var(--sab),var(--bottom-padding,0px)));width:60px;height:60px}
+#stanceBtn{right:calc(196px + var(--sar));
+  bottom:calc(356px + max(var(--sab),var(--bottom-padding,0px)));width:60px;height:60px}
+@media (orientation:landscape) and (max-height:540px){
+  #grenadeBtn{right:calc(178px + var(--sar));
+    bottom:calc(238px + max(var(--sab),var(--bottom-padding,0px)));width:54px;height:54px}
+  #stanceBtn{right:calc(108px + var(--sar));
+    bottom:calc(294px + max(var(--sab),var(--bottom-padding,0px)));width:54px;height:54px}
+  #leanLBtn{left:calc(50% - 86px);
+    bottom:calc(110px + max(var(--sab),var(--bottom-padding,0px)));width:52px;height:52px}
+  #proneBtn{left:calc(50% - 27px);
+    bottom:calc(110px + max(var(--sab),var(--bottom-padding,0px)));width:52px;height:52px}
+  #leanRBtn{left:calc(50% + 32px);
+    bottom:calc(110px + max(var(--sab),var(--bottom-padding,0px)));width:52px;height:52px}
+  .actBtn,body.touchMode .actBtn{min-height:40px}
+}
+@media (orientation:landscape) and (max-height:400px){
+  /* 568x320級: 右ボタン群を3列に収め、構え/投げ物まで画面内に入れる */
+  #fireBtn,body.touchMode #fireBtn{right:calc(14px + var(--sar));
+    bottom:calc(104px + max(var(--sab),var(--bottom-padding,0px)));width:76px;height:76px}
+  #jumpBtn,body.touchMode #jumpBtn{right:calc(98px + var(--sar));
+    bottom:calc(104px + max(var(--sab),var(--bottom-padding,0px)));width:54px;height:54px}
+  #reloadBtn,body.touchMode #reloadBtn{right:calc(160px + var(--sar));
+    bottom:calc(104px + max(var(--sab),var(--bottom-padding,0px)));width:50px;height:50px}
+  #adsBtn,body.touchMode #adsBtn{right:calc(98px + var(--sar));
+    bottom:calc(166px + max(var(--sab),var(--bottom-padding,0px)));width:52px;height:52px}
+  #crouchBtn,body.touchMode #crouchBtn{right:calc(160px + var(--sar));
+    bottom:calc(162px + max(var(--sab),var(--bottom-padding,0px)));width:52px;height:52px}
+  #skillBtn,body.touchMode #skillBtn{right:calc(16px + var(--sar));
+    bottom:calc(188px + max(var(--sab),var(--bottom-padding,0px)));width:58px;height:58px}
+  #slideBtn,body.touchMode #slideBtn{right:calc(82px + var(--sar));
+    bottom:calc(226px + max(var(--sab),var(--bottom-padding,0px)));width:52px;height:52px}
+  #grenadeBtn{right:calc(144px + var(--sar));
+    bottom:calc(222px + max(var(--sab),var(--bottom-padding,0px)));width:52px;height:52px}
+  #stanceBtn{right:calc(196px + var(--sar));
+    bottom:calc(222px + max(var(--sab),var(--bottom-padding,0px)));width:52px;height:52px}
+  #leanLBtn{left:calc(50% - 92px);
+    bottom:calc(146px + max(var(--sab),var(--bottom-padding,0px)));width:50px;height:50px}
+  #proneBtn{left:calc(50% - 38px);
+    bottom:calc(146px + max(var(--sab),var(--bottom-padding,0px)));width:50px;height:50px}
+  #leanRBtn{left:calc(50% + 16px);
+    bottom:calc(146px + max(var(--sab),var(--bottom-padding,0px)));width:50px;height:50px}
+  .actBtn,body.touchMode .actBtn{min-height:38px}
+  #actionBar,body.touchMode #actionBar{top:calc(44px + var(--sat))}
+  #hpWrap{left:calc(176px + var(--sal))}
+  #killfeed,body.touchMode #killfeed{max-width:130px}
+  #killfeed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* ---- タッチ端末: 指で押せる大きさ（約44px）を確保。PCは従来サイズ ---- */
+@media (pointer:coarse){
+  .seg button,.setupGroup .seg button{min-height:44px}
+  .skinBtn,.scBtn{min-height:44px}
+  .netBtn{min-height:48px}
+  .txtInput{min-height:48px}
+  .actBtn{min-height:44px}
+  .itemChip{min-height:44px}
+  .wslot{min-height:44px}
+  .questClaim{min-height:44px}
+  .friendJoinBtn{min-height:42px}
+  #pauseBtn,#viewBtn{min-height:44px}
+  #worldToggle{min-height:44px}
+  .spectateBtn,.joinBtn{min-height:44px}
+  .specBtn{min-height:44px}
+  .tabBtnRow button,.tabBtnRow select{min-height:44px}
+  #lobbyTabs button{min-height:50px}
+  #previewChips button{min-height:42px}
+  .buyBtn,.invBtn{min-height:46px}
+  .gcTabs button{min-height:44px}
+  .homeInviteBtn{min-height:42px}
+  .nbBtns button{min-height:44px}
+  #notifClear,#notifClose{min-height:42px}
+  .nbDismiss{min-height:42px;min-width:42px}
+  .addFriendBtn{min-height:38px}
+  .friendDelBtn{width:38px;height:38px;min-height:38px}
+  .repBtn,.muteBtn{min-height:36px}
+  #quickChatRow button,.lobbyQuick button{min-height:40px}
+  .setSeg button,.setTabs button{min-height:42px}
+  .setToggle{min-height:44px}
+  #accountTabs button{min-height:44px}
+  .accountSubmit{min-height:50px}
+  .accountSub{min-height:48px}
+  .reportBtns button{min-height:48px}
+  #extraPanel button,#extraPanel select,#extraPanel input[type=text]{min-height:42px}
+  .stepper button{width:46px;height:44px}
+  #friendPending button{min-height:44px}
+  .friendToast .ftAdd,.friendToast .ftClose,.friendToast .ftDecline{min-height:44px}
+  .voteBtn{min-height:64px}
+  .charCard,.mapCard{min-height:56px}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
+  .seg button,.setupGroup .seg button{min-height:42px}
+  .skinBtn{min-height:42px}
+  .netBtn{min-height:44px}
+  .txtInput{min-height:44px}
+  .actBtn,body.touchMode .actBtn{min-height:40px}
+  .itemChip{min-height:40px}
+  .wslot{min-height:40px}
+  #pauseBtn,#viewBtn{min-height:42px}
+  .questClaim{min-height:42px}
+  #worldToggle{min-height:42px}
+  .spectateBtn,.joinBtn{min-height:42px}
+  .specBtn{min-height:44px}
+  .buyBtn,.invBtn{min-height:44px}
+  #lobbyTabs button{min-height:46px}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:400px){
+  .seg button,.setupGroup .seg button{min-height:40px}
+  .actBtn,body.touchMode .actBtn{min-height:38px}
+  .itemChip{min-height:38px}
+  .wslot{min-height:38px}
+  #pauseBtn,#viewBtn{min-height:40px}
+}
+</style>
+<script>
+/* ===== v28: 端末別UI自動スケール =====
+   幅・高さ・アスペクト比から、その機種に合うUI倍率を連続的に算出する。
+   基準: スマホ横画面(844x390)≒1.0、タブレット(1024x768)≒1.07、
+   ノートPC(1366x768)≒1.12、デスクトップ(1920x1080)≒1.30、
+   小さいスマホ横画面(568x320)≒0.95（タッチ端末の下限で押しやすさを維持）。 */
+(function(){
+"use strict";
+var H_ANCHORS=[[300,0.90],[360,0.96],[430,1.00],[540,1.04],[650,1.08],
+  [768,1.12],[900,1.20],[1080,1.30],[1440,1.42]];
+var W_ANCHORS=[[600,0.94],[800,1.00],[1000,1.06],[1200,1.12],[1500,1.22],
+  [1920,1.34],[2560,1.45]];
+var P_ANCHORS=[[320,0.88],[390,0.96],[430,1.00],[600,1.05],[768,1.10],[1024,1.15]];
+function interp(anchors,v){
+  if(v<=anchors[0][0])return anchors[0][1];
+  for(var i=1;i<anchors.length;i++){
+    if(v<=anchors[i][0]){
+      var a=anchors[i-1],b=anchors[i];
+      return a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0]);
+    }
+  }
+  return anchors[anchors.length-1][1];
+}
+function isCoarse(){
+  try{return !!(window.matchMedia&&matchMedia("(pointer:coarse)").matches
+    &&!matchMedia("(pointer:fine)").matches);}catch(e){return false;}
+}
+function compute(w,h,coarse){
+  var s;
+  if(h>w){ /* 縦画面（回転案内・ログイン・メンテナンス表示）: 幅基準 */
+    s=interp(P_ANCHORS,w);
+    s=Math.max(coarse?0.90:0.85,Math.min(1.20,s));
+  }else{ /* 横画面: 高さ基準を幅で頭打ち（細長い画面で大きくなりすぎない） */
+    s=Math.min(interp(H_ANCHORS,h),interp(W_ANCHORS,w));
+    s=Math.max(coarse?0.95:0.88,Math.min(1.45,s));
+  }
+  return Math.round(s*1000)/1000;
+}
+var current=0,raf=0;
+function apply(){
+  raf=0;
+  var w=window.innerWidth,h=window.innerHeight;
+  if(!w||!h)return;
+  var s=compute(w,h,isCoarse());
+  if(Math.abs(s-current)<0.002)return;
+  current=s;
+  document.documentElement.style.setProperty("--uiScale",String(s));
+  if(document.body)document.body.setAttribute("data-ui-scale",s.toFixed(2));
+  /* メンテナンスバナーの実測高さを新しい倍率で取り直す */
+  try{
+    var ov=document.getElementById("maintenanceOv");
+    if(ov&&ov.className==="on"){
+      var inner=ov.querySelector(".maintInner");
+      if(inner)document.documentElement.style.setProperty("--maintH",
+        Math.ceil(inner.getBoundingClientRect().bottom+8)+"px");
+    }
+  }catch(e){}
+  /* ボタン配置エディタの保存配置を新しい倍率で画面内へ寄せ直す */
+  try{
+    if(window.__uiEdit&&window.__uiEdit.reapply)
+      requestAnimationFrame(function(){window.__uiEdit.reapply();});
+  }catch(e){}
+}
+function schedule(){
+  if(raf)return;
+  raf=requestAnimationFrame(apply);
+}
+addEventListener("resize",schedule);
+addEventListener("orientationchange",function(){
+  schedule();setTimeout(apply,150);setTimeout(apply,400);});
+if(window.visualViewport)visualViewport.addEventListener("resize",schedule);
+document.addEventListener("fullscreenchange",schedule);
+document.addEventListener("webkitfullscreenchange",schedule);
+apply();
+window.__uiScale={value:function(){return current;},compute:compute,refresh:apply};
 })();
 </script>
 
