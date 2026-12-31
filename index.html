@@ -931,7 +931,7 @@ body.maintenanceBlocked{cursor:default}
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v22</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v23</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -944,7 +944,7 @@ body.maintenanceBlocked{cursor:default}
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v22</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v23</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1219,7 +1219,7 @@ body.maintenanceBlocked{cursor:default}
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v22 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v23 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -1428,7 +1428,7 @@ var KNIFE_SKINS=[
 function charSkinIdx(ci){var v=profile.charSkins[CHARS[ci].id];return clamp(v|0,0,CHAR_SKINS[ci].length-1);}
 function skinUnlocked(kind,ci,si){
   var def=kind==="char"?CHAR_SKINS[ci][si]:kind==="weapon"?WEAPON_SKINS[si]:KNIFE_SKINS[si];
-  if(!def||!def.quest)return true;
+  if(!def||(!def.quest&&!def.ny))return true;
   return profile.unlocked.indexOf(kind+":"+ci+":"+si)>=0;
 }
 function sanitizeCustomSkin(o){
@@ -1539,6 +1539,16 @@ function resetLoadout(keep,preserveBonus){
 function addCredits(n){
   profile.credits+=n;game.creditsEarned+=n;saveProfile();updateWalletUI();
 }
+/* ===== 年越しイベント（2026-12-31 00:00〜2027-01-03 23:59 JST） =====
+   日付判定で自動ON/OFF。期間外は報酬倍率1・バナー/装飾なしで通常に戻る */
+var NY_EVENT_START=Date.UTC(2026,11,30,15,0,0); /* 2026-12-31 00:00 JST */
+var NY_NEW_YEAR=Date.UTC(2026,11,31,15,0,0);    /* 2027-01-01 00:00 JST */
+var NY_EVENT_END=Date.UTC(2027,0,3,14,59,59);    /* 2027-01-03 23:59:59 JST */
+function nyEventActive(nowMs){var t=(typeof nowMs==="number")?nowMs:Date.now();
+  return t>=NY_EVENT_START&&t<=NY_EVENT_END;}
+function nyRewardMul(nowMs){return nyEventActive(nowMs)?2:1;}
+function nyJstDateKey(nowMs){var d=new Date(((typeof nowMs==="number")?nowMs:Date.now())+9*3600*1000);
+  return d.getUTCFullYear()+"-"+(d.getUTCMonth()+1)+"-"+d.getUTCDate();}
 function updateWalletUI(){
   var t="💰 "+profile.credits;
   if($("walletTxt"))$("walletTxt").textContent=t;
@@ -3520,7 +3530,7 @@ function buildSkinRows(){
     var un=skinUnlocked("char",sel.char,si);
     var b=document.createElement("button");
     b.className="skinBtn"+(charSkinIdx(sel.char)===si?" sel":"");
-    b.innerHTML='<i style="background:'+sk.css+'"></i>'+sk.name+(un?"":" 🔒クエスト報酬");
+    b.innerHTML='<i style="background:'+sk.css+'"></i>'+sk.name+(un?"":sk.ny?" 🔒年越しイベント":" 🔒クエスト報酬");
     b.disabled=!un;
     b.onclick=function(){profile.charSkins[CHARS[sel.char].id]=si;saveProfile();audio();tone(990,0.06,0.1,"square");
       if(isOnline()&&net.inRoom)netSend({type:"setCharacter",character:sel.char,skin:si});
@@ -3532,7 +3542,7 @@ function buildSkinRows(){
     var un=skinUnlocked("weapon",0,si);
     var b=document.createElement("button");
     b.className="skinBtn"+(profile.weaponSkin===si?" sel":"");
-    b.innerHTML='<i style="background:'+sk.css+'"></i>'+sk.name+(un?"":" 🔒");
+    b.innerHTML='<i style="background:'+sk.css+'"></i>'+sk.name+(un?"":sk.ny?" 🔒年越しイベント":" 🔒");
     b.disabled=!un;
     b.onclick=function(){profile.weaponSkin=si;saveProfile();audio();tone(990,0.06,0.1,"square");buildLobby();refreshPreview();};
     wr.appendChild(b);
@@ -3542,7 +3552,7 @@ function buildSkinRows(){
     var un=skinUnlocked("knife",0,si);
     var b=document.createElement("button");
     b.className="skinBtn"+(profile.knifeSkin===si?" sel":"");
-    b.innerHTML='<i style="background:'+sk.css+'"></i>'+sk.name+(un?"":" 🔒");
+    b.innerHTML='<i style="background:'+sk.css+'"></i>'+sk.name+(un?"":sk.ny?" 🔒年越しイベント":" 🔒");
     b.disabled=!un;
     b.onclick=function(){profile.knifeSkin=si;saveProfile();audio();tone(990,0.06,0.1,"square");buildLobby();};
     wr.appendChild(b);
@@ -4189,7 +4199,7 @@ function damageBot(bot,dmg,headshot,point){
   clearTimeout(hm._t);hm._t=setTimeout(function(){hm.style.opacity=0;},130);
   sfxHit(bot.hp<=0,headshot);
   if(bot.hp<=0){
-    bot.alive=false;bot.respawnT=3.2;game.kills++;addCredits(100); /* キル報酬 */
+    bot.alive=false;bot.respawnT=3.2;game.kills++;addCredits(100*nyRewardMul());if(window.__nyOnKill)window.__nyOnKill(); /* キル報酬（年越し期間は2倍） */
     padVibrate(80,0.35,0.2);
     questProgress("kill",1);if(headshot)questProgress("headshot",1);
     if(isTeam())game.teamKills[player.team]++;
@@ -4201,7 +4211,7 @@ function damageBot(bot,dmg,headshot,point){
     ring(bot.pos,bot.color,3.2);
     bot.model.userData.deadAt=performance.now();bot.label.visible=false; /* 倒れるアニメ後に消える */
     if(window.__dropWeaponAt)window.__dropWeaponAt(bot.pos,bot.weapon);
-    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+bot.name+(headshot?' <span style="color:#ff4757">ヘッドショット</span>':"")+' <span style="color:#ffd23f">+100💰</span>');
+    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+bot.name+(headshot?' <span style="color:#ff4757">ヘッドショット</span>':"")+' <span style="color:#ffd23f">+'+(100*nyRewardMul())+'💰</span>');
     centerMsg(game.kills+" キル！",isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
     tone(990,0.12,0.16,"square");
@@ -4591,7 +4601,7 @@ function renderInventory(){
     cfg[1].forEach(function(sk,si){
       var un=skinUnlocked(cfg[2],0,si);
       var b=document.createElement("button");b.className="skinBtn"+(cfg[3]===si?" sel":"");
-      b.innerHTML='<i style="background:'+sk.css+'"></i>'+sk.name+(un?"":" 🔒");
+      b.innerHTML='<i style="background:'+sk.css+'"></i>'+sk.name+(un?"":sk.ny?" 🔒年越しイベント":" 🔒");
       b.disabled=!un;
       b.onclick=function(){cfg[4](si);saveProfile();setupPlayerModel();renderInventory();updateHUD();
         if(isOnline())sendStateNow();};
@@ -4937,7 +4947,7 @@ function endGame(result,descOverride){
     series.wins[winner.key]=(series.wins[winner.key]||0)+1;
     if(!series.names[winner.key])series.names[winner.key]=winner.name+(win&&!isTeam()?"（あなた）":"");
   }
-  addCredits(100+(win?200:draw?50:100)); /* 試合終了+100、勝利+200／引き分け+50／敗北は挽回+100（キル報酬は都度加算済み） */
+  addCredits(100+(win?200*nyRewardMul():draw?50:100));if(win&&window.__nyOnWin)window.__nyOnWin(); /* 試合終了+100、勝利+200（年越し期間は勝利分2倍）／引き分け+50／敗北は挽回+100 */
   if(win)questProgress("win",1);
   var isFinal=series.current>=series.total;
   if(isFinal)clearMatchState();else saveMatchState();
@@ -7460,7 +7470,7 @@ function onNetDied(msg){
     ring(victim.pos,victim.color,3.2);
   }
   if(killerId!=null&&killerId===net.id&&victimId!==net.id){
-    game.kills++;addCredits(100);padVibrate(80,0.35,0.2);
+    game.kills++;addCredits(100*nyRewardMul());if(window.__nyOnKill)window.__nyOnKill();padVibrate(80,0.35,0.2);
     if(isTeam())game.teamKills[player.team]++;
     updateHUD(); /* キル報酬 */
     var passiveNote="";
@@ -7471,7 +7481,7 @@ function onNetDied(msg){
     questProgress("kill",1);
     if(player.lastHeadshotId===victimId&&Date.now()-(player.lastHeadshotAt||0)<2500)
       questProgress("headshot",1);
-    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+esc(playerName(victimId))+' <span style="color:#ffd23f">+100💰</span>');
+    feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+esc(playerName(victimId))+' <span style="color:#ffd23f">+'+(100*nyRewardMul())+'💰</span>');
     centerMsg(game.kills+" キル！",isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
     tone(990,0.12,0.16,"square");
@@ -8178,25 +8188,32 @@ function claimQuest(idx){
   audio();tone(1180,0.12,0.15,"square");
   setTimeout(function(){tone(1560,0.16,0.15,"square");},100);
   if(def.reward.credits){
-    profile.bonusCredits=(profile.bonusCredits||0)+def.reward.credits;
+    var qAmt=def.reward.credits*nyRewardMul(); /* 年越し期間は2倍 */
+    profile.bonusCredits=(profile.bonusCredits||0)+qAmt;
     saveProfile();updateWalletUI();
-    setNetStatus("クエスト報酬：次のシリーズ開始時に +"+def.reward.credits+"💰（初期所持金に上乗せ）","ok");
+    setNetStatus("クエスト報酬：次のシリーズ開始時に +"+qAmt+"💰（初期所持金に上乗せ）"+(nyEventActive()?"🎍年越し2倍":""),"ok");
   }else if(def.reward.skin){
-    /* 未解放のクエストスキンを1つ解放 */
-    var candidates=[];
-    CHAR_SKINS.forEach(function(list,ci){list.forEach(function(sk,si){
-      if(sk.quest&&!skinUnlocked("char",ci,si))candidates.push(["char",ci,si,CHARS[ci].name+"「"+sk.name+"」"]);});});
-    WEAPON_SKINS.forEach(function(sk,si){
-      if(sk.quest&&!skinUnlocked("weapon",0,si))candidates.push(["weapon",0,si,"武器スキン「"+sk.name+"」"]);});
-    KNIFE_SKINS.forEach(function(sk,si){
-      if(sk.quest&&!skinUnlocked("knife",0,si))candidates.push(["knife",0,si,"ナイフスキン「"+sk.name+"」"]);});
-    if(candidates.length){
+    /* 未解放のクエストスキンを解放（年越し期間は2つ） */
+    var want=nyRewardMul(),got=[];
+    while(got.length<want){
+      var candidates=[];
+      CHAR_SKINS.forEach(function(list,ci){list.forEach(function(sk,si){
+        if(sk.quest&&!skinUnlocked("char",ci,si))candidates.push(["char",ci,si,CHARS[ci].name+"「"+sk.name+"」"]);});});
+      WEAPON_SKINS.forEach(function(sk,si){
+        if(sk.quest&&!skinUnlocked("weapon",0,si))candidates.push(["weapon",0,si,"武器スキン「"+sk.name+"」"]);});
+      KNIFE_SKINS.forEach(function(sk,si){
+        if(sk.quest&&!skinUnlocked("knife",0,si))candidates.push(["knife",0,si,"ナイフスキン「"+sk.name+"」"]);});
+      if(!candidates.length)break;
       var c=candidates[Math.floor(rand(0,candidates.length))];
-      profile.unlocked.push(c[0]+":"+c[1]+":"+c[2]);saveProfile();
-      setNetStatus("クエスト報酬：スキン "+c[3]+" を解放しました！","ok");
+      profile.unlocked.push(c[0]+":"+c[1]+":"+c[2]);got.push(c[3]);
+    }
+    if(got.length){
+      saveProfile();
+      setNetStatus("クエスト報酬：スキン "+got.join(" ／ ")+" を解放しました！"+(nyEventActive()?"🎍年越し2倍":""),"ok");
     }else{
-      profile.bonusCredits=(profile.bonusCredits||0)+300;saveProfile();updateWalletUI();
-      setNetStatus("クエスト報酬：スキンは全解放済みのため +300💰","ok");
+      var fb=300*nyRewardMul();
+      profile.bonusCredits=(profile.bonusCredits||0)+fb;saveProfile();updateWalletUI();
+      setNetStatus("クエスト報酬：スキンは全解放済みのため +"+fb+"💰","ok");
     }
   }
   renderQuests();buildLobby();
@@ -8210,7 +8227,7 @@ function renderQuests(){
     var def=questDef(q.id);if(!def)return;
     var done=q.progress>=def.target;
     var row=document.createElement("div");row.className="questRow";
-    var rewardTxt=def.reward.credits?"報酬 +"+def.reward.credits+"💰":"報酬 スキン解放";
+    var rewardTxt=def.reward.credits?"報酬 +"+(def.reward.credits*nyRewardMul())+"💰"+(nyEventActive()?"（🎍年越し2倍）":""):"報酬 スキン解放"+(nyEventActive()?"×2（🎍年越し2倍）":"");
     row.innerHTML="<span>"+(q.claimed?"✅":done?"🎉":"📅")+" "+def.label+"</span>"
       +'<span class="qbar"><b style="width:'+Math.round(q.progress/def.target*100)+'%"></b></span>'
       +"<span>"+q.progress+" / "+def.target+"</span>"
@@ -10101,6 +10118,10 @@ var stats=Object.assign({xp:0,kills:0,deaths:0,wins:0,matches:0,bestKills:0,
   stats[k]=isFinite(+stats[k])?Math.max(0,+stats[k]):0;});
 if(!stats.ach||typeof stats.ach!=="object")stats.ach={};
 function saveStats(){lsSet("strikeArenaStats",stats);}
+/* 年越しイベントレイヤー用ブリッジ（statsはこのIIFE内にあるため） */
+window.__saStats=stats;window.__saSaveStats=saveStats;
+window.__saRenderProfile=function(){renderProfile();};
+try{window.__saDict=DICT;window.__saDictSorted=DICT_SORTED;}catch(e){}
 function levelOf(xp){return Math.floor(Math.sqrt(Math.max(0,xp)/200))+1;}
 var ACHS=[
  ["firstKill","初キル","初めて敵を倒す",function(){return stats.kills>=1;},"新星"],
@@ -10464,7 +10485,7 @@ $("reportSend").onclick=function(){
     detail="通報理由："+reasonLabel+"（対象："+reportTargetName+"）";
   if(reportType==="bug")detail=(detail+deviceInfo()).slice(0,1000);
   else detail=detail.slice(0,1000);
-  var version="v22";try{version=$("verTag").textContent.trim()||"v22";}catch(e){}
+  var version="v23";try{version=$("verTag").textContent.trim()||"v23";}catch(e){}
   var payload={type:reportType,target:reportTargetName||undefined,reason:reason,
     detail:detail,reporter:myReporterName(),version:version};
   reportSending=true;
@@ -10938,7 +10959,7 @@ wrapFn("claimQuest",function(orig,self,args){
   var q=null;try{q=questState.quests[args[0]];}catch(e){}
   var wasClaimed=q?q.claimed:true;
   var r=orig.apply(self,args);
-  if(q&&!wasClaimed&&q.claimed){stats.coins+=20;saveStats();renderProfile();}
+  if(q&&!wasClaimed&&q.claimed){stats.coins+=20*nyRewardMul();saveStats();renderProfile();}
   return r;
 });
 wrapFn("endGame",function(orig,self,args){
@@ -14561,6 +14582,709 @@ window.__social={requestFriend:requestFriend,acceptRequest:acceptRequest,
   declineRequest:declineRequest,sendGlobal:sendGlobal,receiveGlobal:receiveGlobal,
   history:function(){return gcHistory.slice();},
   pending:function(){return {out:pendingOut.slice(),inn:pendingIn.slice()};}};
+})();
+</script>
+
+<!-- ===== v23: 年越しイベント（2026-12-31〜2027-01-03 JST） ===== -->
+<style>
+#nyFireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:160}
+#lobbyPanel{position:relative;z-index:1}
+#lobbyTop{z-index:2}
+#nyBanner{display:none;background:linear-gradient(120deg,rgba(122,10,26,.92),rgba(60,8,24,.92) 55%,rgba(92,58,4,.92));
+  border:2px solid #ffd23f;border-radius:16px;padding:10px 14px;margin:2px 0 10px;
+  box-shadow:0 8px 28px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,210,63,.35);backdrop-filter:blur(6px)}
+#nyBanner.on{display:block}
+#nyHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+#nyTitle{font-size:clamp(18px,3.2vw,26px);font-weight:900;letter-spacing:.06em;color:#ffe9a8;
+  text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#nyCount{font-size:clamp(16px,3vw,24px);font-weight:900;color:#fff;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#nyCount b{color:#ffd23f}
+#nySub{font-size:12.5px;font-weight:800;color:#ffd9de;margin-top:3px;line-height:1.55}
+#nyQuests{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:7px}
+.nyQuest{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#fff;flex-wrap:wrap}
+.nyQuest .nyBar{width:110px;height:9px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;display:inline-block}
+.nyQuest .nyBar b{display:block;height:100%;background:linear-gradient(90deg,#ffb703,#ffe066);border-radius:5px}
+.nyQuest .nyReward{color:#ffd23f}
+.nyQuest.done{color:#7dffb0}
+#nyFoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}
+#nyLoginBtn{border:none;border-radius:11px;padding:10px 16px;font-size:14px;font-weight:900;min-height:44px;
+  background:linear-gradient(180deg,#ffe066,#ffb703);color:#3a2400;box-shadow:0 6px 18px rgba(255,183,3,.4)}
+#nyLoginBtn:disabled{opacity:.55;box-shadow:none;cursor:default}
+#nyTitleNote{font-size:12.5px;font-weight:800;color:#ffe9a8}
+#nyBanner{position:relative}
+#nyBanner::before{content:"";display:block;height:10px;border-radius:6px;margin-bottom:8px;
+  background:repeating-linear-gradient(45deg,#e3c078 0 8px,#b98d45 8px 16px);
+  box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#nyBanner::after{content:"";display:block;height:7px;margin-top:8px;
+  background:repeating-linear-gradient(90deg,#fff 0 7px,transparent 7px 15px,#d7263d 15px 22px,transparent 22px 30px);
+  opacity:.9}
+#nyMochi{position:relative;width:46px;height:36px;display:inline-block;margin-left:auto;flex:none}
+#nyMochi i{position:absolute;bottom:0;left:3px;width:40px;height:21px;background:#fff;border-radius:50%;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+#nyMochi b{position:absolute;bottom:15px;left:11px;width:24px;height:16px;background:#fff;border-radius:50%;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+#nyMochi b::after{content:"";position:absolute;top:-9px;left:50%;margin-left:-6px;width:12px;height:12px;
+  border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb03a,#f07d00)}
+body.nyTheme #lobby{background:linear-gradient(180deg,rgba(90,6,20,.62) 0%,rgba(90,6,20,.08) 30%,rgba(40,4,12,.1) 50%,rgba(70,8,16,.86) 80%)}
+body.nyTheme .logo{color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.75),0 0 26px rgba(255,183,3,.45)}
+body.nyTheme .logo::before{content:"🎍 "}
+body.nyTheme .logo span{color:#ffd23f}
+body.nyTheme .logo small{color:#ffd9a8}
+body.nyTheme #lobbyInfo{color:#ffe9d6}
+body.nyTheme .secLabel{color:#ffd9a8}
+body.nyTheme #startBtn{background:linear-gradient(180deg,#ff6b5c,#c8102e);color:#fff;
+  box-shadow:0 10px 30px rgba(200,16,46,.45),inset 0 0 0 2px rgba(255,210,63,.65)}
+body.nyTheme .seg button.sel{background:#c8102e;color:#fff;border-color:#ffd23f}
+body.nyTheme .charCard,body.nyTheme .mapCard,body.nyTheme .setupGroup,body.nyTheme .optGroup,
+body.nyTheme #worldPanel,body.nyTheme #friendPanel,body.nyTheme #questPanel,
+body.nyTheme #tutorialPanel,body.nyTheme #extraPanel,body.nyTheme #padPanel,
+body.nyTheme #onlinePanel,body.nyTheme #startBar{border-color:rgba(255,210,63,.5)}
+body.nyTheme #verTag{color:#ffd23f!important;border-color:rgba(255,210,63,.7)!important}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+var L={
+ ja:{title:"🎍 年越しイベント",count:function(h){return "🎆 年越しまで あと <b>"+h+"</b>";},
+  newYear:"🎍 あけましておめでとうございます！",
+  sub:"12/31〜1/3限定：キル・勝利・デイリークエスト報酬2倍！ログイン特典＆限定クエスト開催中（日本時間）",
+  qKill:"イベント期間中に10キルする",qWin:"イベント期間中に3勝する",qReward:"報酬 コイン+100",
+  titleHint:"両方達成で限定称号「年越し2027」",titleGot:"🏅 限定称号「年越し2027」獲得済み！",
+  titleName:"年越し2027",skinName:"年越しゴールド",
+  loginBtn:"🎁 ログイン特典を受け取る（コイン+50＋限定スキン解放）",
+  loginBtnCoins:"🎁 ログイン特典を受け取る（コイン+50）",loginDone:"🎁 今日のログイン特典は受取済み",
+  loginGot:function(skin){return skin?"🎍 ログイン特典：コイン+50＋限定スキン「年越しゴールド」を全キャラ解放！":"🎍 ログイン特典：コイン+50";},
+  questDoneKill:"🎍 年越しクエスト達成！10キル（コイン+100）",
+  questDoneWin:"🎍 年越しクエスト達成！3勝（コイン+100）",
+  titleEarned:"🏅 限定称号「年越し2027」を獲得！",
+  resultBonus:"🎍 年越しイベント：キル・勝利報酬2倍適用中",
+  achRow:"🎍 年越しイベント — 限定クエスト（10キル／3勝）で称号「年越し2027」"},
+ en:{title:"🎍 New Year Event",count:function(h){return "🎆 New Year in <b>"+h+"</b>";},
+  newYear:"🎍 Happy New Year!",
+  sub:"Dec 31–Jan 3 (JST): double kill, victory & daily-quest rewards! Login bonus & limited quests",
+  qKill:"Get 10 kills during the event",qWin:"Win 3 matches during the event",qReward:"Reward: +100 coins",
+  titleHint:"Clear both for the limited title “New Year 2027”",titleGot:"🏅 Limited title “New Year 2027” earned!",
+  titleName:"New Year 2027",skinName:"New Year Gold",
+  loginBtn:"🎁 Claim login bonus (+50 coins & limited skin)",
+  loginBtnCoins:"🎁 Claim login bonus (+50 coins)",loginDone:"🎁 Today's login bonus claimed",
+  loginGot:function(skin){return skin?"🎍 Login bonus: +50 coins & “New Year Gold” skin unlocked for all characters!":"🎍 Login bonus: +50 coins";},
+  questDoneKill:"🎍 Event quest clear! 10 kills (+100 coins)",
+  questDoneWin:"🎍 Event quest clear! 3 wins (+100 coins)",
+  titleEarned:"🏅 Limited title “New Year 2027” earned!",
+  resultBonus:"🎍 New Year Event: double kill & victory rewards applied",
+  achRow:"🎍 New Year Event — limited quests (10 kills / 3 wins) for the “New Year 2027” title"},
+ zh:{title:"🎍 跨年活动",count:function(h){return "🎆 距离跨年还有 <b>"+h+"</b>";},
+  newYear:"🎍 新年快乐！",
+  sub:"12/31〜1/3限定（日本时间）：击杀·胜利·每日任务奖励2倍！登录特典＆限定任务进行中",
+  qKill:"活动期间击杀10次",qWin:"活动期间获胜3场",qReward:"奖励 金币+100",
+  titleHint:"全部达成获得限定称号「跨年2027」",titleGot:"🏅 已获得限定称号「跨年2027」！",
+  titleName:"跨年2027",skinName:"跨年金",
+  loginBtn:"🎁 领取登录特典（金币+50＋限定皮肤）",
+  loginBtnCoins:"🎁 领取登录特典（金币+50）",loginDone:"🎁 今日登录特典已领取",
+  loginGot:function(skin){return skin?"🎍 登录特典：金币+50＋全角色限定皮肤「跨年金」已解锁！":"🎍 登录特典：金币+50";},
+  questDoneKill:"🎍 跨年任务达成！10次击杀（金币+100）",
+  questDoneWin:"🎍 跨年任务达成！3场胜利（金币+100）",
+  titleEarned:"🏅 获得限定称号「跨年2027」！",
+  resultBonus:"🎍 跨年活动：击杀·胜利奖励2倍已生效",
+  achRow:"🎍 跨年活动 — 限定任务（10次击杀／3场胜利）获得称号「跨年2027」"},
+ ko:{title:"🎍 새해 이벤트",count:function(h){return "🎆 새해까지 <b>"+h+"</b>";},
+  newYear:"🎍 새해 복 많이 받으세요!",
+  sub:"12/31~1/3 한정(일본 시간): 킬·승리·일일 퀘스트 보상 2배! 로그인 특전＆한정 퀘스트 진행 중",
+  qKill:"이벤트 기간 중 10킬",qWin:"이벤트 기간 중 3승",qReward:"보상 코인+100",
+  titleHint:"둘 다 달성하면 한정 칭호 「새해2027」",titleGot:"🏅 한정 칭호 「새해2027」 획득 완료!",
+  titleName:"새해2027",skinName:"새해 골드",
+  loginBtn:"🎁 로그인 특전 받기 (코인+50＋한정 스킨 해방)",
+  loginBtnCoins:"🎁 로그인 특전 받기 (코인+50)",loginDone:"🎁 오늘 로그인 특전 수령 완료",
+  loginGot:function(skin){return skin?"🎍 로그인 특전: 코인+50＋한정 스킨 「새해 골드」 전 캐릭터 해방!":"🎍 로그인 특전: 코인+50";},
+  questDoneKill:"🎍 새해 퀘스트 달성! 10킬 (코인+100)",
+  questDoneWin:"🎍 새해 퀘스트 달성! 3승 (코인+100)",
+  titleEarned:"🏅 한정 칭호 「새해2027」 획득!",
+  resultBonus:"🎍 새해 이벤트: 킬·승리 보상 2배 적용 중",
+  achRow:"🎍 새해 이벤트 — 한정 퀘스트(10킬/3승)로 칭호 「새해2027」"},
+ es:{title:"🎍 Evento de Año Nuevo",count:function(h){return "🎆 Año Nuevo en <b>"+h+"</b>";},
+  newYear:"🎍 ¡Feliz Año Nuevo!",
+  sub:"31 dic–3 ene (JST): ¡recompensas x2 por bajas, victorias y misiones diarias! Bonus de login y misiones limitadas",
+  qKill:"Consigue 10 bajas durante el evento",qWin:"Gana 3 partidas durante el evento",qReward:"Recompensa: +100 monedas",
+  titleHint:"Completa ambas para el título limitado «Año Nuevo 2027»",titleGot:"🏅 ¡Título limitado «Año Nuevo 2027» conseguido!",
+  titleName:"Año Nuevo 2027",skinName:"Oro de Año Nuevo",
+  loginBtn:"🎁 Reclamar bonus de login (+50 monedas y aspecto limitado)",
+  loginBtnCoins:"🎁 Reclamar bonus de login (+50 monedas)",loginDone:"🎁 Bonus de hoy ya reclamado",
+  loginGot:function(skin){return skin?"🎍 Bonus: +50 monedas y aspecto «Oro de Año Nuevo» para todos los personajes":"🎍 Bonus de login: +50 monedas";},
+  questDoneKill:"🎍 ¡Misión del evento completada! 10 bajas (+100 monedas)",
+  questDoneWin:"🎍 ¡Misión del evento completada! 3 victorias (+100 monedas)",
+  titleEarned:"🏅 ¡Título limitado «Año Nuevo 2027» conseguido!",
+  resultBonus:"🎍 Evento de Año Nuevo: recompensas x2 aplicadas",
+  achRow:"🎍 Evento de Año Nuevo — misiones limitadas (10 bajas / 3 victorias) para el título «Año Nuevo 2027»"}
+};
+function lang(){try{return L[window.__curLang&&window.__curLang()]||L.ja;}catch(e){return L.ja;}}
+L.ja.goodYear="🎍 良いお年を！";L.en.goodYear="🎍 Have a great New Year!";
+L.zh.goodYear="🎍 祝你新年愉快！";L.ko.goodYear="🎍 좋은 새해 맞이하세요!";
+L.es.goodYear="🎍 ¡Que tengas un gran Año Nuevo!";
+L.ja.shopNote=function(k,w){return "初期装備はピストル＋ナイフ、初期所持金600。キル +"+k+" ／ 勝利 +"+w+" ／ 敗北挽回 +100 ／ 試合終了 +100"+(k>100?"（🎍年越し2倍）":"")+"。2〜10試合のシリーズでは所持金・武器・アイテム・アタッチメントを次の試合へ引き継ぎます。アタッチメントは購入後、インベントリ（Eキー）で武器に装着してください。";};
+L.en.shopNote=function(k,w){return "Starting gear: pistol + knife, 600 credits. Kill +"+k+" / Win +"+w+" / Loss comeback +100 / Finish +100"+(k>100?" (🎍New Year x2)":"")+". In a 2–10 match series, credits, weapons, items and attachments carry over. Equip attachments in inventory (E).";};
+L.zh.shopNote=function(k,w){return "初始装备：手枪＋匕首，初始金600。击杀+"+k+"／胜利+"+w+"／败北挽回+100／完赛+100"+(k>100?"（🎍跨年2倍）":"")+"。2–10场系列赛中金币、武器、道具、配件会继承。配件在背包（E）装备。";};
+L.ko.shopNote=function(k,w){return "초기 장비 피스톨+나이프, 초기 자금 600. 킬 +"+k+"/승리 +"+w+"/패배 만회 +100/종료 +100"+(k>100?" (🎍새해 2배)":"")+". 2~10경기 시리즈에서는 자금·무기·아이템·부착물을 이어받습니다. 부착물은 인벤토리(E)에서 장착하세요.";};
+L.es.shopNote=function(k,w){return "Equipo inicial: pistola + cuchillo, 600 créditos. Eliminación +"+k+" / Victoria +"+w+" / Derrota +100 / Fin +100"+(k>100?" (🎍Año Nuevo x2)":"")+". En series de 2–10, todo se conserva. Equipa accesorios en el inventario (E).";};
+function active(){try{return nyEventActive();}catch(e){return false;}}
+var reduced=false;
+try{reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+/* stats/保存/辞書は追加パネル側IIFEのブリッジ経由で共有する */
+var stats=window.__saStats||{coins:0};
+var saveStats=window.__saSaveStats||function(){};
+var DICT=window.__saDict,DICT_SORTED=window.__saDictSorted;
+function ensureTitleOption(){
+  try{
+    var sel=$("titleSelect");
+    if(!sel||!stats.nyTitle)return;
+    var found=null;
+    for(var i=0;i<sel.options.length;i++)
+      if(sel.options[i].value==="年越し2027")found=sel.options[i];
+    if(!found){
+      found=document.createElement("option");
+      found.value="年越し2027";sel.appendChild(found);
+    }
+    var label="🏅 "+lang().titleName;
+    if(found.textContent!==label)found.textContent=label;
+    if(stats.title&&sel.value!==stats.title)sel.value=stats.title;
+  }catch(e){}
+}
+function renderProfileNy(){
+  try{if(window.__saRenderProfile)window.__saRenderProfile();}catch(e){}
+  ensureTitleOption();
+}
+
+/* ---- 進捗データ（statsに保存。アカウント同期にも乗る） ---- */
+try{
+  ["nyKills","nyWins"].forEach(function(k){
+    stats[k]=isFinite(+stats[k])?Math.max(0,+stats[k]):0;});
+  stats.nyTitle=stats.nyTitle?1:0;
+  stats.nySkin=stats.nySkin?1:0;
+  stats.nyKillRewarded=stats.nyKillRewarded?1:0;
+  stats.nyWinRewarded=stats.nyWinRewarded?1:0;
+  if(typeof stats.nyLoginDay!=="string")stats.nyLoginDay="";
+}catch(e){}
+
+/* ---- 翻訳辞書へ追加（スキン名・称号・ロック表示） ---- */
+try{
+  var extra=[["年越しゴールド","New Year Gold","跨年金","새해 골드","Oro de Año Nuevo"],
+    ["年越し2027","New Year 2027","跨年2027","새해2027","Año Nuevo 2027"],
+    ["年越しイベント","New Year Event","跨年活动","새해 이벤트","Evento de Año Nuevo"],
+    ["年越し2倍","New Year x2","跨年2倍","새해 2배","Año Nuevo x2"]];
+  extra.forEach(function(e){DICT.push(e);DICT_SORTED.push(e);});
+  DICT_SORTED.sort(function(a,b){return b[0].length-a[0].length;});
+}catch(e){}
+
+/* ---- 年越し限定スキン（全キャラ「年越しゴールド」） ---- */
+try{
+  CHAR_SKINS.forEach(function(list){
+    if(!list.some(function(sk){return sk.ny;}))
+      list.push({name:"年越しゴールド",color:0xffb703,css:"#ffb703",ny:true});
+  });
+  if(!WEAPON_SKINS.some(function(sk){return sk.ny;}))
+    WEAPON_SKINS.push({name:"年越しゴールド",body:0x7a1020,accent:0xffd23f,css:"#ffb703",ny:true});
+  if(!KNIFE_SKINS.some(function(sk){return sk.ny;}))
+    KNIFE_SKINS.push({name:"年越しゴールド",body:0x7a1020,accent:0xffd23f,css:"#ffb703",ny:true});
+}catch(e){}
+
+/* ---- ロビーバナー＋花火キャンバス ---- */
+var lobby=$("lobby"),panel=$("lobbyPanel");
+var fwCanvas=document.createElement("canvas");
+fwCanvas.id="nyFireworks";fwCanvas.setAttribute("aria-hidden","true");
+document.body.appendChild(fwCanvas);
+var banner=document.createElement("div");
+banner.id="nyBanner";banner.className="noTr";
+banner.innerHTML=
+ '<div id="nyHead"><span id="nyTitle"></span><span id="nyCount"></span><span id="nyMochi" aria-hidden="true"><i></i><b></b></span></div>'+
+ '<div id="nySub"></div>'+
+ '<div id="nyQuests">'+
+  '<span class="nyQuest" id="nyQuestKill"><span class="nyQLabel"></span>'+
+   '<span class="nyBar"><b></b></span><span class="nyQProg"></span><span class="nyReward"></span></span>'+
+  '<span class="nyQuest" id="nyQuestWin"><span class="nyQLabel"></span>'+
+   '<span class="nyBar"><b></b></span><span class="nyQProg"></span><span class="nyReward"></span></span>'+
+ '</div>'+
+ '<div id="nyFoot"><button id="nyLoginBtn"></button><span id="nyTitleNote"></span></div>';
+if(panel)panel.insertBefore(banner,panel.firstChild);
+
+function fmtHms(ms){
+  var s=Math.max(0,Math.ceil(ms/1000));
+  var h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;
+  function p(n){return (n<10?"0":"")+n;}
+  return p(h)+":"+p(m)+":"+p(ss);
+}
+function questRow(id,label,prog,target,reward){
+  var row=$(id);if(!row)return;
+  row.className="nyQuest"+(prog>=target?" done":"");
+  row.querySelector(".nyQLabel").textContent=(prog>=target?"✅ ":"🎍 ")+label;
+  row.querySelector(".nyBar b").style.width=Math.min(100,Math.round(prog/target*100))+"%";
+  row.querySelector(".nyQProg").textContent=Math.min(prog,target)+" / "+target;
+  row.querySelector(".nyReward").textContent=reward;
+}
+var shopNoteEl=null;
+try{
+  Array.prototype.forEach.call(document.querySelectorAll(".panelNote"),function(el){
+    if(!shopNoteEl&&/キル \+100|Kill \+100|击杀\+100|킬 \+100|Eliminación \+100/.test(el.textContent)){
+      shopNoteEl=el;el.classList.add("noTr");
+    }
+  });
+}catch(e){}
+function nyRender(){
+  var t=lang(),on=active();
+  document.body.classList.toggle("nyTheme",on);
+  banner.classList.toggle("on",on);
+  fwCanvas.style.display=on?"block":"none";
+  if(shopNoteEl&&t.shopNote)
+    shopNoteEl.textContent=t.shopNote(100*nyRewardMul(),200*nyRewardMul());
+  if(!on)return;
+  $("nyTitle").textContent=t.title;
+  var now=Date.now();
+  $("nyCount").innerHTML=now<NY_NEW_YEAR?t.count(fmtHms(NY_NEW_YEAR-now)):t.newYear;
+  $("nySub").textContent=t.sub;
+  questRow("nyQuestKill",t.qKill,stats.nyKills||0,10,t.qReward);
+  questRow("nyQuestWin",t.qWin,stats.nyWins||0,3,t.qReward);
+  $("nyTitleNote").textContent=stats.nyTitle?t.titleGot:t.titleHint;
+  var btn=$("nyLoginBtn");
+  var claimed=stats.nyLoginDay===nyJstDateKey();
+  btn.disabled=claimed;
+  btn.textContent=claimed?t.loginDone:(stats.nySkin?t.loginBtnCoins:t.loginBtn);
+}
+
+/* ---- ログイン特典：毎日コイン+50、初回は限定スキン全キャラ解放 ---- */
+function claimLogin(){
+  if(!active())return false;
+  if(stats.nyLoginDay===nyJstDateKey())return false;
+  stats.nyLoginDay=nyJstDateKey();
+  stats.coins+=50;
+  var gotSkin=false;
+  if(!stats.nySkin){
+    stats.nySkin=1;gotSkin=true;
+    try{
+      CHAR_SKINS.forEach(function(list,ci){
+        list.forEach(function(sk,si){
+          if(sk.ny&&profile.unlocked.indexOf("char:"+ci+":"+si)<0)
+            profile.unlocked.push("char:"+ci+":"+si);
+        });
+      });
+      WEAPON_SKINS.forEach(function(sk,si){
+        if(sk.ny&&profile.unlocked.indexOf("weapon:0:"+si)<0)
+          profile.unlocked.push("weapon:0:"+si);});
+      KNIFE_SKINS.forEach(function(sk,si){
+        if(sk.ny&&profile.unlocked.indexOf("knife:0:"+si)<0)
+          profile.unlocked.push("knife:0:"+si);});
+      /* すぐ見た目に反映：現在のキャラ＋武器＋ナイフに自動装備 */
+      try{
+        var nyCi=CHAR_SKINS[sel.char].findIndex(function(sk){return sk.ny;});
+        if(nyCi>=0)profile.charSkins[CHARS[sel.char].id]=nyCi;
+        var nyWi=WEAPON_SKINS.findIndex(function(sk){return sk.ny;});
+        if(nyWi>=0)profile.weaponSkin=nyWi;
+        var nyKi=KNIFE_SKINS.findIndex(function(sk){return sk.ny;});
+        if(nyKi>=0)profile.knifeSkin=nyKi;
+      }catch(e){}
+      saveProfile();
+    }catch(e){}
+  }
+  saveStats();
+  try{renderProfileNy();buildSkinRows();refreshPreview();}catch(e){}
+  nyRender();
+  try{audio();tone(1180,0.12,0.15,"square");
+    setTimeout(function(){tone(1560,0.16,0.15,"square");},110);}catch(e){}
+  try{centerMsg(lang().loginGot(gotSkin),"");}catch(e){}
+  burstLobby(3);burst3d(3);
+  return true;
+}
+$("nyLoginBtn").onclick=claimLogin;
+
+/* ---- 限定クエスト進捗（キル／勝利フック） ---- */
+var nyTitleEarnedAt=0;
+function checkQuests(){
+  var t=lang(),changed=false;
+  if(stats.nyKills>=10&&!stats.nyKillRewarded){
+    stats.nyKillRewarded=1;stats.coins+=100;changed=true;
+    var m1=t.questDoneKill;
+    setTimeout(function(){try{centerMsg(m1,"");}catch(e){}},1100);
+  }
+  if(stats.nyWins>=3&&!stats.nyWinRewarded){
+    stats.nyWinRewarded=1;stats.coins+=100;changed=true;
+    var m2=t.questDoneWin;
+    setTimeout(function(){try{centerMsg(m2,"");}catch(e){}},1100);
+  }
+  if(stats.nyKills>=10&&stats.nyWins>=3&&!stats.nyTitle){
+    stats.nyTitle=1;stats.title="年越し2027";changed=true;
+    nyTitleEarnedAt=Date.now();
+    var m3=t.titleEarned;
+    setTimeout(function(){try{centerMsg(m3,"");}catch(e){}},2000);
+    burstLobby(5);burst3d(5);
+  }
+  if(changed){saveStats();renderProfileNy();}
+  nyRender();
+}
+window.__nyOnKill=function(){
+  if(!active())return;
+  if(stats.nyKills<10){stats.nyKills++;saveStats();}
+  checkQuests();
+};
+window.__nyOnWin=function(){
+  if(!active())return;
+  if(stats.nyWins<3){stats.nyWins++;saveStats();}
+  checkQuests();
+};
+
+/* 実績パネルにも年越し行を追加 */
+var achBtn=$("achBtn");
+if(achBtn)achBtn.addEventListener("click",function(){
+  try{
+    var body=$("extraBody");
+    if(body&&(active()||stats.nyTitle)){
+      var d=document.createElement("div");
+      d.className=(stats.nyTitle?"done ":"")+"noTr";
+      d.textContent=(stats.nyTitle?"✅ ":"🎍 ")+lang().achRow+
+        "（"+Math.min(stats.nyKills||0,10)+"/10キル・"+Math.min(stats.nyWins||0,3)+"/3勝）";
+      body.appendChild(d);
+    }
+  }catch(e){}
+});
+/* 結果画面に2倍適用を表示 */
+if(typeof window.endGame==="function"){
+  var origEndGame=window.endGame;
+  window.endGame=function(){
+    var wasOver=false;try{wasOver=game.over;}catch(e){}
+    var r=origEndGame.apply(this,arguments);
+    try{
+      if(!wasOver&&active()&&!game.tutorial){
+        var desc=$("resultDesc");
+        var win=false;try{win=!!determineWinner().win;}catch(e){}
+        if(desc){
+          desc.innerHTML+="<br><span class='noTr' style='color:#ffd23f;font-weight:900'>"+
+            lang().resultBonus+"</span>";
+          if(win)desc.innerHTML+="<br><span class='noTr' style='color:#fff;font-size:17px;font-weight:900'>"+
+            (Date.now()>=NY_NEW_YEAR?lang().newYear:lang().goodYear)+"</span>";
+          if(Date.now()-nyTitleEarnedAt<20000)
+            desc.innerHTML+="<br><span class='noTr' style='color:#ffd23f;font-weight:900'>"+
+              lang().titleEarned+"</span>";
+        }
+        if(win){burstLobby(6);burst3d(4);
+          setTimeout(function(){burstLobby(4);},700);
+          setTimeout(function(){burstLobby(4);},1400);}
+      }
+    }catch(e){}
+    return r;
+  };
+}
+
+/* ---- マップ装飾：門松 ---- */
+function makeKadomatsu(x,z,rot){
+  var g=new THREE.Group();
+  var potM=new THREE.MeshStandardMaterial({color:0x6b4a2a,roughness:0.9});
+  var bambooM=new THREE.MeshStandardMaterial({color:0x7fae4c,roughness:0.7});
+  var pineM=new THREE.MeshStandardMaterial({color:0x1f6b3a,roughness:0.95});
+  var redM=new THREE.MeshStandardMaterial({color:0xd7263d,roughness:0.6});
+  var goldM=new THREE.MeshBasicMaterial({color:0xffd23f});
+  function add(mesh,px,py,pz){mesh.position.set(px,py,pz);mesh.castShadow=true;g.add(mesh);return mesh;}
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.45,0.7,12),potM),0,0.35,0);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.62,0.14,12),potM),0,0.74,0);
+  [[-0.26,1.9,0.14],[0,2.3,0],[0.26,1.65,-0.14]].forEach(function(b){
+    var bamboo=add(new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,b[1],10),bambooM),
+      b[0],0.7+b[1]/2,0);
+    bamboo.rotation.z=b[2];
+  });
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.55,10,8),pineM),-0.45,1.05,0.1);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),pineM),0.45,1.15,-0.1);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.85,0.2,0.85),redM),0,0.92,0);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.1,8,8),goldM),-0.45,1.55,0.35).castShadow=false;
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.1,8,8),goldM),0.45,1.65,0.3).castShadow=false;
+  g.position.set(x,0,z);g.rotation.y=rot||0;
+  return g;
+}
+function makeLanternString(x,z,rot){
+  var g=new THREE.Group();
+  var poleM=new THREE.MeshStandardMaterial({color:0x4a3a28,roughness:0.9});
+  var redM=new THREE.MeshBasicMaterial({color:0xe8342e});
+  var goldM=new THREE.MeshBasicMaterial({color:0xffd23f});
+  [-6,6].forEach(function(px){
+    var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,5.2,8),poleM);
+    pole.position.set(px,2.6,0);pole.castShadow=true;g.add(pole);
+  });
+  var bar=new THREE.Mesh(new THREE.BoxGeometry(12.4,0.09,0.09),poleM);
+  bar.position.set(0,5.1,0);g.add(bar);
+  for(var i=0;i<5;i++){
+    var lx=-4.8+i*2.4,sag=Math.abs(i-2)*0.16;
+    var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.44,12,10),redM);
+    lamp.scale.y=0.85;lamp.position.set(lx,4.45+sag,0);g.add(lamp);
+    [0.4,-0.4].forEach(function(dy){
+      var cap=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.1,10),goldM);
+      cap.position.set(lx,4.45+sag+dy,0);g.add(cap);
+    });
+    var cord=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.35,0.03),poleM);
+    cord.position.set(lx,4.95+sag,0);g.add(cord);
+  }
+  g.position.set(x,0,z);g.rotation.y=rot||0;
+  return g;
+}
+var decorGroup=null;
+function decorateMap(){
+  if(!active()||typeof worldGroup==="undefined"||!worldGroup)return;
+  if(decorGroup&&decorGroup.parent===worldGroup)return;
+  decorGroup=new THREE.Group();
+  [[-5,40,0.4],[5,40,-0.4],[-58,58,0.8],[58,58,-0.8],[-58,-58,2.4],[58,-58,-2.4]]
+    .forEach(function(p){decorGroup.add(makeKadomatsu(p[0],p[1],p[2]));});
+  [[0,44,0],[0,-44,0],[44,0,Math.PI/2],[-44,0,Math.PI/2]]
+    .forEach(function(p){decorGroup.add(makeLanternString(p[0],p[1],p[2]));});
+  worldGroup.add(decorGroup);
+}
+function removeDecor(){
+  if(decorGroup&&decorGroup.parent)decorGroup.parent.remove(decorGroup);
+  decorGroup=null;
+}
+if(typeof window.buildMap==="function"){
+  var origBuildMap=window.buildMap;
+  window.buildMap=function(idx){
+    var r=origBuildMap.apply(this,arguments);
+    decorGroup=null; /* 旧マップと一緒に破棄済み */
+    try{decorateMap();}catch(e){}
+    return r;
+  };
+}
+
+/* ---- 花火（ロビー2D＋マップ3D、軽量） ---- */
+var FW_COLORS=["#ffd23f","#ff5c8a","#7ce7ff","#7dffb0","#ff9a3f","#e6b3ff"];
+var lobbyParts=[];
+function sizeFwCanvas(){
+  var dpr=Math.min(1.5,window.devicePixelRatio||1);
+  var w=fwCanvas.clientWidth||innerWidth,h=fwCanvas.clientHeight||innerHeight;
+  if(fwCanvas.width!==Math.round(w*dpr)||fwCanvas.height!==Math.round(h*dpr)){
+    fwCanvas.width=Math.round(w*dpr);fwCanvas.height=Math.round(h*dpr);
+  }
+  return dpr;
+}
+function burstLobby(n){
+  if(reduced||!active())return;
+  var dpr=sizeFwCanvas(),W=fwCanvas.width,H=fwCanvas.height;
+  for(var b=0;b<(n||1);b++){
+    var cx=W*(0.15+Math.random()*0.7),cy=H*(0.12+Math.random()*0.35);
+    var col=FW_COLORS[Math.floor(Math.random()*FW_COLORS.length)];
+    var count=42;
+    for(var i=0;i<count;i++){
+      var a=Math.random()*Math.PI*2,sp=(0.6+Math.random()*2.4)*dpr;
+      lobbyParts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+        life:1,col:col,r:(1.4+Math.random()*1.6)*dpr});
+    }
+  }
+  if(lobbyParts.length>900)lobbyParts.splice(0,lobbyParts.length-900);
+}
+function drawLobbyFw(dt){
+  var ctx=fwCanvas.getContext("2d");if(!ctx)return;
+  ctx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+  if(!lobbyParts.length)return;
+  ctx.globalCompositeOperation="lighter";
+  lobbyParts=lobbyParts.filter(function(p){return p.life>0;});
+  lobbyParts.forEach(function(p){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.035;p.vx*=0.985;p.vy*=0.99;p.life-=dt*0.55;
+    ctx.globalAlpha=Math.max(0,p.life);
+    ctx.fillStyle=p.col;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+}
+/* 3D花火：Points 1つで全粒子 */
+var fw3d=null,fw3dData=null;
+function init3d(){
+  if(fw3d||typeof THREE==="undefined"||typeof scene==="undefined")return;
+  var N=360;
+  var pos=new Float32Array(N*3),col=new Float32Array(N*3);
+  for(var i=0;i<N;i++)pos[i*3+1]=-100;
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+  var mat=new THREE.PointsMaterial({size:1.5,vertexColors:true,transparent:true,
+    opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending});
+  fw3d=new THREE.Points(geo,mat);
+  fw3d.frustumCulled=false;fw3d.visible=false;
+  scene.add(fw3d);
+  fw3dData={vel:new Float32Array(N*3),life:new Float32Array(N),next:0};
+}
+function burst3d(n){
+  if(reduced||!active())return;
+  init3d();if(!fw3d)return;
+  var pos=fw3d.geometry.attributes.position.array;
+  var col=fw3d.geometry.attributes.color.array;
+  var palette=[[1,0.82,0.25],[1,0.36,0.54],[0.49,0.91,1],[0.49,1,0.69],[1,0.6,0.25]];
+  for(var b=0;b<(n||1);b++){
+    var cx=(Math.random()*2-1)*60,cy=38+Math.random()*18,cz=(Math.random()*2-1)*60;
+    var c=palette[Math.floor(Math.random()*palette.length)];
+    for(var i=0;i<70;i++){
+      var idx=fw3dData.next;fw3dData.next=(fw3dData.next+1)%360;
+      var th=Math.random()*Math.PI*2,ph=Math.acos(Math.random()*2-1);
+      var sp=7+Math.random()*9;
+      pos[idx*3]=cx;pos[idx*3+1]=cy;pos[idx*3+2]=cz;
+      fw3dData.vel[idx*3]=Math.sin(ph)*Math.cos(th)*sp;
+      fw3dData.vel[idx*3+1]=Math.cos(ph)*sp;
+      fw3dData.vel[idx*3+2]=Math.sin(ph)*Math.sin(th)*sp;
+      col[idx*3]=c[0];col[idx*3+1]=c[1];col[idx*3+2]=c[2];
+      fw3dData.life[idx]=1.4+Math.random()*0.9;
+    }
+  }
+  fw3d.geometry.attributes.position.needsUpdate=true;
+  fw3d.geometry.attributes.color.needsUpdate=true;
+}
+function update3d(dt){
+  if(!fw3d)return;
+  var pos=fw3d.geometry.attributes.position.array,any=false;
+  for(var i=0;i<360;i++){
+    if(fw3dData.life[i]<=0)continue;
+    any=true;fw3dData.life[i]-=dt;
+    if(fw3dData.life[i]<=0){pos[i*3+1]=-100;continue;}
+    fw3dData.vel[i*3+1]-=4.5*dt;
+    pos[i*3]+=fw3dData.vel[i*3]*dt;
+    pos[i*3+1]+=fw3dData.vel[i*3+1]*dt;
+    pos[i*3+2]+=fw3dData.vel[i*3+2]*dt;
+  }
+  fw3d.visible=active()&&any;
+  if(any)fw3d.geometry.attributes.position.needsUpdate=true;
+}
+/* 雪：Points 1つで軽量に */
+var snow=null,snowVel=null;
+function initSnow(){
+  if(snow||typeof THREE==="undefined"||typeof scene==="undefined")return;
+  var N=500,pos=new Float32Array(N*3);snowVel=new Float32Array(N);
+  for(var i=0;i<N;i++){
+    pos[i*3]=(Math.random()*2-1)*82;
+    pos[i*3+1]=Math.random()*42;
+    pos[i*3+2]=(Math.random()*2-1)*82;
+    snowVel[i]=2.2+Math.random()*2.6;
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffffff,size:0.38,
+    transparent:true,opacity:0.85,depthWrite:false}));
+  snow.frustumCulled=false;snow.visible=false;
+  scene.add(snow);
+}
+function updateSnow(dt,ts){
+  if(reduced||!active()){if(snow)snow.visible=false;return;}
+  initSnow();if(!snow)return;
+  snow.visible=true;
+  var pos=snow.geometry.attributes.position.array;
+  for(var i=0;i<500;i++){
+    pos[i*3+1]-=snowVel[i]*dt;
+    pos[i*3]+=Math.sin(ts/900+i)*dt*0.7;
+    if(pos[i*3+1]<0){pos[i*3+1]=42;pos[i*3]=(Math.random()*2-1)*82;pos[i*3+2]=(Math.random()*2-1)*82;}
+  }
+  snow.geometry.attributes.position.needsUpdate=true;
+}
+var lastFwT=0,lastBurst=0;
+function fwLoop(ts){
+  requestAnimationFrame(fwLoop);
+  var dt=Math.min(0.05,(ts-lastFwT)/1000||0.016);lastFwT=ts;
+  if(!active()||document.hidden){
+    if(lobbyParts.length){lobbyParts=[];drawLobbyFw(0);}
+    if(fw3d)fw3d.visible=false;
+    if(snow)snow.visible=false;
+    return;
+  }
+  var showFw=false;
+  try{showFw=game.state==="lobby"||game.state==="over";}catch(e){}
+  if(ts-lastBurst>(reduced?999999:1700)){
+    lastBurst=ts;
+    if(showFw)burstLobby(1);
+    burst3d(1);
+  }
+  if(showFw)drawLobbyFw(dt);
+  else if(lobbyParts.length){lobbyParts=[];drawLobbyFw(0);}
+  update3d(dt);
+  updateSnow(dt,ts);
+}
+
+/* ---- 年越しBGM：和風アレンジ（都節音階・琴/三味線風・太鼓・除夜の鐘） ---- */
+function nyBell(t,gain){
+  try{
+    if(typeof AC==="undefined"||!AC||!bgm.gain)return;
+    var g=gain||0.2;
+    bgmTone(43,t,7,g,"sine");        /* 鐘の基音（G2） */
+    bgmTone(55,t,5,g*0.35,"sine");   /* 倍音 */
+    bgmTone(62,t,3.2,g*0.16,"sine");
+  }catch(e){}
+}
+function nyBgmStep(step,t,stepDur){
+  var bar=Math.floor(step/16),s16=step%16;
+  var scale=[0,1,5,7,8,12,13,17]; /* 都節音階 */
+  var root=57; /* A3 */
+  if(bgm.mood==="lobby"){
+    if(s16===0&&bar===0)nyBell(t,0.18); /* 除夜の鐘（4小節ごと） */
+    if(s16===0)bgmTone(root-12,t,stepDur*16,0.07,"sine");
+    var mel=[0,-1,2,-1,3,-1,2,-1,1,-1,2,-1,4,-1,3,-1][s16];
+    if(mel>=0)bgmTone(root+12+scale[mel],t,stepDur*4,0.05,"triangle"); /* 琴風 */
+    if(s16===8)bgmTone(root+7,t,stepDur*6,0.04,"sine");
+  }else if(bgm.mood==="prep"){
+    if(s16%4===0)bgmKick(t,0.28); /* 太鼓 */
+    if(s16===14)bgmNoise(t,0.05,0.05,5000);
+    if(s16%2===0)bgmTone(root+scale[(s16/2+bar)%scale.length],t,stepDur*1.7,0.055,"square");
+    var pm=[-1,-1,3,-1,-1,2,-1,-1,1,-1,-1,3,-1,-1,4,-1][s16];
+    if(pm>=0)bgmTone(root+12+scale[pm],t,stepDur*2.4,0.04,"triangle");
+  }else{
+    if(s16%4===0)bgmKick(t,0.5);
+    if(s16===4||s16===12)bgmNoise(t,0.13,0.2,1600,"bandpass");
+    if(s16%2===1)bgmNoise(t,0.03,0.06,8000);
+    bgmTone(root+12+scale[(s16+bar*2)%scale.length],t,stepDur*0.95,0.045,"square"); /* 三味線風 */
+    if(s16===0)bgmTone(root-12,t,stepDur*8,0.1,"sawtooth");
+  }
+}
+if(typeof window.playBgmStep==="function"){
+  var origPlayBgmStep=window.playBgmStep;
+  window.playBgmStep=function(step,t,stepDur){
+    if(active()){nyBgmStep(step,t,stepDur);return;}
+    return origPlayBgmStep.apply(this,arguments);
+  };
+}
+
+/* ---- カウントダウン更新・期間の開始/終了/年越し瞬間の検知 ---- */
+var wasActive=active(),wasBeforeNy=Date.now()<NY_NEW_YEAR,lastLang="";
+function tick(){
+  ensureTitleOption();
+  var on=active(),now=Date.now();
+  var curLang="";try{curLang=window.__curLang&&window.__curLang()||"";}catch(e){}
+  if(on!==wasActive){
+    wasActive=on;
+    /* 期間の開始/終了で装飾を付け外し（マップ再生成なし） */
+    try{if(on)decorateMap();else removeDecor();}catch(e){}
+    try{if(typeof renderQuests==="function")renderQuests();}catch(e){}
+    nyRender();
+  }
+  if(wasBeforeNy&&now>=NY_NEW_YEAR){
+    wasBeforeNy=false;
+    if(on){
+      burstLobby(6);burst3d(6);
+      try{centerMsg(lang().newYear,"");}catch(e){}
+      try{
+        if(typeof AC!=="undefined"&&AC&&bgm.started){
+          nyBell(AC.currentTime+0.05,0.3);
+          setTimeout(function(){nyBell(AC.currentTime+0.05,0.3);},2600);
+          setTimeout(function(){nyBell(AC.currentTime+0.05,0.3);},5200);
+        }
+      }catch(e){}
+      nyRender();
+    }
+  }
+  if(on){
+    var t=lang();
+    $("nyCount").innerHTML=now<NY_NEW_YEAR?t.count(fmtHms(NY_NEW_YEAR-now)):t.newYear;
+    if(curLang!==lastLang){lastLang=curLang;nyRender();}
+  }
+}
+
+/* ---- 初期化 ---- */
+try{decorateMap();}catch(e){}
+try{buildSkinRows();}catch(e){}
+renderProfileNy();
+nyRender();
+setInterval(tick,250);
+requestAnimationFrame(fwLoop);
+window.__nyEvent={active:function(t){return nyEventActive(t);},
+  mul:function(t){return nyRewardMul(t);},
+  start:NY_EVENT_START,newYear:NY_NEW_YEAR,end:NY_EVENT_END,
+  claimLogin:claimLogin,render:nyRender,
+  state:function(){return {kills:stats.nyKills,wins:stats.nyWins,
+    title:!!stats.nyTitle,loginDay:stats.nyLoginDay,skin:!!stats.nySkin};}};
 })();
 </script>
 
