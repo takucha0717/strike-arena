@@ -694,6 +694,10 @@ body.touchMode #actionBar{top:calc(62px + var(--sat))}
   border-radius:11px;padding:7px 10px;margin-top:6px;font-size:12.5px;font-weight:800}
 .worldRoom .wrMap{font-weight:900;color:var(--accent,#ffd23f)}
 .worldRoom .wrNames{color:#cfe6ff;flex:1;min-width:140px;word-break:break-all}
+.worldRoom.private{border-color:rgba(255,159,67,.55);background:rgba(255,159,67,.08)}
+.worldRoom .wrPrivate{display:inline-block;background:rgba(255,159,67,.18);
+  border:1px solid rgba(255,159,67,.7);color:#ffc38a;border-radius:999px;
+  padding:2px 9px;font-size:11px;font-weight:900;white-space:nowrap}
 .spectateBtn{border:none;border-radius:999px;background:linear-gradient(180deg,#7ce7ff,#22a8ff);
   color:#04263d;font-weight:900;font-size:13px;padding:9px 16px;min-height:42px;white-space:nowrap}
 .spectateBtn:disabled{background:rgba(255,255,255,.14);color:#8fb4d8}
@@ -6630,15 +6634,20 @@ function requestGlobalStats(){
 function renderWorld(){
   var stats=$("worldStats"),status=$("worldStatus"),box=$("worldRooms");
   if(!stats)return;
-  var allRooms=(world.rooms||[]).filter(function(r){return r&&!r.private;});
+  /* プライベート部屋はサーバーがOfficial_Takuにだけ送るため、来たものはそのまま表示する */
+  var allRooms=(world.rooms||[]).filter(function(r){return !!r;});
   var started=allRooms.filter(function(r){return r.started;});
   var waiting=allRooms.filter(function(r){return !r.started;});
+  var pubWaiting=waiting.filter(function(r){return !r.private;});
+  var privRooms=allRooms.filter(function(r){return r.private;});
   if(world.got){
     stats.innerHTML="オンライン <b>"+(world.online|0)+"</b> 人 ／ 試合中 <b>"+(world.inMatch|0)+"</b> 人";
-    status.textContent=world.note||(waiting.length
-      ?"🌐 パブリック部屋が "+waiting.length+" 件あります（コードなしで参加できます）"
+    status.textContent=world.note||(pubWaiting.length
+      ?"🌐 パブリック部屋が "+pubWaiting.length+" 件あります（コードなしで参加できます）"
+        +(privRooms.length?" ／ 🔒プライベート部屋が "+privRooms.length+" 件あります（観戦できます）":"")
       :(started.length?"試合中の部屋が "+started.length+" 件あります（観戦できます）"
-      :"今は試合がありません"));
+      :(privRooms.length?"🔒プライベート部屋が "+privRooms.length+" 件あります（観戦できます）"
+      :"今は試合がありません")));
   }else{
     stats.textContent="接続中…";
     status.textContent=world.note||"サーバーに接続しています（起動に時間がかかる場合があります）";
@@ -6652,19 +6661,29 @@ function renderWorld(){
     box.innerHTML='<div id="worldEmpty">接続中…つながったら試合一覧が表示されます</div>';return;
   }
   if(!allRooms.length){
-    box.innerHTML='<div id="worldEmpty">今はパブリック部屋がありません。「部屋を作る」でパブリック部屋を作ると、誰でもここから参加できます。</div>';return;
+    box.innerHTML='<div id="worldEmpty">今は部屋がありません。「部屋を作る」でパブリック部屋を作ると、誰でもここから参加できます。</div>';return;
   }
   waiting.concat(started).forEach(function(r){
-    var row=document.createElement("div");row.className="worldRoom";
+    var row=document.createElement("div");
+    row.className="worldRoom"+(r.private?" private":"");
     var names=Array.isArray(r.names)?r.names.join("、"):"";
     var info=document.createElement("span");
-    info.innerHTML='<span class="wrMap">'+esc(MAPS[mapIndex(r.map)].name)+"</span> "
+    info.innerHTML=(r.private?'<span class="wrPrivate">🔒プライベート</span> ':"")
+      +'<span class="wrMap">'+esc(MAPS[mapIndex(r.map)].name)+"</span> "
       +esc(r.mode==="car"?"🚗カーロード":r.mode==="bomb"?"💣爆弾解除":r.mode==="team"?"チーム戦":"個人戦")
       +" ／ "+(r.players|0)+"人 ／ 観戦 "+(r.spectators|0)+"人";
     var nm=document.createElement("span");nm.className="wrNames";nm.textContent=names;
     var b=document.createElement("button");b.className="spectateBtn";
     var maxP=r.maxPlayers||r.max||8;
-    if(r.started&&r.allowMidJoin!==false&&(r.players|0)<maxP){
+    if(r.private){
+      /* プライベート部屋は参加せず観戦のみ（Official_Taku専用） */
+      info.innerHTML+=r.started
+        ?" ／ ⚔ 試合中（観戦のみ）"
+        :" ／ 募集中（"+(r.players|0)+"/"+maxP+"人・観戦のみ）";
+      b.textContent=net.inRoom?"部屋退出後に観戦可":"👀 観戦する";
+      b.disabled=!!net.inRoom||spectate.on;
+      b.onclick=function(){startSpectate(r.code);};
+    }else if(r.started&&r.allowMidJoin!==false&&(r.players|0)<maxP){
       info.innerHTML+=" ／ ⚔ 試合中・途中参戦OK";
       b.textContent=net.inRoom?"部屋退出後に参加可":"▶ 途中参戦";
       b.disabled=!!net.inRoom||spectate.on;
@@ -13659,7 +13678,8 @@ if(typeof window.sendPresence==="function"){
     return origSendPresence.apply(this,arguments);
   };
 }
-/* オンライン接続メッセージ（create/join/quickMatch/spectate等）に必ずtokenを含める */
+/* オンライン接続メッセージ（create/join/quickMatch/spectate/globalStats等）に必ずtokenを含める。
+   globalStatsはtokenでOfficial_Takuと判定された場合のみプライベート部屋も一覧に含まれる */
 if(typeof window.netSend==="function"){
   var origNetSend=window.netSend;
   window.netSend=function(obj){
@@ -13669,7 +13689,7 @@ if(typeof window.netSend==="function"){
       return; /* 変更するまでオンライン開始・プレゼンスを送らない */
     }
     if(obj&&typeof obj==="object"&&token&&!obj.token&&
-       ["create","join","quickMatch","spectate","presence"].indexOf(obj.type)>=0){
+       ["create","join","quickMatch","spectate","presence","globalStats"].indexOf(obj.type)>=0){
       var copy={};
       for(var k in obj)copy[k]=obj[k];
       copy.token=token;
