@@ -4450,7 +4450,7 @@ function damageBot(bot,dmg,headshot,point){
     bot.model.userData.deadAt=performance.now();bot.label.visible=false; /* 倒れるアニメ後に消える */
     if(window.__dropWeaponAt)window.__dropWeaponAt(bot.pos,bot.weapon);
     feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+bot.name+(headshot?' <span style="color:#ff4757">ヘッドショット</span>':"")+' <span style="color:#ffd23f">+'+(100*nyRewardMul())+'💰</span>');
-    centerMsg(game.kills+" キル！",isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
+    centerMsg(game.kills+" キル！",isBomb()?"💣 爆弾解除":isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
     tone(990,0.12,0.16,"square");
     updateHUD();
@@ -7756,7 +7756,7 @@ function onNetDied(msg){
     if(player.lastHeadshotId===victimId&&Date.now()-(player.lastHeadshotAt||0)<2500)
       questProgress("headshot",1);
     feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+esc(playerName(victimId))+' <span style="color:#ffd23f">+'+(100*nyRewardMul())+'💰</span>');
-    centerMsg(game.kills+" キル！",isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
+    centerMsg(game.kills+" キル！",isBomb()?"💣 爆弾解除":isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
     tone(990,0.12,0.16,"square");
     if(isTeam())checkTeamWin();
@@ -12361,9 +12361,62 @@ updateFpsChip();
 var STATUS_URL="https://takucha-strike-arena-ws.onrender.com/status";
 var maint={blocked:false,knownOk:false,fails:0,checking:false,timer:null,
   shown:false,reason:"",online:null,lastCheckAt:0};
-/* 編集者（Muse）確認用：previewパラメータ付きの時だけ未ログインでロビー表示 */
+/* 編集者（Muse）確認用：previewパラメータ付きの時だけ未ログインでロビー表示。
+   トークン平文はソースに置かず、SHA-256ハッシュと照合する
+   （ソースを読んでもトークンは分からない）。 */
+function sha256Hex(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var bytes=[],i,j;
+  for(i=0;i<ascii.length;i++){
+    var c=ascii.charCodeAt(i);
+    if(c>127)return "";
+    bytes.push(c);
+  }
+  var bitLen=bytes.length*8;
+  bytes.push(0x80);
+  while(bytes.length%64!==56)bytes.push(0);
+  bytes.push(0,0,0,0,(bitLen>>>24)&255,(bitLen>>>16)&255,(bitLen>>>8)&255,bitLen&255);
+  var w=new Array(64);
+  for(i=0;i<bytes.length;i+=64){
+    for(j=0;j<16;j++)
+      w[j]=(bytes[i+j*4]<<24)|(bytes[i+j*4+1]<<16)|(bytes[i+j*4+2]<<8)|bytes[i+j*4+3];
+    for(j=16;j<64;j++){
+      var s0=rr(w[j-15],7)^rr(w[j-15],18)^(w[j-15]>>>3);
+      var s1=rr(w[j-2],17)^rr(w[j-2],19)^(w[j-2]>>>10);
+      w[j]=(w[j-16]+s0+w[j-7]+s1)|0;
+    }
+    var a=H[0],b=H[1],cc=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(j=0;j<64;j++){
+      var S1=rr(e,6)^rr(e,11)^rr(e,25);
+      var ch=(e&f)^(~e&g);
+      var t1=(h+S1+ch+K[j]+w[j])|0;
+      var S0=rr(a,2)^rr(a,13)^rr(a,22);
+      var maj=(a&b)^(a&cc)^(b&cc);
+      var t2=(S0+maj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=b;b=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(function(x){
+    return ("00000000"+(x>>>0).toString(16)).slice(-8);
+  }).join("");
+}
 var maintPreview=false;
-try{maintPreview=/[?&]preview=sa-preview-2027(?:&|$)/.test(location.search);}catch(e){}
+try{
+  var previewMatch=location.search.match(/[?&]preview=([A-Za-z0-9_-]+)(?:&|$)/);
+  maintPreview=!!previewMatch&&
+    sha256Hex(previewMatch[1])==="965be2f6bda757b1331e7485adc54ee1f7a142d60a5a435db0dc869dcff77f13";
+}catch(e){}
 if(maintPreview)document.body.classList.add("maintPreview");
 function mel(id){return document.getElementById(id);}
 function inMatch(){
@@ -12591,11 +12644,13 @@ maintWrap("handleClose",function(orig,self,args){
     }
     return r;
   });
-/* バナー表示中は試合開始等すべての操作を止める（プログラム的なclick含む）。
+/* メンテナンス確定中は試合開始等すべての操作を止める（プログラム的なclick含む）。
    許可するのは再確認ボタン・回転案内と、preview時のロビータブ切替（閲覧のみ）だけ。
-   ロビーのスクロールはクリックではないのでそのまま可能。 */
+   ロビーのスクロールはクリックではないのでそのまま可能。
+   なお「確認中」表示だけ（未確定）の間は操作を止めない
+   （ログインやロビー閲覧は可能。試合開始はguardStartで別途止める）。 */
 document.addEventListener("click",function(e){
-  if(!maint.blocked&&!maint.shown)return;
+  if(!maint.blocked)return;
   var ov=mel("maintenanceOv");
   if(ov&&e.target&&ov.contains(e.target))return;
   var rov=mel("rotateOv");
@@ -12604,7 +12659,7 @@ document.addEventListener("click",function(e){
   e.preventDefault();e.stopPropagation();
 },true);
 document.addEventListener("keydown",function(e){
-  if(!maint.blocked&&!maint.shown)return;
+  if(!maint.blocked)return; /* 確認中表示だけの間はキー操作を止めない */
   if(e.code==="KeyF"||e.key==="F5")return; /* 全画面・再読み込みは許可 */
   /* 再確認ボタンと（preview時の）ロビータブはキーボードでも操作可能に */
   if(e.target&&e.target.closest&&
@@ -16803,15 +16858,23 @@ var bombInfo=document.createElement("div");bombInfo.id="bombInfo";bombInfo.class
   var row=$("setupRow");
   if(row&&row.parentNode)row.parentNode.insertBefore(bombInfo,row.nextSibling);
 })();
-var btnHeld=false,plantKeyHeld=false;
+var btnHeld=false,plantKeyHeld=false,defuseCrouch=false;
 actionBtn.addEventListener("pointerdown",function(e){
   e.preventDefault();e.stopPropagation();btnHeld=true;
   try{actionBtn.setPointerCapture(e.pointerId);}catch(err){}
   if(actionBtn.dataset.kind==="defuse"){
-    player.crouchToggle=true;
+    player.crouchToggle=true;defuseCrouch=true;
     var cb=$("crouchBtn");if(cb)cb.className="tbtn on";
   }
 });
+/* 画面外へ切り替えたら長押し状態を解除（戻った時に勝手に設置が始まらない） */
+addEventListener("blur",function(){btnHeld=false;plantKeyHeld=false;});
+/* 爆弾のそば（高さも近い）かどうか。屋根の上などから解除できないようにする */
+function nearBomb(pos,r){
+  return !!(B.bombPos&&pos
+    &&Math.hypot(pos.x-B.bombPos.x,pos.z-B.bombPos.z)<=(r||3.4)
+    &&Math.abs((pos.y||0)-B.bombPos.y)<=3);
+}
 ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
   actionBtn.addEventListener(ev,function(){btnHeld=false;});
 });
@@ -17120,7 +17183,7 @@ function updateActionUI(){
     if(!B.planted&&isMeCarrier()&&siteAt(player.pos)){
       kind="plant";label=IS_TOUCH?t.plantBtn:t.plantKey;
     }else if(B.planted&&myRole()==="def"&&B.bombPos
-      &&Math.hypot(player.pos.x-B.bombPos.x,player.pos.z-B.bombPos.z)<=3.4){
+      &&nearBomb(player.pos)){
       kind="defuse";label=t.defuseBtn;
     }
   }
@@ -17128,6 +17191,14 @@ function updateActionUI(){
   actionBtn.dataset.kind=kind||"";
   if(kind&&actionBtn.textContent!==label)actionBtn.textContent=label;
   if(!kind)btnHeld=false;
+  /* 解除ボタンで入れたしゃがみは、爆弾から離れたら自動で解除する */
+  if(kind!=="defuse"&&defuseCrouch){
+    defuseCrouch=false;
+    if(player.crouchToggle){
+      player.crouchToggle=false;
+      var cb=$("crouchBtn");if(cb)cb.className="tbtn";
+    }
+  }
   var dead=bombOn()&&game.phase==="play"&&!player.alive&&!game.over&&game.state==="play";
   specBtn.className="noTr"+(dead?" on":"");
   if(dead&&specBtn.textContent!==t.nextAlly)specBtn.textContent=t.nextAlly;
@@ -17205,7 +17276,7 @@ wrap("updateBots",function(orig,self,args){
         var valid=b._chanKind==="plant"
           ?(!B.planted&&carrier&&carrier.bot===b&&siteAt(b.pos))
           :(B.planted&&B.bombPos
-            &&Math.hypot(b.pos.x-B.bombPos.x,b.pos.z-B.bombPos.z)<=3.4);
+            &&nearBomb(b.pos));
         if(!valid){b._chanKind=null;b._chanT=0;if(B.chanSite&&b.team===B.atk)B.chanSite=null;}
         else{
           b._chanT+=dt;b.fireCd=Math.max(b.fireCd||0,0.3);
@@ -17240,7 +17311,7 @@ wrap("updateBots",function(orig,self,args){
       }
       /* 解除開始判定 */
       if(obj.defuser&&B.planted&&B.bombPos
-        &&Math.hypot(b.pos.x-B.bombPos.x,b.pos.z-B.bombPos.z)<=2.8
+        &&nearBomb(b.pos,2.8)
         &&(aliveCount(B.atk)===0||nearestEnemyDist(b.pos,b.team)>11)){
         b._chanKind="defuse";b._chanT=0;b._chanPos={x:b.pos.x,z:b.pos.z};
         B.remoteChan={kind:"defuse",until:performance.now()+DEFUSE_SEC*1000};
@@ -17271,7 +17342,7 @@ function updatePlayerChannel(dt){
     site=siteAt(player.pos);
     if(site)kind="plant";
   }else if(B.planted&&myRole()==="def"&&B.bombPos
-    &&Math.hypot(player.pos.x-B.bombPos.x,player.pos.z-B.bombPos.z)<=3.4
+    &&nearBomb(player.pos)
     &&(player.crouching||player.pose==="crouch")){
     kind="defuse";
   }
@@ -17437,6 +17508,11 @@ wrap("useSkill",function(orig,self,args){
       return;
     }
   }
+  return orig.apply(self,args);
+});
+wrap("checkPortalTeleport",function(orig,self,args){
+  /* 爆弾キャリアは既に置かれたポータルでも移動できない */
+  if(bombOn()&&isMeCarrier())return false;
   return orig.apply(self,args);
 });
 wrap("updateHUD",function(orig,self,args){
