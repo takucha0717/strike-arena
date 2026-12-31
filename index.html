@@ -1012,7 +1012,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v31</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v32</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1025,7 +1025,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v31</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v32</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1303,7 +1303,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v31 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v32 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -1720,13 +1720,27 @@ var keys={},joy={x:0,y:0,active:false,id:-1},lookTouch={id:-1,lx:0,ly:0};
 var ARENA=85; /* マップ拡大：170m四方（中心部は従来配置＋外周エリア） */
 
 /* ================= THREE SETUP ================= */
-var LOW_END=IS_TOUCH&&(((navigator.hardwareConcurrency||8)<=4)||
-  (navigator.deviceMemory&&navigator.deviceMemory<=4));
+/* GPUなしのソフトウェア描画（SwiftShader/llvmpipe等）は通常設定だと
+   1フレームに数秒かかって画面が固まるため、低スペック扱いにする */
+var SOFT_GL=false;
+try{
+  var probeCv=document.createElement("canvas");
+  var probeGl=probeCv.getContext("webgl")||probeCv.getContext("experimental-webgl");
+  if(probeGl){
+    var dbgExt=probeGl.getExtension("WEBGL_debug_renderer_info");
+    var rendererName=dbgExt?String(probeGl.getParameter(dbgExt.UNMASKED_RENDERER_WEBGL)||""):"";
+    SOFT_GL=/swiftshader|llvmpipe|software|basic render/i.test(rendererName);
+    var loseExt=probeGl.getExtension("WEBGL_lose_context");
+    if(loseExt)loseExt.loseContext();
+  }
+}catch(e){}
+var LOW_END=SOFT_GL||(IS_TOUCH&&(((navigator.hardwareConcurrency||8)<=4)||
+  (navigator.deviceMemory&&navigator.deviceMemory<=4)));
 var renderer=new THREE.WebGLRenderer({antialias:!LOW_END,stencil:false,
   powerPreference:"high-performance"});
 renderer.domElement.className="webgl";
 /* 解像度上限：タッチ端末は1.5から開始し、FPSを見て自動調整（最大1.75／PCは2） */
-var curPixelRatio=IS_TOUCH?Math.min(window.devicePixelRatio||1,1.5)
+var curPixelRatio=SOFT_GL?0.5:IS_TOUCH?Math.min(window.devicePixelRatio||1,1.5)
   :Math.min(window.devicePixelRatio||1,2);
 renderer.setPixelRatio(curPixelRatio);
 renderer.setSize(innerWidth,innerHeight,false);
@@ -1743,7 +1757,7 @@ var scene=new THREE.Scene();
 var camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,0.08,520);
 var hemi=new THREE.HemisphereLight(0xd8ecff,0x44503c,0.85);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,1.5);
-sun.castShadow=true;sun.shadow.mapSize.set(IS_TOUCH?1024:2048,IS_TOUCH?1024:2048); /* タッチ端末は影を軽く */
+sun.castShadow=true;sun.shadow.mapSize.set(SOFT_GL?512:IS_TOUCH?1024:2048,SOFT_GL?512:IS_TOUCH?1024:2048); /* タッチ端末は影を軽く */
 sun.shadow.camera.left=-88;sun.shadow.camera.right=88;sun.shadow.camera.top=88;sun.shadow.camera.bottom=-88;
 sun.shadow.camera.far=280;sun.position.set(64,92,38);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;scene.add(sun);
 var muzzleLight=new THREE.PointLight(0xffc266,0,18,1.4);scene.add(muzzleLight);
@@ -3336,7 +3350,7 @@ function buildLobby(){
       '<div class="charPassive">✦ パッシブ「'+c.passive+'」<span>'+c.passiveDesc+'</span></div>'+stats;
     b.onclick=function(){sel.char=i;player.skillCd=0;player.portalStage=0;
       audio();tone(880,0.06,0.1,"square");
-      if(isOnline()&&net.inRoom)netSend({type:"setCharacter",character:i,skin:charSkinIdx(i)});
+      if(isOnline()&&net.inRoom)netSend({type:"setCharacter",character:i,skin:charSkinIdx(i),customSkin:profile.customSkin});
       buildLobby();refreshPreview();};
     cr.appendChild(b);
   });
@@ -3417,6 +3431,11 @@ gfx.res=clamp(+gfx.res||1,0.5,1.5);gfx.fx=isFinite(+gfx.fx)?clamp(+gfx.fx,0,1.3)
 if(["off","low","mid","high"].indexOf(gfx.shadow)<0)gfx.shadow="mid";
 if(["off","on","high"].indexOf(gfx.aa)<0)gfx.aa="on";
 gfx.fps=[0,30,60,120].indexOf(+gfx.fps)>=0?+gfx.fps:0;
+/* ソフトウェア描画で画質「自動」の時は起動時から低画質値にする
+   （手動で画質を選んだ場合はその設定を尊重する） */
+if(typeof SOFT_GL!=="undefined"&&SOFT_GL&&gfx.preset==="auto"){
+  Object.assign(gfx,GFX_PRESETS.low);gfx.preset="auto";
+}
 function aaMul(){return gfx.aa==="high"?1.25:gfx.aa==="on"?1:0.85;}
 function gfxTargetRatio(){
   var base=Math.min(window.devicePixelRatio||1,IS_TOUCH?1.75:2);
@@ -3499,7 +3518,7 @@ var CB_PRESETS={
  .forEach(function(c){colCfg[c[0]]=isFinite(+colCfg[c[0]])?clamp(+colCfg[c[0]],c[1],c[2]):c[3];});
 ["accent","hp","shield","enemy","teamSelf","teamFoe","pin"].forEach(function(k){
   if(!/^#[0-9a-fA-F]{6}$/.test(colCfg[k]||""))colCfg[k]="#ffffff";});
-if(!COL_PRESETS[colCfg.preset])colCfg.preset="std";
+if(!COL_PRESETS[colCfg.preset]&&colCfg.preset!=="custom")colCfg.preset="std"; /* スライダー調整後のcustomを再読み込みで標準表示に戻さない */
 if(!CB_PRESETS[colCfg.cb])colCfg.cb="std";
 function hexToInt(css){var n=parseInt(String(css).replace("#",""),16);return isFinite(n)?n:0xffffff;}
 function applyColors(saveIt){
@@ -4054,7 +4073,7 @@ function buildSkinRows(){
     b.innerHTML='<i style="background:'+sk.css+'"></i>'+sk.name+(un?"":sk.ny?" 🔒年越しイベント":" 🔒クエスト報酬");
     b.disabled=!un;
     b.onclick=function(){profile.charSkins[CHARS[sel.char].id]=si;saveProfile();audio();tone(990,0.06,0.1,"square");
-      if(isOnline()&&net.inRoom)netSend({type:"setCharacter",character:sel.char,skin:si});
+      if(isOnline()&&net.inRoom)netSend({type:"setCharacter",character:sel.char,skin:si,customSkin:profile.customSkin});
       buildLobby();refreshPreview();};
     cr.appendChild(b);
   });
@@ -7301,14 +7320,20 @@ function updateSpectate(dt){
   if(viewGun)viewGun.visible=false;
   $("scope").style.display="none";player._scopeOn=false;
   setTimer("👀");
-  $("modeTxt").textContent="観戦";
-  $("matchTxt").textContent="部屋 "+(spectate.code||"");
-  $("scoreTxt").innerHTML=spectateScoreText();
-  $("spectateInfo").textContent=spectate.free
+  /* 毎フレームDOMを書き換えると翻訳監視も反応して重くなるため、変わった時だけ書く */
+  var hudCache=spectate._hud||(spectate._hud={});
+  var hudMode="観戦",hudMatch="部屋 "+(spectate.code||"");
+  var hudScore=spectateScoreText();
+  var hudInfo=spectate.free
     ?"👀 自由視点（WASD／スティック移動・ドラッグで見回し・Space上昇/C下降）チャットは閲覧のみ"
     :"👀 観戦中："+(tp?tp.name+"（"+CHARS[tp.charIdx].name+"）HP "+Math.max(0,Math.ceil(tp.hp)):"プレイヤー待ち")
       +" ／ ドラッグで見回し・チャットは閲覧のみ";
-  $("specFreeBtn").textContent=spectate.free?"🎥 追従視点（V）":"🎥 自由視点（V）";
+  var hudFree=spectate.free?"🎥 追従視点（V）":"🎥 自由視点（V）";
+  if(hudCache.mode!==hudMode){hudCache.mode=hudMode;$("modeTxt").textContent=hudMode;}
+  if(hudCache.match!==hudMatch){hudCache.match=hudMatch;$("matchTxt").textContent=hudMatch;}
+  if(hudCache.score!==hudScore){hudCache.score=hudScore;$("scoreTxt").innerHTML=hudScore;}
+  if(hudCache.info!==hudInfo){hudCache.info=hudInfo;$("spectateInfo").textContent=hudInfo;}
+  if(hudCache.free!==hudFree){hudCache.free=hudFree;$("specFreeBtn").textContent=hudFree;}
 }
 /* 観戦カメラのドラッグ操作（マウス） */
 renderer.domElement.addEventListener("pointerdown",function(e){
@@ -7741,13 +7766,15 @@ function flushPending(){
   net.myName=a.name;
   if(a.kind==="create"){
     netSend({type:"create",name:a.name,character:sel.char,skin:charSkinIdx(sel.char),map:MAPS[sel.map].id,
-      matches:sel.matches,mode:sel.battleMode,prepSec:sel.prepSec,matchMin:sel.matchMin});
+      matches:sel.matches,mode:sel.battleMode,prepSec:sel.prepSec,matchMin:sel.matchMin,
+      customSkin:profile.customSkin});
     setNetStatus("部屋を作成中…","wait");
   }else if(a.kind==="spectate"){
     netSend({type:"spectate",code:a.code,name:a.name});
     world.note="観戦に接続中…";renderWorld();
   }else{
     netSend({type:"join",code:a.code,name:a.name,character:sel.char,skin:charSkinIdx(sel.char),
+      customSkin:profile.customSkin,
       resume:!!a.resume,seriesCurrent:resumeInfo?resumeInfo.current:undefined});
     setNetStatus(a.resume?"同じ部屋へ再接続中…":"部屋に参加中…","wait");
   }
@@ -8778,7 +8805,7 @@ function applyCharChange(i){
   audio();tone(990,0.09,0.13,"square");
   centerMsg("🔄 "+c.name+" に変更！","スキル「"+c.skill+"」／ パッシブ「"+c.passive+"」");
   if(isOnline()){
-    netSend({type:"setCharacter",character:i,skin:charSkinIdx(i)});
+    netSend({type:"setCharacter",character:i,skin:charSkinIdx(i),customSkin:profile.customSkin});
     sendStateNow();
   }
   closePanel(true);
@@ -9089,7 +9116,7 @@ function loop(now){
       return;
     }
     if(rawDt>0)fpsNow=fpsNow*0.92+(1/Math.max(rawDt,0.001))*0.08;
-    adaptQuality(dt);
+    adaptQuality(Math.min(rawDt,1.5)); /* dtは0.05で頭打ちのため、重い端末では実時間で判定する */
     pollGamepad(dt);
     if(isOnline()&&net.ws&&net.ws.readyState===1){
       net.pingT-=dt;
@@ -11364,6 +11391,7 @@ wrapFn("flushPending",function(orig,self,args){
     net.pending=null;net.myName=a.name;
     if(a.kind==="quick"){
       netSend({type:"quickMatch",name:a.name,character:sel.char,skin:charSkinIdx(sel.char),mode:sel.battleMode,
+        customSkin:profile.customSkin,
         public:true,allowMidJoin:true,midJoinExempt:true,level:(typeof levelOf==="function"&&typeof stats!=="undefined")?levelOf(stats.xp):1,
         xp:(typeof stats!=="undefined")?stats.xp:0,
         kills:(typeof stats!=="undefined")?stats.kills:0,
@@ -11372,12 +11400,14 @@ wrapFn("flushPending",function(orig,self,args){
     }else if(a.kind==="create2"){
       netSend({type:"create",name:a.name,character:sel.char,skin:charSkinIdx(sel.char),map:MAPS[sel.map].id,
         matches:sel.matches,mode:sel.battleMode,prepSec:sel.prepSec,matchMin:sel.matchMin,
+        customSkin:profile.customSkin,
         private:!!a.private,public:!a.private,allowMidJoin:a.allowMidJoin!==false,
         code:a.code||undefined,resume:!!a.resume,
         password:a.password||undefined});
       setNetStatus(a.private?"🔒 プライベート部屋を作成中…":"🌐 パブリック部屋を作成中…（誰でも参加できます）","wait");
     }else{
       netSend({type:"join",code:a.code,name:a.name,character:sel.char,skin:charSkinIdx(sel.char),
+        customSkin:profile.customSkin,
         password:a.password||undefined});
       setNetStatus("部屋に参加中…","wait");
     }
@@ -11435,7 +11465,18 @@ $("quickBtn").onclick=function(){
   try{
     if(net.inRoom){setNetStatus("すでに部屋に入っています。先に部屋を出てください。","err");return;}
     net.mode="online";buildLobby();
-    quickWaiting=true;syncQuickBtn();
+    /* ログイン必須・名前変更必須・メンテナンス確認中は接続が止まるので
+       待機表示を立てない（立てると「探しています…」のまま固まる） */
+    var startBlocked=false;
+    try{
+      var acc=window.__account&&window.__account.state();
+      if(acc&&(!acc.loggedIn||acc.renameRequired))startBlocked=true;
+    }catch(e){}
+    try{
+      var mnt=window.__maintenance&&window.__maintenance.state();
+      if(mnt&&(mnt.blocked||!mnt.knownOk))startBlocked=true;
+    }catch(e){}
+    if(!startBlocked){quickWaiting=true;syncQuickBtn();}
     connectNet({kind:"quick",name:myNameInput()});
     setTimeout(scrollToOnline,60);
   }catch(e){}
@@ -13521,7 +13562,7 @@ var SYNC_KEYS=["strikeArenaAttach","strikeArenaBgmMuted","strikeArenaBgmVol","st
  "strikeArenaSensCfg","strikeArenaSkins","strikeArenaSpecialMode","strikeArenaStats",
  "strikeArenaSubtitles","strikeArenaXlUI","strikeArenaCharQuests","strikeArenaBtnHints","strikeArenaSniperFireAds",
  "strikeArenaUiV1","strikeArenaFriendReqOut","strikeArenaFriendReqIn","strikeArenaFriendNotices",
- "strikeArenaRank","strikeArenaVictoryEmote"];
+ "strikeArenaRank","strikeArenaVictoryEmote","strikeArenaFriendNick"];
 var PROGRESS_KEYS=["strikeArenaStats","strikeArenaSkins","strikeArenaFriends","strikeArenaQuests",
  "strikeArenaOwned","strikeArenaItems","strikeArenaCredits","strikeArenaGrenades","strikeArenaMuted",
  "strikeArenaAttach","strikeArenaCharQuests","strikeArenaRank"];
@@ -13723,11 +13764,21 @@ function applyLogin(name,entry,msg,autoClose,syncInfo){
   try{ensurePresence();sendPresence();requestFriendStatus();}catch(e){}
   if(syncInfo)handleSync(syncInfo.kind,syncInfo.data);
   if(renameRequired())enforceRename();
-  else hideRename();
+  else{
+    hideRename();
+    /* ログイン前に止められた試合への自動復帰を、ログイン成功後に再開する */
+    try{
+      if(typeof resumeInfo!=="undefined"&&resumeInfo&&
+         typeof scheduleResume==="function"&&
+         !(typeof net!=="undefined"&&net.inRoom))scheduleResume();
+    }catch(e){}
+  }
 }
 function applyGuest(msg,opts){
   account=null;
   renameForced=false;nextRenameAt=null;hideRename();
+  syncConflict=false;
+  var sov=$("syncOv");if(sov)sov.className=""; /* 同期競合ダイアログを残さない */
   var ri=$("renameInput");if(ri)ri.value="";
   saveToken(null);
   meSettled=true;
@@ -15202,13 +15253,25 @@ if(typeof window.handleNet==="function"){
     return origHandleNet.apply(this,arguments);
   };
 }
-/* 前回受け取って未対応の通知（7日以内）を起動時に表示 */
-setTimeout(function(){
-  var now=Date.now();
-  loadNotices().forEach(function(n){
-    if(n&&n.from&&now-(n.at||0)<7*24*3600*1000)showToast(n.from,false);
-  });
-},1800);
+/* 前回受け取って未対応の通知（7日以内）を起動時に表示。
+   ログイン必須のため、ログイン完了までは出さない（ログイン画面の裏に出て消えてしまう） */
+(function(){
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    var loggedIn=true;
+    try{
+      if(window.__account)loggedIn=!!window.__account.state().loggedIn;
+    }catch(e){}
+    if(!loggedIn&&tries<600)return;
+    clearInterval(iv);
+    if(!loggedIn)return; /* 未ログインのままなら次回起動時に表示 */
+    var now=Date.now();
+    loadNotices().forEach(function(n){
+      if(n&&n.from&&now-(n.at||0)<7*24*3600*1000)showToast(n.from,false);
+    });
+  },1000);
+})();
 window.__friendNotify={show:showToast,send:sendNotify};
 })();
 </script>
@@ -15512,20 +15575,33 @@ if(typeof window.handleNet==="function"){
     return origHandleNet2.apply(this,arguments);
   };
 }
-/* 起動時：届いた申請を表示し、送信済み申請を再送（相手が次回ログイン時に受け取れるように） */
-setTimeout(function(){
-  renderPending();
-  pendingIn.slice().forEach(function(from){
-    if(isMuted(from))return;
-    toast(lang().reqIn(escHtml(from)),[
-      {cls:"ftAdd",label:lang().accept,fn:function(){acceptRequest(from);}},
-      {cls:"ftDecline",label:lang().decline,fn:function(){declineRequest(from);}}
-    ]);
-  });
-  pendingOut.slice().forEach(function(to){
-    sendReliable({type:"friendRequest",to:to,from:profile.name});
-  });
-},2200);
+/* 起動時：届いた申請を表示し、送信済み申請を再送（相手が次回ログイン時に受け取れるように）。
+   ログイン完了後に行う（未ログインだとゲスト名で申請が飛んだり、トーストが
+   ログイン画面の裏に出て消えてしまうため） */
+(function(){
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    var loggedIn=true;
+    try{
+      if(window.__account)loggedIn=!!window.__account.state().loggedIn;
+    }catch(e){}
+    if(!loggedIn&&tries<600)return;
+    clearInterval(iv);
+    if(!loggedIn)return;
+    renderPending();
+    pendingIn.slice().forEach(function(from){
+      if(isMuted(from))return;
+      toast(lang().reqIn(escHtml(from)),[
+        {cls:"ftAdd",label:lang().accept,fn:function(){acceptRequest(from);}},
+        {cls:"ftDecline",label:lang().decline,fn:function(){declineRequest(from);}}
+      ]);
+    });
+    pendingOut.slice().forEach(function(to){
+      sendReliable({type:"friendRequest",to:to,from:profile.name});
+    });
+  },1000);
+})();
 /* ===== グローバルチャット ===== */
 var gcHistory=[]; /* {kind:"global"|"room",from,text,mine,at} 直近50件 */
 var gcMode="global",gcUnread=0,gcLastSend=0;
@@ -16369,7 +16445,7 @@ if(typeof window.playBgmStep==="function"){
 }
 
 /* ---- カウントダウン更新・期間の開始/終了/年越し瞬間の検知 ---- */
-var wasActive=active(),wasBeforeNy=Date.now()<NY_NEW_YEAR,lastLang="";
+var wasActive=active(),wasBeforeNy=Date.now()<NY_NEW_YEAR,lastLang="",lastCountHtml="";
 function tick(){
   ensureTitleOption();
   var on=active(),now=Date.now();
@@ -16398,7 +16474,8 @@ function tick(){
   }
   if(on){
     var t=lang();
-    $("nyCount").innerHTML=now<NY_NEW_YEAR?t.count(fmtHms(NY_NEW_YEAR-now)):t.newYear;
+    var countHtml=now<NY_NEW_YEAR?t.count(fmtHms(NY_NEW_YEAR-now)):t.newYear;
+    if(countHtml!==lastCountHtml){lastCountHtml=countHtml;$("nyCount").innerHTML=countHtml;}
     if(curLang!==lastLang){lastLang=curLang;nyRender();}
   }
 }
@@ -17079,12 +17156,27 @@ function renderHome(force){
   });
   if(keepFocus&&$(keepFocus)){try{$(keepFocus).focus();}catch(e){}}
 }
+/* ログイン必須・メンテナンス（確認中含む）で接続が止まる場合はpendingを立てない。
+   立てたままだと、後で通常部屋を作った時にその部屋がホーム扱いになってしまう */
+function homeStartBlocked(){
+  try{
+    var a=window.__account&&window.__account.state();
+    if(a&&(!a.loggedIn||a.renameRequired))return true;
+  }catch(e){}
+  try{
+    var m=window.__maintenance&&window.__maintenance.state();
+    if(m&&(m.blocked||!m.knownOk))return true;
+  }catch(e){}
+  return false;
+}
 function createHome(){
   if(window.__account&&window.__account.renameRequired&&window.__account.renameRequired()){
     window.__account.showRename();return;
   }
   audio();
   if(net.inRoom){setNetStatus(lang().alreadyRoom,"err");return;}
+  if(homeStartBlocked()){connectNet({kind:"createHome",name:myNameInput()});return;}
+  home.chatHtml="";
   home.pendingCreate=true;home.pendingJoin=null;
   setTimeout(function(){home.pendingCreate=false;},30000);
   net.mode="online";buildLobby();
@@ -17096,7 +17188,9 @@ function joinHome(code,inviter){
   }
   if(game.state==="play"){setNetStatus(lang().cantNow,"err");return;}
   if(home.active&&net.inRoom&&net.code===code)return;
+  if(homeStartBlocked()){connectNet({kind:"joinHome",code:code,name:myNameInput()});return;}
   if(net.inRoom&&net.code!==code)leaveRoom(true);
+  if(!(home.active&&net.code===code))home.chatHtml="";
   home.pendingJoin=code;home.pendingCreate=false;home.inviter=inviter||null;
   setTimeout(function(){if(home.pendingJoin===code)home.pendingJoin=null;},30000);
   net.mode="online";buildLobby();
@@ -17162,6 +17256,7 @@ if(typeof window.addChatLine==="function"){
   window.addChatLine=function(name,text){
     var r=origAddChatLine.call(this,displayName(name),text);
     try{
+      if(!home.active)return r; /* 試合中・通常部屋のチャットをホーム履歴に混ぜない */
       var line="<div><b>"+escH(displayName(name))+"</b>："+escH(String(text||"").slice(0,120))+"</div>";
       home.chatHtml=(home.chatHtml||"")+line;
       var parts=home.chatHtml.split("</div>");
@@ -17252,7 +17347,7 @@ if(typeof window.handleNet==="function"){
 setInterval(function(){
   try{
     if(home.active&&!net.inRoom&&game.state==="lobby"&&!home.pendingCreate&&!home.pendingJoin){
-      home.active=false;home.code=null;home.invited={};
+      home.active=false;home.code=null;home.invited={};home.chatHtml="";
     }
     renderHome(false);
     if(skinPanel.dataset.lang!==(window.__curLang&&window.__curLang())){
@@ -19861,8 +19956,14 @@ rankedBtn.onclick=function(){
     /* ログイン必須・メンテナンス中は開始がブロックされるため、待機フラグを立てない
        （立てたままだと次の通常試合がランク扱いになってしまう） */
     var blocked=false;
-    try{blocked=!!(window.__account&&!window.__account.state().loggedIn);}catch(e){}
-    try{blocked=blocked||!!(window.__maintenance&&window.__maintenance.state().blocked);}catch(e){}
+    try{
+      var acc=window.__account&&window.__account.state();
+      blocked=!!(acc&&(!acc.loggedIn||acc.renameRequired));
+    }catch(e){}
+    try{
+      var mnt=window.__maintenance&&window.__maintenance.state();
+      blocked=blocked||!!(mnt&&(mnt.blocked||!mnt.knownOk));
+    }catch(e){}
     if(!blocked){
       setWaiting(true);
       setNetStatus(lang().searching,"wait");
@@ -19939,7 +20040,10 @@ if(typeof window.startGame==="function"){
       if(wasWaiting&&!(opts&&opts.tutorial)){
         var onlineStart=!!(opts&&opts.players&&opts.players.length);
         var botFillStart=!onlineStart&&Date.now()<botFillArmedUntil;
-        if(onlineStart||botFillStart){
+        /* ログイン/メンテナンスで開始が止められた場合はランク試合にしない
+           （残ると次の通常試合の結果でRPが動いてしまう） */
+        var started=typeof game!=="undefined"&&game.state==="play";
+        if(started&&(onlineStart||botFillStart)){
           rankedMatch={botFill:botFillStart,
             oppTierAvg:opponentTierAvg(opts&&opts.players),applied:false};
         }
@@ -20772,7 +20876,10 @@ function refresh(){
   bell.title=t.bell(n);
   var sig=(window.__curLang&&window.__curLang()||"")+"|"+(panelOpen?1:0)+"|"+
     items.map(function(x){
-      return x.id+":"+x.status+":"+(x.read?1:0)+":"+(x.at||0);
+      /* 「すでにフレンド」表示も差分に含める（開いたままフレンドになっても更新される） */
+      var fr=x.kind==="friendAdded"
+        ?":"+(typeof isFriend==="function"&&isFriend(x.from)?1:0):"";
+      return x.id+":"+x.status+":"+(x.read?1:0)+":"+(x.at||0)+fr;
     }).join(",");
   if(panelOpen&&sig!==lastSig){lastSig=sig;renderList();}
   else if(!panelOpen)lastSig=sig;
