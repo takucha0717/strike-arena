@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v45</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v46</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v45</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v46</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v45 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v46 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -27811,5 +27811,561 @@ if($("v45BannerSettings"))$("v45BannerSettings").onclick=function(){
 };
 })();
 </script>
+
+<!-- ===== v46: 実機動画のUI問題修正＋全機種HUD見やすさ =====
+     1) ボスHPバー: 画面上部の横長・細い1行バー（名前/HP/技名/経過時間）
+     2) HUD: 端寄せ・半透明・コンパクト。HP/弾数/タイマー等の重要数字は大きく、
+        パッシブ/チャット/キルフィード等の不要表示は小さく畳む。リーン/伏せは
+        画面中央から左下の姿勢ボタン列へ移動。
+     3) 「サーバーを確認しています」は小さいピル型バナー（ロビーが見える・
+        確認終了で即消える。メンテナンス確定時の大きな表示は従来どおり）。
+     4) ロビー: 余白と階層を整理し、モード選択とバトル開始を一目で分かる位置・
+        大きさに。説明文・重複表示はスマホ横画面で畳む。
+     5) 出現/撃破シーン: 文字を小さく上寄せし、ボスバー・HUDと重ならない。
+     機能・仕様・バランス・ボタン配置エディタ・特大UI・5言語は不変（新規文言なし）。 -->
+<style>
+/* ---------- 3) サーバー確認中: 小さいピル型バナー ---------- */
+body.maintenanceShown.maintChecking #maintenanceOv{
+  padding:calc(6px + var(--sat,0px)) calc(8px + var(--sar,0px)) 0 calc(8px + var(--sal,0px))}
+body.maintenanceShown.maintChecking .maintInner{
+  width:auto;max-width:min(580px,calc(100vw - 16px));
+  grid-template-columns:auto auto auto;gap:8px;align-items:center;
+  padding:6px 8px 6px 14px;border-radius:999px;pointer-events:none;
+  background:rgba(34,26,10,.93);box-shadow:0 8px 26px rgba(0,0,0,.5);overflow:visible}
+body.maintenanceShown.maintChecking .maintIcon{font-size:18px}
+body.maintenanceShown.maintChecking .maintMain{display:flex;align-items:center;gap:7px;min-width:0}
+body.maintenanceShown.maintChecking .maintLogo,
+body.maintenanceShown.maintChecking #maintDesc,
+body.maintenanceShown.maintChecking #maintNote,
+body.maintenanceShown.maintChecking #maintStatusTxt{display:none}
+body.maintenanceShown.maintChecking #maintenanceOv h1{
+  font-size:13.5px;margin:0;line-height:1.25;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+body.maintenanceShown.maintChecking #maintStatus{margin:0;font-size:12px;white-space:nowrap}
+body.maintenanceShown.maintChecking #maintRetryBtn{
+  pointer-events:auto;min-height:36px;min-width:0;padding:6px 14px;
+  font-size:12.5px;border-radius:999px;white-space:nowrap;box-shadow:none}
+@media (orientation:portrait){
+  body.maintenanceShown.maintChecking #maintenanceOv h1{max-width:46vw;font-size:12.5px}
+  body.maintenanceShown.maintChecking #maintRetryBtn{padding:6px 10px;font-size:12px}
+}
+
+/* ---------- 1) ボスバー: 上部・横長・細い・1行 ---------- */
+#bossBar{top:calc(52px + var(--sat,0px));width:min(640px,calc(100vw - 24px));
+  min-width:0;padding:4px 12px 6px;font-size:12.5px;font-weight:900;
+  border:1.5px solid rgba(255,71,87,.75);border-radius:11px;
+  background:rgba(26,4,10,.74);backdrop-filter:blur(4px)}
+body.thOn #bossBar{top:calc(98px + var(--sat,0px))}
+#bossBar .bbRow{display:flex;flex-wrap:nowrap;gap:3px 9px;align-items:center;
+  justify-content:center;overflow:hidden;white-space:nowrap;line-height:1.3}
+#bossBar .bbRow>span{white-space:nowrap;font-variant-numeric:tabular-nums}
+#bossBar .bbName{font-size:15px}
+#bossBar .bbTech{min-height:0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#bossTrack{height:8px;margin-top:3px;border-radius:4px;border-width:1px}
+body.bossOn #matchTxt,body.bossOn #modeTxt{display:none}
+/* チームHUD・爆弾/カーバーも細く上寄せ（ボスバーと重ならない） */
+#teamHud{top:calc(48px + var(--sat,0px));gap:5px}
+.thChip{min-width:42px;max-width:58px}
+#bombBar,#carBar{top:calc(52px + var(--sat,0px));font-size:12.5px;
+  padding:4px 14px 6px;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden}
+body.thOn #bombBar,body.thOn #carBar{top:calc(98px + var(--sat,0px))}
+
+/* ---------- 5) 出現/撃破シーン: 小さく上寄せ ---------- */
+#oniCut .cutBox{top:19%;padding:0 16px}
+#oniCut .cutTitle{font-size:min(8vw,56px);line-height:1.12}
+#oniCut .cutSub{margin-top:6px;font-size:min(3.6vw,17px);line-height:1.45}
+#oniCut .cutSkip{min-height:44px;font-size:13.5px;padding:9px 20px;
+  right:calc(14px + var(--sar,0px));
+  bottom:calc(14px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+#centerMsg{top:26%;font-size:clamp(24px,4vw,40px);max-width:92vw}
+#subMsg{top:calc(26% + 42px);font-size:14px;max-width:92vw}
+
+/* ---------- 2) HUD共通（PC・タブレット）: 数字大きく、パネルは半透明 ---------- */
+#topBar{top:calc(8px + var(--sat,0px));gap:11px;padding:5px 15px;border-radius:999px;
+  max-width:min(620px,calc(100vw - 300px));flex-wrap:nowrap;overflow:hidden;
+  background:rgba(8,14,26,.52);border:1.5px solid rgba(255,255,255,.2)}
+#timer{font-size:21px}
+#matchTxt,#modeTxt{font-size:12px}
+#scoreTxt,#creditTxt{font-size:14px}
+#pauseBtn{top:calc(8px + var(--sat,0px));left:calc(10px + var(--sal,0px));
+  min-height:42px;min-width:50px;padding:7px 12px;font-size:13px;border-radius:11px;
+  background:rgba(8,14,26,.52);border:1.5px solid rgba(255,255,255,.3)}
+#minimap{top:calc(8px + var(--sat,0px));right:calc(10px + var(--sar,0px));
+  width:96px;height:96px;border-radius:12px;opacity:.96;
+  border:2px solid rgba(255,255,255,.34);background:rgba(8,14,26,.5)}
+#viewBtn{top:calc(112px + var(--sat,0px));right:calc(10px + var(--sar,0px));left:auto;
+  min-height:40px;padding:7px 12px;font-size:12.5px;border-radius:11px;
+  background:rgba(8,14,26,.52);border:1.5px solid rgba(255,255,255,.3)}
+#actionBar{top:calc(160px + var(--sat,0px));right:calc(10px + var(--sar,0px));left:auto;
+  width:150px;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.actBtn{min-height:38px;padding:5px 6px;font-size:12px;border-radius:10px;
+  background:rgba(8,14,26,.5);border:1.5px solid rgba(255,255,255,.26);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#killfeed{top:calc(58px + var(--sat,0px));left:calc(12px + var(--sal,0px));
+  font-size:12.5px;line-height:1.65;max-width:300px}
+#killfeed div{background:rgba(8,14,26,.45);border-radius:7px;padding:1px 8px;
+  margin-top:3px;width:fit-content;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#killfeed div:nth-child(n+5){display:none}
+#hpWrap{left:calc(14px + var(--sal,0px));
+  bottom:calc(14px + max(var(--sab,0px),var(--bottom-padding,0px)));
+  width:216px;padding:8px 12px;border-radius:14px;
+  background:rgba(5,10,20,.46);border:1.5px solid rgba(255,255,255,.17);
+  backdrop-filter:blur(3px)}
+#hpName{font-size:12.5px;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis}
+#shieldBarOuter{height:8px;margin-bottom:3px}
+#hpBarOuter{height:13px}
+#hpNum{font-size:27px;line-height:1}
+#shieldNum{font-size:15px}
+#itemChips{gap:5px;margin-top:6px}
+.itemChip{min-height:36px;padding:5px 10px;font-size:12px;border-radius:10px;
+  background:rgba(8,14,26,.5);border:1.5px solid rgba(255,255,255,.28)}
+#skillWrap{margin-top:6px;gap:8px}
+#skillIcon{width:40px;height:40px;font-size:17px;border-radius:11px;
+  background:rgba(8,14,26,.55)}
+#skillTxt{font-size:11.5px;line-height:1.4}
+#passiveTxt,#poseTxt{font-size:11px;padding:3px 8px;margin-top:6px;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+#ammoWrap{right:calc(14px + var(--sar,0px));
+  bottom:calc(14px + max(var(--sab,0px),var(--bottom-padding,0px)));
+  padding:8px 12px;border-radius:14px;background:rgba(5,10,20,.46);
+  border:1.5px solid rgba(255,255,255,.17);backdrop-filter:blur(3px)}
+#reloadTxt{height:16px;font-size:13px}
+#weaponSlots{gap:5px;margin-bottom:5px;flex-wrap:nowrap}
+.wslot{min-height:34px;padding:4px 8px;font-size:11px;border-radius:9px;
+  background:rgba(8,14,26,.5);border:1.5px solid rgba(255,255,255,.26);white-space:nowrap}
+.wslot small{font-size:9px}
+#ammoNum{font-size:38px;line-height:1.05}
+#ammoNum small{font-size:16px}
+#weaponName{font-size:12.5px}
+#chatWrap{left:calc(12px + var(--sal,0px));
+  bottom:calc(196px + max(var(--sab,0px),var(--bottom-padding,0px)));
+  width:min(290px,38vw);max-width:290px}
+#chatLog{font-size:12px;line-height:1.55;max-height:84px;overflow:hidden}
+#chatLog div{background:rgba(8,14,26,.42);border-radius:7px;padding:1px 8px;margin-top:2px}
+#chatInput{min-height:40px;font-size:14px}
+#chatSendBtn{min-height:40px;font-size:13px;padding:7px 14px}
+#prepBanner,#tutorialBanner{top:calc(54px + var(--sat,0px));
+  width:min(440px,calc(100vw - 340px));padding:9px 14px;border-radius:14px;
+  background:rgba(8,14,26,.72)}
+#prepTitle,#tutorialStep{font-size:17px}
+#prepHint,#tutorialTxt,#tutorialSub{font-size:12px;line-height:1.55}
+#prepReadyBtn,#tutorialQuitBtn{min-height:46px;font-size:15px;padding:10px 24px}
+#subtitleBar{bottom:calc(52px + max(var(--sab,0px),var(--bottom-padding,0px)));
+  font-size:calc(clamp(12px,2.2vw,15px)*var(--subScale,1));padding:4px 13px;max-width:72vw}
+#fpsChip{right:calc(10px + var(--sar,0px));
+  bottom:calc(176px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+#fpsChip span{font-size:10.5px;padding:2px 8px;background:rgba(8,14,26,.55)}
+#armorBar{bottom:calc(94px + max(var(--sab,0px),var(--bottom-padding,0px)));
+  width:min(240px,60vw);font-size:11.5px}
+#killcamBar{top:15%;font-size:14.5px;padding:8px 16px;border-radius:12px}
+.tbtn{background:rgba(10,18,32,.38);border:2px solid rgba(255,255,255,.42);
+  font-size:11.5px;text-shadow:0 1px 6px #000}
+#fireBtn{background:rgba(255,90,60,.32);font-size:14px}
+#joyBase{background:rgba(10,18,32,.2);border:2px solid rgba(255,255,255,.4)}
+#joyKnob{background:rgba(255,255,255,.5)}
+
+/* タブレット等のタッチ横画面（高さ541px以上）: 左に操作、右に射撃 */
+@media (orientation:landscape) and (min-height:541px){
+  body.touchMode #viewBtn{left:calc(68px + var(--sal,0px));right:auto;
+    top:calc(8px + var(--sat,0px))}
+  body.touchMode #actionBar{left:calc(10px + var(--sal,0px));right:auto;
+    top:calc(58px + var(--sat,0px));width:158px}
+  body.touchMode .actBtn{min-height:40px}
+  body.touchMode #killfeed{left:auto;right:calc(12px + var(--sar,0px));
+    top:calc(118px + var(--sat,0px));text-align:right;max-width:250px}
+  body.touchMode #killfeed div{margin-left:auto}
+  body.touchMode #hpWrap{left:calc(148px + var(--sal,0px));width:206px}
+  body.touchMode #chatWrap{left:calc(148px + var(--sal,0px));
+    bottom:calc(238px + max(var(--sab,0px),var(--bottom-padding,0px)));width:260px}
+  #leanLBtn{left:calc(148px + var(--sal,0px));right:auto;
+    bottom:calc(178px + max(var(--sab,0px),var(--bottom-padding,0px)));width:50px;height:50px}
+  #proneBtn{left:calc(204px + var(--sal,0px));right:auto;
+    bottom:calc(178px + max(var(--sab,0px),var(--bottom-padding,0px)));width:50px;height:50px}
+  #leanRBtn{left:calc(260px + var(--sal,0px));right:auto;
+    bottom:calc(178px + max(var(--sab,0px),var(--bottom-padding,0px)));width:50px;height:50px}
+  #bossBar{width:min(640px,calc(100vw - 380px))}
+}
+
+/* ---------- 4) ロビー共通: 階層整理 ---------- */
+.secLabel{font-size:13.5px;margin:11px 2px 6px;padding:2px 0 2px 9px;
+  border-left:4px solid var(--accent,#ffd23f)}
+.setupGroup .secLabel,.optGroup .secLabel{font-size:12.5px;margin:0 0 5px}
+.tabDesc{font-size:12.5px;padding:6px 11px;margin:0 0 8px;line-height:1.55}
+#lobbyTabs{gap:5px;padding:5px;margin:0 -4px 8px;border-radius:14px}
+#lobbyTabs button{min-height:48px;font-size:14.5px;padding:6px 4px;border-radius:11px}
+#lobbyTabs button small{font-size:10px;margin-top:1px}
+#setupRow,#optRow{gap:7px}
+.setupGroup,.optGroup{padding:8px 10px;border-radius:12px}
+#setupRow .setupGroup:has(#battleSeg){flex:2 1 440px;order:-2;
+  border:1.5px solid rgba(255,210,63,.55);background:rgba(26,22,8,.72)}
+#setupRow .setupGroup:has(#modeSeg){flex:1 1 230px;order:-1}
+#setupRow .setupGroup:has(#battleSeg) .secLabel{color:var(--accent,#ffd23f);font-size:13.5px}
+#battleSeg,#modeSeg{gap:6px}
+#battleSeg button,#modeSeg button{min-height:50px;font-size:14.5px;padding:9px 10px}
+#battleSeg button.sel,#modeSeg button.sel{
+  box-shadow:inset 0 -5px 0 rgba(36,26,0,.45),0 0 0 2px var(--accent,#ffd23f)}
+#startBar{position:sticky;bottom:6px;z-index:7;gap:10px;margin-top:9px;
+  padding:8px 10px;border-radius:15px;background:rgba(5,10,20,.96);
+  border:1.5px solid rgba(255,210,63,.55)}
+#setupSummary{font-size:12.5px;line-height:1.5}
+#startBtn{flex:1 1 300px;min-height:60px;font-size:22px;border-radius:13px;
+  box-shadow:0 10px 28px rgba(255,183,3,.42)}
+
+/* ---------- スマホ横画面（高さ540px以下） ---------- */
+@media (orientation:landscape) and (max-height:540px){
+  /* ボスバー */
+  #bossBar{top:calc(40px + var(--sat,0px));
+    width:min(560px,calc(100vw - 360px));padding:3px 10px 5px;font-size:11.5px;
+    border-radius:10px}
+  body.thOn #bossBar{top:calc(84px + var(--sat,0px))}
+  #bossBar .bbRow{gap:2px 7px}
+  #bossBar .bbName{font-size:13.5px}
+  #bossTrack{height:7px;margin-top:2px}
+  #teamHud{top:calc(40px + var(--sat,0px))}
+  .thChip{min-width:36px;max-width:50px}
+  #bombBar,#carBar{top:calc(40px + var(--sat,0px));font-size:11.5px;padding:3px 12px 5px}
+  body.thOn #bombBar,body.thOn #carBar{top:calc(84px + var(--sat,0px))}
+  /* 出現シーン・中央メッセージ（ボスバーと重ならない上寄せ） */
+  #oniCut .cutBox{top:calc(86px + var(--sat,0px))}
+  #oniCut .cutTitle{font-size:min(7.5vw,38px)}
+  #oniCut .cutSub{margin-top:4px;font-size:13.5px}
+  #oniCut .cutSkip{min-height:40px;font-size:12.5px;padding:7px 16px}
+  #centerMsg{top:24%;font-size:clamp(20px,3.8vw,30px)}
+  #subMsg{top:calc(24% + 34px);font-size:12.5px}
+  /* 上部 */
+  #topBar{top:calc(5px + var(--sat,0px));gap:8px;padding:3px 11px;
+    max-width:calc(100vw - 340px)}
+  #timer{font-size:17px}
+  #scoreTxt,#creditTxt{font-size:12.5px}
+  #matchTxt,#modeTxt{display:none}
+  #pauseBtn{top:calc(5px + var(--sat,0px));left:calc(7px + var(--sal,0px));
+    min-height:36px;min-width:44px;padding:5px 9px;font-size:12px}
+  #viewBtn,body.touchMode #viewBtn{top:calc(5px + var(--sat,0px));
+    left:calc(57px + var(--sal,0px));right:auto;min-height:36px;
+    padding:5px 9px;font-size:11.5px}
+  #minimap{top:calc(5px + var(--sat,0px));right:calc(7px + var(--sar,0px));
+    width:62px;height:62px;border-radius:10px}
+  /* 左のボタン群: 小さく半透明に */
+  #actionBar,body.touchMode #actionBar{left:calc(7px + var(--sal,0px));right:auto;
+    top:calc(47px + var(--sat,0px));width:134px;gap:4px}
+  .actBtn,body.touchMode .actBtn{min-height:32px;padding:3px 5px;font-size:10.5px;
+    border-radius:9px;background:rgba(8,14,26,.42)}
+  #killfeed,body.touchMode #killfeed{left:auto;right:calc(8px + var(--sar,0px));
+    top:calc(72px + var(--sat,0px));text-align:right;font-size:11px;
+    line-height:1.55;max-width:190px}
+  #killfeed div{margin-left:auto;padding:0 7px}
+  #killfeed div:nth-child(n+4){display:none}
+  /* HP・弾数: 数字は大きく、パネルは端で小さく */
+  #hpWrap,body.touchMode #hpWrap{left:calc(112px + var(--sal,0px));
+    bottom:calc(6px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:152px;padding:6px 9px;border-radius:12px}
+  #hpName{display:none}
+  #shieldBarOuter{height:6px}
+  #hpBarOuter{height:11px}
+  #hpNum{font-size:22px}
+  #shieldNum{font-size:13px}
+  #itemChips{gap:4px;margin-top:5px}
+  .itemChip{min-height:30px;padding:3px 7px;font-size:10.5px;border-radius:8px}
+  #skillWrap{margin-top:5px;gap:6px}
+  #skillIcon{width:32px;height:32px;font-size:14px;border-radius:9px}
+  #skillTxt{font-size:10.5px;line-height:1.3}
+  #skillTxt span{display:none}
+  #passiveTxt,#poseTxt{display:none!important}
+  #ammoWrap{right:calc(9px + var(--sar,0px));
+    bottom:calc(6px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    padding:6px 9px;border-radius:12px}
+  #reloadTxt{height:14px;font-size:11.5px}
+  #weaponSlots{gap:4px;margin-bottom:4px}
+  .wslot{min-height:28px;padding:3px 6px;font-size:10px;border-radius:8px}
+  .wslot small{display:none}
+  #ammoNum{font-size:30px}
+  #ammoNum small{font-size:13px}
+  #weaponName{font-size:11px}
+  /* チャットは2行まで畳む */
+  #chatWrap,body.touchMode #chatWrap{left:calc(112px + var(--sal,0px));
+    bottom:calc(150px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:190px;max-width:190px}
+  #chatLog{font-size:11px;line-height:1.5;max-height:36px}
+  #chatInput{min-height:36px;font-size:13px}
+  #chatSendBtn{min-height:36px;font-size:12px;padding:5px 11px}
+  #prepBanner,#tutorialBanner,body.touchMode #prepBanner,body.touchMode #tutorialBanner{
+    top:calc(44px + var(--sat,0px));left:50%;
+    width:min(400px,calc(100vw - 330px));padding:7px 11px}
+  #prepTitle,#tutorialStep{font-size:15px}
+  #prepHint{display:none}
+  #prepReadyList{font-size:11.5px;margin-top:3px}
+  #prepReadyBtn,#tutorialQuitBtn{min-height:42px;font-size:14px;padding:8px 20px;margin-top:5px}
+  #subtitleBar{bottom:calc(38px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    font-size:calc(12px*var(--subScale,1));padding:3px 10px;max-width:56vw}
+  #warnTxt{bottom:calc(168px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    font-size:13.5px;padding:5px 13px}
+  #fpsChip{right:calc(8px + var(--sar,0px));
+    bottom:calc(150px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  /* タッチボタン: 端寄せ・小さめ・半透明 */
+  .tbtn{font-size:10.5px;background:rgba(10,18,32,.34);
+    border:1.5px solid rgba(255,255,255,.4)}
+  #joyBase{left:calc(12px + var(--sal,0px));
+    bottom:calc(10px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:94px;height:94px}
+  #joyKnob{width:46px;height:46px;margin:-23px}
+  #fireBtn,body.touchMode #fireBtn{right:calc(12px + var(--sar,0px));
+    bottom:calc(78px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:72px;height:72px;font-size:13px;background:rgba(255,90,60,.3)}
+  #jumpBtn,body.touchMode #jumpBtn{right:calc(92px + var(--sar,0px));
+    bottom:calc(78px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:48px;height:48px}
+  #reloadBtn,body.touchMode #reloadBtn{right:calc(148px + var(--sar,0px));
+    bottom:calc(78px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:44px;height:44px}
+  #adsBtn,body.touchMode #adsBtn{right:calc(92px + var(--sar,0px));
+    bottom:calc(134px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:46px;height:46px}
+  #crouchBtn,body.touchMode #crouchBtn{right:calc(146px + var(--sar,0px));
+    bottom:calc(130px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:46px;height:46px}
+  #skillBtn,body.touchMode #skillBtn{right:calc(16px + var(--sar,0px));
+    bottom:calc(158px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:50px;height:50px;font-size:11px}
+  #slideBtn,body.touchMode #slideBtn{right:calc(76px + var(--sar,0px));
+    bottom:calc(188px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:44px;height:44px}
+  #grenadeBtn{right:calc(128px + var(--sar,0px));
+    bottom:calc(184px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:44px;height:44px}
+  #stanceBtn{right:calc(180px + var(--sar,0px));
+    bottom:calc(184px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:44px;height:44px}
+  /* リーン/伏せ: 中央から左下（HPパネルの上）の姿勢列へ */
+  #leanLBtn{left:calc(112px + var(--sal,0px));right:auto;
+    bottom:calc(98px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:46px;height:46px}
+  #proneBtn{left:calc(164px + var(--sal,0px));right:auto;
+    bottom:calc(98px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:46px;height:46px}
+  #leanRBtn{left:calc(216px + var(--sal,0px));right:auto;
+    bottom:calc(98px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    width:46px;height:46px}
+  /* ロビー */
+  #lobbyTop{padding:calc(5px + var(--sat,0px)) calc(64px + var(--sar,0px)) 2px calc(14px + var(--sal,0px))}
+  .logo{font-size:20px}
+  .logo small{display:none}
+  #lobbyInfo{display:none}
+  #lobbyPanel{padding:6px 12px calc(82px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    padding-left:max(12px,var(--sal,0px));padding-right:max(12px,var(--sar,0px))}
+  #userBar{padding:5px 8px;margin-bottom:6px;gap:5px 7px;border-radius:11px}
+  #userBar label{font-size:11px}
+  #nameInput{width:138px;flex-basis:138px;min-height:36px;padding:5px 9px;font-size:13px}
+  #langSelect{width:112px;flex-basis:112px;min-height:34px!important;font-size:12px}
+  #accountBtn{min-height:34px;padding:5px 10px;font-size:12px}
+  #walletTxt{font-size:13px}
+  #ownedTxt{display:none}
+  #nyBanner{padding:6px 11px 7px;margin:0 0 7px;border-radius:12px}
+  #nyBanner::before,#nyBanner::after{display:none}
+  #nyTitle{font-size:16px}#nyCount{font-size:14px}
+  #nySub{font-size:11px;margin-top:1px}
+  #nyQuests{display:none}
+  #nyFoot{margin-top:4px}
+  #nyLoginBtn{min-height:38px;padding:6px 14px;font-size:13px}
+  #v45Banner{padding:8px 11px;margin:0 0 7px;border-radius:12px}
+  #v45Banner h3{font-size:14px}
+  #v45Banner p{font-size:11.5px;line-height:1.5}
+  #v45Banner .v45Btns{margin-top:7px;gap:6px}
+  #v45Banner button{min-height:38px;font-size:12.5px}
+  #globalChatPanel{padding:7px 10px;margin-top:6px}
+  #globalChatLog{max-height:36px;font-size:12px}
+  #lobbyTabs{padding:4px;margin:0 -3px 7px;border-radius:12px}
+  #lobbyTabs button{min-height:42px;font-size:13px;padding:5px 3px;border-radius:10px}
+  #lobbyTabs button small{display:none}
+  .tabDesc{display:none}
+  .tabBtnRow{padding:7px 10px;margin:6px 0;gap:6px;border-radius:12px}
+  .tabBtnRow button,.tabBtnRow select{min-height:40px;font-size:12.5px;padding:6px 11px}
+  .tabBtnRow .exBig{min-height:44px;font-size:14px;padding:8px 16px}
+  #worldPanel{padding:7px 10px;margin-bottom:6px}
+  #worldTitle{font-size:12.5px}#worldStats{font-size:12.5px}#worldStats b{font-size:15px}
+  #worldStatus{display:none}
+  #worldToggle{min-height:36px;padding:5px 11px;font-size:11.5px}
+  #worldRooms{max-height:120px}
+  .secLabel{font-size:12.5px;margin:8px 2px 5px}
+  #setupRow,#optRow{gap:6px}
+  .setupGroup,.optGroup{padding:6px 8px;border-radius:11px;flex:1 1 150px}
+  #setupRow .setupGroup:has(#battleSeg){flex:2 1 400px}
+  #setupRow .setupGroup:has(#modeSeg){flex:1 1 210px}
+  #battleSeg button,#modeSeg button{min-height:44px;font-size:13.5px;padding:7px 8px}
+  .seg button,.setupGroup .seg button{min-height:40px;font-size:12.5px;padding:6px 10px}
+  .stepper button{width:40px;height:40px}
+  .charCard{padding:7px;border-radius:11px}
+  .charFace{height:24px;margin-bottom:4px}
+  .charName{font-size:14.5px}
+  .charDesc,.charPassive{font-size:11px;line-height:1.4}
+  .mapThumb{height:22px}
+  .mapMeta{padding:4px 8px 6px}
+  .mapName{font-size:12.5px}
+  .mapDesc{display:none}
+  #onlinePanel,#friendPanel,#questPanel,#tutorialPanel{padding:8px 10px;margin-top:7px}
+  .netBtn{min-height:42px;padding:7px 13px;font-size:13px}
+  .txtInput{min-height:42px;padding:7px 10px}
+  #startBar{bottom:4px;padding:6px 8px;margin-top:7px;gap:8px}
+  #setupSummary{font-size:11.5px}
+  #startBtn{min-height:54px;font-size:20px}
+}
+/* 高さ400px以下（iPhone横など） */
+@media (orientation:landscape) and (max-height:400px){
+  #minimap{width:56px;height:56px}
+  #killfeed,body.touchMode #killfeed{top:calc(66px + var(--sat,0px))}
+  .actBtn,body.touchMode .actBtn{min-height:30px}
+  #hpNum{font-size:21px}
+  #ammoNum{font-size:28px}
+  #bossBar{top:calc(38px + var(--sat,0px))}
+  body.thOn #bossBar{top:calc(80px + var(--sat,0px))}
+  #oniCut .cutBox{top:calc(80px + var(--sat,0px))}
+  #oniCut .cutTitle{font-size:min(7vw,34px)}
+}
+/* 幅の小さい横画面（568x320級） */
+@media (orientation:landscape) and (max-width:700px){
+  #bossBar{width:calc(100vw - 252px);font-size:10.5px;padding:3px 8px 4px}
+  #bossBar .bbName{font-size:12px}
+  #bossBar .bbRow{gap:2px 5px}
+  #topBar{max-width:calc(100vw - 226px)}
+  #actionBar,body.touchMode #actionBar{width:118px}
+  #hpWrap,body.touchMode #hpWrap{left:calc(104px + var(--sal,0px));width:134px}
+  #leanLBtn{left:calc(104px + var(--sal,0px));width:42px;height:42px;
+    bottom:calc(92px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #proneBtn{left:calc(152px + var(--sal,0px));width:42px;height:42px;
+    bottom:calc(92px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #leanRBtn{left:calc(200px + var(--sal,0px));width:42px;height:42px;
+    bottom:calc(92px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #chatWrap,body.touchMode #chatWrap{left:calc(104px + var(--sal,0px));width:160px;max-width:160px;
+    bottom:calc(140px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #joyBase{width:86px;height:86px}
+  #fireBtn,body.touchMode #fireBtn{right:calc(8px + var(--sar,0px));width:64px;height:64px;
+    bottom:calc(70px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #jumpBtn,body.touchMode #jumpBtn{right:calc(80px + var(--sar,0px));width:44px;height:44px;
+    bottom:calc(70px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #reloadBtn,body.touchMode #reloadBtn{right:calc(132px + var(--sar,0px));width:40px;height:40px;
+    bottom:calc(70px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #adsBtn,body.touchMode #adsBtn{right:calc(80px + var(--sar,0px));width:42px;height:42px;
+    bottom:calc(122px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #crouchBtn,body.touchMode #crouchBtn{right:calc(130px + var(--sar,0px));width:42px;height:42px;
+    bottom:calc(118px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #skillBtn,body.touchMode #skillBtn{right:calc(12px + var(--sar,0px));width:46px;height:46px;
+    bottom:calc(142px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #slideBtn,body.touchMode #slideBtn{right:calc(68px + var(--sar,0px));width:40px;height:40px;
+    bottom:calc(172px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #grenadeBtn{right:calc(116px + var(--sar,0px));width:40px;height:40px;
+    bottom:calc(168px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #stanceBtn{right:calc(164px + var(--sar,0px));width:40px;height:40px;
+    bottom:calc(168px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #ammoNum{font-size:25px}
+  #hpNum{font-size:19px}
+  #setupSummary{display:none}
+  #battleSeg button,#modeSeg button{font-size:12.5px}
+}
+/* 縦画面（回転案内が基本だが、ボスバー等は画面内に収める） */
+@media (orientation:portrait){
+  #bossBar{top:calc(54px + var(--sat,0px));width:calc(100vw - 16px);font-size:11px}
+  body.thOn #bossBar{top:calc(100px + var(--sat,0px))}
+  #bossBar .bbName{font-size:12.5px}
+  #topBar{max-width:calc(100vw - 130px)}
+  #minimap{width:64px;height:64px}
+  #oniCut .cutBox{top:22%}
+  #oniCut .cutTitle{font-size:min(10vw,44px)}
+  #oniCut .cutSub{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  #oniCut .cutBox{animation:none}
+}
+/* ---- v46補正（844x390実測で見つけた重なり・折り返しの修正） ---- */
+.actBtn,body.touchMode .actBtn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#actionBar{width:168px}
+.actBtn{font-size:11.5px;padding:5px 4px}
+#skillTxt span{display:none}
+#setupRow{display:flex;flex-wrap:wrap}
+#lobbyPanel{padding-bottom:calc(14px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+/* 対戦タブ: モード選択を先頭に、全体チャットは後ろへ畳む */
+#lobbySec-battle.on{display:flex;flex-direction:column}
+#lobbySec-battle>*{order:6}
+#lobbySec-battle>.tabDesc{order:0}
+#lobbySec-battle>#setupRow{order:1}
+#lobbySec-battle>#bombInfo,#lobbySec-battle>#carInfo,#lobbySec-battle>#bossInfo{order:2}
+#lobbySec-battle>.secLabel,#lobbySec-battle>#mapRow{order:3}
+#lobbySec-battle>#worldPanel{order:4}
+#lobbySec-battle>.tabBtnRow{order:5}
+#lobbySec-battle>#friendPanel,#lobbySec-battle>#homePanel{order:7}
+#lobbySec-battle>#optRow{order:8}
+#lobbySec-battle>#questPanel{order:9}
+#lobbySec-battle>#globalChatPanel{order:10}
+@media (orientation:landscape) and (min-height:541px){
+  body.touchMode #actionBar{width:176px}
+  #leanLBtn,#proneBtn,#leanRBtn{
+    bottom:calc(242px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  body.touchMode #chatWrap{
+    bottom:calc(310px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #lobbyPanel{padding-bottom:calc(10px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #actionBar,body.touchMode #actionBar{width:142px}
+  #hpWrap,body.touchMode #hpWrap{left:calc(160px + var(--sal,0px))}
+  #leanLBtn{left:calc(7px + var(--sal,0px));
+    bottom:calc(104px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #proneBtn{left:calc(59px + var(--sal,0px));
+    bottom:calc(104px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #leanRBtn{left:calc(111px + var(--sal,0px));
+    bottom:calc(104px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #chatWrap,body.touchMode #chatWrap{left:calc(152px + var(--sal,0px));
+    width:160px;max-width:160px}
+  #userBar{flex-wrap:nowrap;overflow:hidden}
+  #userBar label[for="nameInput"],#rankChip{display:none}
+  #nameInput{width:118px;flex:0 1 118px}
+  #accountBtn{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  #langSelect{width:102px;flex:0 1 102px}
+  #nySub,#nyMochi{display:none}
+  #nyHead{flex-wrap:nowrap;gap:4px 10px}
+  #nyTitle{font-size:15px;white-space:nowrap}
+  #nyCount{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #nyFoot{margin-top:4px;flex-wrap:nowrap}
+  #nyLoginBtn{min-height:36px;font-size:12px;padding:6px 12px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #nyTitleNote{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #globalChatLog{max-height:30px}
+}
+@media (orientation:landscape) and (max-width:700px){
+  #actionBar,body.touchMode #actionBar{width:120px}
+  .actBtn,body.touchMode .actBtn{min-height:28px;font-size:10px}
+  #hpWrap,body.touchMode #hpWrap{left:calc(148px + var(--sal,0px))}
+  #leanLBtn{left:calc(7px + var(--sal,0px));
+    bottom:calc(88px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #proneBtn{left:calc(55px + var(--sal,0px));
+    bottom:calc(88px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #leanRBtn{left:calc(103px + var(--sal,0px));
+    bottom:calc(88px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #chatWrap,body.touchMode #chatWrap{left:calc(148px + var(--sal,0px));
+    width:140px;max-width:140px}
+}
+/* ---- v46補正2: モード選択を3列で一目に／イベント1行／ボタン文字切れ ---- */
+#battleSeg{grid-template-columns:repeat(3,1fr)}
+#modeSeg{grid-template-columns:repeat(2,1fr)}
+@media (orientation:landscape) and (max-height:540px){
+  #bossBar{width:min(540px,calc(100vw - 380px))}
+  #actionBar,body.touchMode #actionBar{width:150px}
+  .actBtn,body.touchMode .actBtn{font-size:10px;padding:3px 2px}
+  #battleSeg button,#modeSeg button{min-height:42px;font-size:12.5px;padding:6px 5px;line-height:1.3}
+  #nyBanner.on{display:flex;align-items:center;gap:10px}
+  #nyHead{flex:1 1 auto;min-width:0}
+  #nyFoot{flex:0 1 auto;margin-top:0;min-width:0}
+  #nyTitleNote{display:none}
+}
+#battleSeg button[data-v="boss"]{order:-1}
+@media (orientation:landscape) and (max-height:540px){
+  #lobbyTabs button{min-height:40px}
+  #nyBanner{padding:5px 10px}
+  #userBar{padding:4px 8px}
+}
+@media (orientation:landscape) and (max-height:540px){#accountBtn{flex:none;max-width:none}#nameInput{width:108px;flex:0 1 108px}}
+#actionBar{width:184px}
+@media (orientation:landscape) and (min-height:541px){body.touchMode #actionBar{width:192px}}
+@media (orientation:landscape) and (max-width:700px){#bossBar{width:calc(100vw - 252px)}#actionBar,body.touchMode #actionBar{width:112px}}
+</style>
+
 </body>
 </html>
