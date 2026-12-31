@@ -624,6 +624,173 @@ body.touchMode #slideBtn{bottom:calc(284px + max(var(--sab),var(--bottom-padding
   #setupSummary{display:none}
   #topBar{max-width:calc(100vw - 300px)}
 }
+/* ---------- v11 ボタン重なり修正（チャット／一時停止／準備OK） ---------- */
+/* 準備OKを最優先に：バナーはアクションボタン・チャット・タッチボタンの上に置く */
+#pauseBtn,#viewBtn{z-index:14}
+#actionBar{z-index:11}
+#chatWrap{z-index:12}
+#prepBanner,#tutorialBanner{z-index:13;transform:translateX(-50%)}
+#prepReadyBtn{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;
+  min-width:min(230px,100%)}
+/* バナーはボタン群のある側を避けて配置（タッチ=左にボタン群／PC=右にボタン群） */
+body.touchMode #prepBanner,body.touchMode #tutorialBanner{
+  left:calc(50% + 30px);width:min(460px,calc(100vw - 340px))}
+body:not(.touchMode) #prepBanner,body:not(.touchMode) #tutorialBanner{
+  left:calc(50% - 30px);width:min(460px,calc(100vw - 340px))}
+/* タッチ端末（大きい画面）：一時停止ボタンの下に十分な間隔をあけてボタン群を置く */
+body.touchMode #actionBar{top:calc(62px + var(--sat))}
+@media (orientation:landscape) and (max-height:540px){
+  /* 左上：一時停止（固定幅）と視点を横並びにし、その下にボタン群（チャット含む） */
+  #pauseBtn{top:calc(6px + var(--sat));left:calc(8px + var(--sal));width:52px;
+    min-height:38px;padding:6px 0;text-align:center}
+  #viewBtn{top:calc(6px + var(--sat));left:calc(66px + var(--sal));right:auto;
+    min-height:38px;padding:6px 10px}
+  #actionBar,body.touchMode #actionBar{top:calc(50px + var(--sat));
+    left:calc(8px + var(--sal));right:auto;width:172px;gap:5px}
+  .actBtn,body.touchMode .actBtn{min-height:34px;padding:4px 6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 準備バナーはボタン群（右端180px）とミニマップの間に収める。
+     transform:none が残って右へはみ出す不具合もここで打ち消す */
+  body #prepBanner,body #tutorialBanner,
+  body.touchMode #prepBanner,body.touchMode #tutorialBanner{
+    top:calc(46px + var(--sat));left:calc(50% + 58px);
+    width:min(440px,calc(100vw - 292px));transform:translateX(-50%)}
+  /* チャット入力が準備バナーに隠れない位置へ */
+  #chatWrap,body.touchMode #chatWrap{
+    bottom:calc(108px + max(var(--sab),var(--bottom-padding,0px)))}
+}
+@media (orientation:landscape) and (max-height:400px){
+  #pauseBtn{top:calc(5px + var(--sat));min-height:36px;padding:5px 0}
+  #viewBtn{top:calc(5px + var(--sat));min-height:36px;padding:5px 10px}
+  #actionBar,body.touchMode #actionBar{top:calc(46px + var(--sat));width:164px;gap:4px}
+  .actBtn,body.touchMode .actBtn{min-height:31px;padding:3px 6px;font-size:11px}
+  body #prepBanner,body #tutorialBanner,
+  body.touchMode #prepBanner,body.touchMode #tutorialBanner{top:calc(42px + var(--sat))}
+  #prepReadyBtn{min-height:40px;padding:8px 20px}
+  /* 高さ320px級ではHP表示を圧縮してボタン群と重ならないようにする */
+  #passiveTxt,#poseTxt{display:none!important}
+  .itemChip{min-height:32px}
+  #skillTxt span{display:none}
+}
+/* ---------- v12 世界中のプレイヤー／観戦 ---------- */
+#worldPanel{background:rgba(13,22,38,.9);border:1.5px solid rgba(124,231,255,.55);
+  border-radius:14px;padding:9px 12px;margin-bottom:8px;backdrop-filter:blur(6px)}
+#worldHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#worldTitle{font-size:14px;font-weight:900;color:#7ce7ff;letter-spacing:.06em}
+#worldStats{font-size:14px;font-weight:900;color:#fff}
+#worldStats b{color:#ffd23f;font-size:18px;font-variant-numeric:tabular-nums}
+#worldStatus{font-size:11.5px;font-weight:800;color:#8fb4d8}
+#worldToggle{margin-left:auto;border:1.5px solid rgba(124,231,255,.6);background:rgba(124,231,255,.12);
+  color:#cfefff;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:900;min-height:40px;white-space:nowrap}
+#worldRooms{display:none;margin-top:8px;max-height:190px;overflow-y:auto;touch-action:pan-y;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#worldRooms.on{display:block}
+.worldRoom{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+  border-radius:11px;padding:7px 10px;margin-top:6px;font-size:12.5px;font-weight:800}
+.worldRoom .wrMap{font-weight:900;color:#ffd23f}
+.worldRoom .wrNames{color:#cfe6ff;flex:1;min-width:140px;word-break:break-all}
+.spectateBtn{border:none;border-radius:999px;background:linear-gradient(180deg,#7ce7ff,#22a8ff);
+  color:#04263d;font-weight:900;font-size:13px;padding:9px 16px;min-height:42px;white-space:nowrap}
+.spectateBtn:disabled{background:rgba(255,255,255,.14);color:#8fb4d8}
+#worldEmpty{font-size:12.5px;font-weight:800;color:#8fb4d8;padding:8px 2px 2px}
+/* 観戦バー */
+#spectateBar{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(12px + max(var(--sab),var(--bottom-padding,0px)));z-index:15;
+  display:none;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;
+  width:min(760px,calc(100vw - 20px));pointer-events:none}
+body.spectating #spectateBar{display:flex}
+#spectateInfo{background:rgba(8,14,26,.82);border:1.5px solid #7ce7ff;border-radius:999px;
+  padding:9px 16px;font-size:13px;font-weight:900;color:#eaf6ff;pointer-events:none;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.specBtn{border:1.5px solid rgba(255,255,255,.4);background:rgba(8,14,26,.85);color:#fff;
+  border-radius:999px;padding:9px 16px;font-size:13px;font-weight:900;min-height:44px;
+  pointer-events:auto;white-space:nowrap;backdrop-filter:blur(4px)}
+.specBtn:active{background:rgba(255,210,63,.7);color:#1a1400}
+#specQuitBtn{border-color:#ff8fa0;color:#ffb3c0}
+/* 観戦中は自分のHUD・武器・ボタンを隠す（チャットは閲覧のみ） */
+body.spectating #pauseBtn,body.spectating #viewBtn,body.spectating #actionBar,
+body.spectating #hpWrap,body.spectating #ammoWrap,body.spectating #crosshair,
+body.spectating #hitmark,body.spectating #prepBanner,body.spectating #tutorialBanner,
+body.spectating .tbtn,body.spectating #chatInputRow{display:none!important}
+body.spectating #joyBase{display:none}
+body.spectating.freeCam #joyBase{display:block}
+body.spectating #killfeed{left:calc(12px + var(--sal));top:calc(56px + var(--sat));max-width:46vw}
+body.spectating #chatWrap{left:calc(12px + var(--sal));
+  bottom:calc(122px + max(var(--sab),var(--bottom-padding,0px)));width:min(340px,55vw)}
+@media (orientation:landscape) and (max-height:540px){
+  #worldPanel{padding:6px 10px;margin-bottom:6px}
+  #worldTitle{font-size:12.5px}#worldStats{font-size:12.5px}#worldStats b{font-size:15px}
+  #worldToggle{min-height:36px;padding:6px 12px}
+  #worldRooms{max-height:128px}
+  .worldRoom{padding:5px 8px;font-size:11.5px}
+  .spectateBtn{min-height:38px;padding:7px 13px}
+  #spectateBar{bottom:calc(8px + max(var(--sab),var(--bottom-padding,0px)));gap:5px}
+  #spectateInfo{padding:7px 12px;font-size:12px}
+  .specBtn{min-height:40px;padding:7px 12px;font-size:12px}
+  body.spectating #chatWrap{bottom:calc(104px + max(var(--sab),var(--bottom-padding,0px)))}
+}
+/* ---------- v13 コントローラー ---------- */
+#padPanel{background:rgba(13,22,38,.9);border:1.5px solid rgba(255,210,63,.45);
+  border-radius:14px;padding:9px 12px;margin-bottom:8px;backdrop-filter:blur(6px)}
+#padHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#padTitle{font-size:14px;font-weight:900;color:#ffd23f}
+#padStatus{font-size:12.5px;font-weight:800;color:#cfe6ff}
+#padPanel details{margin-top:6px}
+#padPanel summary{font-size:12.5px;font-weight:900;color:#9fd8ff;cursor:pointer;min-height:32px}
+#padHelp{font-size:12px;line-height:1.75;color:#cfe6ff;margin:4px 0 2px;padding-left:18px}
+.padFocus{outline:3px solid #ffd23f!important;outline-offset:2px}
+@media (orientation:landscape) and (max-height:540px){
+  #padPanel{padding:6px 10px;margin-bottom:6px}
+  #padTitle{font-size:12.5px}#padStatus{font-size:11.5px}
+  #padHelp{font-size:11px;line-height:1.6}
+}
+
+/* ===== v14: チャット欄の重なり修正＋ボタン配置・UI調整 ===== */
+#chatWrap,body.touchMode #chatWrap{bottom:calc(292px + max(var(--sab),var(--bottom-padding,0px)))}
+body.spectating #chatWrap{bottom:calc(122px + max(var(--sab),var(--bottom-padding,0px)))}
+@media (orientation:landscape) and (max-height:540px){
+  #chatWrap,body.touchMode #chatWrap{bottom:calc(108px + max(var(--sab),var(--bottom-padding,0px)))}
+  body.spectating #chatWrap{bottom:calc(104px + max(var(--sab),var(--bottom-padding,0px)))}
+}
+#crosshair i{background:var(--chColor,#fff)}
+#crosshair .t,#crosshair .b{height:var(--chSize,11px)}
+#crosshair .l,#crosshair .r{width:var(--chSize,11px)}
+#emoteBubble{transform:translateX(-50%) translate(var(--ux,0px),var(--uy,0px)) scale(calc(.8*var(--us,1)))}
+#emoteBubble.on{opacity:var(--uo,1);transform:translateX(-50%) translate(var(--ux,0px),var(--uy,0px)) scale(var(--us,1))}
+body.uiEdit #tabOv{display:block}
+#uiEditBg{position:fixed;inset:0;z-index:4;display:none;background:linear-gradient(180deg,#7db8dd 0%,#a8c8dc 45%,#5a6068 46%,#43484f 100%)}
+body.uiEdit #uiEditBg{display:block}
+body.uiEdit #hud{display:block}
+body.uiEdit #touchUI{display:block}
+body.uiEdit #chatInputRow{display:flex!important}
+body.uiEdit [data-ui]{pointer-events:auto!important;cursor:move;outline:1.5px dashed rgba(255,210,63,.65);outline-offset:2px;touch-action:none}
+body.uiEdit [data-ui].uiSel{outline:3px solid #ffd23f;outline-offset:3px;z-index:30}
+body.uiEdit #crosshair::after{content:"";position:absolute;left:-26px;top:-26px;width:52px;height:52px;border:1.5px dashed rgba(255,210,63,.8);border-radius:50%}
+body.uiEdit #crosshair.uiSel::after{border:3px solid #ffd23f}
+#uiEditPanel{position:fixed;left:50%;bottom:calc(8px + max(var(--sab),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:90;width:min(560px,96vw);max-height:min(82vh,720px);overflow-y:auto;background:rgba(8,14,26,.94);border:1.5px solid rgba(255,210,63,.55);border-radius:16px;padding:10px 14px 12px;color:#eaf2ff;box-shadow:0 12px 40px rgba(0,0,0,.55);display:none}
+body.uiEdit #uiEditPanel{display:block}
+#uiEditHead{display:flex;align-items:center;gap:8px;cursor:move;touch-action:none;padding:2px 0 8px}
+#uiEditHead b{font-size:15px}
+#uiEditHead span{font-size:11px;color:#9fc3e8}
+#uiEditPanel .ueRow{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px;font-weight:700}
+#uiEditPanel .ueRow label{flex:0 0 118px;color:#cfe4ff}
+#uiEditPanel .ueRow input[type=range]{flex:1;min-width:60px;accent-color:#ffd23f}
+#uiEditPanel .ueRow output{flex:0 0 46px;text-align:right;color:#ffd23f;font-variant-numeric:tabular-nums}
+#uiEditPanel select{flex:1;min-width:0;background:#13233c;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:7px;font-weight:800;font-size:13px}
+#uiEditPanel .ueBtns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+#uiEditPanel .ueBtns button{flex:1 1 auto;background:#1b2f4d;color:#eaf2ff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:9px 8px;font-weight:900;font-size:12px;cursor:pointer;min-height:40px}
+#uiEditPanel .ueBtns button:active{background:#274a7d}
+#uiEditPanel .ueSave{background:linear-gradient(180deg,#ffe066,#ffb703)!important;color:#231a00!important;border:none!important}
+#uiEditPanel .ueSw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;padding:0;flex:0 0 auto}
+#uiEditPanel .ueSw.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f}
+#uiEditPanel .ueFoot{position:sticky;bottom:-12px;background:rgba(8,14,26,.97);padding:8px 0 2px;margin-top:10px}
+#uiEditPanel .ueSec{font-size:11px;color:#8fb4d8;font-weight:900;margin:10px 0 2px;letter-spacing:.08em}
+@media (orientation:landscape) and (max-height:540px){
+  #uiEditPanel{left:auto;right:6px;transform:none;width:min(330px,52vw);max-height:calc(100vh - 12px);bottom:6px;padding:8px 10px}
+  #uiEditPanel .ueRow label{flex-basis:92px}
+  #uiEditHead span{display:none}
+}
 </style>
 </head>
 <body>
@@ -654,6 +821,33 @@ body.touchMode #slideBtn{bottom:calc(284px + max(var(--sab),var(--bottom-padding
       <input id="nameInput" class="txtInput" maxlength="12" placeholder="プレイヤー" autocomplete="off">
       <span id="ownedTxt"></span>
       <span id="walletTxt">💰 600</span>
+    </div>
+    <div id="worldPanel">
+      <div id="worldHead">
+        <span id="worldTitle">🌍 世界中のプレイヤー</span>
+        <span id="worldStats">接続中…</span>
+        <span id="worldStatus">サーバーに接続しています（起動に時間がかかる場合があります）</span>
+        <button id="worldToggle" aria-expanded="false">👀 試合一覧を見る</button>
+      </div>
+      <div id="worldRooms"></div>
+    </div>
+    <div id="padPanel">
+      <div id="padHead">
+        <span id="padTitle">🎮 コントローラー</span>
+        <span id="padStatus">未接続（接続してボタンを押すと認識します）</span>
+      </div>
+      <details>
+        <summary>コントローラー操作一覧</summary>
+        <ul id="padHelp">
+          <li>左スティック：移動（倒し切り／L3押し込みでダッシュ）　右スティック：視点</li>
+          <li>RT（R2）：射撃　LT（L2）：照準　A（×）：ジャンプ　B（○）：しゃがみ／ダッシュ中はスライディング</li>
+          <li>X（□）：リロード　Y（△）：武器切替（順送り）　LB（L1）：スキル　RB（R1）：エモート</li>
+          <li>十字キー：上＝前の武器／下＝次の武器／左＝ピストル／右＝ナイフ　R3押し込み：ピン</li>
+          <li>Start（Options）：一時停止／再開　Back（Share/Create）長押し：参加者表示</li>
+          <li>ロビー・メニュー：十字キー／左スティックで選択、A（×）で決定、B（○）で戻る</li>
+          <li>観戦中：右スティックで見回し、A（×）／Y（△）で次のプレイヤー、X（□）で自由視点切替、B（○）で観戦終了</li>
+        </ul>
+      </details>
     </div>
     <div id="setupRow">
       <div class="setupGroup"><div class="secLabel">対戦相手</div><div class="seg" id="modeSeg">
@@ -753,7 +947,7 @@ body.touchMode #slideBtn{bottom:calc(284px + max(var(--sab),var(--bottom-padding
       <span id="friendNote">移動・射撃・しゃがみ・スライド・ショップ・エモートを順に練習できます</span></div>
     </div>
     <div id="startBar"><div id="setupSummary"></div><button id="startBtn">▶ バトル開始</button></div>
-    <div id="howto">PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜6・ホイール武器切替 ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点 ／ 射撃・しゃがみ・スライド・ピンボタン<br>試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG350／SG450／SR600／スコープ・マズルフラッシュ等の アタッチメント／セル150／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット<br>2〜10試合のシリーズでは試合間で所持金・武器・アイテム・アタッチメントを引き継ぎます（リセットはシリーズ開始時のみ）。チーム戦は青vs赤・味方へのダメージ無効。BGMはMキーでミュート。木製の障害物は弾が貫通します。ミニマップに敵は表示されず、ダメージを与えた敵だけ1秒間表示されます。</div>
+    <div id="howto">PC：WASD移動 ／ マウス視点 ／ クリック射撃 ／ 右クリック照準（1〜2倍スコープ装着時はホイールで倍率調整） ／ Shiftダッシュ ／ C・Ctrlしゃがみ（ダッシュ中に押すとスライディング） ／ Spaceジャンプ ／ Qスキル ／ Rリロード ／ 1〜6・ホイール武器切替 ／ ホイールクリックでピン ／ Enterチャット ／ Tab長押しで参加者・FPS・ping ／ V視点切替 ／ F全画面 ／ Esc一時停止<br>スマホ：左スティック移動（倒し切りでダッシュ） ／ 右側ドラッグ視点 ／ 射撃・しゃがみ・スライド・ピンボタン<br>コントローラー：左スティック移動／右スティック視点／RT射撃／LT照準／Aジャンプ／Bしゃがみ・スライド／Xリロード／Y武器切替／LBスキル／RBエモート／R3ピン／Start一時停止／Back参加者<br>試合開始時は上空からパラシュートで降下（WASD／スティックで操縦）→着地後に準備フェーズ。初期装備はピストル＋ナイフ、所持金600。ショップ（Bキー）：AR500／SMG350／SG450／SR600／スコープ・マズルフラッシュ等の アタッチメント／セル150／回復100。Eキー インベントリ（アタッチメント装着・スキン変更） ／ Tキー エモート ／ 4キー シールドセル ／ 5キー 回復キット<br>2〜10試合のシリーズでは試合間で所持金・武器・アイテム・アタッチメントを引き継ぎます（リセットはシリーズ開始時のみ）。チーム戦は青vs赤・味方へのダメージ無効。BGMはMキーでミュート。木製の障害物は弾が貫通します。ミニマップに敵は表示されず、ダメージを与えた敵だけ1秒間表示されます。</div>
   </div>
 </div>
 
@@ -769,7 +963,7 @@ body.touchMode #slideBtn{bottom:calc(284px + max(var(--sab),var(--bottom-padding
   <div id="killfeed"></div>
   <div id="prepBanner">
     <div id="prepTitle">🛠 準備フェーズ　残り <b id="prepTime">30</b> 秒</div>
-    <div id="prepHint">ダメージ無効・射撃不可（移動OK）。ショップ（Bキー）で買い物、キャラ変更もできます。準備OKはボタン！（Enterはチャット）</div>
+    <div id="prepHint">ダメージ無効・射撃不可（移動OK）。ショップ（Bキー）で買い物、キャラ変更もできます。準備OKはボタン（YキーでもOK／Enterはチャット）</div>
     <div id="prepReadyList"></div>
     <button id="prepReadyBtn">✔ 準備OK</button>
   </div>
@@ -783,6 +977,12 @@ body.touchMode #slideBtn{bottom:calc(284px + max(var(--sab),var(--bottom-padding
     <button class="actBtn" id="chatBtn">💬 チャット</button>
     <button class="actBtn" id="micBtn">🎤 マイクOFF</button>
     <button class="actBtn" id="tabBtn">📋 参加者</button>
+  </div>
+  <div id="spectateBar">
+    <span id="spectateInfo">👀 観戦中</span>
+    <button class="specBtn" id="specNextBtn">⏭ 次のプレイヤー（N）</button>
+    <button class="specBtn" id="specFreeBtn">🎥 自由視点（V）</button>
+    <button class="specBtn" id="specQuitBtn">✖ 観戦をやめる</button>
   </div>
   <div id="warnTxt">見られてしまった👀</div>
   <div id="chatWrap"><div id="chatLog"></div>
@@ -1005,7 +1205,7 @@ function emoteInfo(id){for(var i=0;i<EMOTES.length;i++)if(EMOTES[i].id===id)retu
 /* ユーザーネーム・クレジット・所有武器・消耗品（localStorage保存） */
 var profile={name:"",credits:600,owned:[false,false,false,false,true,true],items:{shield:0,heal:0},
   attach:{scope12:false,scope2:false,muzzle:false},attachEq:{scope12:-1,scope2:-1,muzzle:-1},
-  charSkins:{},weaponSkin:0,knifeSkin:0,unlocked:[],bonusCredits:0};
+  charSkins:{},weaponSkin:0,knifeSkin:0,unlocked:[],bonusCredits:0,tutorialBonusDay:""};
 function loadProfile(){
   try{
     var n=localStorage.getItem("strikeArenaName");
@@ -1022,7 +1222,8 @@ function loadProfile(){
     var sk=JSON.parse(localStorage.getItem("strikeArenaSkins")||"null");
     if(sk){profile.charSkins=sk.charSkins||{};profile.weaponSkin=sk.weaponSkin|0;
       profile.knifeSkin=sk.knifeSkin|0;profile.unlocked=Array.isArray(sk.unlocked)?sk.unlocked:[];
-      profile.bonusCredits=Math.max(0,sk.bonusCredits|0);}
+      profile.bonusCredits=Math.max(0,sk.bonusCredits|0);
+      profile.tutorialBonusDay=sk.tutorialBonusDay||"";}
   }catch(e){if(!profile.name)profile.name="プレイヤー"+Math.floor(rand(1000,10000));}
   net.myName=profile.name;
   saveProfile();
@@ -1036,7 +1237,7 @@ function saveProfile(){
     localStorage.setItem("strikeArenaAttach",JSON.stringify({a:profile.attach,e:profile.attachEq}));
     localStorage.setItem("strikeArenaSkins",JSON.stringify({charSkins:profile.charSkins,
       weaponSkin:profile.weaponSkin,knifeSkin:profile.knifeSkin,unlocked:profile.unlocked,
-      bonusCredits:profile.bonusCredits}));
+      bonusCredits:profile.bonusCredits,tutorialBonusDay:profile.tutorialBonusDay||""}));
   }catch(e){}
 }
 /* リセットはシリーズ開始時のみ（初期所持金600・初期装備ピストル＋ナイフ）。
@@ -1092,6 +1293,11 @@ var net={mode:"bot",ws:null,connecting:false,connected:false,inRoom:false,host:f
   waitTimer:null,connectTimer:null,startFallback:null,readyMap:{},presenceTimer:null,presenceRetry:null,silentConnect:false,
   pingMs:null,pingT:0,vote:null,voteTimer:null};
 var portals=[],pins=[],targets=[],chatOpen=false,fpsNow=0,dmgDirT=0;
+/* 世界中のプレイヤー人数・観戦モード */
+var world={online:null,inMatch:null,rooms:[],open:false,got:false,note:null,lastTry:0};
+var spectate={on:false,code:null,targetId:null,free:false,
+  pos:new THREE.Vector3(0,10,44),yaw:0,pitch:-0.2,orbitYaw:0,orbitPitch:0.34,
+  prevMode:"bot",prevSel:null,endTimer:null,dropReset:false,dragId:-1,dragX:0,dragY:0};
 function isOnline(){return net.mode==="online";}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -1954,6 +2160,7 @@ function renderFriends(){
 }
 function joinFriendRoom(code){
   audio();
+  if(net.inRoom&&net.code!==code)leaveRoom(true);
   net.mode="online";
   $("codeInput").value=code;
   buildLobby();
@@ -2265,7 +2472,7 @@ function startReload(){
 }
 function tryFire(){
   var w=WEAPONS[player.weapon];
-  if(orientationBlocked||game.phase!=="play"||uiOpen||chatOpen)return; /* 縦画面・準備フェーズ・パネル表示中は射撃不可 */
+  if(spectate.on||orientationBlocked||game.phase!=="play"||uiOpen||chatOpen)return; /* 縦画面・準備フェーズ・パネル表示中は射撃不可 */
   if(w.melee){swingKnife();return;}
   if(!player.alive||player.fireCd>0||player.reloading>0)return;
   if(player.ammo[player.weapon]<=0){tone(300,0.05,0.12,"square");startReload();player.fireCd=0.3;return;}
@@ -2409,6 +2616,7 @@ function damageBot(bot,dmg,headshot,point){
   sfxHit(bot.hp<=0);
   if(bot.hp<=0){
     bot.alive=false;bot.respawnT=3.2;game.kills++;addCredits(200); /* キル報酬 */
+    padVibrate(80,0.35,0.2);
     questProgress("kill",1);if(headshot)questProgress("headshot",1);
     if(isTeam())game.teamKills[player.team]++;
     var passiveNote="";
@@ -2441,6 +2649,7 @@ function damagePeer(peer,dmg,headshot,point){
   var hm=$("hitmark");hm.className=peer.hp<=0?"kill":"";hm.id="hitmark";hm.style.opacity=1;
   clearTimeout(hm._t);hm._t=setTimeout(function(){hm.style.opacity=0;},130);
   sfxHit(peer.hp<=0);
+  if(headshot){player.lastHeadshotId=peer.id;player.lastHeadshotAt=Date.now();}
   netSend({type:"hit",targetId:peer.id,damage:total,weapon:player.weapon,headshot:!!headshot});
 }
 function damageBotFromBot(bot,killer,dmg,point){
@@ -2462,7 +2671,7 @@ function damageBotFromBot(bot,killer,dmg,point){
   }
 }
 function damagePlayer(dmg,fromName,killerId,force,killerBot,fromPos){
-  if(!player.alive||game.over)return;
+  if(spectate.on||!player.alive||game.over)return;
   if(game.phase!=="play"&&!force)return; /* 準備フェーズはダメージ無効 */
   if(player.shieldT>0&&!force){tone(1200,0.06,0.1,"sine");return;}
   var reduced=false;
@@ -2474,7 +2683,7 @@ function damagePlayer(dmg,fromName,killerId,force,killerBot,fromPos){
     burst(new THREE.Vector3(player.pos.x,1.3,player.pos.z),0x54d8ff,6,2.4,0.05);
     if(dmg<=0){player.lastHurtT=0;updateHUD();if(isOnline())sendStateNow();return;}
   }
-  player.hp-=dmg;player.lastHurtT=0;sfxHurt();
+  player.hp-=dmg;player.lastHurtT=0;sfxHurt();padVibrate(120,0.55,0.3);
   showDamageDirection(fromPos||(killerBot?killerBot.pos:null));
   if(reduced){procPassive();burst(new THREE.Vector3(player.pos.x,1.3,player.pos.z),0xffb03a,5,2.2,0.05);}
   var v=$("dmgVin");v.style.opacity=clamp(0.35+dmg/60,0,0.95);
@@ -2535,8 +2744,11 @@ function respawnPlayer(){
   if(isOnline())sendStateNow();
 }
 function useSkill(){
-  if(!player.alive||player.skillCd>0||game.state!=="play"||game.phase!=="play"||uiOpen)return;
+  if(spectate.on||!player.alive||player.skillCd>0||game.state!=="play"||game.phase!=="play"||uiOpen)return;
   var c=CHARS[sel.char];
+  if(c.id==="mia"&&player.hp>=player.maxHp){
+    centerMsg("💚 HPは満タンです","ヒールパルスは温存しました");return;
+  }
   /* ポルターは1回目（入口）ではCDに入らず、2回目（出口）で20秒CD */
   if(c.id==="polter"&&player.portalStage===0){sfxSkill(c.id);placePortal();updateHUD();return;}
   player.skillCd=c.cd;sfxSkill(c.id);
@@ -2647,8 +2859,10 @@ function drawMinimap(){
   Object.keys(net.peers).forEach(function(id){
     var p=net.peers[id];if(!p.alive||p.hp<=0)return;
     var ally=isTeam()&&p.team===player.team;
-    if(!ally&&!(p.markT>0))return;
-    g.fillStyle=ally?teamCss(p.team):"#ff4757";g.beginPath();g.arc(X(p.pos.x),Y(p.pos.z),6,0,7);g.fill();
+    if(!spectate.on&&!ally&&!(p.markT>0))return;
+    g.fillStyle=spectate.on?(isTeam()?TEAM_CSS[p.team]:"#"+new THREE.Color(p.color).getHexString())
+      :(ally?teamCss(p.team):"#ff4757");
+    g.beginPath();g.arc(X(p.pos.x),Y(p.pos.z),6,0,7);g.fill();
     g.strokeStyle="#fff";g.lineWidth=2;g.stroke();
   });
   pins.forEach(function(pin){
@@ -2691,7 +2905,7 @@ function openPanel(name){
 function closePanel(relock){
   var was=!!uiOpen;uiOpen=null;
   $("shopOv").className="overlay";$("invOv").className="overlay";$("emoteOv").className="overlay";$("charOv").className="overlay";
-  if(was&&relock&&game.state==="play"&&!IS_TOUCH)lockPointer();
+  if(was&&relock&&game.state==="play"&&game.phase==="play"&&!IS_TOUCH)lockPointer();
 }
 function togglePanel(name){if(uiOpen===name)closePanel(true);else openPanel(name);}
 /* ---- ショップ ---- */
@@ -2739,7 +2953,7 @@ function buyItem(it){
   profile.credits-=it.price;
   if(it.kind==="weapon"){profile.owned[it.i]=true;}
   else if(it.kind==="attach"){profile.attach[it.id]=true;
-    if(profile.attachEq[it.id]<0)profile.attachEq[it.id]=player.weapon; /* まず今の武器に装着 */}
+    if(profile.attachEq[it.id]<0)profile.attachEq[it.id]=player.weapon===5?4:player.weapon; /* 今の武器（ナイフならピストル）に装着 */}
   else profile.items[it.kind]++;
   questProgress("buy",1);
   saveProfile();updateWalletUI();renderShop();updateHUD();
@@ -2917,7 +3131,8 @@ function checkAllReady(){
 function startCountdown(){
   if(game.phase!=="prep")return;
   game.phase="countdown";game.countT=3;game.lastCount=-1;
-  if(uiOpen==="shop")closePanel(true);
+  if(uiOpen==="shop")closePanel(false);
+  if(!IS_TOUCH&&!uiOpen&&!chatOpen)lockPointer();
   updatePrepUI();
   centerMsg("全員準備OK！","まもなく開始…");
 }
@@ -2933,13 +3148,16 @@ function beginBattle(){
     +" ／ パッシブ「"+CHARS[sel.char].passive+"」発動中");
   tone(660,0.12,0.16,"square");setTimeout(function(){tone(990,0.18,0.16,"square");},140);
   if(isOnline())sendStateNow();
-  if(wasUi&&!uiOpen&&!IS_TOUCH)lockPointer();
+  if(!uiOpen&&!chatOpen&&!IS_TOUCH)lockPointer();
 }
 function tickPhase(dt){
+  if(spectate.on)return;
   if(game.phase==="drop"){
     game.dropT+=dt;
     if(player.pos.y<=0.01&&game.dropT>0.5){ /* 着地→準備フェーズ */
       game.phase="prep";game.prepT=sel.prepSec;game.lastPrepSec=-1;
+      setCursorHidden(false);
+      if(document.exitPointerLock)document.exitPointerLock();
       centerMsg("🛠 準備フェーズ","ショップ（Bキー）で買い物 → 準備OKで開始（"+sel.prepSec+"秒）");
       tone(523,0.12,0.14,"square");setTimeout(function(){tone(784,0.16,0.14,"square");},140);
       updatePrepUI();
@@ -2989,6 +3207,8 @@ function seriesStandingsHTML(){
 }
 function startGame(opts){
   audio();
+  if(spectate.on){spectate.on=false;document.body.classList.remove("spectating");
+    document.body.classList.remove("freeCam");clearTimeout(spectate.endTimer);}
   var online=!!(opts&&opts.players); /* オンライン開始時のみoptsが来る（ボタン経由は引数なし） */
   game.tutorial=!!(opts&&opts.tutorial);
   if(opts&&opts.mode)sel.battleMode=opts.mode==="team"?"team":"solo";
@@ -3202,6 +3422,7 @@ function endByTime(){ /* 時間切れ：キル数（チーム戦はチーム合�
   else endGame(false,"時間切れ。"+esc(w.name)+"がキル数トップでした。");
 }
 function toLobby(keepRoom){
+  if(spectate.on){stopSpectate(true,"観戦を終了し、ロビーに戻りました。");return;}
   cancelSeriesTimer();
   game.state="lobby";game.phase="lobby";game.over=false;player.firing=false;player.ads=false;resetPose();
   closePanel(false);$("prepBanner").className="";$("emoteBubble").className="";
@@ -3215,7 +3436,7 @@ function toLobby(keepRoom){
   if(playerChute){scene.remove(playerChute);playerChute=null;}
   if(playerLabel){scene.remove(playerLabel);playerLabel=null;}
   if(shieldMesh)shieldMesh.visible=false;
-  resetLoadout();
+  resetLoadout(false,true); /* クエスト報酬ボーナスは次の試合開始まで保持 */
   setBgmMood("lobby");
   buildMap(sel.map);buildLobby();refreshPreview();updateWalletUI();
   $("hud").className="";$("pauseOv").className="overlay";$("resultOv").className="overlay";
@@ -3236,6 +3457,7 @@ function lockPointer(){
   function denied(){
     lockDenied=true;
     setTimeout(function(){
+      lockDenied=false;
       if(game.state==="play"&&!pointerLocked)
         centerMsg("マウスで視点操作","クリック射撃 ／ 右クリック照準 ／ WASD移動");
     },2100);
@@ -3265,7 +3487,7 @@ function pauseGame(show){
     $("pauseDesc").textContent=isOnline()?"オンライン対戦は進行中です。感度を調整して再開してください。":"クリックで再開します";
     setCursorHidden(false);
     if(document.exitPointerLock)document.exitPointerLock();}
-  else{game.state="play";$("pauseOv").className="overlay";if(!IS_TOUCH)lockPointer();}
+  else{game.state="play";$("pauseOv").className="overlay";if(!IS_TOUCH&&game.phase==="play")lockPointer();}
 }
 $("startBtn").onclick=function(){
   if(orientationBlocked)return;
@@ -3295,7 +3517,7 @@ function toggleView(){
 document.addEventListener("pointerlockchange",function(){
   pointerLocked=!!document.pointerLockElement;
   if(pointerLocked){lockDenied=false;setCursorHidden(game.state==="play");return;}
-  if(uiOpen||orientationBlocked)return; /* パネル表示中・縦画面案内中は一時停止しない */
+  if(uiOpen||chatOpen||orientationBlocked||game.phase!=="play")return; /* パネル・チャット・準備フェーズ・縦画面案内中は一時停止しない */
   if(game.state==="play"&&!IS_TOUCH&&!game.over){
     game.state="paused";player.firing=false;player.ads=false;
     setCursorHidden(false);
@@ -3317,8 +3539,15 @@ addEventListener("keydown",function(e){
   if(e.code==="KeyM"&&!e.repeat){toggleBgmMute();return;} /* BGMミュート */
   if(e.code==="KeyF"){toggleFullscreen();return;}
   if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Tab"].indexOf(e.code)>=0)e.preventDefault();
-  if(e.code==="Tab"){if(game.state==="play"||game.state==="paused")showTab(true);return;}
+  if(e.code==="Tab"){if(game.state==="play"||game.state==="paused"||spectate.on)showTab(true);return;}
+  if(spectate.on){
+    if(e.code==="KeyN"&&!e.repeat)nextSpectateTarget();
+    else if(e.code==="KeyV"&&!e.repeat)toggleSpectateFree();
+    else if(e.code==="Escape")stopSpectate(true,"観戦を終了し、ロビーに戻りました。");
+    return; /* 観戦中は射撃・スキル・チャット送信不可（移動キーはkeysで処理） */
+  }
   if(game.state!=="play")return;
+  if(e.code==="KeyY"&&game.phase==="prep"){pressReady();return;} /* Yキーで準備OK */
   if(e.code==="Enter"){openChatInput();return;} /* Enterでチャット入力 */
   if(e.code==="KeyB"){togglePanel("shop");return;}
   if(e.code==="KeyE"||e.code==="KeyI"){togglePanel("inv");return;} /* インベントリはEキー（Iキーも可） */
@@ -3348,7 +3577,7 @@ addEventListener("blur",function(){keys={};player.firing=false;player.ads=false;
 function pressCrouchKey(isToggle){
   if(!player.alive||game.state!=="play")return;
   if(player.slideT>0){if(isToggle)player.crouchToggle=!player.crouchToggle;return;}
-  var dashing=(keys.ShiftLeft||keys.ShiftRight)&&(keys.KeyW||keys.ArrowUp)&&!player.ads&&player.pos.y<=0.01;
+  var dashing=((keys.ShiftLeft||keys.ShiftRight)&&(keys.KeyW||keys.ArrowUp)||(pad.moveLen>0.85||pad.sprintToggle)&&pad.moveY<-0.5)&&!player.ads&&player.pos.y<=0.01;
   if(dashing&&startSlide(-Math.sin(player.yaw),-Math.cos(player.yaw))){
     if(isToggle)player.crouchToggle=true; /* Cで滑ったら終了後はしゃがみ、Ctrlは離せば立つ */
     return;
@@ -3379,6 +3608,10 @@ function jump(){
 }
 document.addEventListener("mousemove",function(e){
   if(orientationBlocked||game.state!=="play"||IS_TOUCH||uiOpen)return;
+  if(!pointerLocked&&e.target&&e.target.closest&&
+     e.target.closest("button,#prepBanner,#actionBar,#chatWrap")){
+    lastMouse.x=e.clientX;lastMouse.y=e.clientY;return; /* ボタン操作中は視点を回さない */
+  }
   var dx=(typeof e.movementX==="number"&&e.movementX!==0)?e.movementX:(lastMouse.x<0?0:e.clientX-lastMouse.x);
   var dy=(typeof e.movementY==="number"&&e.movementY!==0)?e.movementY:(lastMouse.y<0?0:e.clientY-lastMouse.y);
   lastMouse.x=e.clientX;lastMouse.y=e.clientY;
@@ -3391,6 +3624,7 @@ document.addEventListener("mousemove",function(e){
 document.addEventListener("mousedown",function(e){
   if(orientationBlocked||game.state!=="play"||IS_TOUCH||uiOpen||chatOpen)return;
   if(e.target&&e.target.closest&&e.target.closest("button"))return; /* HUDボタン操作時は撃たない */
+  if(!pointerLocked&&!lockDenied&&game.phase==="play")lockPointer();
   if(e.button===0){player.firing=true;tryFire();}
   if(e.button===1){e.preventDefault();placePin();} /* ホイールクリックでピン */
   if(e.button===2)player.ads=true;
@@ -3425,6 +3659,17 @@ renderer.domElement.addEventListener("touchstart",function(e){
 renderer.domElement.addEventListener("touchmove",function(e){
   for(var i=0;i<e.changedTouches.length;i++){
     var t=e.changedTouches[i];
+    if(t.identifier===lookTouch.id&&spectate.on&&!orientationBlocked){
+      var sdx=t.clientX-lookTouch.lx,sdy=t.clientY-lookTouch.ly;
+      if(spectate.free){
+        spectate.yaw-=sdx*0.0052*sel.sens;
+        spectate.pitch=clamp(spectate.pitch-sdy*0.0052*sel.sens,-1.45,1.45);
+      }else{
+        spectate.orbitYaw-=sdx*0.006*sel.sens;
+        spectate.orbitPitch=clamp(spectate.orbitPitch+sdy*0.005*sel.sens,-0.15,1.15);
+      }
+      lookTouch.lx=t.clientX;lookTouch.ly=t.clientY;
+    }
     if(t.identifier===lookTouch.id&&game.state==="play"&&!orientationBlocked){
       var s=(player.ads&&player.weapon===2?0.0022:0.0052)*sel.sens;
       player.lookTurn+=Math.abs((t.clientX-lookTouch.lx)*s);
@@ -3555,7 +3800,7 @@ function setTouchMode(on){
   player.firing=false;player.ads=false;
   joy.active=false;joy.x=0;joy.y=0;lookTouch.id=-1;
   var knob=$("joyKnob");if(knob)knob.style.transform="translate(0px,0px)";
-  if(game.state==="play")$("touchUI").className=on?"on":"";
+  if(game.state==="play"||spectate.on)$("touchUI").className=on?"on":"";
   setCursorHidden(!on&&game.state==="play"&&!uiOpen&&!chatOpen&&!orientationBlocked);
 }
 document.addEventListener("pointerdown",function(e){
@@ -3579,6 +3824,16 @@ renderer.domElement.addEventListener("pointerdown",function(e){
 });
 renderer.domElement.addEventListener("pointermove",function(e){
   if(e.pointerType!=="pen"||e.pointerId!==penLook.id)return;
+  if(spectate.on&&!orientationBlocked){
+    var pdx=e.clientX-penLook.lx,pdy=e.clientY-penLook.ly;
+    if(spectate.free){
+      spectate.yaw-=pdx*0.0052*sel.sens;
+      spectate.pitch=clamp(spectate.pitch-pdy*0.0052*sel.sens,-1.45,1.45);
+    }else{
+      spectate.orbitYaw-=pdx*0.006*sel.sens;
+      spectate.orbitPitch=clamp(spectate.orbitPitch+pdy*0.005*sel.sens,-0.15,1.15);
+    }
+  }
   if(game.state==="play"&&!orientationBlocked&&!uiOpen){
     var s=(player.ads&&player.weapon===2?0.0022:0.0052)*sel.sens;
     player.lookTurn+=Math.abs((e.clientX-penLook.lx)*s);
@@ -3669,6 +3924,7 @@ function updatePlayer(dt){
   if(keys.KeyA||keys.ArrowLeft)ix-=1;
   if(keys.KeyD||keys.ArrowRight)ix+=1;
   if(joy.active){ix+=joy.x;iz-=joy.y;}
+  ix+=pad.moveX;iz-=pad.moveY; /* コントローラー左スティック */
   var len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;len=1;}
   if(game.phase==="drop"){ /* パラシュート降下：ゆっくり落ちながら操縦 */
     var dfx=-Math.sin(player.yaw),dfz=-Math.cos(player.yaw);
@@ -3709,7 +3965,7 @@ function updatePlayer(dt){
   if(playerChute)playerChute.visible=false;
   var crouchHeld=!!(keys.ControlLeft||keys.ControlRight);
   player.crouching=(crouchHeld||player.crouchToggle)&&player.slideT<=0;
-  var sprint=(keys.ShiftLeft||keys.ShiftRight||len>0.92&&IS_TOUCH)&&!player.ads&&!player.crouching&&player.slideT<=0;
+  var sprint=(keys.ShiftLeft||keys.ShiftRight||len>0.92&&IS_TOUCH||pad.moveLen>0.92||pad.sprintToggle&&len>0.3)&&!player.ads&&!player.crouching&&player.slideT<=0;
   var speed=c.speed*(c.id==="rei"?1.15:1)*(sprint?1.32:1)*(player.ads?0.55:1)*(player.crouching?0.45:1); /* レイ速度+15% / しゃがみは速度低下 */
   var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   var rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
@@ -4023,6 +4279,530 @@ function updateFx(dt){
 }
 
 
+
+/* ================= 世界中のプレイヤー／観戦 ================= */
+function requestGlobalStats(){
+  if(net.ws&&net.ws.readyState===1)netSend({type:"globalStats"});
+}
+function renderWorld(){
+  var stats=$("worldStats"),status=$("worldStatus"),box=$("worldRooms");
+  if(!stats)return;
+  var started=(world.rooms||[]).filter(function(r){return r&&r.started;});
+  if(world.got){
+    stats.innerHTML="オンライン <b>"+(world.online|0)+"</b> 人 ／ 試合中 <b>"+(world.inMatch|0)+"</b> 人";
+    status.textContent=world.note||(started.length
+      ?"試合中の部屋が "+started.length+" 件あります（観戦できます）"
+      :"今は試合がありません");
+  }else{
+    stats.textContent="接続中…";
+    status.textContent=world.note||"サーバーに接続しています（起動に時間がかかる場合があります）";
+  }
+  $("worldToggle").textContent=world.open?"👀 試合一覧を閉じる":"👀 試合一覧を見る";
+  $("worldToggle").setAttribute("aria-expanded",world.open?"true":"false");
+  box.className=world.open?"on":"";
+  box.innerHTML="";
+  if(!world.open)return;
+  if(!world.got){
+    box.innerHTML='<div id="worldEmpty">接続中…つながったら試合一覧が表示されます</div>';return;
+  }
+  if(!started.length){
+    box.innerHTML='<div id="worldEmpty">今は試合がありません。友達と部屋を作って対戦を始めると、ここから観戦できるようになります。</div>';return;
+  }
+  started.forEach(function(r){
+    var row=document.createElement("div");row.className="worldRoom";
+    var names=Array.isArray(r.names)?r.names.join("、"):"";
+    var info=document.createElement("span");
+    info.innerHTML='<span class="wrMap">'+esc(MAPS[mapIndex(r.map)].name)+"</span> "
+      +esc(r.mode==="team"?"チーム戦":"個人戦")
+      +" ／ "+(r.players|0)+"人 ／ 観戦 "+(r.spectators|0)+"人";
+    var nm=document.createElement("span");nm.className="wrNames";nm.textContent=names;
+    var b=document.createElement("button");b.className="spectateBtn";
+    b.textContent=net.inRoom?"部屋退出後に観戦可":"👀 観戦する";
+    b.disabled=!!net.inRoom||spectate.on;
+    b.onclick=function(){startSpectate(r.code);};
+    row.appendChild(info);row.appendChild(nm);row.appendChild(b);
+    box.appendChild(row);
+  });
+}
+$("worldToggle").onclick=function(){
+  audio();world.open=!world.open;world.note=null;renderWorld();
+  if(world.open){ensurePresence();requestGlobalStats();}
+};
+setInterval(function(){
+  if(game.state!=="lobby")return;
+  if(net.ws&&net.ws.readyState===1)requestGlobalStats();
+  else if(Date.now()-world.lastTry>15000){
+    world.lastTry=Date.now();ensurePresence();renderWorld();
+  }
+},5000);
+function startSpectate(code){
+  audio();
+  if(spectate.on||!code)return;
+  if(net.inRoom){
+    world.note="観戦するには先に部屋を出てください";renderWorld();return;
+  }
+  world.note="観戦に接続中…";renderWorld();
+  var name=myNameInput();
+  if(net.ws&&net.ws.readyState===1)netSend({type:"spectate",code:code,name:name});
+  else connectNet({kind:"spectate",code:code,name:name});
+}
+function setupSpectatePeers(players){
+  var ids={};
+  (players||[]).forEach(function(info,i){
+    if(!info||info.id==null)return;
+    ids[info.id]=1;
+    if(!net.peers[info.id])makePeer(info,i);
+    else{
+      var p=net.peers[info.id];
+      p.name=info.name||p.name;
+      var ci=charIndex(info.character);
+      if(ci!==p.charIdx){p.charIdx=ci;p.maxHp=CHARS[ci].hp;rebuildPeerModel(p);}
+    }
+  });
+  Object.keys(net.peers).forEach(function(id){
+    if(!ids[id])removePeer(id);
+  });
+  if(!spectate.targetId||!net.peers[spectate.targetId]){
+    var first=Object.keys(net.peers)[0];
+    spectate.targetId=first!=null?first:null;
+    var tp=spectateTargetPeer();
+    if(tp)spectate.orbitYaw=tp.yaw;
+  }
+}
+function spectateTargetPeer(){
+  return spectate.targetId!=null?net.peers[spectate.targetId]:null;
+}
+function onSpectating(msg){
+  if(!spectate.on){
+    spectate.prevMode=net.mode;
+    spectate.prevSel={map:sel.map,mode:sel.battleMode,matches:sel.matches,
+      prepSec:sel.prepSec,matchMin:sel.matchMin};
+  }
+  spectate.on=true;spectate.code=msg.code||spectate.code;
+  spectate.free=false;spectate.dropReset=false;
+  clearTimeout(spectate.endTimer);
+  document.body.classList.add("spectating");
+  document.body.classList.remove("freeCam");
+  net.mode="online";net.id=msg.id;net.inRoom=false;net.host=false;net.code=null;
+  net.players=Array.isArray(msg.players)?msg.players:[];
+  sel.battleMode=msg.mode==="team"?"team":"solo";
+  if(msg.matches)sel.matches=clamp(Math.round(msg.matches)||1,1,10);
+  if(msg.prepSec)sel.prepSec=clamp(Math.round(msg.prepSec)||30,5,99);
+  if(msg.matchMin)sel.matchMin=clamp(Math.round(msg.matchMin)||5,5,99);
+  sel.map=mapIndex(msg.map);buildMap(sel.map);
+  if(previewChar){scene.remove(previewChar);previewChar=null;}
+  clearBots();clearPeers();clearPortals();clearPins();clearTargets();
+  if(playerModel)playerModel.visible=false;
+  if(playerLabel)playerLabel.visible=false;
+  if(playerChute)playerChute.visible=false;
+  if(viewGun)viewGun.visible=false;
+  if(shieldMesh)shieldMesh.visible=false;
+  game.state="spectate";game.phase="play";game.over=false;game.tutorial=false;
+  game.kills=0;game.deaths=0;game.teamKills=[0,0];game.ready=false;
+  player.alive=true;player.firing=false;player.ads=false;resetPose();
+  $("lobby").style.display="none";
+  $("hud").className="on";
+  $("touchUI").className=IS_TOUCH?"on":"";
+  document.body.classList.toggle("touchMode",IS_TOUCH);
+  $("killfeed").innerHTML="";$("prepBanner").className="";$("tutorialBanner").className="";
+  $("pauseOv").className="overlay";$("resultOv").className="overlay";$("voteOv").className="overlay";
+  closePanel(false);closeChatInput(false);
+  setCursorHidden(false);
+  if(document.exitPointerLock)document.exitPointerLock();
+  setBgmMood("battle");
+  setupSpectatePeers(net.players);
+  var tp=spectateTargetPeer();
+  if(tp){
+    spectate.orbitYaw=tp.yaw;spectate.orbitPitch=0.34;
+    camera.position.set(tp.pos.x+Math.sin(tp.yaw)*6.8,tp.pos.y+3.2,tp.pos.z+Math.cos(tp.yaw)*6.8);
+  }else{
+    spectate.free=true;document.body.classList.add("freeCam");
+    spectate.pos.set(0,24,58);spectate.yaw=0;spectate.pitch=-0.42;
+  }
+  centerMsg("👀 観戦開始（部屋 "+esc(spectate.code||"")+"）",
+    msg.started?"ドラッグで見回し ／ Nキーで次のプレイヤー ／ Vキーで自由視点":"試合開始を待っています…");
+  tone(880,0.1,0.13,"square");
+  updateSpectate(0);
+}
+function stopSpectate(send,msg){
+  if(!spectate.on)return;
+  if(send)netSend({type:"stopSpectate"});
+  clearTimeout(spectate.endTimer);
+  spectate.on=false;spectate.code=null;spectate.targetId=null;spectate.free=false;
+  document.body.classList.remove("spectating");
+  document.body.classList.remove("freeCam");
+  if(spectate.prevSel){
+    sel.map=spectate.prevSel.map;sel.battleMode=spectate.prevSel.mode;
+    sel.matches=spectate.prevSel.matches;sel.prepSec=spectate.prevSel.prepSec;
+    sel.matchMin=spectate.prevSel.matchMin;spectate.prevSel=null;
+  }
+  net.mode=spectate.prevMode||"bot";net.id=null;net.players=[];net.inRoom=false;net.host=false;
+  clearPeers();clearPortals();clearPins();
+  game.state="lobby";game.phase="lobby";game.over=false;game.tutorial=false;
+  player.firing=false;player.ads=false;resetPose();closeChatInput(false);
+  setCursorHidden(false);
+  setBgmMood("lobby");
+  buildMap(sel.map);buildLobby();refreshPreview();updateWalletUI();
+  $("hud").className="";$("pauseOv").className="overlay";$("resultOv").className="overlay";
+  $("lobby").style.display="flex";
+  world.note=msg||null;
+  ensurePresence();requestGlobalStats();renderWorld();
+  if(msg)setNetStatus(msg,"ok");
+}
+function nextSpectateTarget(){
+  var ids=Object.keys(net.peers);
+  if(!ids.length)return;
+  var alive=ids.filter(function(id){return net.peers[id].alive&&net.peers[id].hp>0;});
+  var list=alive.length?alive:ids;
+  var idx=list.indexOf(String(spectate.targetId));
+  spectate.targetId=list[(idx+1)%list.length];
+  spectate.free=false;document.body.classList.remove("freeCam");
+  var tp=spectateTargetPeer();
+  if(tp)spectate.orbitYaw=tp.yaw;
+  audio();tone(740,0.05,0.09,"square");
+  updateSpectate(0);
+}
+function toggleSpectateFree(){
+  spectate.free=!spectate.free;
+  document.body.classList.toggle("freeCam",spectate.free);
+  if(spectate.free){
+    spectate.pos.copy(camera.position);
+    spectate.yaw=Math.atan2(-(camera.getWorldDirection(new THREE.Vector3()).x),
+      -(camera.getWorldDirection(new THREE.Vector3()).z));
+    var d=camera.getWorldDirection(new THREE.Vector3());
+    spectate.pitch=Math.asin(clamp(d.y,-1,1));
+  }else{
+    var tp=spectateTargetPeer();
+    if(tp)spectate.orbitYaw=tp.yaw;
+  }
+  audio();tone(660,0.06,0.1,"square");
+  updateSpectate(0);
+}
+$("specNextBtn").onclick=function(e){e.stopPropagation();nextSpectateTarget();};
+$("specFreeBtn").onclick=function(e){e.stopPropagation();toggleSpectateFree();};
+$("specQuitBtn").onclick=function(e){
+  e.stopPropagation();audio();
+  stopSpectate(true,"観戦を終了し、ロビーに戻りました。");
+};
+function spectateScoreText(){
+  if(isTeam())return '<span class="teamBlue">🔵青 '+game.teamKills[0]+'</span> - '
+    +'<span class="teamRed">'+game.teamKills[1]+' 赤🔴</span>';
+  var rows=Object.keys(net.peers).map(function(id){
+    var p=net.peers[id];return {name:p.name,kills:p.kills||0};})
+    .sort(function(a,b){return b.kills-a.kills;});
+  return rows.length?esc(rows[0].name)+" "+rows[0].kills+" / 15 キル":"観戦中";
+}
+function updateSpectate(dt){
+  if(!spectate.on)return;
+  /* 次の試合の降下が始まったらキル数をリセット */
+  var peerIds=Object.keys(net.peers);
+  var allDrop=peerIds.length>0&&peerIds.every(function(id){
+    var p=net.peers[id];return p.alive&&p.pos.y>20;});
+  if(allDrop&&!spectate.dropReset){
+    spectate.dropReset=true;game.teamKills=[0,0];
+    peerIds.forEach(function(id){net.peers[id].kills=0;});
+  }else if(!allDrop)spectate.dropReset=false;
+  var tp=spectateTargetPeer();
+  if(tp&&(!tp.alive||tp.hp<=0)){
+    var aliveId=peerIds.filter(function(id){
+      return net.peers[id].alive&&net.peers[id].hp>0;})[0];
+    if(aliveId!=null&&String(aliveId)!==String(spectate.targetId)){
+      spectate.targetId=aliveId;tp=spectateTargetPeer();
+      if(tp)spectate.orbitYaw=tp.yaw;
+    }
+  }
+  if(spectate.free){
+    var ix=0,iz=0;
+    if(keys.KeyW||keys.ArrowUp)iz+=1;
+    if(keys.KeyS||keys.ArrowDown)iz-=1;
+    if(keys.KeyA||keys.ArrowLeft)ix-=1;
+    if(keys.KeyD||keys.ArrowRight)ix+=1;
+    if(joy.active){ix+=joy.x;iz-=joy.y;}
+    ix+=pad.moveX;iz-=pad.moveY;
+    var len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}
+    var sp=(keys.ShiftLeft||keys.ShiftRight||pad.moveLen>0.92)?26:13;
+    var fx=-Math.sin(spectate.yaw),fz=-Math.cos(spectate.yaw);
+    var rx=Math.cos(spectate.yaw),rz=-Math.sin(spectate.yaw);
+    spectate.pos.x+=(fx*iz+rx*ix)*sp*dt;
+    spectate.pos.z+=(fz*iz+rz*ix)*sp*dt;
+    if(keys.Space)spectate.pos.y+=sp*0.7*dt;
+    if(keys.KeyC)spectate.pos.y-=sp*0.7*dt;
+    spectate.pos.x=clamp(spectate.pos.x,-ARENA-14,ARENA+14);
+    spectate.pos.z=clamp(spectate.pos.z,-ARENA-14,ARENA+14);
+    spectate.pos.y=clamp(spectate.pos.y,0.7,64);
+    camera.position.copy(spectate.pos);
+    camera.rotation.order="YXZ";camera.rotation.y=spectate.yaw;
+    camera.rotation.x=spectate.pitch;camera.rotation.z=0;
+    player.pos.copy(spectate.pos);player.yaw=spectate.yaw;
+  }else if(tp){
+    var head=new THREE.Vector3(tp.pos.x,tp.pos.y+1.65,tp.pos.z);
+    var cp=Math.cos(spectate.orbitPitch);
+    var desired=new THREE.Vector3(
+      head.x+Math.sin(spectate.orbitYaw)*cp*6.8,
+      head.y+Math.sin(spectate.orbitPitch)*6.8,
+      head.z+Math.cos(spectate.orbitYaw)*cp*6.8);
+    if(camera.position.distanceTo(desired)>34||dt===0)camera.position.copy(desired);
+    else camera.position.lerp(desired,1-Math.exp(-dt*7));
+    camera.position.y=Math.max(camera.position.y,0.55);
+    camera.lookAt(head);
+    player.pos.copy(tp.pos);player.yaw=tp.yaw;
+  }else{
+    camera.position.set(0,26,58);camera.lookAt(0,0,0);
+    player.pos.set(0,0,0);
+  }
+  camera.fov+=(68-camera.fov)*Math.min(1,dt*6+0.001);camera.updateProjectionMatrix();
+  if(viewGun)viewGun.visible=false;
+  $("scope").style.display="none";
+  $("timer").textContent="👀";
+  $("modeTxt").textContent="観戦";
+  $("matchTxt").textContent="部屋 "+(spectate.code||"");
+  $("scoreTxt").innerHTML=spectateScoreText();
+  $("spectateInfo").textContent=spectate.free
+    ?"👀 自由視点（WASD／スティック移動・ドラッグで見回し・Space上昇/C下降）チャットは閲覧のみ"
+    :"👀 観戦中："+(tp?tp.name+"（"+CHARS[tp.charIdx].name+"）HP "+Math.max(0,Math.ceil(tp.hp)):"プレイヤー待ち")
+      +" ／ ドラッグで見回し・チャットは閲覧のみ";
+  $("specFreeBtn").textContent=spectate.free?"🎥 追従視点（V）":"🎥 自由視点（V）";
+}
+/* 観戦カメラのドラッグ操作（マウス） */
+renderer.domElement.addEventListener("pointerdown",function(e){
+  if(!spectate.on||e.pointerType!=="mouse")return;
+  spectate.dragId=e.pointerId;spectate.dragX=e.clientX;spectate.dragY=e.clientY;
+});
+renderer.domElement.addEventListener("pointermove",function(e){
+  if(!spectate.on||e.pointerType!=="mouse"||e.pointerId!==spectate.dragId)return;
+  var dx=e.clientX-spectate.dragX,dy=e.clientY-spectate.dragY;
+  spectate.dragX=e.clientX;spectate.dragY=e.clientY;
+  if(spectate.free){
+    spectate.yaw-=dx*0.0042*sel.sens;
+    spectate.pitch=clamp(spectate.pitch-dy*0.0042*sel.sens,-1.45,1.45);
+  }else{
+    spectate.orbitYaw-=dx*0.005*sel.sens;
+    spectate.orbitPitch=clamp(spectate.orbitPitch+dy*0.004*sel.sens,-0.15,1.15);
+  }
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  renderer.domElement.addEventListener(ev,function(e){
+    if(e.pointerId===spectate.dragId)spectate.dragId=-1;
+  });
+});
+
+
+/* ================= コントローラー（Gamepad API・標準マッピング） ================= */
+var pad={index:-1,id:"",prev:[],moveX:0,moveY:0,moveLen:0,sprintToggle:false,
+  firing:false,ads:false,menuT:0,focusEl:null};
+function padDead(v,dz){
+  var a=Math.abs(v);
+  if(a<dz)return 0;
+  return Math.sign(v)*Math.min(1,(a-dz)/(1-dz));
+}
+function padVibrate(duration,strong,weak){
+  try{
+    var gps=navigator.getGamepads?navigator.getGamepads():[];
+    var gp=pad.index>=0?gps[pad.index]:null;
+    if(gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect){
+      var pr=gp.vibrationActuator.playEffect("dual-rumble",
+        {duration:duration,strongMagnitude:strong,weakMagnitude:weak});
+      if(pr&&pr.catch)pr.catch(function(){});
+    }
+  }catch(e){/* 振動非対応でも止まらない */}
+}
+function padSetStatus(txt){
+  var el=$("padStatus");if(el)el.textContent=txt;
+}
+addEventListener("gamepadconnected",function(e){
+  pad.index=e.gamepad.index;pad.id=e.gamepad.id||"コントローラー";pad.prev=[];
+  padSetStatus("接続中："+pad.id);
+  if(game.state==="play"||spectate.on)centerMsg("🎮 コントローラー接続",pad.id);
+  tone(990,0.09,0.12,"square");
+});
+addEventListener("gamepaddisconnected",function(e){
+  if(e.gamepad.index===pad.index){
+    pad.index=-1;pad.id="";pad.prev=[];pad.moveX=0;pad.moveY=0;pad.moveLen=0;
+    pad.sprintToggle=false;
+    if(pad.firing){player.firing=false;pad.firing=false;}
+    if(pad.ads){player.ads=false;pad.ads=false;}
+    padSetStatus("未接続（接続してボタンを押すと認識します）");
+    if(game.state==="play"||spectate.on)centerMsg("🎮 コントローラー切断","");
+  }
+});
+function padMenuContext(){
+  if($("pauseOv").className.indexOf("on")>=0)return $("pauseOv");
+  if($("resultOv").className.indexOf("on")>=0)return $("resultOv");
+  if($("voteOv").className.indexOf("on")>=0)return $("voteOv");
+  if(uiOpen){
+    var ov={shop:"shopOv",inv:"invOv",emote:"emoteOv",char:"charOv"}[uiOpen];
+    if(ov)return $(ov);
+  }
+  if(game.state==="lobby")return $("lobbyPanel");
+  return null;
+}
+function padMenuItems(ctx){
+  var els=ctx.querySelectorAll("button,input,summary");
+  var out=[];
+  Array.prototype.forEach.call(els,function(el){
+    if(el.disabled)return;
+    var r=el.getBoundingClientRect();
+    if(r.width<4||r.height<4)return;
+    var cs=getComputedStyle(el);
+    if(cs.display==="none"||cs.visibility==="hidden")return;
+    out.push(el);
+  });
+  return out;
+}
+function padSetFocus(el){
+  if(pad.focusEl&&pad.focusEl.classList)pad.focusEl.classList.remove("padFocus");
+  pad.focusEl=el||null;
+  if(el){
+    el.classList.add("padFocus");
+    try{el.scrollIntoView({block:"nearest",inline:"nearest"});}catch(e){}
+  }
+}
+function padMenuMove(dx,dy){
+  var ctx=padMenuContext();if(!ctx)return;
+  var items=padMenuItems(ctx);if(!items.length)return;
+  var cur=(pad.focusEl&&items.indexOf(pad.focusEl)>=0)?pad.focusEl
+    :(items.indexOf(document.activeElement)>=0?document.activeElement:null);
+  if(!cur){
+    var start=ctx.querySelector("#startBtn,#resumeBtn,#againBtn");
+    padSetFocus(start&&items.indexOf(start)>=0?start:items[0]);
+    return;
+  }
+  var cr=cur.getBoundingClientRect();
+  var cx=cr.left+cr.width/2,cy=cr.top+cr.height/2;
+  var best=null,bestScore=1e18;
+  items.forEach(function(el){
+    if(el===cur)return;
+    var r=el.getBoundingClientRect();
+    var ex=r.left+r.width/2-cx,ey=r.top+r.height/2-cy;
+    var primary=dx!==0?ex*dx:ey*dy;
+    if(primary<12)return;
+    var perp=dx!==0?Math.abs(ey):Math.abs(ex);
+    var score=primary+perp*2.5;
+    if(score<bestScore){bestScore=score;best=el;}
+  });
+  if(best)padSetFocus(best);
+}
+function padConfirm(){
+  var ctx=padMenuContext();if(!ctx)return;
+  var items=padMenuItems(ctx);
+  var cur=(pad.focusEl&&items.indexOf(pad.focusEl)>=0)?pad.focusEl:null;
+  if(!cur){padMenuMove(0,1);return;}
+  audio();
+  if(cur.tagName==="INPUT"){cur.focus();}
+  else cur.click();
+}
+function padBack(){
+  if(document.body.classList.contains("uiEdit")){var c=document.getElementById("ueCancel");if(c)c.click();return;}
+  if($("pauseOv").className.indexOf("on")>=0){pauseGame(false);return;}
+  if(uiOpen){closePanel(true);return;}
+  if($("resultOv").className.indexOf("on")>=0){$("lobbyBtn").click();return;}
+  if(spectate.on){stopSpectate(true,"観戦を終了し、ロビーに戻りました。");return;}
+}
+function padNextWeapon(dir){
+  var n=player.weapon;
+  for(var k=0;k<6;k++){
+    n=(n+dir+6)%6;
+    if(profile.owned[n])break;
+  }
+  switchWeapon(n);
+}
+function pollGamepad(dt){
+  if(!navigator.getGamepads)return;
+  var gps=navigator.getGamepads(),gp=null;
+  if(pad.index>=0&&gps[pad.index]&&gps[pad.index].connected)gp=gps[pad.index];
+  else{
+    for(var i=0;i<gps.length;i++)if(gps[i]&&gps[i].connected){gp=gps[i];break;}
+    if(gp&&gp.index!==pad.index){
+      pad.index=gp.index;pad.id=gp.id||"コントローラー";pad.prev=[];
+      padSetStatus("接続中："+pad.id);
+    }
+  }
+  if(!gp){pad.moveX=0;pad.moveY=0;pad.moveLen=0;return;}
+  var ax=gp.axes||[],btns=gp.buttons||[];
+  function axis(i){return typeof ax[i]==="number"?ax[i]:0;}
+  function pressed(i){var b=btns[i];return !!(b&&(b.pressed||b.value>0.35));}
+  function edge(i){return pressed(i)&&!pad.prev[i];}
+  function released(i){return !pressed(i)&&!!pad.prev[i];}
+  /* 左スティック（移動） */
+  pad.moveX=padDead(axis(0),0.14);
+  pad.moveY=padDead(axis(1),0.14);
+  pad.moveLen=Math.min(1,Math.hypot(pad.moveX,pad.moveY));
+  if(pad.moveLen<0.15)pad.sprintToggle=false;
+  var menuCtx=padMenuContext();
+  var inMenu=!!menuCtx&&game.state!=="play"||!!uiOpen
+    ||$("pauseOv").className.indexOf("on")>=0
+    ||$("resultOv").className.indexOf("on")>=0
+    ||$("voteOv").className.indexOf("on")>=0;
+  /* 右スティック（視点／観戦カメラ） */
+  var lookX=padDead(axis(2),0.14),lookY=padDead(axis(3),0.14);
+  if((lookX||lookY)&&!inMenu&&!chatOpen){
+    var ls=2.7*sel.sens*dt;
+    if(spectate.on){
+      if(spectate.free){
+        spectate.yaw-=lookX*ls;
+        spectate.pitch=clamp(spectate.pitch-lookY*ls,-1.45,1.45);
+      }else{
+        spectate.orbitYaw-=lookX*ls*1.15;
+        spectate.orbitPitch=clamp(spectate.orbitPitch+lookY*ls,-0.15,1.15);
+      }
+    }else if(game.state==="play"){
+      player.lookTurn+=Math.abs(lookX*ls);
+      player.yaw-=lookX*ls;
+      player.pitch=clamp(player.pitch-lookY*ls,-1.45,1.45);
+    }
+  }
+  /* メニュー選択（十字キー／左スティック） */
+  if(inMenu){
+    if(!pad.focusEl)padMenuMove(0,0); /* 初期フォーカス（開始ボタン等） */
+    pad.menuT-=dt;
+    var mdx=0,mdy=0;
+    if(edge(14))mdx=-1;else if(edge(15))mdx=1;
+    else if(edge(12))mdy=-1;else if(edge(13))mdy=1;
+    else if(pad.menuT<=0){
+      if(pad.moveX<-0.55)mdx=-1;else if(pad.moveX>0.55)mdx=1;
+      else if(pad.moveY<-0.55)mdy=-1;else if(pad.moveY>0.55)mdy=1;
+      if(mdx||mdy)pad.menuT=0.22;
+    }
+    if(mdx||mdy){audio();padMenuMove(mdx,mdy);}
+    if(edge(0))padConfirm();
+    if(edge(1))padBack();
+    if(edge(9)&&$("pauseOv").className.indexOf("on")>=0)pauseGame(false);
+    if(edge(8))showTab(true);
+    if(released(8))showTab(false);
+  }else if(spectate.on){
+    if(edge(0)||edge(3))nextSpectateTarget();
+    if(edge(2))toggleSpectateFree();
+    if(edge(1)||edge(9))stopSpectate(true,"観戦を終了し、ロビーに戻りました。");
+    if(edge(8))showTab(true);
+    if(released(8))showTab(false);
+  }else if(game.state==="play"){
+    if(edge(0))jump();
+    if(edge(1))pressCrouchKey(true);
+    if(edge(2))startReload();
+    if(edge(3))padNextWeapon(1);
+    if(edge(4))useSkill();
+    if(edge(5))togglePanel("emote");
+    if(edge(10)){pad.sprintToggle=!pad.sprintToggle;
+      centerMsg(pad.sprintToggle?"🏃 ダッシュON":"🏃 ダッシュOFF","");}
+    if(edge(11))placePin();
+    if(edge(12))padNextWeapon(-1);
+    if(edge(13))padNextWeapon(1);
+    if(edge(14))switchWeapon(4);
+    if(edge(15))switchWeapon(5);
+    if(edge(9))pauseGame(true);
+    if(edge(8))showTab(true);
+    if(released(8))showTab(false);
+    /* LT照準・RT射撃（押している間） */
+    var lt=pressed(6),rt=pressed(7);
+    if(lt!==pad.ads){pad.ads=lt;player.ads=lt;}
+    if(rt&&!pad.firing){pad.firing=true;player.firing=true;tryFire();}
+    else if(!rt&&pad.firing){pad.firing=false;player.firing=false;}
+  }
+  pad.prev=[];
+  for(var bi=0;bi<btns.length;bi++)pad.prev[bi]=pressed(bi);
+}
+
+
 /* ================= ONLINE（友達と対戦） =================
    サーバーとはJSONでやり取りする。接続できない環境でもボット対戦はそのまま遊べる。 */
 function setNetStatus(msg,cls){
@@ -4032,9 +4812,7 @@ function netSend(obj){
   if(net.ws&&net.ws.readyState===1){try{net.ws.send(JSON.stringify(obj));}catch(e){}}
 }
 function wsURL(){
-  var h=location.hostname||"";
-  if(/onrender\.com$/.test(h))return "wss://takucha-strike-arena-ws.onrender.com/ws";
-  return (location.protocol==="https:"?"wss:":"ws:")+"//"+location.host+"/ws";
+  return "wss://takucha-strike-arena-ws.onrender.com/ws";
 }
 function refreshModeUI(){
   var on=isOnline();
@@ -4107,11 +4885,10 @@ function ensureSelfInPlayers(){
    ロビー表示中はWebSocketへ接続して {type:"presence",name} を送り、
    {type:"friendStatus",names:[...]} で状態を問い合わせる（同じ接続を部屋参加にも使う）。 */
 function presenceAutoHost(){
-  var h=location.hostname||"";
-  return /onrender\.com$/.test(h)||h==="localhost"||h==="127.0.0.1";
+  return true; /* 世界人数表示のため、ロビーでは常に接続を試みる */
 }
 function ensurePresence(){
-  if(game.state!=="lobby")return;
+  if(game.state!=="lobby"&&!spectate.on)return;
   if(net.ws&&(net.ws.readyState===1||net.ws.readyState===0)){
     if(net.ws.readyState===1){sendPresence();requestFriendStatus();}
     return;
@@ -4181,7 +4958,7 @@ function connectNet(action){
   ws.onopen=function(){
     net.connecting=false;net.connected=true;friendConn="online";
     clearTimeout(net.waitTimer);clearTimeout(net.connectTimer);
-    sendPresence();requestFriendStatus();startPresencePolling();renderFriends();
+    sendPresence();requestFriendStatus();startPresencePolling();renderFriends();requestGlobalStats();
     if(net.pending)setNetStatus("接続しました。","ok");
     renderRoom();flushPending();
   };
@@ -4199,6 +4976,9 @@ function flushPending(){
     netSend({type:"create",name:a.name,character:sel.char,skin:charSkinIdx(sel.char),map:MAPS[sel.map].id,
       matches:sel.matches,mode:sel.battleMode,prepSec:sel.prepSec,matchMin:sel.matchMin});
     setNetStatus("部屋を作成中…","wait");
+  }else if(a.kind==="spectate"){
+    netSend({type:"spectate",code:a.code,name:a.name});
+    world.note="観戦に接続中…";renderWorld();
   }else{
     netSend({type:"join",code:a.code,name:a.name,character:sel.char,skin:charSkinIdx(sel.char)});
     setNetStatus("部屋に参加中…","wait");
@@ -4213,8 +4993,13 @@ function handleClose(ws){
   clearTimeout(net.waitTimer);clearTimeout(net.connectTimer);clearTimeout(net.startFallback);
   clearInterval(net.presenceTimer);
   friendConn="offline";friendStatusMap={};
+  world.got=false;world.online=null;world.inMatch=null;world.rooms=[];
   if(wasInRoom)cancelSeriesTimer();
   clearPeers();
+  if(spectate.on){
+    stopSpectate(false,"接続が切れたため観戦を終了し、ロビーに戻りました。");
+    renderRoom();renderFriends();renderWorld();return;
+  }
   if(wasPlaying){
     toLobby(false);
     setNetStatus("接続が切れたためロビーに戻りました。ボット対戦はそのまま遊べます。","err");
@@ -4230,7 +5015,7 @@ function handleClose(ws){
       net.presenceRetry=setTimeout(ensurePresence,25000);
     }
   }
-  renderRoom();renderFriends();
+  renderRoom();renderFriends();renderWorld();
 }
 function leaveRoom(silent){
   if(net.inRoom)netSend({type:"leave"});
@@ -4259,7 +5044,7 @@ function hostStart(){
   },1800);
 }
 function sendStateNow(){
-  if(!isOnline()||!net.ws||net.ws.readyState!==1)return;
+  if(spectate.on||!isOnline()||!net.ws||net.ws.readyState!==1)return;
   netSend({type:"state",
     pos:[Math.round(player.pos.x*100)/100,Math.round(player.pos.y*100)/100,Math.round(player.pos.z*100)/100],
     yaw:player.yaw,pitch:player.pitch,weapon:player.weapon,view:sel.view,
@@ -4273,7 +5058,15 @@ function syncReadyFromPlayers(){
     if(p.ready!==undefined)net.readyMap[p.id]=!!p.ready;});
 }
 function handleNet(msg){
-  if(msg.type==="created"){
+  if(msg.type==="globalStats"){
+    world.online=msg.online|0;world.inMatch=msg.inMatch|0;
+    world.rooms=Array.isArray(msg.rooms)?msg.rooms:[];
+    world.got=true;renderWorld();
+  }else if(msg.type==="spectating"){
+    onSpectating(msg);
+  }else if(msg.type==="spectateEnded"){
+    stopSpectate(false,"試合が終了したためロビーに戻りました。");
+  }else if(msg.type==="created"){
     net.code=msg.code;net.id=msg.id;net.host=true;net.inRoom=true;
     net.players=[{id:msg.id,name:net.myName,character:sel.char,host:true}];
     setNetStatus("部屋を作りました。コード「"+msg.code+"」を友達に教えてください。","ok");
@@ -4291,6 +5084,7 @@ function handleNet(msg){
     buildLobby();scrollToOnline();
   }else if(msg.type==="players"){
     if(msg.players)net.players=msg.players;
+    if(spectate.on){setupSpectatePeers(net.players);return;}
     if(mic.on)connectVoiceToAll(); /* 後から入った人ともボイス接続 */
     syncHostFlag();syncReadyFromPlayers();
     if(game.phase==="prep"){updatePrepUI();checkAllReady();}
@@ -4311,6 +5105,7 @@ function handleNet(msg){
   }else if(msg.type==="error"){
     clearTimeout(net.startFallback);
     setNetStatus("エラー："+(msg.message||"不明なエラー"),"err");
+    if(game.state==="lobby"){world.note="エラー："+(msg.message||"不明なエラー");renderWorld();}
     renderRoom();
   }else if(msg.type==="start"){
     onNetStart(msg);
@@ -4319,6 +5114,7 @@ function handleNet(msg){
   }else if(msg.type==="shoot"){
     onPeerShoot(msg);
   }else if(msg.type==="hit"){
+    if(spectate.on)return;
     var attacker=net.peers[msg.fromId];
     if(isTeam()&&attacker&&attacker.team===player.team)return; /* 味方へのダメージ無効 */
     if(game.state==="play"||game.state==="paused")
@@ -4332,6 +5128,7 @@ function handleNet(msg){
     var ep=net.peers[msg.id];
     if(ep&&msg.id!==net.id)setModelEmote(ep.model,msg.emote);
   }else if(msg.type==="ready"){
+    if(spectate.on)return;
     if(msg.id!=null)net.readyMap[msg.id]=!!msg.ready;
     updatePrepUI();renderRoom();checkAllReady();
   }else if(msg.type==="chat"){
@@ -4355,13 +5152,26 @@ function handleNet(msg){
     var name=playerName(msg.id);
     removePeer(msg.id);
     net.players=net.players.filter(function(p){return p.id!==msg.id;});
-    if(game.state==="play"||game.state==="paused")feed(esc(name)+" が退出しました");
+    if(game.state==="play"||game.state==="paused"||spectate.on)feed(esc(name)+" が退出しました");
     else if(game.state==="lobby")buildLobby();
     renderRoom();
   }
 }
 function onNetStart(msg){
   clearTimeout(net.startFallback);
+  if(spectate.on){
+    if(msg.players)net.players=msg.players;
+    applyRoomSettings(msg);
+    if(msg.vote){centerMsg("🗳 次の試合のマップ投票中","観戦はそのまま続きます");return;}
+    clearTimeout(spectate.endTimer);
+    if(msg.map!=null){sel.map=mapIndex(msg.map);buildMap(sel.map);}
+    clearPortals();clearPins();
+    game.teamKills=[0,0];
+    setupSpectatePeers(net.players);
+    Object.keys(net.peers).forEach(function(id){net.peers[id].kills=0;});
+    centerMsg("👀 次の試合開始","観戦中");
+    return;
+  }
   if(msg.players)net.players=msg.players;
   net.inRoom=true;syncHostFlag();
   if((game.state==="play"||game.state==="paused")&&Date.now()-net.matchStartedAt<8000)
@@ -4384,7 +5194,7 @@ function onPeerState(msg){
   if(msg.id==null||msg.id===net.id)return;
   var p=net.peers[msg.id];
   if(!p){
-    if(game.state!=="play"&&game.state!=="paused")return;
+    if(game.state!=="play"&&game.state!=="paused"&&!spectate.on)return;
     var info=null,idx=0;
     for(var i=0;i<net.players.length;i++)
       if(net.players[i].id===msg.id){info=net.players[i];idx=i;}
@@ -4452,6 +5262,30 @@ function onNetDied(msg){
   var key=victimId+"|"+killerId,now=Date.now();
   if(net.deathKeys[key]&&now-net.deathKeys[key]<2500)return; /* 二重通知を防ぐ */
   net.deathKeys[key]=now;
+  if(spectate.on){
+    var sv=net.peers[victimId],sk=net.peers[killerId];
+    if(sv){
+      sv.hp=0;sv.shield=0;sv.alive=false;
+      updateNameSprite(sv.label,0,0);
+      burst(new THREE.Vector3(sv.pos.x,1.2,sv.pos.z),sv.color,30,6.5,0.08);
+      ring(sv.pos,sv.color,3.2);
+    }
+    if(sk){
+      sk.kills++;
+      if(isTeam())game.teamKills[sk.team]++;
+    }
+    feed(esc(playerName(killerId))+" ▸ "+esc(playerName(victimId)));
+    var matchDone=isTeam()?(game.teamKills[0]>=15||game.teamKills[1]>=15)
+      :(sk&&sk.kills>=15);
+    if(matchDone){
+      centerMsg("🏆 試合終了！","まもなくロビーに戻ります");
+      clearTimeout(spectate.endTimer);
+      spectate.endTimer=setTimeout(function(){
+        stopSpectate(true,"試合が終了したためロビーに戻りました。");
+      },4500);
+    }
+    return;
+  }
   var victim=net.peers[victimId];
   if(victim){
     victim.hp=0;victim.shield=0;victim.alive=false;
@@ -4460,7 +5294,7 @@ function onNetDied(msg){
     ring(victim.pos,victim.color,3.2);
   }
   if(killerId!=null&&killerId===net.id&&victimId!==net.id){
-    game.kills++;addCredits(200);
+    game.kills++;addCredits(200);padVibrate(80,0.35,0.2);
     if(isTeam())game.teamKills[player.team]++;
     updateHUD(); /* キル報酬 */
     var passiveNote="";
@@ -4469,6 +5303,8 @@ function onNetDied(msg){
       passiveNote="パッシブ：スキルCD-2.5秒";procPassive();
     }
     questProgress("kill",1);
+    if(player.lastHeadshotId===victimId&&Date.now()-(player.lastHeadshotAt||0)<2500)
+      questProgress("headshot",1);
     feed('<span style="color:#ffd23f">'+esc(profile.name)+'</span> ▸ '+esc(playerName(victimId))+' <span style="color:#ffd23f">+200💰</span>');
     centerMsg(game.kills+" キル！",isTeam()?"青 "+game.teamKills[player.team]+" - "+game.teamKills[1-player.team]+" 赤（15キル先取）"
       :game.kills>=13?"あと "+(15-game.kills)+" キルで勝利":passiveNote);
@@ -4688,7 +5524,7 @@ function updatePortals(dt){
       burst(new THREE.Vector3(pt.pos.x+rand(-0.8,0.8),rand(0.3,2.3),pt.pos.z+rand(-0.8,0.8)),
         pt.stage===0?0x9b5cff:0x22e6ff,1,0.6,0.05,0.8);
   });
-  if(player.alive&&game.phase==="play"&&checkPortalTeleport(player.pos,player)){
+  if(!spectate.on&&player.alive&&game.phase==="play"&&checkPortalTeleport(player.pos,player)){
     centerMsg("🌀 テレポート！","");
     if(isOnline())sendStateNow();
   }
@@ -4779,6 +5615,7 @@ function addChatLine(name,text){
     ll.scrollTop=ll.scrollHeight;}
 }
 function sendChat(text){
+  if(spectate.on)return; /* 観戦中はチャット閲覧のみ */
   text=String(text||"").trim().slice(0,120);if(!text)return;
   addChatLine(profile.name,text);
   if(isOnline()&&net.inRoom)netSend({type:"chat",text:text});
@@ -4802,7 +5639,7 @@ function closeChatInput(relock){
   chatOpen=false;
   $("chatInputRow").className="";
   $("chatInput").value="";$("chatInput").blur();
-  if(relock&&game.state==="play"&&!IS_TOUCH&&!uiOpen)lockPointer();
+  if(relock&&game.state==="play"&&game.phase==="play"&&!IS_TOUCH&&!uiOpen)lockPointer();
 }
 function sendChatFromInput(){
   var v=$("chatInput").value;
@@ -4818,7 +5655,7 @@ function sendLobbyChat(){
 var mic={on:false,stream:null,pcs:{},audios:{}};
 function micStatus(msg){
   ["micBtn","micBtnLobby"].forEach(function(id){
-    var el=$(id);if(el)el.textContent=mic.on?"🎤 マイクON（ミュートする）":"🎤 マイクOFF";});
+    var el=$(id);if(el)el.textContent=mic.on?"🎤 マイクON":"🎤 マイクOFF";});
   var note=$("micNoteLobby");
   if(note)note.textContent=msg||(mic.on?"ボイスチャット中：部屋の全員に声が届きます":"マイクをONにすると部屋の全員とボイスチャットできます");
   if(msg&&game.state==="play")centerMsg("🎤 "+msg,"");
@@ -4855,6 +5692,7 @@ function voicePeerIds(){
   return Object.keys(ids);
 }
 function connectVoiceToAll(){
+  if(spectate.on)return;
   if(!isOnline()||!net.inRoom){
     micStatus("マイクON（オンラインの部屋に入ると声が届きます）");
     return;
@@ -4892,6 +5730,7 @@ function makeVoicePC(id,offer){
   return pc;
 }
 function onSignal(msg){
+  if(spectate.on)return; /* 観戦者はボイスチャットに参加しない */
   var fromId=msg.fromId,data=msg.data;
   if(fromId==null||!data||typeof RTCPeerConnection==="undefined")return;
   var pc=makeVoicePC(fromId,false);
@@ -4923,6 +5762,16 @@ function beginVote(msg){
     prepSec:msg.prepSec!=null?msg.prepSec:sel.prepSec,
     matchMin:msg.matchMin!=null?msg.matchMin:sel.matchMin,
     players:(net.players||[]).slice()};
+  if(spectate.on){
+    centerMsg("🗳 次の試合のマップ投票中","観戦はそのまま続きます");
+    clearInterval(net.voteTimer);
+    net.voteTimer=setInterval(function(){
+      if(!net.vote){clearInterval(net.voteTimer);return;}
+      net.vote.t--;
+      if(net.vote.t<=0)finishVote();
+    },1000);
+    return;
+  }
   $("voteOv").className="overlay on";
   renderVote();
   setCursorHidden(false);
@@ -4962,7 +5811,7 @@ function renderVote(){
 function onVote(msg){
   if(!net.vote)return;
   if(msg.id!=null&&msg.map!=null)net.vote.votes[msg.id]=mapIndex(msg.map);
-  renderVote();
+  if(!spectate.on)renderVote();
 }
 function finishVote(){
   clearInterval(net.voteTimer);
@@ -4980,9 +5829,10 @@ function finishVote(){
     winner=tied[seed%tied.length];
   }
   sel.map=winner;buildMap(winner);
-  centerMsg("🗳 "+MAPS[winner].name+" に決定！","");
-  startGame({map:winner,players:v.players,matches:v.matches,mode:v.mode,
-    prepSec:v.prepSec,matchMin:v.matchMin});
+  centerMsg("🗳 "+MAPS[winner].name+" に決定！",spectate.on?"観戦はそのまま続きます":"");
+  if(spectate.on)return; /* 観戦者はstart通知で次の試合に追従する */
+  startGame({map:winner,players:(net.inRoom&&net.players.length?net.players:v.players),
+    matches:v.matches,mode:v.mode,prepSec:v.prepSec,matchMin:v.matchMin});
 }
 
 /* ================= キャラ変更（対戦中） ================= */
@@ -5005,7 +5855,7 @@ function applyCharChange(i){
   var c=CHARS[i];
   var ratio=player.maxHp?player.hp/player.maxHp:1;
   player.maxHp=c.hp;player.hp=Math.max(1,Math.round(c.hp*ratio));
-  player.skillCd=0;player.portalStage=0;
+  player.portalStage=0; /* スキルCDは引き継ぐ（変更連打でスキル連発できない） */
   setupPlayerModel();
   updateHUD();
   audio();tone(990,0.09,0.13,"square");
@@ -5041,11 +5891,11 @@ function showTab(on){
   $("tabFps").textContent="FPS "+Math.round(fpsNow);
   $("tabPing").textContent=isOnline()
     ?"ping "+(net.pingMs==null?"--":net.pingMs)+" ms":"ping -- ms（ボット戦）";
-  var rows=[{name:profile.name+"（あなた）",char:CHARS[sel.char].name,kills:game.kills,me:true}];
+  var rows=spectate.on?[]:[{name:profile.name+"（あなた）",char:CHARS[sel.char].name,kills:game.kills,me:true}];
   bots.forEach(function(b){rows.push({name:b.name,char:isTeam()?(b.team===player.team?"🔵青":"🔴赤"):"ボット",kills:b.kills||0});});
   Object.keys(net.peers).forEach(function(id){
     var p=net.peers[id];
-    rows.push({name:p.name,char:CHARS[p.charIdx].name+(isTeam()?(p.team===player.team?" 🔵":" 🔴"):""),kills:p.kills||0});
+    rows.push({name:p.name,char:CHARS[p.charIdx].name+(isTeam()?((spectate.on?p.team===0:p.team===player.team)?" 🔵":" 🔴"):""),kills:p.kills||0});
   });
   rows.sort(function(a,b){return b.kills-a.kills;});
   $("tabList").innerHTML=rows.map(function(r){
@@ -5246,7 +6096,12 @@ function tutorialAdvance(){
     $("tutorialTxt").textContent="🎉 クリア！お疲れさまでした";
     $("tutorialSub").textContent="ロビーに戻ってボット対戦や友達対戦に挑戦しましょう";
     centerMsg("🎉 チュートリアルクリア！","");
-    profile.bonusCredits=(profile.bonusCredits||0)+100;saveProfile();updateWalletUI();
+    var today=questDateKey();
+    if(profile.tutorialBonusDay!==today){
+      profile.tutorialBonusDay=today;
+      profile.bonusCredits=(profile.bonusCredits||0)+100;saveProfile();updateWalletUI();
+      $("tutorialSub").textContent="報酬 +100💰（次の試合の初期所持金に上乗せ）。ロビーに戻って対戦に挑戦しましょう";
+    }
     return;
   }
   renderTutorial();
@@ -5275,8 +6130,9 @@ function loop(now){
     if(orientationBlocked){
       /* 縦画面：ボット戦・チュートリアルは凍結。オンラインは試合が進むので
          フェーズと相手の状態だけ更新し、自分は操作できないままにする */
-      if(isOnline()&&(game.state==="play"||game.state==="paused")){
-        tickPhase(dt);updatePeers(dt);
+      if(isOnline()&&(game.state==="play"||game.state==="paused"||spectate.on)){
+        if(!spectate.on)tickPhase(dt);
+        updatePeers(dt);
         net.sendT-=dt;
         if(net.sendT<=0){net.sendT=1/15;sendStateNow();}
         $("timer").textContent=game.phase==="drop"?"🪂":
@@ -5286,6 +6142,7 @@ function loop(now){
     }
     if(rawDt>0)fpsNow=fpsNow*0.92+(1/Math.max(rawDt,0.001))*0.08;
     adaptQuality(dt);
+    pollGamepad(dt);
     if(isOnline()&&net.ws&&net.ws.readyState===1){
       net.pingT-=dt;
       if(net.pingT<=0){net.pingT=2;netSend({type:"pingMsg",t:Date.now()});}
@@ -5316,6 +6173,10 @@ function loop(now){
         $("skillCd").style.height="0%";
         $("skillTxt").innerHTML=c.skill+"<br><span style='color:#2ee66b'>準備OK！"+(IS_TOUCH?"":" Qキー")+"</span>";
       }
+      mapTick-=dt;if(mapTick<=0){mapTick=0.12;drawMinimap();
+        if($("tabOv").className==="on")showTab(true);}
+    }else if(game.state==="spectate"){
+      updatePeers(dt);updatePins(dt);updatePortals(dt);updateSpectate(dt);
       mapTick-=dt;if(mapTick<=0){mapTick=0.12;drawMinimap();
         if($("tabOv").className==="on")showTab(true);}
     }else if(game.state==="paused"&&isOnline()){
@@ -5359,9 +6220,249 @@ try{
     setTimeout(scrollToOnline,80);
   }
 }catch(e){}
-if(presenceAutoHost())setTimeout(ensurePresence,600); /* 公開サイトではロビー表示中にプレゼンス接続 */
+setTimeout(function(){ensurePresence();requestGlobalStats();renderWorld();},600);
+renderWorld();
 applyViewport(); /* 初期の向き・解像度を反映（縦画面なら回転案内） */
 requestAnimationFrame(loop);
+
+/* ===== v14: ボタン配置・UI調整モード ===== */
+(function(){
+var UI_KEY="strikeArenaUiV1";
+var ELEMS=[
+ ["fireBtn","射撃ボタン","center"],["jumpBtn","ジャンプボタン","center"],["skillBtn","スキルボタン","center"],
+ ["crouchBtn","しゃがみボタン","center"],["slideBtn","スライドボタン","center"],["reloadBtn","リロードボタン","center"],
+ ["adsBtn","照準ボタン","center"],["joyBase","ジョイスティック","center"],
+ ["pauseBtn","一時停止ボタン","left top"],["viewBtn","視点切替ボタン","right top"],
+ ["shopBtn","ショップボタン","center"],["invBtn","バッグボタン","center"],["emoteBtn","エモートボタン","center"],
+ ["charBtn","キャラ変更ボタン","center"],["pinBtn","ピンボタン","center"],["chatBtn","チャットボタン","center"],
+ ["micBtn","マイクボタン","center"],["tabBtn","参加者ボタン","center"],
+ ["minimap","ミニマップ","right top"],["hpWrap","HP／シールド表示","left bottom"],["skillWrap","スキル表示","left center"],
+ ["topBar","スコア／タイマー／所持金","center top"],["killfeed","キルフィード","left top"],
+ ["weaponSlots","武器スロット","right bottom"],["ammoWrap","弾薬表示","right bottom"],
+ ["chatWrap","チャット欄","left bottom"],["crosshair","クロスヘア","center"],
+ ["tabOv","参加者表示","center top"],["emoteBubble","エモート表示","center bottom"]
+];
+var BASE={topBar:"translateX(-50%) ",tabOv:"translateX(-50%) "};
+function $(id){return document.getElementById(id);}
+function defaults(){return {elems:{},hud:1,chSize:11,chColor:"#ffffff",mapShow:true};}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function load(){try{var o=JSON.parse(localStorage.getItem(UI_KEY)||"null");if(o&&o.elems)return Object.assign(defaults(),o);}catch(e){}return defaults();}
+var saved=load(),work=clone(saved),editing=false,fromWhere="lobby",selId="fireBtn",restore=null;
+ELEMS.forEach(function(e){var el=$(e[0]);if(el)el.setAttribute("data-ui",e[0]);});
+function cfg(st,id){return st.elems[id]||{dx:0,dy:0,s:1,o:1};}
+function apply(st){
+  ELEMS.forEach(function(e){
+    var el=$(e[0]);if(!el)return;var c=cfg(st,e[0]);
+    el.style.transformOrigin=e[2];
+    if(e[0]==="emoteBubble"){
+      el.style.setProperty("--ux",(c.dx*innerWidth)+"px");
+      el.style.setProperty("--uy",(c.dy*innerHeight)+"px");
+      el.style.setProperty("--us",st.hud*c.s);
+      el.style.setProperty("--uo",c.o);
+    }else{
+      el.style.transform=(BASE[e[0]]||"")+"translate("+(c.dx*innerWidth)+"px,"+(c.dy*innerHeight)+"px) scale("+(st.hud*c.s)+")";
+      el.style.opacity=c.o;
+    }
+  });
+  document.documentElement.style.setProperty("--chSize",st.chSize+"px");
+  document.documentElement.style.setProperty("--chColor",st.chColor);
+  var mm=$("minimap");if(mm)mm.style.display=(st.mapShow||editing)?"":"none";
+}
+function clampElem(id){
+  var el=$(id);if(!el)return;var r=el.getBoundingClientRect();
+  if(r.width<2&&id!=="crosshair")return;
+  var cx=r.left+r.width/2,cy=r.top+r.height/2,c=cfg(work,id);
+  var nx=Math.max(16,Math.min(innerWidth-16,cx)),ny=Math.max(16,Math.min(innerHeight-16,cy));
+  if(nx!==cx||ny!==cy){c.dx+=(nx-cx)/innerWidth;c.dy+=(ny-cy)/innerHeight;work.elems[id]=c;apply(work);}
+}
+function clampAll(){ELEMS.forEach(function(e){clampElem(e[0]);});}
+/* --- パネル生成 --- */
+var bg=document.createElement("div");bg.id="uiEditBg";document.body.appendChild(bg);
+var panel=document.createElement("div");panel.id="uiEditPanel";
+panel.innerHTML=
+ '<div id="uiEditHead"><b>🎛 ボタン配置・UI調整</b><span>要素をドラッグで移動（パネルもドラッグ可）</span></div>'+
+ '<div class="ueRow"><label>選択中の要素</label><select id="ueSel"></select></div>'+
+ '<div class="ueRow"><label>大きさ</label><input type="range" id="ueSize" min="50" max="200" step="5"><output id="ueSizeVal"></output></div>'+
+ '<div class="ueRow"><label>透明度</label><input type="range" id="ueOp" min="20" max="100" step="5"><output id="ueOpVal"></output></div>'+
+ '<div class="ueSec">全体のUI調整</div>'+
+ '<div class="ueRow"><label>HUD全体の大きさ</label><input type="range" id="ueHud" min="70" max="140" step="5"><output id="ueHudVal"></output></div>'+
+ '<div class="ueRow"><label>ミニマップ大きさ</label><input type="range" id="ueMap" min="50" max="200" step="5"><output id="ueMapVal"></output></div>'+
+ '<div class="ueRow"><label>HP表示の大きさ</label><input type="range" id="ueHp" min="50" max="200" step="5"><output id="ueHpVal"></output></div>'+
+ '<div class="ueRow"><label>ジョイスティック</label><input type="range" id="ueJoy" min="60" max="180" step="5"><output id="ueJoyVal"></output></div>'+
+ '<div class="ueRow"><label>クロスヘア大きさ</label><input type="range" id="ueCh" min="6" max="24" step="1"><output id="ueChVal"></output></div>'+
+ '<div class="ueRow"><label>クロスヘア色</label><span id="ueColors" style="display:flex;gap:6px"></span></div>'+
+ '<div class="ueBtns"><button id="ueMapToggle"></button></div>'+
+ '<div class="ueSec">プリセット</div>'+
+ '<div class="ueBtns"><button id="uePresetStd">標準</button><button id="uePresetRight">右手用</button><button id="uePresetLeft">左手用</button><button id="ueReset">初期配置に戻す</button></div>'+
+ '<div class="ueBtns ueFoot"><button id="ueCancel">キャンセル（変更破棄）</button><button id="ueSave" class="ueSave">保存して戻る</button></div>';
+document.body.appendChild(panel);
+var selEl=$("ueSel");
+ELEMS.forEach(function(e){var o=document.createElement("option");o.value=e[0];o.textContent=e[1];selEl.appendChild(o);});
+var COLORS=["#ffffff","#ffd23f","#37e0ff","#51ff7a","#ff4757","#ff7ad9"];
+COLORS.forEach(function(col){
+  var b=document.createElement("button");b.className="ueSw";b.style.background=col;b.title=col;b.setAttribute("aria-label","クロスヘア色 "+col);
+  b.onclick=function(){work.chColor=col;apply(work);syncPanel();};
+  $("ueColors").appendChild(b);
+});
+function setCfg(id,patch){var c=cfg(work,id);Object.assign(c,patch);work.elems[id]=c;}
+function syncPanel(){
+  selEl.value=selId;var c=cfg(work,selId);
+  $("ueSize").value=Math.round(c.s*100);$("ueSizeVal").textContent=Math.round(c.s*100)+"%";
+  $("ueOp").value=Math.round(c.o*100);$("ueOpVal").textContent=Math.round(c.o*100)+"%";
+  $("ueHud").value=Math.round(work.hud*100);$("ueHudVal").textContent=Math.round(work.hud*100)+"%";
+  $("ueMap").value=Math.round(cfg(work,"minimap").s*100);$("ueMapVal").textContent=Math.round(cfg(work,"minimap").s*100)+"%";
+  $("ueHp").value=Math.round(cfg(work,"hpWrap").s*100);$("ueHpVal").textContent=Math.round(cfg(work,"hpWrap").s*100)+"%";
+  $("ueJoy").value=Math.round(cfg(work,"joyBase").s*100);$("ueJoyVal").textContent=Math.round(cfg(work,"joyBase").s*100)+"%";
+  $("ueCh").value=work.chSize;$("ueChVal").textContent=work.chSize+"px";
+  $("ueMapToggle").textContent=work.mapShow?"🗺 ミニマップ：表示中（タップで非表示）":"🗺 ミニマップ：非表示（タップで表示）";
+  var sws=$("ueColors").children;
+  for(var i=0;i<sws.length;i++)sws[i].classList.toggle("on",COLORS[i]===work.chColor);
+  ELEMS.forEach(function(e){var el=$(e[0]);if(el)el.classList.toggle("uiSel",e[0]===selId);});
+}
+function bindRange(id,fn){$(id).addEventListener("input",function(){fn(parseFloat(this.value));apply(work);syncPanel();});}
+bindRange("ueSize",function(v){setCfg(selId,{s:v/100});});
+bindRange("ueOp",function(v){setCfg(selId,{o:v/100});});
+bindRange("ueHud",function(v){work.hud=v/100;});
+bindRange("ueMap",function(v){setCfg("minimap",{s:v/100});});
+bindRange("ueHp",function(v){setCfg("hpWrap",{s:v/100});});
+bindRange("ueJoy",function(v){setCfg("joyBase",{s:v/100});});
+bindRange("ueCh",function(v){work.chSize=v;});
+selEl.addEventListener("change",function(){selectElem(this.value);});
+function selectElem(id){selId=id;syncPanel();}
+$("ueMapToggle").onclick=function(){work.mapShow=!work.mapShow;apply(work);syncPanel();};
+function preset(kind){
+  work=defaults();
+  if(kind==="right"){
+    setCfg("fireBtn",{s:1.3});setCfg("jumpBtn",{s:1.2,dy:-0.02});setCfg("skillBtn",{s:1.15});
+    setCfg("joyBase",{s:1.15});setCfg("minimap",{s:1.1});
+  }else if(kind==="left"){
+    setCfg("joyBase",{dx:0.78,s:1.15});
+    setCfg("fireBtn",{dx:-0.74,s:1.3});setCfg("jumpBtn",{dx:-0.74,s:1.2});setCfg("skillBtn",{dx:-0.70,s:1.15});
+    setCfg("crouchBtn",{dx:-0.68});setCfg("slideBtn",{dx:-0.68});setCfg("reloadBtn",{dx:-0.66});setCfg("adsBtn",{dx:-0.66});
+    setCfg("pauseBtn",{dx:0.90});setCfg("viewBtn",{dx:-0.88});
+    ["shopBtn","invBtn","emoteBtn","charBtn","pinBtn","chatBtn","micBtn","tabBtn"].forEach(function(id){setCfg(id,{dx:-0.86});});
+    setCfg("minimap",{dx:-0.86});setCfg("hpWrap",{dx:0.52});setCfg("ammoWrap",{dx:-0.42});
+    setCfg("killfeed",{dx:0.62});setCfg("chatWrap",{dx:0.45});
+  }
+  apply(work);clampAll();syncPanel();
+}
+$("uePresetStd").onclick=function(){preset("std");};
+$("uePresetRight").onclick=function(){preset("right");};
+$("uePresetLeft").onclick=function(){preset("left");};
+$("ueReset").onclick=function(){preset("std");};
+/* --- 開く／閉じる --- */
+function openEditor(from){
+  if(editing)return;editing=true;fromWhere=from;work=clone(saved);
+  restore={
+    hudDisplay:$("hud").style.display,lobbyDisplay:$("lobby").style.display,
+    pauseClass:$("pauseOv").className,touchOn:$("touchUI").classList.contains("on"),
+    prepDisplay:$("prepBanner").style.display,specDisplay:$("spectateBar").style.display,
+    tutDisplay:$("tutorialBanner").style.display,
+    killHTML:$("killfeed").innerHTML,chatHTML:$("chatLog").innerHTML,slotsHTML:$("weaponSlots").innerHTML,
+    tabHTML:$("tabList").innerHTML,emoteHTML:$("emoteBubble").innerHTML,emoteClass:$("emoteBubble").className
+  };
+  document.body.classList.add("uiEdit");
+  $("hud").style.display="block";
+  if(from==="lobby")$("lobby").style.display="none";
+  $("pauseOv").className="overlay";
+  $("touchUI").classList.add("on");
+  $("prepBanner").style.display="none";$("spectateBar").style.display="none";$("tutorialBanner").style.display="none";
+  if(!$("killfeed").innerHTML.trim())$("killfeed").innerHTML="<div>プレイヤー ⚔ ボット</div>";
+  if(!$("chatLog").innerHTML.trim())$("chatLog").innerHTML="<div>チャット表示サンプル</div>";
+  if(!$("tabList").innerHTML.trim())$("tabList").innerHTML="<li>プレイヤー　0キル</li><li>ボット　0キル</li>";
+  if(!$("emoteBubble").innerHTML.trim())$("emoteBubble").innerHTML="😀<small>エモート表示</small>";
+  $("emoteBubble").className="on";
+  if(!$("weaponSlots").innerHTML.trim())$("weaponSlots").innerHTML='<div class="wslot sel">5 🔫 PST<br>ピストル</div><div class="wslot">6 🗡 KNIFE<br>ナイフ</div>';
+  if(document.exitPointerLock)try{document.exitPointerLock();}catch(e){}
+  apply(work);clampAll();syncPanel();
+}
+function closeEditor(saveIt){
+  if(!editing)return;
+  if(saveIt){saved=clone(work);try{localStorage.setItem(UI_KEY,JSON.stringify(saved));}catch(e){}}
+  editing=false;document.body.classList.remove("uiEdit");
+  $("hud").style.display=restore.hudDisplay;
+  $("lobby").style.display=restore.lobbyDisplay;
+  $("touchUI").classList.toggle("on",restore.touchOn);
+  $("prepBanner").style.display=restore.prepDisplay;
+  $("spectateBar").style.display=restore.specDisplay;
+  $("tutorialBanner").style.display=restore.tutDisplay;
+  $("killfeed").innerHTML=restore.killHTML;$("chatLog").innerHTML=restore.chatHTML;$("weaponSlots").innerHTML=restore.slotsHTML;
+  $("tabList").innerHTML=restore.tabHTML;$("emoteBubble").innerHTML=restore.emoteHTML;$("emoteBubble").className=restore.emoteClass;
+  if(fromWhere==="pause")$("pauseOv").className="overlay on";
+  ELEMS.forEach(function(e){var el=$(e[0]);if(el)el.classList.remove("uiSel");});
+  apply(saved);
+}
+$("ueSave").onclick=function(){closeEditor(true);};
+$("ueCancel").onclick=function(){closeEditor(false);};
+/* --- ドラッグ移動 --- */
+var drag=null,suppressClick=false;
+document.addEventListener("pointerdown",function(ev){
+  if(!editing)return;
+  if(panel.contains(ev.target))return;
+  var t=ev.target.closest?ev.target.closest("[data-ui]"):null;
+  if(!t)return;
+  ev.preventDefault();ev.stopPropagation();
+  var id=t.getAttribute("data-ui");selectElem(id);
+  var c=cfg(work,id);
+  drag={id:id,pid:ev.pointerId,x:ev.clientX,y:ev.clientY,dx:c.dx,dy:c.dy,moved:false};
+},true);
+document.addEventListener("pointermove",function(ev){
+  if(!editing||!drag||ev.pointerId!==drag.pid)return;
+  ev.preventDefault();
+  var mx=ev.clientX-drag.x,my=ev.clientY-drag.y;
+  if(Math.abs(mx)+Math.abs(my)>4)drag.moved=true;
+  setCfg(drag.id,{dx:drag.dx+mx/innerWidth,dy:drag.dy+my/innerHeight});
+  apply(work);clampElem(drag.id);
+},true);
+function endDrag(ev){
+  if(!drag||ev.pointerId!==drag.pid)return;
+  if(drag.moved)suppressClick=true;
+  drag=null;syncPanel();
+}
+document.addEventListener("pointerup",endDrag,true);
+document.addEventListener("pointercancel",endDrag,true);
+document.addEventListener("click",function(ev){
+  if(editing&&suppressClick&&!panel.contains(ev.target)){ev.preventDefault();ev.stopPropagation();}
+  suppressClick=false;
+},true);
+/* パネル自体のドラッグ */
+var pdrag=null;
+$("uiEditHead").addEventListener("pointerdown",function(ev){
+  var r=panel.getBoundingClientRect();
+  panel.style.left=r.left+"px";panel.style.top=r.top+"px";panel.style.bottom="auto";panel.style.transform="none";
+  pdrag={pid:ev.pointerId,x:ev.clientX,y:ev.clientY,l:r.left,t:r.top};
+  ev.preventDefault();
+});
+document.addEventListener("pointermove",function(ev){
+  if(!pdrag||ev.pointerId!==pdrag.pid)return;
+  var l=Math.max(0,Math.min(innerWidth-80,pdrag.l+ev.clientX-pdrag.x));
+  var t=Math.max(0,Math.min(innerHeight-50,pdrag.t+ev.clientY-pdrag.y));
+  panel.style.left=l+"px";panel.style.top=t+"px";
+});
+document.addEventListener("pointerup",function(ev){if(pdrag&&ev.pointerId===pdrag.pid)pdrag=null;});
+/* 調整中はゲームキー入力を止める（Esc=キャンセル） */
+document.addEventListener("keydown",function(ev){
+  if(!editing)return;
+  if(ev.code==="Escape"){ev.preventDefault();ev.stopPropagation();closeEditor(false);return;}
+  var tag=(ev.target&&ev.target.tagName)||"";
+  if(tag!=="INPUT"&&tag!=="SELECT"&&tag!=="TEXTAREA")ev.stopPropagation();
+},true);
+addEventListener("resize",function(){apply(editing?work:saved);});
+/* --- 入口ボタン --- */
+var lobbyBtn=document.createElement("button");
+lobbyBtn.className="subBtn";lobbyBtn.id="uiEditLobbyBtn";lobbyBtn.textContent="🎛 ボタン配置・UI調整";
+lobbyBtn.style.cssText="width:100%;margin:0 0 10px;min-height:44px";
+lobbyBtn.onclick=function(){openEditor("lobby");};
+var padPanel=$("padPanel");
+if(padPanel&&padPanel.parentNode)padPanel.parentNode.insertBefore(lobbyBtn,padPanel.nextSibling);
+else{var startBar=$("startBar");if(startBar&&startBar.parentNode)startBar.parentNode.insertBefore(lobbyBtn,startBar);}
+var pauseBtn2=document.createElement("button");
+pauseBtn2.className="bigBtn";pauseBtn2.id="uiEditPauseBtn";pauseBtn2.textContent="🎛 ボタン配置・UI調整";
+pauseBtn2.onclick=function(){openEditor("pause");};
+var resumeBtn=$("resumeBtn");if(resumeBtn&&resumeBtn.parentNode)resumeBtn.parentNode.insertBefore(pauseBtn2,resumeBtn.nextSibling);
+apply(saved);
+window.__uiEdit={open:openEditor,close:closeEditor,isOpen:function(){return editing;},state:function(){return clone(saved);}};
+})();
 </script>
 </body>
 </html>
