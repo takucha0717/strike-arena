@@ -1012,7 +1012,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v30</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v31</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1025,7 +1025,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v30</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v31</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1303,7 +1303,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v30 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v31 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -22097,6 +22097,83 @@ body.touchMode #skillBtn{font-size:10px}
 }
 @media (prefers-reduced-motion:reduce){
   .charCard{transition:none}
+}
+</style>
+
+<!-- ===== v31: バグ修正（v28〜v30 UI変更の取りこぼし） =====
+     1) メンテナンス/回転案内/エラー/更新表示が --uiRestore の対象外で、
+        スマホで余分に約3割小さくなっていた（メンテ本文が約8px）→倍率を戻す。
+     2) 固定パネルの vw/dvh 上限が --uiScale で割ったままだったため、
+        倍率を戻した分だけ画面からはみ出していた（狭い縦画面のログイン
+        カード、通知パネルの高さ、カーロードバー等）→実倍率で割り直す。
+     3) 縦画面＋サーバー確認中は回転案内が抑止され、横画面用ロビーが
+        ログイン画面の後ろに潰れて見えていた→縦画面では隠す。
+     4) 年越し花火（z160）がログイン等のダイアログより前面で文字に
+        重なっていた→ロビーより前・ダイアログより後ろ（z29）へ。
+     5) キャラ6体なのにロビーのキャラ欄が5列で、6体目だけ次行に
+        取り残されていた→6列に揃える。 -->
+<style>
+@supports (zoom:1){
+  .maintInner,.rotateInner,#errBox,#reloadNote,#reloadOv{
+    zoom:calc(var(--uiScale)*var(--uiRestore))}
+}
+.reportCard{width:min(520px,calc(96vw/(var(--uiScale)*var(--uiRestore))));
+  max-height:calc(94dvh/(var(--uiScale)*var(--uiRestore)))}
+.reportCard textarea{max-height:calc(40dvh/(var(--uiScale)*var(--uiRestore)))}
+#subtitleBar{max-width:calc(92vw/(var(--uiScale)*var(--uiRestore)))}
+#killcamBar{max-width:calc(94vw/(var(--uiScale)*var(--uiRestore)))}
+#armorBar{width:min(220px,calc(70vw/(var(--uiScale)*var(--uiRestore))))}
+#wheelBox{width:min(340px,calc(86vw/(var(--uiScale)*var(--uiRestore))),
+    calc(86dvh/(var(--uiScale)*var(--uiRestore))));
+  height:min(340px,calc(86vw/(var(--uiScale)*var(--uiRestore))),
+    calc(86dvh/(var(--uiScale)*var(--uiRestore))))}
+#accountCard{width:min(430px,calc(96vw/(var(--uiScale)*var(--uiRestore))));
+  max-height:calc((100dvh - 20px)/(var(--uiScale)*var(--uiRestore)))}
+#syncCard{width:min(460px,calc(96vw/(var(--uiScale)*var(--uiRestore))));
+  max-height:calc((100dvh - 24px)/(var(--uiScale)*var(--uiRestore)))}
+#renameCard{width:min(450px,calc(96vw/(var(--uiScale)*var(--uiRestore))));
+  max-height:calc((100dvh - 20px)/(var(--uiScale)*var(--uiRestore)))}
+body.maintenanceShown:not(.maintPreview) #accountCard{
+  max-height:calc((100dvh - var(--maintH,150px) - 28px)/
+    (var(--uiScale)*var(--uiRestore)))}
+body.maintenanceShown:not(.maintPreview) #renameCard{
+  max-height:calc((100dvh - var(--maintH,150px) - 28px)/
+    (var(--uiScale)*var(--uiRestore)))}
+#globalChatOv{width:min(316px,calc(72vw/(var(--uiScale)*var(--uiRestore))))}
+#globalChatOvLog{max-height:calc(38dvh/(var(--uiScale)*var(--uiRestore)))}
+#friendToastWrap{width:min(440px,
+  calc((100vw - 20px)/(var(--uiScale)*var(--uiRestore))))}
+#teamHud{max-width:min(calc(96vw/(var(--uiScale)*var(--uiRestore))),760px)}
+#bombBar{max-width:calc(96vw/(var(--uiScale)*var(--uiRestore)))}
+#carBar{width:min(520px,calc(96vw/(var(--uiScale)*var(--uiRestore))))}
+#bombProgWrap{width:min(340px,calc(78vw/(var(--uiScale)*var(--uiRestore))))}
+#notifPanel{width:min(344px,
+    calc((100vw - 20px)/(var(--uiScale)*var(--uiRestore))));
+  max-height:min(calc(72dvh/(var(--uiScale)*var(--uiRestore))),560px)}
+.maintInner{max-height:calc((100dvh - 24px)/
+  (var(--uiScale)*var(--uiRestore)))}
+#reloadNote{max-width:calc(94vw/(var(--uiScale)*var(--uiRestore)))}
+#uiEditPanel{width:min(560px,calc(96vw/(var(--uiScale)*var(--uiRestore))));
+  max-height:min(calc(82dvh/(var(--uiScale)*var(--uiRestore))),720px)}
+@media (orientation:landscape) and (max-height:540px){
+  #uiEditPanel{width:min(330px,calc(52vw/(var(--uiScale)*var(--uiRestore))));
+    max-height:calc((100dvh - 12px)/(var(--uiScale)*var(--uiRestore)))}
+}
+#mmPanel{min-width:min(calc(92vw/(var(--uiScale)*var(--uiRestore))),380px)!important;
+  max-width:calc(96vw/(var(--uiScale)*var(--uiRestore)))}
+#spectateBar{width:min(760px,
+  calc((100vw - 20px)/(var(--uiZoom)*var(--uiRestore))))}
+@media (orientation:portrait){
+  body.maintenanceShown.maintChecking:not(.maintPreview) #lobby,
+  body.maintenanceShown.maintChecking:not(.maintPreview) #game{
+    visibility:hidden!important}
+}
+#nyFireworks{z-index:29}
+@media (min-width:900px){
+  #charRow{grid-template-columns:repeat(6,1fr)}
+}
+@media (orientation:landscape) and (max-height:540px) and (min-width:701px){
+  #charRow{grid-template-columns:repeat(6,1fr)}
 }
 </style>
 
