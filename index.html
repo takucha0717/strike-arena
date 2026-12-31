@@ -1918,11 +1918,12 @@ function tryFire(){
     var ro=rayObstacles(origin,dir,w.range); /* 木製障害物は貫通、それ以外で止まる */
     var obsDist=ro.blockDist;
     var bestTarget=null,bestDist=obsDist,bestPoint=null,headshot=false;
-    var targets=[];
-    bots.forEach(function(b){if(b.alive&&!(isTeam()&&b.team===player.team))targets.push({bot:b,pos:b.pos});});
+    /* 注意：ここを targets と名付けるとチュートリアルの的（グローバルのtargets）を隠してしまい、的が倒れなくなる */
+    var foes=[];
+    bots.forEach(function(b){if(b.alive&&!(isTeam()&&b.team===player.team))foes.push({bot:b,pos:b.pos});});
     if(isOnline())Object.keys(net.peers).forEach(function(id){
-      var p=net.peers[id];if(p.alive&&p.hp>0&&!(isTeam()&&p.team===player.team))targets.push({peer:p,pos:p.pos});});
-    targets.forEach(function(tg){
+      var p=net.peers[id];if(p.alive&&p.hp>0&&!(isTeam()&&p.team===player.team))foes.push({peer:p,pos:p.pos});});
+    foes.forEach(function(tg){
       // body sphere + head sphere test（ヘッドショット判定あり）
       var tgLow=tg.bot?tg.bot.lowAmt:(tg.peer?tg.peer.lowAmt:0);
       var tests=[{c:new THREE.Vector3(tg.pos.x,tg.pos.y+bodyH(tgLow),tg.pos.z),r:0.52,head:false},
@@ -1934,20 +1935,28 @@ function tryFire(){
         if(closest.distanceTo(t.c)<t.r){bestTarget=tg;bestDist=proj;bestPoint=closest;headshot=t.head;}
       });
     });
-    var end=origin.clone().add(dir.multiplyScalar(bestDist));
-    /* チュートリアルの的 */
+    var end=origin.clone().add(dir.clone().multiplyScalar(bestDist));
+    /* チュートリアルの的：壁・敵より手前にある一番近い的だけ倒す（倒れた的はalive=falseで二重カウントなし） */
+    var knocked=null;
     if(game.tutorial){
+      var nearT=null,nearD=bestDist,nearP=null;
       for(var ti=0;ti<targets.length;ti++){var tg2=targets[ti];if(!tg2.alive)continue;
-        var tc=new THREE.Vector3(tg2.pos.x,1.5,tg2.pos.z);
-        var tp=new THREE.Vector3().subVectors(tc,origin).dot(dir);
-        if(tp>0&&tp<bestDist&&origin.clone().add(dir.clone().multiplyScalar(tp)).distanceTo(tc)<0.85){
-          hitTarget(tg2);hitAny=true;end=tc;break;
+        var spheres=[{y:1.5,r:0.92},{y:0.72,r:0.48}]; /* 円盤＋支柱の当たり判定 */
+        for(var si=0;si<spheres.length;si++){
+          var tc=new THREE.Vector3(tg2.pos.x,spheres[si].y,tg2.pos.z);
+          var tp=new THREE.Vector3().subVectors(tc,origin).dot(dir);
+          if(tp<=0||tp>=nearD)continue;
+          var cp=origin.clone().add(dir.clone().multiplyScalar(tp));
+          if(cp.distanceTo(tc)<spheres[si].r){nearT=tg2;nearD=tp;nearP=cp;}
         }}
+      if(nearT){knocked=nearT;bestDist=nearD;end=nearP;hitAny=true;}
     }
     addTracer(muzzle,end,player.weapon===2?0x9be8ff:0xffd98a);
     var woodBefore=ro.woodHits.filter(function(h){return h.distance<bestDist;});
     woodBefore.forEach(function(h){woodHitFx(h);}); /* 貫通した木に木片と弾痕 */
-    if(bestTarget){
+    if(knocked){
+      hitTarget(knocked);
+    }else if(bestTarget){
       hitAny=true;
       var dmg=w.dmg*(headshot?1.8:1);
       if(player.weapon===1){var dd=bestDist;dmg*=dd<7?1:dd<16?0.55:0.25;}
@@ -4728,7 +4737,7 @@ function spawnTargets(){
     bull.rotation.x=Math.PI/2;bull.position.y=1.5;g.add(bull);
     g.position.set(p[0],0,p[1]);
     scene.add(g);
-    targets.push({pos:new THREE.Vector3(p[0],0,p[1]),mesh:g,alive:true});
+    targets.push({pos:new THREE.Vector3(p[0],0,p[1]),mesh:g,alive:true,fallT:0,fallDir:-1});
   });
 }
 function clearTargets(){
@@ -4736,15 +4745,27 @@ function clearTargets(){
   targets=[];
 }
 function hitTarget(t){
-  if(!t.alive)return;
-  t.alive=false;
+  if(!t.alive)return; /* 倒れた的を再度撃っても二重カウントしない */
+  t.alive=false; /* 当たり判定は即無効化 */
+  t.fallT=0.0001;t.fallDir=player.pos.z>=t.pos.z?-1:1; /* 撃った人と反対側へ倒れる */
   burst(new THREE.Vector3(t.pos.x,1.5,t.pos.z),0xff4757,26,5,0.08);
   ring(t.pos,0xffd23f,2.6);
-  scene.remove(t.mesh);
   sfxHit(true);
+  var hm=$("hitmark");hm.className="kill";hm.id="hitmark";hm.style.opacity=1;
+  clearTimeout(hm._t);hm._t=setTimeout(function(){hm.style.opacity=0;},160);
   var left=targets.filter(function(x){return x.alive;}).length;
   centerMsg("🎯 的を倒した！",left>0?"残り "+left+" 個":"全部倒しました！");
   if(game.tutorial&&left===0)tutorialEvent("targets");
+}
+function updateTargets(dt){
+  /* 倒れた的のアニメーション（そのまま倒れた状態で残り、再開時にspawnTargetsで元に戻る） */
+  targets.forEach(function(t){
+    if(!t.fallT||t.fallT>=1)return;
+    t.fallT=Math.min(1,t.fallT+dt/0.45);
+    var k=t.fallT*t.fallT; /* 加速しながら倒れる */
+    t.mesh.rotation.x=t.fallDir*Math.PI/2*0.94*k;
+    t.mesh.position.y=0.07*k; /* 地面にめり込まないよう少し浮かせる */
+  });
 }
 function startTutorial(){
   tutorial.step=0;tutorial.startYaw=player.yaw;
@@ -4811,7 +4832,7 @@ function loop(now){
       if(viewGun)viewGun.visible=false;
     }else if(game.state==="play"){
       tickPhase(dt); /* 降下→準備→（オンラインは3秒カウントダウン）→対戦 */
-      updatePlayer(dt);updateBots(dt);updatePins(dt);tickTutorial();
+      updatePlayer(dt);updateBots(dt);updatePins(dt);updateTargets(dt);tickTutorial();
       if(isOnline()){
         updatePeers(dt);
         net.sendT-=dt;
