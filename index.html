@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v35</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v36</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v35</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v36</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1059,7 +1059,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
       <div class="setupGroup"><div class="secLabel">対戦相手</div><div class="seg" id="modeSeg">
         <button data-v="bot">ボット対戦</button><button data-v="online">友達と対戦（オンライン）</button></div></div>
       <div class="setupGroup"><div class="secLabel">勝負形式</div><div class="seg" id="battleSeg">
-        <button data-v="solo">個人戦</button><button data-v="team">チーム戦（青 vs 赤）</button><button data-v="bomb">💣 爆弾解除（5試合・3勝先取）</button><button data-v="car">🚗 カーロード（1試合）</button><button data-v="boss">👹 赤鬼ボスファイト（期間限定）</button></div></div>
+        <button data-v="solo">個人戦</button><button data-v="team">チーム戦（青 vs 赤）</button><button data-v="bomb">💣 爆弾解除（5試合・3勝先取）</button><button data-v="car">🚗 カーロード（1試合）</button><button data-v="boss">👹 鬼3連戦（期間限定）</button></div></div>
       <div class="setupGroup"><div class="secLabel">試合数（1〜10試合）</div>
         <div class="stepper"><button id="matchesMinus" aria-label="試合数を減らす">−</button>
         <span id="matchesVal">1試合<small>シリーズ</small></span>
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v35 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v36 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -7397,7 +7397,7 @@ function renderWorld(){
     var info=document.createElement("span");
     info.innerHTML=(r.private?'<span class="wrPrivate">🔒プライベート</span> ':"")
       +'<span class="wrMap">'+esc(MAPS[mapIndex(r.map)].name)+"</span> "
-      +esc(r.mode==="boss"?"👹赤鬼ボスファイト":r.mode==="car"?"🚗カーロード":r.mode==="bomb"?"💣爆弾解除":r.mode==="team"?"チーム戦":"個人戦")
+      +esc(r.mode==="boss"?"👹鬼3連戦":r.mode==="car"?"🚗カーロード":r.mode==="bomb"?"💣爆弾解除":r.mode==="team"?"チーム戦":"個人戦")
       +" ／ "+(r.players|0)+"人 ／ 観戦 "+(r.spectators|0)+"人";
     var nm=document.createElement("span");nm.className="wrNames";nm.textContent=names;
     var maxP=r.maxPlayers||r.max||8;
@@ -14739,6 +14739,9 @@ var L={
    note:"En PC se ven las teclas, con mando conectado sus botones y en el móvil los nombres de cada acción. Sigue tus cambios de asignación."}
 };
 function lang(){try{return L[window.__curLang&&window.__curLang()]||L.ja;}catch(e){return L.ja;}}
+L.ja.noLimit="制限時間なし";L.en.noLimit="No time limit";L.zh.noLimit="无时间限制";
+L.ko.noLimit="제한 시간 없음";L.es.noLimit="Sin límite de tiempo";
+L.ja.elapsed="経過";L.en.elapsed="Time";L.zh.elapsed="用时";L.ko.elapsed="경과";L.es.elapsed="Tiempo";
 var hintsOn=true;
 try{hintsOn=localStorage.getItem("strikeArenaBtnHints")!=="0";}catch(e){}
 var forceMode=null; /* 検証用: "pc"|"touch"|"pad"|null */
@@ -22639,7 +22642,7 @@ body.maintenanceShown:not(.maintPreview) #renameCard{
 }
 </style>
 
-<!-- ===== v33〜v35 addon: 👹 赤鬼→青鬼→黒鬼ボスファイト3連戦（期間限定） ===== -->
+<!-- ===== v33〜v36 addon: 👹 鬼3連戦（赤鬼→青鬼→黒鬼・制限時間なし・超高難易度・人数スケーリング／期間限定） ===== -->
 <style>
 #bossBar{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
   z-index:12;display:none;width:min(760px,96vw);pointer-events:none;
@@ -22725,17 +22728,17 @@ try{
   ONI_IDX=found;AO_IDX=foundAo;KURO_IDX=foundKuro;
 }catch(e){}
 var L={
- ja:{modeBtn:"👹 赤鬼ボスファイト（期間限定）",modeBtnOff:"👹 赤鬼ボスファイト（期間限定・終了）",
-  modeName:"赤鬼ボスファイト",bossName:"赤鬼",mapName:"👹 鬼の巣窟（期間限定）",
+ ja:{modeBtn:"👹 鬼3連戦（期間限定）",modeBtnOff:"👹 鬼3連戦（期間限定・終了）",
+  modeName:"鬼3連戦",bossName:"赤鬼",mapName:"👹 鬼の巣窟（期間限定）",
   mapDesc:"溶岩と岩場の洞窟・赤鬼ボス戦アリーナ",
-  info:"👹 <b>赤鬼ボスファイト（期間限定 12/31〜1/3）</b>：全員味方で赤鬼1体を倒す協力戦（復活なし・5分）。専用マップ「鬼の巣窟」で戦います。赤鬼のスキルは<b>ガードくずし</b>（バリア／シールド無視）・<b>超クリティカル</b>（たまに大ダメージ）・<b>まえのめり</b>（HPが減るほど攻撃力アップ）。技は全24種（こうげき／ぶんまわし／ドクロ割り／れんごくの術／怒りの金棒／悪夢の金棒／鬼の力／金棒スイング／鬼やばスタンプ／ぶっとびフルスイング／こなごなフルスイング／鬼爆弾／鬼時限爆弾／怒りの突進／こんしんの一撃／まもりの構え／衝撃スタンプ／放水の術／大破撃／守護の陣／妖撃破／超・よろい砕き／ガード／回復）。HPが減ると怒り状態になり速く・強く、新しい技を使ってきます。赤い範囲表示を見て避けよう。溶岩に入ると焼けます。勝利300コイン／敗北50コイン（年越しイベント中は2倍）。ボット味方あり／オンライン部屋でも開始できます。",
+  info:"👹 <b>鬼3連戦（期間限定 12/31〜1/3）</b>：赤鬼→青鬼→黒鬼を続けて倒す超高難易度の協力戦（復活なし・制限時間なし）。味方の人数が多いほど鬼のHP・攻撃力・速度・技の頻度が上がります。まず専用マップ「鬼の巣窟」で赤鬼と戦います。赤鬼のスキルは<b>ガードくずし</b>（バリア／シールド無視）・<b>超クリティカル</b>（たまに大ダメージ）・<b>まえのめり</b>（HPが減るほど攻撃力アップ）。技は全24種（こうげき／ぶんまわし／ドクロ割り／れんごくの術／怒りの金棒／悪夢の金棒／鬼の力／金棒スイング／鬼やばスタンプ／ぶっとびフルスイング／こなごなフルスイング／鬼爆弾／鬼時限爆弾／怒りの突進／こんしんの一撃／まもりの構え／衝撃スタンプ／放水の術／大破撃／守護の陣／妖撃破／超・よろい砕き／ガード／回復）。HPが減ると怒り状態になり速く・強く、新しい技を使ってきます。赤い範囲表示を見て避けよう。溶岩に入ると焼けます。勝利3000コイン〜（人数が多いほど増）／敗北150〜800コイン（年越しイベント中は2倍）。ボット味方あり／オンライン部屋でも開始できます。",
   phase:["","🔥 怒り状態！","💀 本気の赤鬼！"],appear:"👹 赤鬼が現れた！",
-  appearSub:"全員で協力して倒そう（復活なし・5分）",
+  appearSub:"超高難易度！全員で協力して倒そう（復活なし・制限時間なし）",
   enrage:"🔥 赤鬼が怒った！",enrageSub:"速く・強くなり、新しい技を使ってくる",
   desperate:"💀 赤鬼が本気を出した！",desperateSub:"悪夢の金棒など必殺技に注意",
   win:"赤鬼を倒した！",loseWipe:"全滅…赤鬼に敗れた",loseTime:"時間切れ…赤鬼を倒しきれなかった",
-  finalWin:function(n){return "🏆 赤鬼討伐ボーナス +"+n+"コイン";},
-  finalLose:function(n){return "🎖 赤鬼ボスファイト参加ボーナス +"+n+"コイン";},
+  finalWin:function(n){return "🏆 鬼3連戦クリアボーナス +"+n+"コイン";},
+  finalLose:function(n){return "🎖 鬼3連戦参加ボーナス +"+n+"コイン";},
   dead:"倒れた…",deadSub:"復活なし。味方に託そう",
   crit:"超クリティカル！",guardBreak:"ガードくずし",invalid:"無効",
   armorDown:"よろい砕き中（被ダメージUP）",healing:"回復中…",
@@ -22746,17 +22749,17 @@ var L={
    guardian:"守護の陣",yougeki:"妖撃破",heal:"回復",
    nightmare:"悪夢の金棒",konagona:"こなごなフルスイング",konshin:"こんしんの一撃",
    armor:"超・よろい砕き"}},
- en:{modeBtn:"👹 Red Oni Boss Fight (limited-time)",modeBtnOff:"👹 Red Oni Boss Fight (ended)",
-  modeName:"Red Oni Boss Fight",bossName:"Red Oni",mapName:"👹 Oni's Lair (limited-time)",
+ en:{modeBtn:"👹 Triple Oni Battle (limited-time)",modeBtnOff:"👹 Triple Oni Battle (ended)",
+  modeName:"Triple Oni Battle",bossName:"Red Oni",mapName:"👹 Oni's Lair (limited-time)",
   mapDesc:"Lava cave arena for the Red Oni boss fight",
-  info:"👹 <b>Red Oni Boss Fight (limited-time Dec 31–Jan 3)</b>: everyone is on the same team against one Red Oni (no respawns, 5 minutes) in its dedicated map, the Oni's Lair. Its skills: <b>Guard Break</b> (ignores barriers/shields), <b>Super Critical</b> (occasional huge damage), <b>Reckless</b> (attack rises as HP falls). All 24 techniques are in, and at low HP it enrages — faster, stronger, with new moves. Watch the red telegraphs and dodge; lava burns. Win 300 coins / lose 50 (double during the New Year event). Bot allies supported; online rooms can start it too.",
+  info:"👹 <b>Triple Oni Battle (limited-time Dec 31–Jan 3)</b>: an ultra-hard co-op gauntlet — Red, Blue, then Black Oni back to back (no respawns, no time limit). More allies means more boss HP, attack, speed and technique frequency. First, the Red Oni in its dedicated map, the Oni's Lair. Its skills: <b>Guard Break</b> (ignores barriers/shields), <b>Super Critical</b> (occasional huge damage), <b>Reckless</b> (attack rises as HP falls). All 24 techniques are in, and at low HP it enrages — faster, stronger, with new moves. Watch the red telegraphs and dodge; lava burns. Win 3000+ coins (more with a bigger party) / lose 150–800 (double during the New Year event). Bot allies supported; online rooms can start it too.",
   phase:["","🔥 Enraged!","💀 True form!"],appear:"👹 The Red Oni appears!",
-  appearSub:"Work together to bring it down (no respawns, 5:00)",
+  appearSub:"Ultra-hard! Work together (no respawns, no time limit)",
   enrage:"🔥 The Red Oni is enraged!",enrageSub:"Faster, stronger, new techniques",
   desperate:"💀 The Red Oni gets serious!",desperateSub:"Beware its ultimate techniques",
   win:"The Red Oni is defeated!",loseWipe:"Wiped out by the Red Oni",loseTime:"Time up — the Red Oni survived",
-  finalWin:function(n){return "🏆 Oni-slaying bonus +"+n+" coins";},
-  finalLose:function(n){return "🎖 Boss fight bonus +"+n+" coins";},
+  finalWin:function(n){return "🏆 Triple Oni clear bonus +"+n+" coins";},
+  finalLose:function(n){return "🎖 Triple Oni bonus +"+n+" coins";},
   dead:"You are down…",deadSub:"No respawns. Trust your allies",
   crit:"Super Critical!",guardBreak:"Guard Break",invalid:"Blocked",
   armorDown:"Armor broken (taking more damage)",healing:"Healing…",
@@ -22767,17 +22770,17 @@ var L={
    guardian:"Guardian Formation",yougeki:"Demon Repel",heal:"Heal",
    nightmare:"Nightmare Kanabo",konagona:"Shattering Full Swing",konshin:"All-Out Strike",
    armor:"Super Armor Break"}},
- zh:{modeBtn:"👹 赤鬼BOSS战（限时）",modeBtnOff:"👹 赤鬼BOSS战（已结束）",
-  modeName:"赤鬼BOSS战",bossName:"赤鬼",mapName:"👹 鬼之巢窟（限时）",
+ zh:{modeBtn:"👹 鬼三连战（限时）",modeBtnOff:"👹 鬼三连战（已结束）",
+  modeName:"鬼三连战",bossName:"赤鬼",mapName:"👹 鬼之巢窟（限时）",
   mapDesc:"熔岩洞窟·赤鬼BOSS战竞技场",
-  info:"👹 <b>赤鬼BOSS战（限时 12/31〜1/3）</b>：全员同队挑战赤鬼（无复活·5分钟），专用地图「鬼之巢窟」。技能：<b>破防</b>（无视护盾）、<b>超暴击</b>、<b>越战越勇</b>（HP越低攻击越高）。共24种招式，HP降低后进入愤怒状态，更快更强并解锁新招。注意红色范围提示躲避，熔岩会烧伤。胜利300金币／败北50金币（跨年活动双倍）。支持机器人队友与在线房间。",
+  info:"👹 <b>鬼三连战（限时 12/31〜1/3）</b>：连续挑战赤鬼→青鬼→黑鬼的超高难度合作战（无复活·无时间限制）。队友人数越多，鬼的HP·攻击力·速度·招式频率越高。先在专用地图「鬼之巢窟」迎战赤鬼。技能：<b>破防</b>（无视护盾）、<b>超暴击</b>、<b>越战越勇</b>（HP越低攻击越高）。共24种招式，HP降低后进入愤怒状态，更快更强并解锁新招。注意红色范围提示躲避，熔岩会烧伤。胜利3000金币起（人数越多越多）／败北150〜800金币（跨年活动双倍）。支持机器人队友与在线房间。",
   phase:["","🔥 愤怒状态！","💀 认真模式！"],appear:"👹 赤鬼出现了！",
-  appearSub:"全员合作打倒它（无复活·5分钟）",
+  appearSub:"超高难度！全员合作打倒它（无复活·无时间限制）",
   enrage:"🔥 赤鬼愤怒了！",enrageSub:"更快更强，新招式解锁",
   desperate:"💀 赤鬼认真了！",desperateSub:"小心必杀技",
   win:"打倒赤鬼了！",loseWipe:"全灭…败给了赤鬼",loseTime:"时间到…未能打倒赤鬼",
-  finalWin:function(n){return "🏆 讨伐赤鬼奖励 +"+n+"金币";},
-  finalLose:function(n){return "🎖 BOSS战奖励 +"+n+"金币";},
+  finalWin:function(n){return "🏆 鬼三连战通关奖励 +"+n+"金币";},
+  finalLose:function(n){return "🎖 鬼三连战奖励 +"+n+"金币";},
   dead:"倒下了…",deadSub:"无复活，交给队友吧",
   crit:"超暴击！",guardBreak:"破防",invalid:"无效",
   armorDown:"护甲破碎中（受伤增加）",healing:"回复中…",
@@ -22788,17 +22791,17 @@ var L={
    guardian:"守护之阵",yougeki:"妖击破",heal:"回复",
    nightmare:"噩梦金棒",konagona:"粉碎全挥击",konshin:"全力一击",
    armor:"超·碎甲"}},
- ko:{modeBtn:"👹 붉은 오니 보스전 (기간 한정)",modeBtnOff:"👹 붉은 오니 보스전 (종료)",
-  modeName:"붉은 오니 보스전",bossName:"붉은 오니",mapName:"👹 오니의 소굴 (기간 한정)",
+ ko:{modeBtn:"👹 오니 3연전 (기간 한정)",modeBtnOff:"👹 오니 3연전 (종료)",
+  modeName:"오니 3연전",bossName:"붉은 오니",mapName:"👹 오니의 소굴 (기간 한정)",
   mapDesc:"용암 동굴·붉은 오니 보스전 아레나",
-  info:"👹 <b>붉은 오니 보스전 (기간 한정 12/31〜1/3)</b>: 전원 같은 팀으로 붉은 오니 1마리를 쓰러뜨리는 협력전(부활 없음·5분). 전용 맵 「오니의 소굴」에서 싸웁니다. 스킬은 <b>가드 깨기</b>(배리어/실드 무시)·<b>초 크리티컬</b>·<b>막무가내</b>(HP가 줄수록 공격력 상승). 기술은 총 24종, HP가 줄면 분노 상태가 되어 빠르고 강해지며 새 기술을 씁니다. 붉은 범위 표시를 보고 피하세요. 용암에 들어가면 탑니다. 승리 300코인/패배 50코인(연말 이벤트 중 2배). 봇 아군·온라인 방에서도 시작 가능.",
+  info:"👹 <b>오니 3연전 (기간 한정 12/31〜1/3)</b>: 붉은 오니→푸른 오니→검은 오니를 연속으로 쓰러뜨리는 초고난도 협력전(부활 없음·제한 시간 없음). 아군 인원이 많을수록 오니의 HP·공격력·속도·기술 빈도가 오릅니다. 먼저 전용 맵 「오니의 소굴」에서 붉은 오니와 싸웁니다. 스킬은 <b>가드 깨기</b>(배리어/실드 무시)·<b>초 크리티컬</b>·<b>막무가내</b>(HP가 줄수록 공격력 상승). 기술은 총 24종, HP가 줄면 분노 상태가 되어 빠르고 강해지며 새 기술을 씁니다. 붉은 범위 표시를 보고 피하세요. 용암에 들어가면 탑니다. 승리 3000코인부터(인원이 많을수록 증가)/패배 150〜800코인(연말 이벤트 중 2배). 봇 아군·온라인 방에서도 시작 가능.",
   phase:["","🔥 분노 상태!","💀 진심 모드!"],appear:"👹 붉은 오니가 나타났다!",
-  appearSub:"전원이 협력해 쓰러뜨리자 (부활 없음·5분)",
+  appearSub:"초고난도! 전원이 협력해 쓰러뜨리자 (부활 없음·제한 시간 없음)",
   enrage:"🔥 붉은 오니가 분노했다!",enrageSub:"빠르고 강해지며 새 기술을 쓴다",
   desperate:"💀 붉은 오니가 진심을 냈다!",desperateSub:"필살기에 주의",
   win:"붉은 오니를 쓰러뜨렸다!",loseWipe:"전멸…붉은 오니에게 졌다",loseTime:"시간 종료…쓰러뜨리지 못했다",
-  finalWin:function(n){return "🏆 오니 토벌 보너스 +"+n+"코인";},
-  finalLose:function(n){return "🎖 보스전 참가 보너스 +"+n+"코인";},
+  finalWin:function(n){return "🏆 오니 3연전 클리어 보너스 +"+n+"코인";},
+  finalLose:function(n){return "🎖 오니 3연전 참가 보너스 +"+n+"코인";},
   dead:"쓰러졌다…",deadSub:"부활 없음. 아군에게 맡기자",
   crit:"초 크리티컬!",guardBreak:"가드 깨기",invalid:"무효",
   armorDown:"갑옷 깨짐 (받는 피해 증가)",healing:"회복 중…",
@@ -22809,17 +22812,17 @@ var L={
    guardian:"수호의 진",yougeki:"요격파",heal:"회복",
    nightmare:"악몽의 금봉",konagona:"산산조각 풀스윙",konshin:"혼신의 일격",
    armor:"초·갑옷 깨기"}},
- es:{modeBtn:"👹 Jefe Oni Rojo (limitado)",modeBtnOff:"👹 Jefe Oni Rojo (terminado)",
-  modeName:"Jefe Oni Rojo",bossName:"Oni Rojo",mapName:"👹 Guarida del Oni (limitado)",
+ es:{modeBtn:"👹 Triple Combate Oni (limitado)",modeBtnOff:"👹 Triple Combate Oni (terminado)",
+  modeName:"Triple Combate Oni",bossName:"Oni Rojo",mapName:"👹 Guarida del Oni (limitado)",
   mapDesc:"Cueva de lava, arena del jefe Oni Rojo",
-  info:"👹 <b>Jefe Oni Rojo (limitado 31 dic–3 ene)</b>: todos en el mismo equipo contra un Oni Rojo (sin reaparición, 5 minutos) en su mapa exclusivo, la Guarida del Oni. Habilidades: <b>Rompeguardia</b> (ignora barreras/escudos), <b>Supercrítico</b> y <b>Temerario</b> (más ataque con menos HP). Las 24 técnicas están incluidas; con poco HP se enfurece: más rápido, más fuerte y con técnicas nuevas. Esquiva las zonas rojas; la lava quema. Victoria 300 monedas / derrota 50 (doble en el evento de Año Nuevo). Bots aliados y salas online compatibles.",
+  info:"👹 <b>Triple Combate Oni (limitado 31 dic–3 ene)</b>: cooperativo ultardifícil contra el Oni Rojo, el Azul y el Negro seguidos (sin reaparición, sin límite de tiempo). Cuantos más aliados, más HP, ataque, velocidad y frecuencia de técnicas del oni. Primero el Oni Rojo en su mapa exclusivo, la Guarida del Oni. Habilidades: <b>Rompeguardia</b> (ignora barreras/escudos), <b>Supercrítico</b> y <b>Temerario</b> (más ataque con menos HP). Las 24 técnicas están incluidas; con poco HP se enfurece: más rápido, más fuerte y con técnicas nuevas. Esquiva las zonas rojas; la lava quema. Victoria 3000+ monedas (más con más aliados) / derrota 150–800 (doble en el evento de Año Nuevo). Bots aliados y salas online compatibles.",
   phase:["","🔥 ¡Enfurecido!","💀 ¡Forma real!"],appear:"👹 ¡Aparece el Oni Rojo!",
-  appearSub:"Derrotadlo en equipo (sin reaparición, 5:00)",
+  appearSub:"¡Ultardifícil! Derrotadlo en equipo (sin reaparición, sin límite de tiempo)",
   enrage:"🔥 ¡El Oni Rojo se enfureció!",enrageSub:"Más rápido, más fuerte, técnicas nuevas",
   desperate:"💀 ¡El Oni Rojo va en serio!",desperateSub:"Cuidado con sus técnicas definitivas",
   win:"¡Oni Rojo derrotado!",loseWipe:"Equipo aniquilado por el Oni",loseTime:"Tiempo agotado: el Oni sobrevivió",
-  finalWin:function(n){return "🏆 Bonus por derrotar al Oni +"+n+" monedas";},
-  finalLose:function(n){return "🎖 Bonus del jefe +"+n+" monedas";},
+  finalWin:function(n){return "🏆 Bonus por superar el Triple Combate Oni +"+n+" monedas";},
+  finalLose:function(n){return "🎖 Bonus del Triple Combate Oni +"+n+" monedas";},
   dead:"Has caído…",deadSub:"Sin reaparición. Confía en tu equipo",
   crit:"¡Supercrítico!",guardBreak:"Rompeguardia",invalid:"Bloqueado",
   armorDown:"Armadura rota (recibes más daño)",healing:"Curándose…",
@@ -23073,6 +23076,7 @@ var B={active:false,hp:1,maxHp:1,shieldHp:0,pos:new THREE.Vector3(0,0,-30),yaw:M
   syncT:0,netPos:new THREE.Vector3(0,0,-30),netYaw:Math.PI,netAt:0,prevState:"idle",
   rewardPending:null,finalBonus:0,barSig:"",lavaT:0,voiceCd:0,forceTech:null,
   oni:1,nextOni:2,transT:0,transMapDone:false,chargeT:0,chargeReady:false,chargeMul:1,
+  party:1,elapsed:0,
   bubbleMeshes:[],funnuT:0,cutT:0,cutKind:"",
   _modeBeforeTutorial:null,_errLogged:false,announced:false};
 function bossOn(){return typeof isBoss==="function"&&isBoss()&&B.active;}
@@ -23083,20 +23087,32 @@ function inAoWater(pos){
     if(Math.hypot(pos.x-list[i][0],pos.z-list[i][1])<list[i][2])return true;
   return false;
 }
+/* v36 超高難易度＋人数スケーリング：味方が多いほどHP・攻撃・速度・技頻度が上がる */
+function partyN(){return clamp(Math.round(B.party)||1,1,12);}
+function partyDmgMul(){return 1+0.05*(partyN()-1);}        /* 攻撃力：1人ごとに+5% */
+function partySpeedMul(){return 1+0.02*(partyN()-1);}      /* 速度：1人ごとに+2% */
+function partyFreqMul(){return 1/(1+0.06*(partyN()-1));}   /* 技の間隔：人数で短縮 */
+function rewardFor(win){
+  var base=win?3000:B.oni===3?800:B.oni===2?400:150;
+  var mul=1;try{mul=nyRewardMul();}catch(e){}
+  return Math.round(base*(1+0.15*(partyN()-1))*mul/10)*10;
+}
 function atkMul(){
+  var pd=partyDmgMul();
   if(B.oni===2){
     /* 青鬼：水あそび（水場で強化）＋鬼チャージ＋鬼の力 */
-    return 1.16*(B.atkT>0?1.45:1)*(inAoWater(B.pos)?1.35:1)*B.chargeMul;
+    return 1.38*pd*(B.atkT>0?1.4:1)*(inAoWater(B.pos)?1.35:1)*B.chargeMul;
   }
   if(B.oni===3){
     /* 黒鬼：よゆうの風格（HP低下で強化）＋鬼の力＋憤怒の紋様 */
-    return 1.3*(1+(1-hpFrac())*0.75)*(B.atkT>0?1.45:1)*(B.funnuT>0?1.3:1);
+    return 1.52*pd*(1+(1-hpFrac())*0.7)*(B.atkT>0?1.4:1)*(B.funnuT>0?1.3:1);
   }
   /* 赤鬼：まえのめり＋鬼の力 */
-  return (1+(1-hpFrac())*0.9)*(B.atkT>0?1.45:1);
+  return 1.25*pd*(1+(1-hpFrac())*0.85)*(B.atkT>0?1.4:1);
 }
 function bossSpeed(){
-  var base=[4.3,5.1,5.9][B.phase]*(B.atkT>0?1.25:1)*(B.stanceT>0?0.45:1);
+  var base=[5.0,5.9,6.8][B.phase]*partySpeedMul()
+    *(B.atkT>0?1.25:1)*(B.stanceT>0?0.45:1);
   if(B.oni===2)base*=1.08*(inAoWater(B.pos)?1.22:1); /* 水あそび */
   if(B.oni===3)base*=1.14*(1+(1-hpFrac())*0.3); /* よゆうの風格 */
   return base;
@@ -23159,7 +23175,7 @@ function showCutscene(kind){
     dur=2.6;
   }else if(kind==="final"){
     title="🏆 "+t.winKuro;
-    sub=t.finalWin(1000*(typeof nyRewardMul==="function"?nyRewardMul():1));
+    sub=t.finalWin(rewardFor(true));
     dur=3.2;
   }
   B.cutT=dur;B.cutKind=kind;
@@ -23189,7 +23205,7 @@ cutEl.querySelector(".cutSkip").addEventListener("click",function(ev){
 var bossBar=document.createElement("div");bossBar.id="bossBar";bossBar.className="noTr";
 bossBar.innerHTML='<div class="bbRow" id="bossBarRow"></div>'
   +'<div id="bossTrack"><div id="bossFill"></div><div id="bossShieldFill"></div>'
-  +'<div class="bbTick" style="left:55%"></div><div class="bbTick" style="left:28%"></div></div>';
+  +'<div class="bbTick" style="left:65%"></div><div class="bbTick" style="left:35%"></div></div>';
 document.body.appendChild(bossBar);
 var bossInfo=document.createElement("div");bossInfo.id="bossInfo";bossInfo.className="noTr";
 (function(){
@@ -23218,7 +23234,8 @@ function updateBossBar(force){
     +"<span>HP "+Math.max(0,Math.ceil(B.hp))+" / "+B.maxHp+"</span>"
     +(B.shieldHp>0?"<span>🛡"+Math.ceil(B.shieldHp)+"</span>":"")
     +'<span class="bbTech">'+escH(techTxt)+"</span>"
-    +"<span>⏱ "+fmtClock(game.time)+"</span>";
+    +"<span>👥"+partyN()+"</span>"
+    +"<span>⏱ "+escH(t.elapsed||"")+" "+fmtClock(B.elapsed)+"</span>";
   if(force||html!==B.barSig){B.barSig=html;$("bossBarRow").innerHTML=html;}
   var pct=(Math.round(hpFrac()*1000)/10)+"%";
   if(B._barPct!==pct){B._barPct=pct;$("bossFill").style.width=pct;}
@@ -23645,7 +23662,7 @@ function hurtEntry(e,baseDmg,knockX,knockZ,knockPow,opts){
   if(!e||!e.alive||!e.pos||game.phase!=="play"||game.over)return;
   var dmg=baseDmg*atkMul(); /* まえのめり */
   var crit=false;
-  if(!opts.noCrit&&Math.random()<(B.funnuT>0?0.32:0.18)){dmg*=2.2;crit=true;} /* 超クリティカル */
+  if(!opts.noCrit&&Math.random()<(B.funnuT>0?0.24:0.14)){dmg*=1.8;crit=true;} /* 超クリティカル */
   var defDownT=e.me?(player._oniDefDownT||0):e.bot?(e.bot._oniDefDownT||0):0;
   if(defDownT>0)dmg*=1.6;
   dmg=Math.max(1,Math.round(dmg));
@@ -23722,8 +23739,8 @@ function applyBossDamage(dmg,headshot,point,fromPlayer){
   }
   if(B.hp<=0){B.hp=0;bossDefeated();return;}
   var frac=hpFrac();
-  if(B.phase===0&&frac<=0.55)setPhase(1);
-  else if(B.phase===1&&frac<=0.28)setPhase(2);
+  if(B.phase===0&&frac<=0.65)setPhase(1);
+  else if(B.phase===1&&frac<=0.35)setPhase(2);
   updateBossBar(true);
 }
 function setPhase(ph){
@@ -23773,11 +23790,15 @@ function setupBoss(oni){
   var online=typeof isOnline==="function"&&isOnline();
   var fighters=online?Math.max(1,(net.players||[]).length):1+bots.length;
   if(typeof spectate!=="undefined"&&spectate.on)fighters=Math.max(1,(net.players||[]).length);
-  B.maxHp=online?Math.round(1600+1500*fighters):Math.round(2400+430*fighters);
-  if(B.oni===2)B.maxHp=Math.round(B.maxHp*1.42); /* 青鬼は赤鬼より強い */
-  if(B.oni===3)B.maxHp=Math.round(B.maxHp*1.95); /* 黒鬼は最強 */
+  /* 人数スケーリングは1戦目の人数で固定（途中で倒れても弱くならない） */
+  if(B.oni===1){B.party=clamp(fighters,1,12);B.elapsed=0;}
+  else if(!B.party)B.party=clamp(fighters,1,12);
+  /* 超高難易度HP：1人でも赤鬼4000、味方1人ごとに+1000。青鬼1.5倍・黒鬼2.1倍 */
+  B.maxHp=Math.round(4000+1000*(partyN()-1));
+  if(B.oni===2)B.maxHp=Math.round(B.maxHp*1.5); /* 青鬼は赤鬼より強い */
+  if(B.oni===3)B.maxHp=Math.round(B.maxHp*2.1); /* 黒鬼は最強 */
   B.hp=B.maxHp;B.shieldHp=0;B.phase=0;B.state="idle";B.tech=null;B.techT=0;
-  B.cdT=1.4;B.target=null;B.lastTech="";B.atkT=0;B.stanceT=0;B.guardT=0;
+  B.cdT=1.0;B.target=null;B.lastTech="";B.atkT=0;B.stanceT=0;B.guardT=0;
   B.healChannel=0;B.healDmgTaken=0;B.flashT=0;B.deadT=0;B.techCd={};
   B.bombs=[];B.waves=[];B.timeBomb=null;B.winner=null;B.reason="";
   B.started=false;B.announced=false;B.forceTech=null;B.spinA=0;B.moving=false;
@@ -23805,7 +23826,7 @@ function setupBoss(oni){
 function beginBossFight(){
   if(!bossOn()||B.started)return;
   B.started=true;
-  game.time=300; /* 制限時間5分 */
+  game.time=5999; /* v36: 鬼3連戦は制限時間なし（経過時間表示） */
   setBgmMood(B.oni===3?"boss3":B.oni===2?"boss2":"boss"); /* 和風ボスBGM */
   oniVoice("roar",distToPlayer());
   centerMsg(B.oni===3?lang().appearKuro:B.oni===2?lang().appearAo:lang().appear,
@@ -23914,7 +23935,7 @@ function bossVictory(reason){
   B.winner=false;B.reason=reason;
   oniVoice("laugh",distToPlayer());
   if(authority()&&typeof isOnline==="function"&&isOnline())sendBossState();
-  endGame(false,reason==="time"?lang().loseTime:lang().loseWipe);
+  endGame(false,lang().loseWipe); /* 敗北は全滅のみ（制限時間なし） */
 }
 
 /* ================= AI ================= */
@@ -23959,14 +23980,15 @@ function chooseTech(dist){
   return cands[cands.length-1];
 }
 function startTech(tech,target){
-  B.tech=tech;B.state="windup";B.techT=tech.windup;
+  B.tech=tech;B.state="windup";
+  B.techT=Math.max(0.34,tech.windup*0.88); /* 予備動作は少し短く（見て避けられる範囲） */
   if(B.oni===2&&B.chargeReady&&tech.dmg){
     B.chargeReady=false;B.chargeMul=1.6; /* 鬼チャージ：次攻撃強化 */
     feed('<span style="color:#54c8ff">⚡ '+escH(lang().charge)+" "
       +escH(lang().techs[tech.id]||tech.id)+"</span>");
   }else B.chargeMul=1;
   B.lastTech=tech.id;
-  B.techCd[tech.id]=performance.now()/1000+tech.cd;
+  B.techCd[tech.id]=performance.now()/1000+tech.cd*0.7*partyFreqMul(); /* 技頻度アップ＋人数スケーリング */
   B.hitKeys={};
   if(target&&target.pos){
     B.lockX=target.pos.x;B.lockZ=target.pos.z;
@@ -24206,7 +24228,7 @@ function authorityTick(dt){
     if(tech){
       if(tech.kind==="spin"||tech.kind==="tornado"){
         B.spinA+=dt*(tech.kind==="tornado"?17:13);
-        moveBoss(dx/(dist||1),dz/(dist||1),tech.kind==="tornado"?3.4:2.3,dt);
+        moveBoss(dx/(dist||1),dz/(dist||1),(tech.kind==="tornado"?4.1:2.9)*partySpeedMul(),dt);
         entriesInRadius(B.pos.x,B.pos.z,tech.radius).forEach(function(e){
           var last=B.hitKeys[e.key]||-9;
           if(performance.now()/1000-last>0.55){
@@ -24216,7 +24238,7 @@ function authorityTick(dt){
           }
         });
       }else if(tech.kind==="charge"){
-        moveBoss(B.dirX,B.dirZ,24,dt,true);
+        moveBoss(B.dirX,B.dirZ,27*partySpeedMul(),dt,true);
         burst(new THREE.Vector3(B.pos.x,0.5,B.pos.z),0xb9a08a,3,3,0.08,0.6);
         if(tech.shockEnd&&B.techT<=dt)
           damageInRadius(B.pos.x,B.pos.z,7,30,10,{slow:true});
@@ -24248,7 +24270,8 @@ function authorityTick(dt){
       }
     }
     if(B.techT<=0){
-      B.state="recover";B.techT=(tech?tech.recover:0.6)*[1,0.85,0.7][B.phase];
+      B.state="recover";
+      B.techT=(tech?tech.recover:0.6)*[0.72,0.6,0.48][B.phase]*partyFreqMul();
       B.pos.y=0;B.healChannel=0;
       if(authority()&&typeof isOnline==="function"&&isOnline())sendBossState();
     }
@@ -24258,7 +24281,7 @@ function authorityTick(dt){
     B.techT-=dt;
     faceToward(dx,dz,dt*3);
     if(B.techT<=0){B.state="idle";B.tech=null;B.chargeMul=1;
-      B.cdT=rand(0.55,1.15)*[1,0.8,0.62][B.phase];}
+      B.cdT=rand(0.3,0.7)*[0.85,0.68,0.52][B.phase]*partyFreqMul();}
     return;
   }
   /* idle：追跡＋技選択 */
@@ -24364,7 +24387,7 @@ function hazardsTick(dt){
   }
   /* 衝撃スタンプの波（ジャンプで回避可） */
   for(var wi=B.waves.length-1;wi>=0;wi--){
-    var w=B.waves[wi];w.r+=dt*14;
+    var w=B.waves[wi];w.r+=dt*16;
     if(Math.random()<dt*22)ring(new THREE.Vector3(w.x,0,w.z),0xffb03a,w.r);
     if(authority()){
       aliveEntries().forEach(function(e){
@@ -24395,10 +24418,10 @@ function hazardsTick(dt){
     if(sel.map===ONI_IDX){
       if(player.alive&&inLava(player.pos)&&!(typeof spectate!=="undefined"&&spectate.on)){
         burst(new THREE.Vector3(player.pos.x,0.6,player.pos.z),0xff6a22,12,3.4,0.08,1.6);
-        hurtMe(9,0,0,0,false);
+        hurtMe(13,0,0,0,false);
       }
       if(authority())bots.forEach(function(b){
-        if(b.alive&&inLava(b.pos))hurtBot(b,9,0,0,0,false);
+        if(b.alive&&inLava(b.pos))hurtBot(b,13,0,0,0,false);
       });
     }
   }
@@ -24567,7 +24590,7 @@ function sendBossState(){
     dir:[Math.round(B.dirX*100)/100,Math.round(B.dirZ*100)/100],
     atkT:B.atkT>0,stanceT:B.stanceT>0,guardT:B.guardT>0,
     heal:B.healChannel>0,winner:B.winner,reason:B.reason,
-    time:Math.round(game.time),
+    party:partyN(),elapsed:Math.round(B.elapsed*10)/10,
     bombs:B.bombs.map(function(b){return [Math.round(b.x*10)/10,Math.round(b.z*10)/10,
       Math.round(b.fuse*10)/10];}),
     timeBomb:B.timeBomb&&B.timeBomb.entry
@@ -24611,7 +24634,8 @@ function applyBossState(msg){
   if(msg.dir){B.dirX=+msg.dir[0]||0;B.dirZ=+msg.dir[1]||0;}
   B.atkT=msg.atkT?1:0;B.stanceT=msg.stanceT?1:0;B.guardT=msg.guardT?1:0;
   B.healChannel=msg.heal?1:0;
-  if(typeof msg.time==="number"&&game.phase==="play")game.time=msg.time;
+  if(typeof msg.party==="number")B.party=clamp(Math.round(msg.party),1,12);
+  if(typeof msg.elapsed==="number")B.elapsed=Math.max(0,msg.elapsed);
   B.bombs=(msg.bombs||[]).map(function(b){return {x:+b[0]||0,z:+b[1]||0,fuse:+b[2]||0};});
   if(msg.timeBomb){
     var entry=null;
@@ -24641,7 +24665,7 @@ function applyBossState(msg){
       showCutscene("final");
       setTimeout(function(){if(bossOn()&&!game.over)endGame(true,lang().winKuro);},2600);
     }else if(!game.over){
-      endGame(false,B.reason==="time"?lang().loseTime:lang().loseWipe);
+      endGame(false,lang().loseWipe);
     }
   }
   updateBossBar(true);
@@ -24693,18 +24717,18 @@ wrap("addCredits",function(orig,self,args){
 });
 wrap("endGame",function(orig,self,args){
   if(bossOn()&&B.winner!=null&&!game.over){
-    var mul=1;try{mul=nyRewardMul();}catch(e){}
     var win=!!B.winner;
-    B.finalBonus=(win?1000:B.oni===3?250:B.oni===2?150:50)*mul; /* 黒鬼討伐で最大 */
+    B.finalBonus=rewardFor(win); /* 超高難易度に見合う報酬（人数でも増） */
     B.rewardPending=B.finalBonus;
     var r=orig.apply(self,args);
     B.rewardPending=null;
     try{
       var t=lang(),desc=$("resultDesc");
       var note="<br><br>👹 <b>"+escH(t.modeName)+"</b> "
-        +escH(win?t.winKuro:(B.reason==="time"?t.loseTime:t.loseWipe))
+        +escH(win?t.winKuro:t.loseWipe)
         +" ／ "+escH(B.oni===3?t.kuroName:B.oni===2?t.aoName:t.bossName)
         +" HP "+Math.max(0,Math.ceil(B.hp))+" / "+B.maxHp
+        +" ／ ⏱ "+fmtClock(B.elapsed)+" ／ 👥"+partyN()
         +"<br><b style='color:#ffd23f'>"
         +escH(win?t.finalWin(B.finalBonus):t.finalLose(B.finalBonus))+"</b>";
       desc.innerHTML+=note;
@@ -24715,13 +24739,7 @@ wrap("endGame",function(orig,self,args){
   return orig.apply(self,args);
 });
 wrap("endByTime",function(orig,self,args){
-  if(bossOn()&&B.state==="transition"){game.time=300;return;} /* 場面転換中は時間切れなし */
-  if(bossOn()&&game.phase==="play"&&!game.over){
-    if(typeof spectate!=="undefined"&&spectate.on)return;
-    if(!authority()){game.time=0;return;} /* ホスト判定待ち */
-    bossVictory("time");
-    return;
-  }
+  if(bossOn()){game.time=5999;return;} /* v36: 鬼3連戦は時間切れ敗北なし */
   return orig.apply(self,args);
 });
 wrap("respawnPlayer",function(orig,self,args){
@@ -24736,6 +24754,7 @@ wrap("updateHUD",function(orig,self,args){
   if(bossOn()&&(game.state==="play"||game.state==="paused")){
     $("scoreTxt").innerHTML="👹 "+Math.round(hpFrac()*100)+"%";
     $("matchTxt").textContent=lang().modeName;
+    if(game.phase==="play")$("timer").textContent=fmtClock(B.elapsed);
   }
   return r;
 });
@@ -24827,7 +24846,7 @@ wrap("handleNet",function(orig,self,args){
 function patchLobby(){
   var t=lang(),active=periodActive();
   var boss=typeof isBoss==="function"&&isBoss();
-  /* 期間外は赤鬼ボスファイト選択不可。選択済みなら通常へ戻す */
+  /* 期間外は鬼3連戦選択不可。選択済みなら通常へ戻す */
   if(!active&&boss&&game.state==="lobby"&&!(typeof net!=="undefined"&&net.inRoom)){
     sel.battleMode="solo";boss=false;
     var seg0=$("battleSeg");
@@ -24897,7 +24916,7 @@ function patchLobby(){
   if($("matchesMinus"))$("matchesMinus").disabled=true;
   if($("matchesPlus"))$("matchesPlus").disabled=true;
   var tv=$("matchVal");
-  if(tv)tv.innerHTML="5:00<small>"+escH(t.modeName)+"</small>";
+  if(tv)tv.innerHTML="∞<small>"+escH(t.noLimit||"")+"</small>";
   if($("matchMinus"))$("matchMinus").disabled=true;
   if($("matchPlus"))$("matchPlus").disabled=true;
   var info=$("lobbyInfo");
@@ -24906,7 +24925,7 @@ function patchLobby(){
   var sum=$("setupSummary");
   if(sum){
     sum.textContent=(typeof isOnline==="function"&&isOnline()?"オンライン":"ボット"+sel.bots+"体")
-      +" ／ 👹 "+t.modeName+" ／ 1試合 ／ 準備"+sel.prepSec+"秒・制限5分 ／ "
+      +" ／ 👹 "+t.modeName+" ／ 1試合 ／ 準備"+sel.prepSec+"秒・制限時間なし ／ "
       +CHARS[sel.char].name+" ／ "+MAPS[ONI_IDX].name;
   }
   var hint=$("roomHint");
@@ -24989,6 +25008,11 @@ function tick(now){
     }
     var running=(game.state==="play"||(game.state==="paused"
       &&typeof isOnline==="function"&&isOnline()))&&game.phase==="play"&&!game.over;
+    if(running){
+      B.elapsed+=dt; /* 制限時間なし：経過時間を数える（場面転換中も含む） */
+      var te=$("timer");
+      if(te){te.textContent=fmtClock(B.elapsed);te.style.color="#fff";}
+    }
     if(B.cutT>0){B.cutT-=dt;if(B.cutT<=0)hideCutscene();}
     if(running){
       if(B.state==="transition"){
@@ -25048,6 +25072,7 @@ window.__v33={
     cutT:Math.round(B.cutT*10)/10,cutKind:B.cutKind,
     hp:Math.round(B.hp),maxHp:B.maxHp,shieldHp:Math.round(B.shieldHp),
     tech:B.tech?B.tech.id:null,winner:B.winner,reason:B.reason,
+    party:partyN(),elapsed:Math.round(B.elapsed*10)/10,
     pos:{x:Math.round(B.pos.x*10)/10,y:Math.round(B.pos.y*10)/10,z:Math.round(B.pos.z*10)/10},
     mapIndex:ONI_IDX,periodActive:periodActive(),
     alive:aliveEntries().length};},
@@ -25056,7 +25081,7 @@ window.__v33={
   techsBlack:TECHS_BLACK.map(function(t){return t.id;}),
   debugTech:function(id){
     if(typeof isOnline==="function"&&isOnline())return "online不可";
-    if(!bossOn())return "ボスファイト中ではない";
+    if(!bossOn())return "鬼3連戦中ではない";
     if(!techById(id))return "不明な技";
     B.forceTech=id;B.cdT=0;
     if(B.state==="idle")B.state="idle";
@@ -25064,30 +25089,30 @@ window.__v33={
   },
   debugDamage:function(n){
     if(typeof isOnline==="function"&&isOnline()&&!net.host)return "online不可";
-    if(!bossOn())return "ボスファイト中ではない";
+    if(!bossOn())return "鬼3連戦中ではない";
     applyBossDamage(Math.max(0,+n||0),false,null,true);
     return window.__v33.boss();
   },
   debugBlue:function(){
     if(typeof isOnline==="function"&&isOnline())return "online不可";
-    if(!bossOn())return "ボスファイト中ではない";
+    if(!bossOn())return "鬼3連戦中ではない";
     if(B.oni>=2)return "すでに青鬼以降";
     B.nextOni=2;B.state="transition";B.transT=0.1;B.transMapDone=false;
     return "青鬼へ遷移";
   },
   debugBlack:function(){
     if(typeof isOnline==="function"&&isOnline())return "online不可";
-    if(!bossOn())return "ボスファイト中ではない";
+    if(!bossOn())return "鬼3連戦中ではない";
     if(B.oni>=3)return "すでに黒鬼";
     B.nextOni=3;B.state="transition";B.transT=0.1;B.transMapDone=false;
     return "黒鬼へ遷移";
   },
   debugSetHpFrac:function(f){
     if(typeof isOnline==="function"&&isOnline())return "online不可";
-    if(!bossOn())return "ボスファイト中ではない";
+    if(!bossOn())return "鬼3連戦中ではない";
     B.hp=Math.max(1,Math.round(B.maxHp*clamp(+f||0,0,1)));
     var frac=hpFrac();
-    B.phase=frac<=0.28?2:frac<=0.55?1:0;
+    B.phase=frac<=0.35?2:frac<=0.65?1:0;
     updateBossBar(true);
     return window.__v33.boss();
   }
