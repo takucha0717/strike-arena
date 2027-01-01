@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v54</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v55</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v54</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v55</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v54 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v55 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -5122,6 +5122,18 @@ function tryFire(){
       var p=net.peers[id];if(p.alive&&p.hp>0&&!(isTeam()&&p.team===player.team))foes.push({peer:p,pos:p.pos});});
     if(window.__bossTarget&&window.__bossTarget.alive)foes.push({boss:true,pos:window.__bossTarget.pos}); /* v33 赤鬼 */
     foes.forEach(function(tg){
+      /* v55: 鬼ボス／鬼キャラは見た目のモデルそのものへレイを当てて判定
+         （頭・胴・腕・脚・角。金棒は武器なので対象外） */
+      var precise=undefined;
+      try{
+        if(tg.boss&&window.__bossRay)precise=window.__bossRay(origin,dir,bestDist);
+        else if(tg.peer&&window.__peerOniRay)precise=window.__peerOniRay(tg.peer,origin,dir,bestDist);
+      }catch(e){precise=undefined;}
+      if(precise!==undefined){
+        if(precise&&precise.dist<bestDist){bestTarget=tg;bestDist=precise.dist;
+          bestPoint=precise.point;headshot=!!precise.head;}
+        return;
+      }
       // body sphere + head sphere test（ヘッドショット判定あり）
       var tgLow=tg.bot?tg.bot.lowAmt:(tg.peer?tg.peer.lowAmt:0);
       var tests=tg.boss?[{c:new THREE.Vector3(tg.pos.x,tg.pos.y+1.7,tg.pos.z),r:1.35,head:false},
@@ -5226,11 +5238,19 @@ function swingKnife(){
     if(behind>0.45)centerMsg("🗡 背後からの一撃！","大ダメージ "+dmg);
   });
   if(window.__bossTarget&&window.__bossTarget.alive&&window.__bossHit){ /* v33 赤鬼にナイフ */
-    var bp2=window.__bossTarget.pos;
-    var bdx=bp2.x-player.pos.x,bdz=bp2.z-player.pos.z,bd=Math.hypot(bdx,bdz);
-    if(bd<4.1&&Math.abs(bp2.y-player.pos.y)<3.4&&(bd<0.6||(bdx*fx+bdz*fz)/bd>0.25)){
+    /* v55: 中心距離4.1の大きな判定をやめ、体の表面まで刃が届くかで判定 */
+    var meleeHit=undefined;
+    try{if(window.__bossMelee)meleeHit=window.__bossMelee(
+      new THREE.Vector3(player.pos.x,player.pos.y+1.4,player.pos.z),fx,fz,2.7);}catch(e){}
+    if(meleeHit===undefined){ /* フォールバック（旧判定） */
+      var bp2=window.__bossTarget.pos;
+      var bdx=bp2.x-player.pos.x,bdz=bp2.z-player.pos.z,bd=Math.hypot(bdx,bdz);
+      if(bd<4.1&&Math.abs(bp2.y-player.pos.y)<3.4&&(bd<0.6||(bdx*fx+bdz*fz)/bd>0.25))
+        meleeHit={point:new THREE.Vector3(bp2.x,1.8,bp2.z)};
+    }
+    if(meleeHit){
       hitAny=true;
-      window.__bossHit(stance?85:50,false,new THREE.Vector3(bp2.x,1.8,bp2.z),true);
+      window.__bossHit(stance?85:50,false,meleeHit.point,true);
     }
   }
   if(game.tutorial)targets.forEach(function(t){
@@ -5456,6 +5476,14 @@ function useSkill(){
       var dy=Math.abs((p.pos.y+bodyH(p.lowAmt))-point.y);
       if(d<8.5&&dy<5)damagePeer(p,Math.round(70*(1-d/12)),false,new THREE.Vector3(p.pos.x,1.4,p.pos.z));
     });
+    /* v55: 鬼ボスにも当たる（体の表面からの距離で減衰） */
+    try{
+      if(window.__bossSurfaceDist&&window.__bossHit){
+        var bsd=window.__bossSurfaceDist(point);
+        if(bsd!=null&&bsd<8.5)
+          window.__bossHit(Math.max(1,Math.round(70*(1-bsd/12))),false,point,true);
+      }
+    }catch(e){}
     procPassive();
     centerMsg("ブラストショット！","爆発威力+40%・範囲拡大");
   }
@@ -7354,7 +7382,7 @@ function updateBots(dt){
     /* targetEyeは射撃処理でも使うため、LOSキャッシュ再利用フレームでも
        必ず定義する（v48: 以前はキャッシュ再利用時に未定義で例外になり、
        そのフレームの更新が途中で止まっていた） */
-    var targetEye=bossTgt?new THREE.Vector3(targetPos.x,(targetPos.y||0)+2.6,targetPos.z)
+    var targetEye=bossTgt?new THREE.Vector3(targetPos.x,(targetPos.y||0)+2.0,targetPos.z) /* v55: 鬼の胸を狙う */
       :targetIsPlayer?eyePos()
       :new THREE.Vector3(targetPos.x,(targetPos.y||0)+eyeH(targetBot?targetBot.lowAmt:0),targetPos.z);
     if(b._losT<=0||b._losKey!==losKey||!b._losCache){
@@ -12693,6 +12721,16 @@ function explodeAt(pos,radius,maxDmg,fromGrenade){
       var d=dmgAt(new THREE.Vector3(p.pos.x,p.pos.y+1,p.pos.z));
       if(d>0)damagePeer(p,Math.min(d,dmgCap),false,new THREE.Vector3(p.pos.x,1.2,p.pos.z));
     });
+    /* v55: 鬼ボスにも爆発が当たる（体の表面からの距離で減衰） */
+    try{
+      if(window.__bossSurfaceDist&&window.__bossHit){
+        var bsd2=window.__bossSurfaceDist(pos);
+        if(bsd2!=null&&bsd2<radius){
+          var bdmg2=Math.round(effMax*(1-bsd2/radius))+8;
+          window.__bossHit(Math.min(bdmg2,dmgCap),false,pos.clone(),true);
+        }
+      }
+    }catch(e){}
     var selfD=dmgAt(new THREE.Vector3(player.pos.x,player.pos.y+1,player.pos.z));
     if(selfD>0&&spawnProtT<=0)damagePlayer(Math.round(selfD*0.55),"爆発",null,false,null,pos);
     barrels.forEach(function(b){
@@ -12746,6 +12784,7 @@ function updateProjectiles(dt){
     var p=projectiles[i];
     p.t+=dt;
     if(p.kind!=="knife")p.vel.y-=13*dt;
+    p._prevPos=p.mesh.position.clone(); /* v55: 投げ物の移動区間で判定 */
     p.mesh.position.add(p.vel.clone().multiplyScalar(dt));
     p.mesh.rotation.x+=dt*9;p.mesh.rotation.z+=dt*6;
     var pos=p.mesh.position;
@@ -12774,6 +12813,13 @@ function updateProjectiles(dt){
           damagePeer(peer,80,false,new THREE.Vector3(peer.pos.x,1.3,peer.pos.z));hit=true;
         }
       });
+      /* v55: 投げナイフも鬼ボスの見た目に当たる */
+      if(!hit&&window.__bossSegment&&window.__bossHit){
+        try{
+          var segHit=window.__bossSegment(p._prevPos||pos,pos);
+          if(segHit){window.__bossHit(80,false,segHit.point,true);hit=true;}
+        }catch(e){}
+      }
       if(hit)p.t=p.fuse;
     }
     if(p.t>=p.fuse){
@@ -26258,9 +26304,11 @@ function oniAoE(cx,cz,radius,dmg,tech,oni,pull){
   try{explosionLight(new THREE.Vector3(cx,1.6,cz),4);}catch(e){}
   oniEnemies().forEach(function(e){
     var dx=e.pos.x-cx,dz=e.pos.z-cz,d=Math.hypot(dx,dz);
-    var rr=radius+(e.boss?1.6:0.4);
+    /* v55: 鬼は体の表面（半径約1.0）から測る。中心+1.6の過大判定を修正 */
+    var effD=e.boss?Math.max(0,d-1.0):d;
+    var rr=radius+(e.boss?1.0:0.4);
     if(d>rr||Math.abs((e.pos.y||0)-player.pos.y)>5)return;
-    var fall=d<radius*0.55?1:0.65;
+    var fall=effD<radius*0.55?1:0.65;
     oniHit(e,Math.max(1,Math.round(dmg*fall)),tech,
       pull?-(dx/(d||1)):(dx/(d||1)),
       pull?-(dz/(d||1)):(dz/(d||1)),
@@ -26343,7 +26391,7 @@ function castOniTech(techId){
       oniEnemies().forEach(function(e){
         var dx=e.pos.x-player.pos.x,dz=e.pos.z-player.pos.z;
         var d=Math.hypot(dx,dz);
-        if(d>radius+(e.boss?1.6:0.4))return;
+        if(d>radius+(e.boss?1.0:0.4))return; /* v55 */
         if(tech.kind==="arc"&&d>1.2){
           var dot=(dx*fx+dz*fz)/d;
           if(dot<Math.cos((tech.angle||1.9)/2))return;
@@ -26373,7 +26421,7 @@ function castOniTech(techId){
         var dx=e.pos.x-player.pos.x,dz=e.pos.z-player.pos.z;
         var along=dx*fx+dz*fz;
         var side=Math.abs(dx*fz-dz*fx);
-        if(along<0||along>len||side>wid+(e.boss?1.4:0))return;
+        if(along<-(e.boss?1.0:0)||along>len+(e.boss?1.0:0)||side>wid+(e.boss?1.0:0))return; /* v55 */
         oniHit(e,dmg,tech,fx,fz,tech.knock||7);
       });
       break;
@@ -26384,7 +26432,7 @@ function castOniTech(techId){
       oniEnemies().forEach(function(e){
         var dx=e.pos.x-player.pos.x,dz=e.pos.z-player.pos.z;
         var d=Math.hypot(dx,dz);
-        if(d>7+(e.boss?1.6:0))return;
+        if(d>7+(e.boss?1.0:0))return; /* v55 */
         if(d>1.2&&(dx*fx+dz*fz)/d<0.35)return;
         oniHit(e,dmg,tech,fx,fz,tech.knock||10);
       });
@@ -26612,6 +26660,125 @@ window.__v37={
   }
 };
 
+
+/* ================= v55: 👹 鬼の当たり判定を正確に =================
+   旧判定は球3つ（胴r1.35/頭r0.85@3.35/下半身r1.05）で、頭上・足横・胴横の
+   空気に当たり、角先・耳・振り上げた腕には当たらなかった。
+   v55は見た目のモデル（頭・胴・腕・脚・角・耳・髪・腰巻き）そのものへ
+   レイキャストして判定する。金棒は武器なので対象外（すり抜ける）。
+   ヘッドショットは頭部パーツ（角・耳含む）に当たったときだけ。
+   ホスト／ゲストとも各自の画面のモデルで判定し、ダメージは従来どおり
+   bossDamage でホストへ送る。鬼キャラ（0.52倍モデル）の被弾も同じ方式。
+   グレネード／爆発樽／カイのブラストは体の表面からの距離で減衰し、
+   ナイフは刃が表面に届くか、投げナイフは移動区間とモデルの交差で判定。 */
+var _oniRaycaster=new THREE.Raycaster();
+function oniHitMeshes(model){
+  if(!model||!model.userData)return null;
+  if(model.userData._hitMeshes)return model.userData._hitMeshes;
+  var head=model.userData.head,kanabo=model.userData.kanabo,list=[];
+  model.traverse(function(o){
+    if(!o.isMesh)return;
+    var n=o,inKanabo=false,inHead=false;
+    while(n&&n!==model){
+      if(n===kanabo)inKanabo=true;
+      if(n===head)inHead=true;
+      n=n.parent;
+    }
+    if(inKanabo)return; /* 金棒は武器：判定なし */
+    o.userData._oniHead=inHead;
+    list.push(o);
+  });
+  model.userData._hitMeshes=list;
+  return list;
+}
+function oniModelRay(model,origin,dir,maxDist,center,boundR){
+  var meshes=oniHitMeshes(model);
+  if(!meshes||!meshes.length)return undefined;
+  /* 大まかな球で先に弾く（散弾8発でも軽く） */
+  var toC=new THREE.Vector3().subVectors(center,origin);
+  var proj=toC.dot(dir);
+  if(proj<-boundR||proj>maxDist+boundR)return null;
+  var closest=origin.clone().add(dir.clone().multiplyScalar(Math.max(0,proj)));
+  if(closest.distanceTo(center)>boundR)return null;
+  model.updateMatrixWorld(true);
+  _oniRaycaster.set(origin,dir);
+  _oniRaycaster.near=0;
+  _oniRaycaster.far=maxDist;
+  var hits=_oniRaycaster.intersectObjects(meshes,false);
+  if(!hits.length)return null;
+  var h=hits[0];
+  return {dist:h.distance,point:h.point.clone(),
+    head:!!(h.object.userData&&h.object.userData._oniHead)};
+}
+window.__bossRay=function(origin,dir,maxDist){
+  if(!B.model||B.state==="dead"||B.state==="transition")return undefined;
+  /* 至近距離で体の中から撃った場合（表面の内側はレイが抜ける） */
+  var dx=origin.x-B.pos.x,dz=origin.z-B.pos.z;
+  if(Math.hypot(dx,dz)<0.85&&origin.y>B.pos.y-0.2&&origin.y<B.pos.y+3.7)
+    return {dist:0.1,point:origin.clone().add(dir.clone().multiplyScalar(0.1)),
+      head:origin.y>B.pos.y+2.3};
+  return oniModelRay(B.model,origin,dir,maxDist,
+    new THREE.Vector3(B.pos.x,B.pos.y+2.2,B.pos.z),3.1);
+};
+window.__peerOniRay=function(peer,origin,dir,maxDist){
+  if(!peer||!peer.model||!peer.model.userData
+     ||!peer.model.userData.isOniChar)return undefined;
+  var mp=peer.model.position;
+  var dx=origin.x-mp.x,dz=origin.z-mp.z;
+  if(Math.hypot(dx,dz)<0.45&&origin.y>mp.y-0.2&&origin.y<mp.y+1.95)
+    return {dist:0.1,point:origin.clone().add(dir.clone().multiplyScalar(0.1)),
+      head:origin.y>mp.y+1.2};
+  return oniModelRay(peer.model,origin,dir,maxDist,
+    new THREE.Vector3(mp.x,mp.y+1.15,mp.z),1.65);
+};
+window.__bossMelee=function(origin,fx,fz,range){
+  if(!B.model||B.state==="dead"||B.state==="transition")return undefined;
+  var dx=B.pos.x-origin.x,dz=B.pos.z-origin.z,d=Math.hypot(dx,dz);
+  if(d>range+1.6||Math.abs(B.pos.y-(origin.y-1.4))>3.4)return null;
+  if(d<1.15)return {point:new THREE.Vector3(B.pos.x,B.pos.y+1.8,B.pos.z)};
+  var baseYaw=Math.atan2(-fx,-fz),best=null;
+  [-0.35,-0.18,0,0.18,0.35].forEach(function(yOff){
+    [-0.5,-0.18,0.15,0.5].forEach(function(pitch){
+      var yaw=baseYaw+yOff,cp=Math.cos(pitch);
+      var dir=new THREE.Vector3(-Math.sin(yaw)*cp,Math.sin(pitch),-Math.cos(yaw)*cp);
+      var hit=window.__bossRay(origin,dir,range);
+      if(hit&&(!best||hit.dist<best.dist))best=hit;
+    });
+  });
+  return best?{point:best.point}:null;
+};
+window.__bossSegment=function(a,b){
+  if(!B.model||B.state==="dead"||B.state==="transition")return undefined;
+  var dir=new THREE.Vector3().subVectors(b,a),len=dir.length();
+  if(len<0.001)return null;
+  dir.normalize();
+  var hit=window.__bossRay(a,dir,len+0.15);
+  return hit?{point:hit.point}:null;
+};
+/* 爆発・範囲技用：体の表面までの距離（胴半径約0.98／頭0.75） */
+window.__bossSurfaceDist=function(p){
+  if(!B.active||B.state==="dead"||B.state==="transition"
+     ||!(window.__bossTarget&&window.__bossTarget.alive))return null;
+  var dx=p.x-B.pos.x,dz=p.z-B.pos.z,d=Math.hypot(dx,dz);
+  var yLo=B.pos.y+0.15,yHi=B.pos.y+3.6;
+  var cy=clamp(p.y,yLo,yHi);
+  var r=(cy-B.pos.y)>2.3?0.75:0.98;
+  var horiz=Math.max(0,d-r),vert=p.y-cy;
+  return Math.hypot(horiz,vert);
+};
+window.__v55={
+  ray:function(ox,oy,oz,dx,dy,dz){
+    var dir=new THREE.Vector3(dx,dy,dz).normalize();
+    var h=window.__bossRay(new THREE.Vector3(ox,oy,oz),dir,200);
+    return h?{dist:Math.round(h.dist*100)/100,head:h.head,
+      point:[h.point.x,h.point.y,h.point.z].map(function(v){
+        return Math.round(v*100)/100;})}:h;
+  },
+  surfaceDist:function(x,y,z){
+    return window.__bossSurfaceDist(new THREE.Vector3(x,y,z));},
+  meshCount:function(){
+    var m=B.model?oniHitMeshes(B.model):null;return m?m.length:0;}
+};
 
 window.__v33={
   boss:function(){return {active:B.active,oni:B.oni,state:B.state,phase:B.phase,
