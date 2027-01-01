@@ -922,22 +922,28 @@ body[data-lang="en"] .setRow label,body[data-lang="es"] .setRow label{flex-basis
   min-height:56px;min-width:168px;box-shadow:0 10px 30px rgba(255,183,3,.3);touch-action:manipulation}
 #maintRetryBtn:active{transform:scale(.98)}
 #maintRetryBtn:disabled{opacity:.55}
+.maintBtns{display:flex;flex-direction:column;gap:8px}
+#maintReloadBtn{border:1.5px solid rgba(255,210,63,.55);border-radius:12px;padding:10px 14px;
+  font-size:13.5px;font-weight:900;background:rgba(255,255,255,.07);color:#ffe9a8;
+  min-height:44px;touch-action:manipulation}
+#maintReloadBtn:active{transform:scale(.98)}
+body.maintNetDown .maintInner{border-color:rgba(124,231,255,.65)}
 body.maintenanceBlocked{cursor:default}
 /* メンテナンス表示中だけ縦画面案内を出さない（通常時は横画面専用のまま） */
 body.maintenanceShown #rotateOv{display:none}
 /* preview時だけログイン画面を前面に出さない（表示状態classは残るので、
    復旧したら未ログインならログイン画面に戻る）。
    データ引き継ぎ／他パネルはどちらでも前面に出さない */
-body.maintenanceShown.maintPreview #accountOv,
-body.maintenanceShown #syncOv,
-body.maintenanceShown .overlay,body.maintenanceShown #mmPanel,
-body.maintenanceShown #globalChatOv{display:none!important}
+body.maintenanceBlocked.maintPreview #accountOv,
+body.maintenanceBlocked #syncOv,
+body.maintenanceBlocked .overlay,body.maintenanceBlocked #mmPanel,
+body.maintenanceBlocked #globalChatOv{display:none!important}
 /* 一般プレイヤー（previewなし）はログイン画面＋メンテナンス表示のみ：
    ロビー・3D画面・花火は見せない */
-body.maintenanceShown:not(.maintPreview) #lobby,
-body.maintenanceShown:not(.maintPreview) #game,
-body.maintenanceShown:not(.maintPreview) #nyFireworks{visibility:hidden!important}
-body.maintenanceShown:not(.maintPreview) #friendToastWrap{display:none!important}
+body.maintenanceBlocked:not(.maintPreview) #lobby,
+body.maintenanceBlocked:not(.maintPreview) #game,
+body.maintenanceBlocked:not(.maintPreview) #nyFireworks{visibility:hidden!important}
+body.maintenanceBlocked:not(.maintPreview) #friendToastWrap{display:none!important}
 /* 確認中バナーだけ（未確定）の間はロビー・画面を隠さない。
    縦画面でも回転案内より先にサーバー状態と再確認ボタンが見える。 */
 body.maintenanceShown.maintChecking:not(.maintPreview) #lobby,
@@ -962,7 +968,9 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
   .maintIcon{font-size:34px}
   #maintenanceOv h1{font-size:clamp(19px,5.6vw,24px)}
   #maintenanceOv p{font-size:13px;line-height:1.55}
-  #maintRetryBtn{grid-column:1/-1;width:100%;min-height:54px;margin-top:6px}
+  .maintBtns{grid-column:1/-1;flex-direction:row;margin-top:6px}
+  #maintRetryBtn{flex:1.4;width:auto;min-height:54px}
+  #maintReloadBtn{flex:1;min-height:54px}
 }
 /* 横画面の低い画面：バナーを圧縮してロビーの表示面積を確保 */
 @media (orientation:landscape) and (max-height:500px){
@@ -1006,14 +1014,14 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
       <div id="maintStatus"><span id="maintStatusTxt">サーバーの復旧を確認しています</span> <span class="maintDots" aria-hidden="true"><i></i><i></i><i></i></span></div>
       <div id="maintNote">復旧したら自動で戻ります。再読み込みは不要です。</div>
     </div>
-    <button id="maintRetryBtn">今すぐ再確認する</button>
+    <div class="maintBtns"><button id="maintRetryBtn">今すぐ再確認する</button><button id="maintReloadBtn">ページを再読み込み</button></div>
   </div>
 </div>
 
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v56</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v58</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1034,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v57</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v58</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1312,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v56 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v58 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -11197,10 +11205,15 @@ var DICT=[
 ["ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。ログインしなくてもロビーの表示だけ確認できます。","The server is restarting. Nobody can play during maintenance (no bot matches, online play, matchmaking, spectating, home or tutorial). You can view the lobby without logging in.","服务器正在重启。维护期间任何人都无法游玩（人机对战、在线对战、匹配、观战、家园、教程均不可）。无需登录即可查看大厅。","서버를 재시작 중입니다. 점검 중에는 누구도 플레이할 수 없습니다(봇 대전·온라인 대전·매치메이킹·관전·홈·튜토리얼 불가). 로그인 없이 로비만 확인할 수 있습니다.","El servidor se está reiniciando. Nadie puede jugar durante el mantenimiento (sin bots, online, emparejamiento, espectar, casa ni tutorial). Puedes ver el lobby sin iniciar sesión."],
 ["サーバーの復旧を確認しています","Checking for server recovery","正在确认服务器恢复","서버 복구를 확인 중입니다","Comprobando si el servidor se ha recuperado"],
 ["今すぐ再確認する","Check again now","立即重新确认","지금 다시 확인하기","Comprobar ahora"],
+["ページを再読み込み","Reload page","重新加载页面","페이지 새로고침","Recargar página"],
+["サーバーに接続できません（オンライン対戦のみ停止中）","Cannot connect to the server (online play only is paused)","无法连接服务器（仅在线对战暂停）","서버에 연결할 수 없습니다(온라인 대전만 중지 중)","No se puede conectar al servidor (solo el juego online está pausado)"],
+["サーバーの状態確認に失敗しました。ボット対戦などオフラインのモードはそのまま遊べます。オンライン対戦・マッチメイキング・観戦・ホームは、接続が復旧するまで使えません。","The server status check failed. Offline modes such as bot matches are still playable. Online play, matchmaking, spectating and home are unavailable until the connection recovers.","服务器状态确认失败。人机对战等离线模式仍可游玩。在线对战、匹配、观战和家园在连接恢复前不可用。","서버 상태 확인에 실패했습니다. 봇 대전 등 오프라인 모드는 그대로 플레이할 수 있습니다. 온라인 대전·매치메이킹·관전·홈은 연결이 복구될 때까지 사용할 수 없습니다.","La comprobación del servidor falló. Los modos offline, como contra bots, siguen disponibles. El juego online, emparejamiento, espectar y casa no están disponibles hasta que se recupere la conexión."],
+["自動で再確認しています。復旧したら自動で戻ります。再読み込みしても直らない場合は、通信環境を変えてお試しください。","Rechecking automatically. It returns on its own when the connection recovers. If reloading does not help, try a different network.","正在自动重新确认，恢复后会自动返回。如重新加载仍无效，请换个网络试试。","자동으로 다시 확인 중입니다. 복구되면 자동으로 돌아갑니다. 새로고침해도 안 되면 다른 네트워크에서 시도해 주세요.","Comprobando automáticamente. Volverá solo al recuperarse. Si recargar no ayuda, prueba otra red."],
 ["復旧したら自動で戻ります（未ログインの場合はログイン画面が出ます）。再読み込みは不要です。","It returns automatically when the server is back (the login screen appears if you are not logged in). No reload needed.","恢复后将自动返回（未登录时会显示登录画面），无需刷新。","복구되면 자동으로 돌아갑니다(미로그인 시 로그인 화면이 나옵니다). 새로고침은 필요 없습니다.","Vuelve automáticamente cuando el servidor regrese (si no has iniciado sesión, aparecerá la pantalla de inicio de sesión). No hace falta recargar."],
 ["サーバーの状態を確認しています","Checking server status","正在确认服务器状态","서버 상태를 확인 중입니다","Comprobando el estado del servidor"],
 ["サーバーを確認しています","Checking the server","正在确认服务器","서버를 확인 중입니다","Comprobando el servidor"],
 ["サーバーの状態を確認しています。確認が終わるまで試合は開始できません。サーバーが再起動中の場合は、そのままお待ちください。","Checking the server status. Matches cannot start until the check finishes. If the server is restarting, please wait.","正在确认服务器状态。确认完成前无法开始比赛。如果服务器正在重启，请稍等。","서버 상태를 확인 중입니다. 확인이 끝날 때까지 경기를 시작할 수 없습니다. 서버가 재시작 중이면 그대로 기다려 주세요.","Comprobando el estado del servidor. No se pueden iniciar partidas hasta que termine. Si el servidor se está reiniciando, espera."],
+["サーバーの状態を確認しています。確認が終わるまでオンライン対戦は開始できません。ボット対戦などオフラインのモードはそのまま遊べます。","Checking the server status. Online play cannot start until the check finishes. Offline modes such as bot matches are still playable.","正在确认服务器状态。确认完成前无法开始在线对战。人机对战等离线模式仍可游玩。","서버 상태를 확인 중입니다. 확인이 끝나기 전에는 온라인 대전을 시작할 수 없습니다. 봇 대전 등 오프라인 모드는 그대로 플레이할 수 있습니다.","Comprobando el estado del servidor. El juego online no puede empezar hasta terminar. Los modos offline, como contra bots, siguen disponibles."],
 ["確認が終わったら自動で戻ります。再読み込みは不要です。","It returns automatically when the check finishes. No reload needed.","确认完成后会自动返回，无需刷新。","확인이 끝나면 자동으로 돌아갑니다. 새로고침은 필요 없습니다.","Vuelve automáticamente cuando termine la comprobación. No hace falta recargar."],
 ["ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。復旧までお待ちください。","The server is restarting. Nobody can play during maintenance (no bot matches, online play, matchmaking, spectating, home or tutorial). Please wait for it to return.","服务器正在重启。维护期间任何人都无法游玩（人机对战、在线对战、匹配、观战、家园、教程均不可）。请等待恢复。","서버를 재시작 중입니다. 점검 중에는 누구도 플레이할 수 없습니다(봇 대전·온라인 대전·매치메이킹·관전·홈·튜토리얼 불가). 복구까지 기다려 주세요.","El servidor se está reiniciando. Nadie puede jugar durante el mantenimiento (sin bots, online, emparejamiento, espectar, casa ni tutorial). Espera a que vuelva."],
 ["復旧したら自動で戻ります。再読み込みは不要です。","It returns automatically when the server is back. No reload needed.","恢复后将自动返回，无需刷新。","복구되면 자동으로 돌아갑니다. 새로고침은 필요 없습니다.","Vuelve automáticamente cuando el servidor regrese. No hace falta recargar."],
@@ -13653,12 +13666,17 @@ updateFpsChip();
    （タブ・イベント等）が見え、ログイン画面は前面に出ない。
    一般プレイヤーはログイン画面＋メンテナンス表示のみ。
    復旧したら未ログインならログイン画面に戻る。
-   一時的な通信エラーでは止めず、連続失敗3回で表示。
-   オンライン試合・観戦中の切断は即表示。復旧したら自動でロビーに戻る。 */
+   v58: /status取得の失敗（タイムアウト・CORS・フィルタ・古いタブ等）を
+   メンテナンス扱いにしない。失敗時はオンラインのみ制限し、ボット戦など
+   オフラインはそのまま遊べる。全面ブロックはサーバーが明示的に
+   maintenance:true を返した時だけ。明示メンテナンスも確認できないまま
+   90秒過ぎたらオンラインのみ制限へ落として固まらせない。
+   WebSocket接続中＝サーバー稼働中として即解除する。 */
 (function(){
 var STATUS_URL="https://takucha-strike-arena-ws.onrender.com/status";
-var maint={blocked:false,knownOk:false,fails:0,checking:false,timer:null,
-  shown:false,reason:"",online:null,lastCheckAt:0};
+var maint={blocked:false,netDown:false,knownOk:false,fails:0,checking:false,timer:null,
+  shown:false,mode:"",reason:"",online:null,lastCheckAt:0,lastOkAt:0,lastFailAt:0,
+  lastError:"",gen:0,lastMaintConfirmAt:0,presenceTryAt:0};
 /* 編集者（Muse）確認用：previewパラメータ付きの時だけ未ログインでロビー表示。
    トークン平文はソースに置かず、SHA-256ハッシュと照合する
    （ソースを読んでもトークンは分からない）。 */
@@ -13721,9 +13739,34 @@ function inMatch(){
   try{return !!spectate.on||game.state==="play"||game.state==="paused"||game.state==="over";}
   catch(e){return false;}
 }
-function failThreshold(){return 3;} /* 試合中も連続3回失敗で表示（一時的な通信不良で試合を切らない） */
+function failThreshold(){return 2;} /* 連続2回失敗で「オンラインのみ停止」表示 */
+function wsOpen(){try{return !!(net.ws&&net.ws.readyState===1);}catch(e){return false;}}
 function syncRetryBtn(){
-  var b=mel("maintRetryBtn");if(b)b.disabled=maint.checking;
+  /* 再確認ボタンは無効のまま固めない（確認中でも押せば強制再確認する） */
+  var b=mel("maintRetryBtn");if(b)b.disabled=false;
+}
+function maintLang(){
+  try{return (window.__curLang&&window.__curLang())||"ja";}catch(e){return "ja";}
+}
+function reasonText(){
+  var r=maint.lastError||"",l=maintLang();
+  var T={
+    timeout:{ja:"タイムアウト",en:"timeout",zh:"超时",ko:"시간 초과",es:"tiempo de espera agotado"},
+    disconnect:{ja:"接続が切断されました",en:"connection lost",zh:"连接已断开",ko:"연결이 끊어졌습니다",es:"conexión perdida"},
+    offline:{ja:"端末がオフラインです",en:"device is offline",zh:"设备处于离线状态",ko:"기기가 오프라인입니다",es:"el dispositivo está sin conexión"},
+    network:{ja:"ネットワークエラー",en:"network error",zh:"网络错误",ko:"네트워크 오류",es:"error de red"}
+  };
+  if(r.indexOf("http")===0)return "HTTP "+r.slice(4);
+  var m=T[r]||T.network;
+  return m[l]||m.ja;
+}
+function netDownStatusText(){
+  var l=maintLang(),n=maint.fails,r=reasonText();
+  if(l==="en")return "Rechecking automatically… ("+n+" failures · "+r+")";
+  if(l==="zh")return "正在自动重新确认…（失败"+n+"次・"+r+"）";
+  if(l==="ko")return "자동 재확인 중…（실패 "+n+"회·"+r+"）";
+  if(l==="es")return "Comprobando automáticamente… ("+n+" fallos · "+r+")";
+  return "自動で再確認中…（失敗"+n+"回・"+r+"）";
 }
 function syncMaintHeight(){
   /* バナーの実測高さをCSS変数へ（ロビーパネルをバナーの下に収める） */
@@ -13733,16 +13776,30 @@ function syncMaintHeight(){
   if(inner)document.documentElement.style.setProperty("--maintH",
     Math.ceil(inner.getBoundingClientRect().bottom+8)+"px");
 }
-function showOverlay(checkingOnly){
-  maint.shown=true;
-  var checking=!!(checkingOnly&&!maint.blocked);
+function showOverlay(mode){
+  if(mode===true)mode="checking";
+  else if(mode===false||mode==null)
+    mode=maint.blocked?(maintPreview?"preview":"normal")
+      :(maint.netDown?"netdown":"checking");
+  /* オフライン対戦中は接続不良バナーを出さない（ロビーに戻ったら出す） */
+  if(mode==="netdown"&&!maint.blocked&&inMatch()){
+    maint.shown=false;maint.mode="netdown";
+    var ov0=mel("maintenanceOv");if(ov0)ov0.className="";
+    document.body.classList.remove("maintenanceShown");
+    document.body.classList.remove("maintChecking");
+    document.body.classList.remove("maintNetDown");
+    return;
+  }
+  maint.shown=true;maint.mode=mode;
+  var checking=mode==="checking";
   /* 表示中だけ縦画面案内より優先（縦画面でも確認・操作できる）。
-     確認中だけの間はmaintCheckingでロビー等を隠さない。 */
+     確認中／接続不良の間はロビー等を隠さない。 */
   document.body.classList.add("maintenanceShown");
   document.body.classList.toggle("maintChecking",checking);
+  document.body.classList.toggle("maintNetDown",mode==="netdown");
   var rov=mel("rotateOv");if(rov)rov.setAttribute("aria-hidden","true");
   var ov=mel("maintenanceOv");if(ov)ov.className="on";
-  if(maintPreview){
+  if(maintPreview&&maint.blocked){
     /* 縦画面のinertをロビーだけ解除（閲覧・スクロール・タブ切替用。
        試合開始等のクリックは下の捕捉と開始ガードで止める） */
     var lobby=mel("lobby");if(lobby&&"inert" in lobby)lobby.inert=false;
@@ -13752,19 +13809,21 @@ function showOverlay(checkingOnly){
       if(ae&&ae.closest&&ae.closest("#accountOv,#syncOv,.overlay"))ae.blur();
     }catch(e){}
   }
-  /* 文面の出し分け（確認中／preview時のみ「ログインしなくても見れる」旨） */
-  var mode=checking?"checking":maintPreview?"preview":"normal";
+  /* 文面の出し分け（確認中／接続不良＝オンラインのみ停止／preview／通常） */
   var title=mel("maintTitle"),desc=mel("maintDesc"),note=mel("maintNote");
   if(title&&title.dataset.maintMode!==mode){
     title.dataset.maintMode=mode;
-    title.textContent=checking
-      ?"サーバーを確認しています":"サーバー再起動中（メンテナンス中）";
+    title.textContent=checking?"サーバーを確認しています"
+      :mode==="netdown"?"サーバーに接続できません（オンライン対戦のみ停止中）"
+      :"サーバー再起動中（メンテナンス中）";
   }
   if(desc&&desc.dataset.maintMode!==mode){
     desc.dataset.maintMode=mode;
     desc.textContent=checking
-      ?"サーバーの状態を確認しています。確認が終わるまで試合は開始できません。サーバーが再起動中の場合は、そのままお待ちください。"
-      :maintPreview
+      ?"サーバーの状態を確認しています。確認が終わるまでオンライン対戦は開始できません。ボット対戦などオフラインのモードはそのまま遊べます。"
+      :mode==="netdown"
+      ?"サーバーの状態確認に失敗しました。ボット対戦などオフラインのモードはそのまま遊べます。オンライン対戦・マッチメイキング・観戦・ホームは、接続が復旧するまで使えません。"
+      :mode==="preview"
       ?"ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。ログインしなくてもロビーの表示だけ確認できます。"
       :"ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。復旧までお待ちください。";
   }
@@ -13772,13 +13831,24 @@ function showOverlay(checkingOnly){
     note.dataset.maintMode=mode;
     note.textContent=checking
       ?"確認が終わったら自動で戻ります。再読み込みは不要です。"
-      :maintPreview
+      :mode==="netdown"
+      ?"自動で再確認しています。復旧したら自動で戻ります。再読み込みしても直らない場合は、通信環境を変えてお試しください。"
+      :mode==="preview"
       ?"復旧したら自動で戻ります（未ログインの場合はログイン画面が出ます）。再読み込みは不要です。"
       :"復旧したら自動で戻ります。再読み込みは不要です。";
   }
   var t=mel("maintStatusTxt");
-  if(t)t.textContent=(checkingOnly&&!maint.blocked)
-    ?"サーバーの状態を確認しています":"サーバーの復旧を確認しています";
+  if(t){
+    if(mode==="netdown"){
+      /* 理由と失敗回数を表示言語で出す */
+      t.className="noTr";
+      t.textContent=netDownStatusText();
+    }else{
+      t.className="";
+      t.textContent=checking
+        ?"サーバーの状態を確認しています":"サーバーの復旧を確認しています";
+    }
+  }
   if(typeof translateNode==="function"&&ov)translateNode(ov);
   /* 翻訳後の実高さで測る（言語で折り返しが変わり、カードと重なるため） */
   syncMaintHeight();
@@ -13786,11 +13856,12 @@ function showOverlay(checkingOnly){
   syncRetryBtn();
 }
 function hideOverlay(){
-  maint.shown=false;
+  maint.shown=false;maint.mode="";
   var ov=mel("maintenanceOv");if(ov)ov.className="";
   document.body.classList.remove("maintenanceBlocked");
   document.body.classList.remove("maintenanceShown");
   document.body.classList.remove("maintChecking");
+  document.body.classList.remove("maintNetDown");
   document.documentElement.style.removeProperty("--maintH");
   /* 復旧後は通常の横画面専用に戻す（縦画面ならロビーも再びinert） */
   if(typeof orientationBlocked!=="undefined"&&orientationBlocked){
@@ -13829,7 +13900,10 @@ function stopPlayForMaintenance(){
     var vov=mel("voteOv");if(vov)vov.className="overlay";}catch(e){}
 }
 function enterMaintenance(reason){
-  maint.reason=reason||"network";
+  /* 全面ブロックはサーバー明示のmaintenance:trueの時だけ */
+  maint.reason=reason||"maintenance";
+  maint.netDown=false;
+  maint.lastMaintConfirmAt=Date.now();
   if(!maint.blocked){
     maint.blocked=true;
     document.body.classList.add("maintenanceBlocked");
@@ -13837,9 +13911,25 @@ function enterMaintenance(reason){
   }
   showOverlay(false);
 }
+function enterNetDown(reason){
+  /* /status取得失敗・切断：オンラインのみ制限。オフラインは遊べる */
+  if(maint.blocked)return;
+  maint.netDown=true;maint.knownOk=false;
+  maint.reason=reason||maint.reason||"network";
+  showOverlay("netdown");
+  try{ensurePresence();}catch(e){} /* WSが繋がれば稼働中として即解除 */
+}
+function downgradeMaintenance(reason){
+  /* 明示メンテナンスを確認できないまま時間が過ぎたら固まらせない */
+  maint.blocked=false;
+  document.body.classList.remove("maintenanceBlocked");
+  enterNetDown(reason||"network");
+  scheduleCheck(3000);
+}
 function exitMaintenance(){
-  var wasBlocked=maint.blocked;
-  maint.blocked=false;maint.fails=0;maint.knownOk=true;maint.reason="";
+  var wasBlocked=maint.blocked,wasNetDown=maint.netDown;
+  maint.blocked=false;maint.netDown=false;maint.fails=0;
+  maint.knownOk=true;maint.reason="";maint.lastError="";
   hideOverlay();
   if(wasBlocked){
     try{
@@ -13849,76 +13939,134 @@ function exitMaintenance(){
     }catch(e){}
     try{ensurePresence();requestGlobalStats();renderWorld();}catch(e){}
     try{if(resumeInfo&&typeof scheduleResume==="function")scheduleResume();}catch(e){}
+  }else if(wasNetDown){
+    try{ensurePresence();requestGlobalStats();renderWorld();}catch(e){}
+    try{setNetStatus("サーバーに接続しました。","ok");}catch(e){}
+    try{if(resumeInfo&&typeof scheduleResume==="function")scheduleResume();}catch(e){}
   }
 }
 function scheduleCheck(ms){
   clearTimeout(maint.timer);
-  maint.timer=setTimeout(checkStatus,ms);
+  maint.timer=setTimeout(function(){checkStatus();},ms);
 }
 function onStatusOk(data){
-  maint.fails=0;maint.knownOk=true;
+  maint.fails=0;maint.knownOk=true;maint.lastOkAt=Date.now();maint.lastError="";
   if(data&&typeof data.online==="number")maint.online=data.online;
-  if(maint.blocked||maint.shown)exitMaintenance();
+  if(maint.blocked||maint.netDown||maint.shown)exitMaintenance();
   scheduleCheck(12000); /* 通常時も12秒ごとに確認 */
 }
 function onStatusFail(reason){
-  maint.fails++;
-  if(maint.fails>=failThreshold())enterMaintenance(reason);
-  /* 起動直後（まだ一度も成功していない）は1回目の失敗から確認中バナーを出す。
-     縦画面でも回転案内だけにならず、状態と再確認ボタンが見える。
-     一度成功した後の単発失敗では出さない（試合を邪魔しない）。 */
-  else if(maint.shown||!maint.knownOk)showOverlay(true);
-  scheduleCheck(maint.blocked?5000:4000); /* 失敗中は短い間隔で再確認 */
+  maint.fails++;maint.lastError=reason;maint.lastFailAt=Date.now();
+  if(maint.blocked){
+    if(Date.now()-maint.lastMaintConfirmAt>90000){
+      downgradeMaintenance(reason);return;
+    }
+    showOverlay(false);scheduleCheck(4000);return;
+  }
+  if(maint.fails>=failThreshold())enterNetDown(reason);
+  else if(maint.shown||!maint.knownOk)
+    showOverlay(maint.netDown?"netdown":"checking");
+  scheduleCheck(3500); /* 失敗中は短い間隔で自動再確認 */
 }
-function checkStatus(){
-  /* 確認が12秒以上終わらない場合（スリープ復帰・通信ハング）は再確認を許可し、
-     再確認ボタンが無効のまま固まらないようにする */
-  if(maint.checking&&Date.now()-maint.lastCheckAt<12000)return;
-  maint.checking=true;maint.lastCheckAt=Date.now();syncRetryBtn();
-  var ctrl=null,abortTimer=null;
-  try{
-    ctrl=new AbortController();
-    abortTimer=setTimeout(function(){try{ctrl.abort();}catch(e){}},8000);
-  }catch(e){}
-  var done=function(){
-    if(abortTimer)clearTimeout(abortTimer);
-    maint.checking=false;syncRetryBtn();
+function fetchWithTimeout(url,opts,ms){
+  /* AbortControllerが効かない環境でも必ずタイムアウトで決着させる */
+  return new Promise(function(resolve,reject){
+    var settled=false,ctrl=null;
+    try{ctrl=new AbortController();opts.signal=ctrl.signal;}catch(e){}
+    var timer=setTimeout(function(){
+      if(settled)return;settled=true;
+      try{if(ctrl)ctrl.abort();}catch(e){}
+      reject(new Error("timeout"));
+    },ms);
+    var p;
+    try{p=fetch(url,opts);}
+    catch(e){clearTimeout(timer);reject(e);return;}
+    p.then(function(res){
+      if(settled)return;settled=true;clearTimeout(timer);resolve(res);
+    },function(err){
+      if(settled)return;settled=true;clearTimeout(timer);reject(err);
+    });
+  });
+}
+function checkStatus(force){
+  var now=Date.now();
+  if(maint.checking&&!force&&now-maint.lastCheckAt<10000){
+    scheduleCheck(1600); /* 次の確認を必ず予約（予約が消えて固まらない） */
+    return;
+  }
+  /* WebSocket接続中＝サーバー稼働中。/statusだけ取得できない
+     端末・ネットワークでも、そのまま遊べるようにする */
+  if(wsOpen()&&!maint.blocked){onStatusOk(null);return;}
+  var gen=++maint.gen; /* 古い応答が新しい判定を上書きしない */
+  maint.checking=true;maint.lastCheckAt=now;syncRetryBtn();
+  var finish=function(){
+    if(gen===maint.gen){maint.checking=false;syncRetryBtn();}
   };
-  var p;
-  try{
-    p=fetch(STATUS_URL+"?t="+Date.now(),{method:"GET",cache:"no-store",
-      headers:{"Accept":"application/json"},
-      signal:ctrl?ctrl.signal:undefined});
-  }catch(e){done();onStatusFail("network");return;}
-  p.then(function(res){
-    return res.text().then(function(text){return {res:res,text:text};});
+  fetchWithTimeout(STATUS_URL+"?t="+now+"_"+gen,
+    {method:"GET",cache:"no-store",credentials:"omit",
+     headers:{"Accept":"application/json"}},7000)
+  .then(function(res){
+    return res.text().then(
+      function(text){return {res:res,text:text};},
+      function(){return {res:res,text:""};});
   }).then(function(r){
+    if(gen!==maint.gen)return;
     var data=null;
     try{data=JSON.parse(r.text);}catch(e){}
     if(data&&data.maintenance===true){
       maint.fails=failThreshold();
-      enterMaintenance("maintenance"); /* 明示的なメンテナンスは即ブロック */
-      scheduleCheck(5000);
+      enterMaintenance("maintenance"); /* 明示的なメンテナンスだけ全面ブロック */
+      scheduleCheck(4000);
       return;
     }
     if(r.res.ok&&(!data||data.ok!==false)){onStatusOk(data);return;}
+    if(wsOpen()&&!maint.blocked){onStatusOk(null);return;}
     onStatusFail("http"+r.res.status);
-  }).catch(function(){
-    /* 応答が読めない場合でもWebSocket接続中ならサーバーは稼働中。
-       ただしメンテナンス明示で止めた場合はWSが残っていても解除しない。 */
-    var wsOpen=false;
-    try{wsOpen=!!(net.ws&&net.ws.readyState===1);}catch(e){}
-    if(wsOpen&&maint.reason!=="maintenance")onStatusOk(null);
-    else onStatusFail("network");
-  }).then(done,done);
+  }).catch(function(err){
+    if(gen!==maint.gen)return;
+    if(wsOpen()&&!maint.blocked){onStatusOk(null);return;}
+    /* CORS・フィルタ等で応答が読めないだけの可能性：
+       no-corsで到達だけ確認する。到達できればサーバーは生きている */
+    return fetchWithTimeout(STATUS_URL+"?t="+Date.now()+"_nc"+gen,
+      {method:"GET",cache:"no-store",credentials:"omit",mode:"no-cors"},5000)
+    .then(function(){
+      if(gen!==maint.gen)return;
+      if(maint.blocked){
+        /* 明示メンテナンス中は到達だけでは全面解除しないが、
+           確認できないまま30秒過ぎたらオンラインのみ制限へ落とす */
+        if(Date.now()-maint.lastMaintConfirmAt>30000)
+          downgradeMaintenance("network");
+        else{showOverlay(false);scheduleCheck(4000);}
+        return;
+      }
+      onStatusOk(null);
+    }).catch(function(){
+      if(gen!==maint.gen)return;
+      if(wsOpen()&&!maint.blocked){onStatusOk(null);return;}
+      onStatusFail(err&&err.message==="timeout"?"timeout"
+        :(typeof navigator!=="undefined"&&navigator.onLine===false
+          ?"offline":"network"));
+    });
+  }).then(finish,finish);
 }
-/* ゲーム開始操作のガード：ブロック中、または初回確認が済むまでは開始させない */
-function guardStart(){
+/* ゲーム開始操作のガード：
+   オフライン（ボット・チュートリアル・鬼ソロ等）は明示メンテナンス中だけ止める。
+   オンラインは接続不良・確認中も止めるが、WS接続中なら即許可する。 */
+function guardOfflineStart(){
   if(maint.blocked){showOverlay(false);return true;}
-  if(!maint.knownOk){
+  return false;
+}
+function guardOnlineStart(){
+  if(maint.blocked){showOverlay(false);return true;}
+  if(wsOpen()){
+    if(maint.netDown||maint.shown||!maint.knownOk)onStatusOk(null);
+    return false;
+  }
+  if(maint.netDown||!maint.knownOk){
     try{quickWaiting=false;if(typeof syncQuickBtn==="function")syncQuickBtn();}catch(e){}
-    showOverlay(true);
-    checkStatus();
+    showOverlay(maint.netDown?"netdown":"checking");
+    try{ensurePresence();}catch(e){}
+    checkStatus(true);
     return true;
   }
   return false;
@@ -13929,19 +14077,21 @@ function maintWrap(name,fn){
   window[name]=function(){return fn(orig,this,Array.prototype.slice.call(arguments));};
 }
 maintWrap("startGame",function(orig,self,args){
-    if(guardStart())return;
+    /* opts.players付き＝オンライン開始。それ以外はオフライン */
+    var online=!!(args[0]&&args[0].players);
+    if(online?guardOnlineStart():guardOfflineStart())return;
     return orig.apply(self,args);
   });
 maintWrap("connectNet",function(orig,self,args){
-    if(args[0]&&guardStart())return; /* 部屋作成・参加・クイック・観戦 */
+    if(args[0]&&guardOnlineStart())return; /* 部屋作成・参加・クイック・観戦 */
     return orig.apply(self,args);   /* プレゼンスだけの接続は許可（復旧検知用） */
   });
 maintWrap("hostStart",function(orig,self,args){
-    if(guardStart())return;
+    if(guardOnlineStart())return;
     return orig.apply(self,args);
   });
 maintWrap("startSpectate",function(orig,self,args){
-    if(guardStart())return;
+    if(guardOnlineStart())return;
     return orig.apply(self,args);
   });
 maintWrap("handleClose",function(orig,self,args){
@@ -13952,9 +14102,11 @@ maintWrap("handleClose",function(orig,self,args){
     }catch(e){}
     var r=orig.apply(self,args);
     if(wasOnlineMatch){
-      /* 試合・観戦中の切断は速やかにメンテナンス表示（復旧確認で自動解除） */
-      enterMaintenance("disconnect");
-      if(maint.checking)scheduleCheck(1000);else checkStatus();
+      /* 試合・観戦中の切断はオンラインのみ制限（ボット戦は遊べる）。
+         明示メンテナンスが確認できた時だけ全面ブロックになる */
+      maint.lastError="disconnect";
+      if(!maint.blocked)enterNetDown("disconnect");
+      checkStatus(true);
     }else{
       /* ロビー・ボット戦中の切断はすぐ状態確認（連続失敗で表示） */
       if(maint.checking)scheduleCheck(1000);
@@ -13965,8 +14117,8 @@ maintWrap("handleClose",function(orig,self,args){
 /* メンテナンス確定中は試合開始等すべての操作を止める（プログラム的なclick含む）。
    許可するのは再確認ボタン・回転案内と、preview時のロビータブ切替（閲覧のみ）だけ。
    ロビーのスクロールはクリックではないのでそのまま可能。
-   なお「確認中」表示だけ（未確定）の間は操作を止めない
-   （ログインやロビー閲覧は可能。試合開始はguardStartで別途止める）。 */
+   なお「確認中」「接続不良」表示の間は操作を止めない
+   （ログイン・ロビー・ボット戦は可能。オンライン開始はガードで別途止める）。 */
 document.addEventListener("click",function(e){
   if(!maint.blocked)return;
   /* v50: 入力欄へのフォーカス・文字入力は止めない（開始操作は従来どおり遮断） */
@@ -13993,23 +14145,59 @@ document.addEventListener("keydown",function(e){
       .indexOf(e.code)>=0)e.preventDefault();
 },true);
 var retryBtn=mel("maintRetryBtn");
-if(retryBtn)retryBtn.onclick=function(){checkStatus();};
+if(retryBtn)retryBtn.onclick=function(){
+  /* 確認中でも必ず効く：古い確認を捨てて強制再確認＋WS再接続 */
+  try{ensurePresence();}catch(e){}
+  checkStatus(true);
+};
+var reloadBtn=mel("maintReloadBtn");
+if(reloadBtn)reloadBtn.onclick=function(){
+  /* キャッシュを避けて最新版を読み直す（部屋コード等のパラメータは保持） */
+  try{
+    var q=new URLSearchParams(location.search);
+    q.set("_r",String(Date.now()));
+    location.replace(location.pathname+"?"+q.toString()+location.hash);
+  }catch(e){location.reload();}
+};
 addEventListener("resize",function(){if(maint.shown)syncMaintHeight();});
 addEventListener("orientationchange",function(){
   if(maint.shown){syncMaintHeight();setTimeout(syncMaintHeight,150);}});
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden)checkStatus();
+  if(!document.hidden)checkStatus(true);
 });
-window.addEventListener("online",function(){checkStatus();});
-window.addEventListener("pageshow",function(){checkStatus();});
+window.addEventListener("online",function(){checkStatus(true);});
+window.addEventListener("pageshow",function(){checkStatus(true);});
 window.addEventListener("focus",function(){
-  if(maint.blocked||maint.shown||!maint.knownOk)checkStatus();});
-window.addEventListener("offline",function(){checkStatus();});
+  if(maint.blocked||maint.netDown||maint.shown||!maint.knownOk)checkStatus();});
+window.addEventListener("offline",function(){
+  if(!maint.blocked){maint.lastError="offline";enterNetDown("offline");}
+});
+/* 見張り：タイマーが止まっても・応答が返らなくても固まらせない */
+setInterval(function(){
+  var now=Date.now();
+  if(wsOpen()&&!maint.blocked&&(maint.netDown||maint.shown||!maint.knownOk)){
+    onStatusOk(null);return;
+  }
+  if(maint.blocked&&now-maint.lastMaintConfirmAt>90000){
+    downgradeMaintenance(maint.lastError||"network");return;
+  }
+  if(maint.netDown&&!maint.blocked){
+    if(inMatch()&&maint.shown)showOverlay("netdown");      /* 試合中は隠す */
+    else if(!inMatch()&&!maint.shown)showOverlay("netdown"); /* ロビーで再表示 */
+  }
+  if((maint.blocked||maint.netDown||!maint.knownOk)&&now-maint.lastCheckAt>9000)
+    checkStatus();
+  if((maint.blocked||maint.netDown)&&!wsOpen()&&now-maint.presenceTryAt>10000){
+    maint.presenceTryAt=now;
+    try{ensurePresence();}catch(e){}
+  }
+},2000);
 /* 検証・保守用フック */
 window.__maintenance={
-  check:checkStatus,
-  state:function(){return {blocked:maint.blocked,knownOk:maint.knownOk,
-    fails:maint.fails,shown:maint.shown,reason:maint.reason,preview:maintPreview,
+  check:function(){checkStatus(true);},
+  state:function(){return {blocked:maint.blocked,netDown:maint.netDown,
+    knownOk:maint.knownOk,fails:maint.fails,shown:maint.shown,mode:maint.mode,
+    reason:maint.reason,lastError:maint.lastError,preview:maintPreview,
     online:maint.online,checking:maint.checking};}
 };
 checkStatus(); /* 起動時にまず確認 */
@@ -14074,7 +14262,7 @@ checkStatus(); /* 起動時にまず確認 */
   background:rgba(3,6,12,.84);padding:calc(10px + var(--sat,0px)) calc(10px + var(--sar,0px))
   calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(10px + var(--sal,0px))}
 #renameOv.on{display:flex}
-body.maintenanceShown.maintPreview #renameOv{display:none!important}
+body.maintenanceBlocked.maintPreview #renameOv{display:none!important}
 body.maintenanceShown:not(.maintPreview) #renameOv{padding-top:calc(var(--maintH,150px) + 8px)}
 body.maintenanceShown:not(.maintPreview) #renameCard{max-height:calc((100dvh - var(--maintH,150px) - 28px)/var(--uiScale,1))}
 #renameCard{background:rgba(10,16,28,.98);border:1.5px solid var(--accent,#ffd23f);border-radius:16px;
@@ -14945,8 +15133,9 @@ window.addEventListener("online",function(){checkMe(0);});
    ロビーの閲覧や設定変更は可能。メンテナンス表示中はそちらを優先し、
    復旧後に未ログインならログイン画面を出す。 */
 function maintenanceShown(){
-  var ov=document.getElementById("maintenanceOv");
-  return !!(ov&&ov.className==="on");
+  /* 全面メンテナンス中だけログインを後回しにする。
+     接続不良バナー（オンラインのみ停止）ではログイン画面を出す */
+  return document.body.classList.contains("maintenanceBlocked");
 }
 function requireLogin(){
   if(renameRequired()){enforceRename();return true;}
@@ -15121,7 +15310,15 @@ function startCountdown(){
       el.textContent=sec+"秒後に再読み込みします";
       try{if(typeof translateNode==="function")translateNode(el);}catch(e){}
     }
-    if(sec<=0){location.reload();return;}
+    if(sec<=0){
+      /* キャッシュされた古いHTMLを掴まないよう、パラメータ付きで読み直す */
+      try{
+        var q=new URLSearchParams(location.search);
+        q.set("_r",String(Date.now()));
+        location.replace(location.pathname+"?"+q.toString()+location.hash);
+      }catch(e){location.reload();}
+      return;
+    }
     sec--;setTimeout(tick,1000);
   }
   tick();
@@ -15169,7 +15366,8 @@ function currentVersionNum(){
 function checkVersion(){
   try{
     fetch("https://takucha-strike-arena-ws.onrender.com/status?t="+Date.now(),
-      {method:"GET",cache:"no-store",headers:{"Accept":"application/json"}})
+      {method:"GET",cache:"no-store",credentials:"omit",
+       headers:{"Accept":"application/json"}})
     .then(function(res){return res.json();})
     .then(function(data){
       if(!data||data.version==null)return;
@@ -15184,7 +15382,12 @@ function checkVersion(){
     }).catch(function(){});
   }catch(e){}
 }
-setInterval(checkVersion,60000);
+setInterval(checkVersion,45000);
+setTimeout(checkVersion,1500); /* 古いタブは起動直後にも確認 */
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)checkVersion();
+});
+window.addEventListener("pageshow",function(){checkVersion();});
 window.__forceReload={pending:function(){return pendingReload;},
   trigger:onForceReload,checkVersion:checkVersion};
 })();
@@ -28194,6 +28397,8 @@ body.maintenanceShown.maintChecking #maintStatus{margin:0;font-size:12px;white-s
 body.maintenanceShown.maintChecking #maintRetryBtn{
   pointer-events:auto;min-height:36px;min-width:0;padding:6px 14px;
   font-size:12.5px;border-radius:999px;white-space:nowrap;box-shadow:none}
+body.maintenanceShown.maintChecking .maintBtns{flex-direction:row;pointer-events:none}
+body.maintenanceShown.maintChecking #maintReloadBtn{display:none}
 @media (orientation:portrait){
   body.maintenanceShown.maintChecking #maintenanceOv h1{max-width:46vw;font-size:12.5px}
   body.maintenanceShown.maintChecking #maintRetryBtn{padding:6px 10px;font-size:12px}
