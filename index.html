@@ -1027,7 +1027,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v73</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v74</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1040,7 +1040,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v73</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v74</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1318,7 +1318,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v73 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v74 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -3476,7 +3476,10 @@ function makeGun(type,scale,skinIdx){
   g.userData.scopeY=[0.135,0.13,0.13,0.125,0.105,0.1][type]; /* v57: スコープ装着位置 */
   var skin=type===5?KNIFE_SKINS[clamp(skinIdx|0,0,KNIFE_SKINS.length-1)]
     :WEAPON_SKINS[clamp(skinIdx|0,0,WEAPON_SKINS.length-1)];
-  var dark=mat(skin.body,0.45,0.55),mid=mat(0x39434f,0.5,0.5);
+  var dark=mat(skin.body,0.45,0.55),mid=mat(0x4a5768,0.5,0.5);
+  /* v74: 黒い銃体が背景に沈まないよう、スキン色の弱い発光で輪郭を持ち上げる */
+  dark.emissive=new THREE.Color(skin.body);dark.emissiveIntensity=0.55;
+  mid.emissive=new THREE.Color(0x2a3442);mid.emissiveIntensity=0.5;
   var accentMat=new THREE.MeshBasicMaterial({color:skin.accent});
   function gb(w,h,d,m,x,y,z){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;}
   if(type===0){ // AR
@@ -3530,8 +3533,14 @@ function makeGun(type,scale,skinIdx){
     gb(0.07,0.07,0.1,dark,0,0.03,-0.95); // muzzle brake
     var scope=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.3,14),dark);
     scope.rotation.x=Math.PI/2;scope.position.set(0,0.13,-0.05);g.add(scope);
-    var lens=new THREE.Mesh(new THREE.CircleGeometry(0.038,14),new THREE.MeshBasicMaterial({color:0x66e6ff}));
+    var lens=new THREE.Mesh(new THREE.CircleGeometry(0.038,14),new THREE.MeshBasicMaterial({color:0x9df3ff}));
     lens.position.set(0,0.13,0.105);g.add(lens);
+    /* v74: スナイパーにもアクセント（レール・スコープリング・ストックライン） */
+    var sacc2=gb(0.042,0.02,0.55,accentMat,0,0.055,-0.12);sacc2.castShadow=false;
+    [-0.16,0.06].forEach(function(rz){
+      var ringM=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.052,0.035,14),accentMat);
+      ringM.rotation.x=Math.PI/2;ringM.position.set(0,0.13,rz);g.add(ringM);});
+    var sacc3=gb(0.04,0.02,0.26,accentMat,0,0.04,0.52);sacc3.castShadow=false;
     g.userData.mag=gb(0.05,0.16,0.08,dark,0,-0.12,0.05);g.userData.mag.rotation.x=0.2;
     gb(0.055,0.11,0.3,dark,0,-0.02,0.52);
     gb(0.02,0.16,0.02,mid,-0.07,-0.13,-0.55).rotation.z=0.4;
@@ -5152,8 +5161,12 @@ function setupPlayerModel(){
 }
 function collide(pos,radius,feetY,climb){
   /* feetY=足の高さ。上面が feetY+climb 以下（段差・ジャンプで届く高さ）の障害物は
-     横から押し戻さず、上面に登れるようにする。高い壁は従来どおりブロック。 */
+     横から押し戻さず、上面に登れるようにする。高い壁は従来どおりブロック。
+     v74: 角（2つの壁の間）で押し出しが交互に働いてガガガと震えないよう、
+     押し出しが落ち着くまで最大3回繰り返す。 */
   feetY=feetY||0;climb=(climb==null?0.55:climb);
+  for(var pass=0;pass<3;pass++){
+  var _px=pos.x,_pz=pos.z;
   pos.x=clamp(pos.x,-ARENA+0.6,ARENA-0.6);pos.z=clamp(pos.z,-ARENA+0.6,ARENA-0.6);
   for(var i=0;i<colliders.length;i++){
     var c=colliders[i];if(c.h<0.55&&c.base==null)continue;
@@ -5169,6 +5182,8 @@ function collide(pos,radius,feetY,climb){
         else if(m===t)pos.z=c.minZ-radius;else pos.z=c.maxZ+radius;
       }
     }
+  }
+  if(Math.abs(pos.x-_px)<0.0005&&Math.abs(pos.z-_pz)<0.0005)break;
   }
 }
 /* (x,z)で立てる地面の高さ。maxTop以下の上面だけを候補にする（高い壁の上には乗らない）。
@@ -5742,6 +5757,7 @@ function respawnPlayer(){
   player.pitch=0;
   player.yaw=Math.atan2(sp[0],sp[1]);
   player.hp=player.maxHp;player.shield=0;player.alive=true;player.shieldT=1.2;player.lastHurtT=99; /* リスポーン時シールド0 */
+  player._oniBindT=0;player._oniFreezeT=0;player._oniSlowT=0; /* v74: 拘束デバフを復活後に持ち越さない */
   refillAllAmmo();player.reloading=0;
   if(!isFinite(player.skillCd)||player.skillCd<0)player.skillCd=0;
   resetPose();
@@ -6306,6 +6322,8 @@ function seriesStandingsHTML(){
     +keys.map(function(k){return esc(series.names[k])+"　<b style='color:#ffd23f'>"+(series.wins[k]||0)+"勝</b>";}).join("<br>");
 }
 function startGame(opts){
+  /* v74: シアター表示中に試合開始が来たら先にシアターを畳む（設定復元を試合設定より前に） */
+  if(window.__v73&&document.body.classList.contains("thOn"))window.__v73.exit();
   audio();
   if(spectate.on){spectate.on=false;document.body.classList.remove("spectating");
     document.body.classList.remove("freeCam");clearTimeout(spectate.endTimer);}
@@ -6376,7 +6394,15 @@ function startGame(opts){
   player.pos.set(spawnPos[0],game.tutorial?0:42,spawnPos[1]);player.velY=0;player.grounded=!!game.tutorial;player.groundY=0;player.coyoteT=0;player.jumpBufT=0;
   player.yaw=Math.atan2(spawnPos[0],spawnPos[1]);player.pitch=game.tutorial?0:-0.35;player.movingNow=false;
   player.faceYaw=player.yaw;
+  /* v74: 前試合の入力ロックを持ち越さない（チャット開きっぱなし・キー再割り当て
+     受付・鬼デバフ・縦画面凍結が残ると「動けない」になる） */
+  try{closeChatInput();}catch(e){}
+  keys={};joy.active=false;joy.x=0;joy.y=0;
+  if(typeof keyRemapAction!=="undefined")keyRemapAction=null;
+  player._oniBindT=0;player._oniFreezeT=0;player._oniSlowT=0;
+  player._oniAtkDownT=0;player._oniDefDownT=0;
   game.state="play";game.phase=game.tutorial?"play":"drop";game.dropT=0;
+  applyViewport(); /* 縦画面なら回転案内、横画面なら凍結解除を即反映 */
   game.prepT=sel.prepSec;game.countT=0;game.lastPrepSec=-1;game.lastCount=-1;game.ready=false;game.creditsEarned=0;net.readyMap={};
   game.time=sel.matchMin*60;game.kills=0;game.deaths=0;game.shots=0;game.hits=0;game.over=false;game.teamKills=[0,0];
   /* リセットはシリーズ開始時のみ。2〜10試合では所持金・武器等を引き継ぐ */
@@ -6432,6 +6458,7 @@ function determineWinner(){
 }
 function endGame(result,descOverride){
   if(game.over)return;game.over=true;game.state="over";game.phase="over";player.firing=false;player.ads=false;resetPose();
+  applyViewport(); /* v74: 縦画面で試合が終わっても結果画面をinertのままにしない */
   closePanel(false);$("prepBanner").className="";$("emoteBubble").className="";
   setCursorHidden(false);
   if(document.exitPointerLock)document.exitPointerLock();
@@ -6542,6 +6569,7 @@ function toLobby(keepRoom){
   if(spectate.on){stopSpectate(true,"観戦を終了し、ロビーに戻りました。");return;}
   cancelSeriesTimer();
   game.state="lobby";game.phase="lobby";game.over=false;player.firing=false;player.ads=false;resetPose();
+  applyViewport(); /* v74: 縦画面凍結（inert）をロビーに持ち越さない */
   closePanel(false);$("prepBanner").className="";$("emoteBubble").className="";
   setCursorHidden(false);
   if(document.exitPointerLock)document.exitPointerLock();
@@ -7810,29 +7838,60 @@ function updateBots(dt){
       var wd=new THREE.Vector3(b.tx-b.pos.x,0,b.tz-b.pos.z);
       if(wd.length()>1.5){wd.normalize();mvx=wd.x;mvz=wd.z;b.yaw=Math.atan2(-wd.x,-wd.z);}
     }
-    /* 障害物回避ステアリング＋引っかかり脱出（壁に張り付いて棒立ちにならない） */
+    /* 障害物回避ステアリング＋引っかかり脱出（壁に張り付いて棒立ちにならない）
+       v74: 回避方向にヒステリシス（0.45秒保持）を持たせ、左右の候補が
+       フレームごとに切り替わってガガガと震えるのを防ぐ。迂回方向も
+       壁に当たるなら反転し、移動方向自体もなめらかに補間する。 */
     var ml0=Math.hypot(mvx,mvz);
     if(ml0>0.05){
       var nx=mvx/ml0,nz=mvz/ml0;
+      b._avoidT=Math.max(0,(b._avoidT||0)-dt);
       if(b.detourT>0){b.detourT-=dt;
-        var px=-nz*b.detourDir,pz=nx*b.detourDir;mvx=px;mvz=pz;nx=px;nz=pz;}
+        var px=-nz*b.detourDir,pz=nx*b.detourDir;
+        if(pointBlocked(b.pos.x+px*1.9,b.pos.z+pz*1.9,0.62,b.pos.y)
+           &&!pointBlocked(b.pos.x-px*1.9,b.pos.z-pz*1.9,0.62,b.pos.y)){
+          b.detourDir*=-1;px=-px;pz=-pz; /* 迂回先が壁なら反対側へ */
+        }
+        mvx=px;mvz=pz;nx=px;nz=pz;}
       else if(pointBlocked(b.pos.x+nx*2.3,b.pos.z+nz*2.3,0.62,b.pos.y)){
-        var bestScore=-9,bestX=nx,bestZ=nz;
-        [0.8,-0.8,1.5,-1.5,2.2,-2.2].forEach(function(a){
-          var ca=Math.cos(a),sa=Math.sin(a);
-          var rx=nx*ca-nz*sa,rz=nx*sa+nz*ca;
-          if(pointBlocked(b.pos.x+rx*2.3,b.pos.z+rz*2.3,0.62,b.pos.y))return;
-          var score=rx*nx+rz*nz;
-          if(score>bestScore){bestScore=score;bestX=rx;bestZ=rz;}
-        });
-        mvx=bestX;mvz=bestZ;
+        var chosen=null;
+        if(b._avoidT>0&&b._avoidA!=null){ /* 前回の回避角がまだ通れるなら維持 */
+          var ca0=Math.cos(b._avoidA),sa0=Math.sin(b._avoidA);
+          var hx=nx*ca0-nz*sa0,hz=nx*sa0+nz*ca0;
+          if(!pointBlocked(b.pos.x+hx*2.0,b.pos.z+hz*2.0,0.62,b.pos.y))
+            chosen={x:hx,z:hz,a:b._avoidA};
+        }
+        if(!chosen){
+          var bestScore=-9,bestX=nx,bestZ=nz,bestA=0;
+          [0.8,-0.8,1.5,-1.5,2.2,-2.2].forEach(function(a){
+            var ca=Math.cos(a),sa=Math.sin(a);
+            var rx=nx*ca-nz*sa,rz=nx*sa+nz*ca;
+            if(pointBlocked(b.pos.x+rx*2.3,b.pos.z+rz*2.3,0.62,b.pos.y))return;
+            var score=rx*nx+rz*nz;
+            if(b._avoidA!=null&&Math.sign(a)===Math.sign(b._avoidA))score+=0.12; /* 同じ側を優先 */
+            if(score>bestScore){bestScore=score;bestX=rx;bestZ=rz;bestA=a;}
+          });
+          chosen={x:bestX,z:bestZ,a:bestA};
+          b._avoidA=bestA;b._avoidT=0.45;
+        }
+        mvx=chosen.x;mvz=chosen.z;
+      }else if(b._avoidT<=0)b._avoidA=null;
+      /* 移動方向の平滑化（急な反転だけ即時） */
+      var mlN=Math.hypot(mvx,mvz)||1,tx2=mvx/mlN,tz2=mvz/mlN;
+      if(b._smx==null||b._smx*tx2+b._smz*tz2<-0.5){b._smx=tx2;b._smz=tz2;}
+      else{
+        var sk=Math.min(1,dt*9);
+        b._smx+=(tx2-b._smx)*sk;b._smz+=(tz2-b._smz)*sk;
+        var sl=Math.hypot(b._smx,b._smz);
+        if(sl>0.01){b._smx/=sl;b._smz/=sl;}else{b._smx=tx2;b._smz=tz2;}
       }
-    }
+      mvx=b._smx;mvz=b._smz;
+    }else{b._smx=null;b._smz=null;}
     var ml=Math.hypot(mvx,mvz);
     var bSpeed=botSpeed*(b.pose==="crouch"?0.35:1)*(b.speedBoostT>0?2.1:1)*(lowHp?1.08:1)*(b._oniBindT>0?0:b._oniFreezeT>0?0.22:b._oniSlowT>0?0.55:1); /* 青鬼デバフ */
+    var bPreX=b.pos.x,bPreZ=b.pos.z;
     if(ml>0.05){
       b.pos.x+=mvx/ml*bSpeed*dt;b.pos.z+=mvz/ml*bSpeed*dt;
-      if(b.pose!=="crouch")b.walkCycle+=dt*bSpeed*1.55; /* 実際の速度に脚を同期 */
     }
     var bClimb=(!b.grounded||b.velY>0.5)?1.05:0.55;
     collide(b.pos,0.55,b.pos.y,bClimb);
@@ -7847,21 +7906,51 @@ function updateBots(dt){
       b.pos.set(bsp[0],groundHeightAt(bsp[0],bsp[1],30,30),bsp[1]);
       b.velY=0;b.grounded=true;b.routeKey="";
     }
-    /* 引っかかり検知：動くつもりで進めていなければ迂回する */
+    /* 脚は実際に進んだ距離に同期（壁際で脚だけバタバタしない） */
+    if(b.pose!=="crouch")
+      b.walkCycle+=Math.hypot(b.pos.x-bPreX,b.pos.z-bPreZ)*1.55;
+    /* 引っかかり検知 v74：進めていなければ段階的に脱出する。
+       1回目=空いている側へ迂回＋ジャンプ、繰り返すほど迂回を長くし、
+       3回続いたら近くの空き地点へ小さくずらして確実に抜ける。 */
     b.stuckT+=dt;
-    if(b.stuckT>0.55){
+    if(b.stuckT>0.6){
       var movedD=Math.hypot(b.pos.x-b.stuckX,b.pos.z-b.stuckZ);
-      if(ml>0.05&&movedD<0.32&&b.detourT<=0){
-        b.detourT=rand(0.7,1.1);b.detourDir=Math.random()<0.5?-1:1;
-        b.wanderT=0;
-        if(b.grounded){b.velY=6.4;b.grounded=false;} /* 引っかかったらジャンプで抜ける */
-      }
+      var insideWall=pointBlocked(b.pos.x,b.pos.z,0.3,b.pos.y);
+      if((ml>0.05&&movedD<0.35&&b.detourT<=0)||insideWall){
+        b._stuckN=(b._stuckN||0)+1;
+        /* 左右どちらが空いているか調べて迂回側を決める（ランダムで壁側を選ばない） */
+        var mlS=Math.hypot(mvx,mvz)||1,dxS=mvx/mlS,dzS=mvz/mlS;
+        var leftFree=!pointBlocked(b.pos.x-dzS*2.2,b.pos.z+dxS*2.2,0.62,b.pos.y);
+        var rightFree=!pointBlocked(b.pos.x+dzS*2.2,b.pos.z-dxS*2.2,0.62,b.pos.y);
+        b.detourDir=leftFree&&!rightFree?1:rightFree&&!leftFree?-1:(Math.random()<0.5?-1:1);
+        b.detourT=Math.min(1.7,0.8+b._stuckN*0.3);
+        b._avoidA=null;b._avoidT=0;b.wanderT=0;
+        if(b.grounded&&b._stuckN<3){b.velY=6.4;b.grounded=false;}
+        if(b._stuckN>=3||insideWall){
+          /* 近傍の空き地点へずらす（最大3.2m。ワープ感が出ない範囲） */
+          var found=null;
+          for(var rr=0.8;rr<=3.21&&!found;rr+=0.4){
+            for(var ai=0;ai<12;ai++){
+              var aa=ai/12*Math.PI*2+b._stuckN;
+              var cx2=b.pos.x+Math.cos(aa)*rr,cz2=b.pos.z+Math.sin(aa)*rr;
+              if(pointBlocked(cx2,cz2,0.55,b.pos.y))continue;
+              if(Math.abs(groundHeightAt(cx2,cz2,b.pos.y+1.2,b.pos.y)-b.pos.y)>1.2)continue;
+              found={x:cx2,z:cz2};break;
+            }
+          }
+          if(found){b.pos.x=found.x;b.pos.z=found.z;
+            b.pos.y=groundHeightAt(found.x,found.z,b.pos.y+1.2,b.pos.y);
+            b.velY=0;b.grounded=true;}
+          b._stuckN=0;b.detourT=0.5;
+        }
+      }else if(movedD>=0.35)b._stuckN=0;
       b.stuckT=0;b.stuckX=b.pos.x;b.stuckZ=b.pos.z;
     }
-    // keep bots apart
+    // keep bots apart（v74: 押し合いで壁にめり込んだら押し戻す＝壁際の震え防止）
     bots.forEach(function(o){if(o!==b&&o.alive){var d=b.pos.distanceTo(o.pos);
       if(d<2.4&&d>0.01){var push=(2.4-d)*dt*2.2;
         b.pos.x+=(b.pos.x-o.pos.x)/d*push;b.pos.z+=(b.pos.z-o.pos.z)/d*push;}}});
+    collide(b.pos,0.55,b.pos.y,bClimb);
     b.model.position.copy(b.pos);
     var bWantYaw=(ml>0.05&&!canSee)?Math.atan2(-mvx,-mvz):b.yaw;
     var bfd=bWantYaw-b.model.rotation.y;
@@ -16899,6 +16988,26 @@ function persistPending(){
   saveList("strikeArenaFriendReqOut",pendingOut);
   saveList("strikeArenaFriendReqIn",pendingIn);
 }
+/* v74: 申請中表示が残るバグ対策。フレンド成立（承認・相互申請・同期で追加等）
+   したら送受信どちらの申請中からも消す。名前の大文字小文字違いも同一視する。 */
+function nameEq(a,b){return String(a).toLowerCase()===String(b).toLowerCase();}
+function pendingHas(list,name){return list.some(function(n){return nameEq(n,name);});}
+function prunePending(){
+  var before=pendingOut.length+pendingIn.length;
+  function keep(n){
+    if(!n||nameEq(n,profile.name))return false;
+    try{if(typeof isFriend==="function"&&isFriend(n))return false;}catch(e){}
+    return true;
+  }
+  pendingOut=pendingOut.filter(keep);
+  pendingIn=pendingIn.filter(keep);
+  if(pendingOut.length+pendingIn.length!==before)persistPending();
+}
+function clearPendingFor(name){
+  pendingOut=pendingOut.filter(function(n){return !nameEq(n,name);});
+  pendingIn=pendingIn.filter(function(n){return !nameEq(n,name);});
+  persistPending();
+}
 function isMuted(name){
   try{
     if(typeof mutedPlayers!=="undefined"&&mutedPlayers.indexOf(name)>=0)return true;
@@ -16949,6 +17058,7 @@ pendingBox.id="friendPending";pendingBox.className="noTr";
 var friendPanel=$("friendPanel");
 if(friendPanel)friendPanel.appendChild(pendingBox);
 function renderPending(){
+  prunePending(); /* v74: 既にフレンドの相手は申請中に出さない */
   var t=lang();
   pendingBox.innerHTML="";
   var show=pendingOut.length||pendingIn.length;
@@ -16979,8 +17089,8 @@ if(typeof window.renderFriends==="function"){
 var directAddFriend=window.addFriend;
 function acceptRequest(from){
   from=cleanName(from);if(!from)return;
-  pendingIn=pendingIn.filter(function(n){return n!==from;});
-  persistPending();renderPending();
+  clearPendingFor(from); /* v74: 相互申請でも自分の「申請中」を残さない */
+  renderPending();
   if(typeof directAddFriend==="function"){
     window.__suppressFriendNotify=true;
     try{directAddFriend(from);}finally{window.__suppressFriendNotify=false;}
@@ -16990,8 +17100,8 @@ function acceptRequest(from){
 }
 function declineRequest(from){
   from=cleanName(from);if(!from)return;
-  pendingIn=pendingIn.filter(function(n){return n!==from;});
-  persistPending();renderPending();
+  clearPendingFor(from);
+  renderPending();
   sendReliable({type:"friendDecline",to:from,from:profile.name});
 }
 /* フレンド追加＝申請を送る（承認されるまでリストに入らない） */
@@ -17004,17 +17114,18 @@ function requestFriend(name){
     return false;
   }
   if(typeof isFriend==="function"&&isFriend(name)){
+    clearPendingFor(name);renderPending(); /* v74: 申請中扱いにしない */
     if(typeof setNetStatus==="function")
       setNetStatus("「"+name+"」はすでにフレンドです。","");
     return false;
   }
-  if(pendingIn.indexOf(name)>=0){acceptRequest(name);return true;} /* 相手から申請中なら承認（既存の旧名も可） */
+  if(pendingHas(pendingIn,name)){acceptRequest(name);return true;} /* 相手から申請中なら承認（既存の旧名も可） */
   if(!/^[A-Za-z0-9\-_•.]{2,16}$/.test(name)){
     if(typeof setNetStatus==="function")
       setNetStatus("フレンドのユーザーネームは半角英数字と - _ • . のみ、2〜16文字で入力してください。","err");
     return false;
   }
-  if(pendingOut.indexOf(name)>=0){
+  if(pendingHas(pendingOut,name)){
     if(typeof setNetStatus==="function")setNetStatus(lang().reqDup(name),"");
     return false;
   }
@@ -17033,9 +17144,10 @@ if(typeof window.handleNet==="function"){
       var from=cleanName(msg.from);
       if(from&&from!==profile.name&&!isMuted(from)){
         if(typeof isFriend==="function"&&isFriend(from)){
+          clearPendingFor(from);renderPending(); /* v74: 成立済みなら申請中を残さない */
           sendReliable({type:"friendAccept",to:from,from:profile.name});
         }else{
-          if(pendingIn.indexOf(from)<0)pendingIn.push(from);
+          if(!pendingHas(pendingIn,from))pendingIn.push(from);
           persistPending();renderPending();
           toast(lang().reqIn(escHtml(from)),[
             {cls:"ftAdd",label:lang().accept,fn:function(){acceptRequest(from);}},
@@ -17047,9 +17159,13 @@ if(typeof window.handleNet==="function"){
     }
     if(msg&&msg.type==="friendAccept"){
       var af=cleanName(msg.from);
-      if(af&&pendingOut.indexOf(af)>=0){ /* 申請していない相手の承認は無視 */
-        pendingOut=pendingOut.filter(function(n){return n!==af;});
-        persistPending();renderPending();
+      /* v74: 申請中（送信・受信どちらでも）があれば成立。既にフレンドなら
+         申請中表示だけ消す。無関係な相手の承認は従来どおり無視。 */
+      if(af&&(pendingHas(pendingOut,af)||pendingHas(pendingIn,af)
+              ||(typeof isFriend==="function"&&isFriend(af)))){
+        var wasPending=pendingHas(pendingOut,af)||pendingHas(pendingIn,af);
+        clearPendingFor(af);renderPending();
+        if(!wasPending)return;
         if(typeof directAddFriend==="function"){
           window.__suppressFriendNotify=true;
           try{directAddFriend(af);}finally{window.__suppressFriendNotify=false;}
@@ -17060,9 +17176,8 @@ if(typeof window.handleNet==="function"){
     }
     if(msg&&msg.type==="friendDecline"){
       var df=cleanName(msg.from);
-      if(df&&pendingOut.indexOf(df)>=0){
-        pendingOut=pendingOut.filter(function(n){return n!==df;});
-        persistPending();renderPending();
+      if(df&&pendingHas(pendingOut,df)){
+        clearPendingFor(df);renderPending();
         toast(lang().declined(escHtml(df)),[]);
       }
       return;
@@ -17088,6 +17203,13 @@ if(typeof window.handleNet==="function"){
     if(!loggedIn&&tries<600)return;
     clearInterval(iv);
     if(!loggedIn)return;
+    /* v74: 起動時に成立済みの申請を掃除。相手が申請中表示で困らないよう
+       既にフレンドの受信申請には承認を返してから消す。 */
+    pendingIn.slice().forEach(function(from){
+      try{if(typeof isFriend==="function"&&isFriend(from))
+        sendReliable({type:"friendAccept",to:from,from:profile.name});}catch(e){}
+    });
+    prunePending();
     renderPending();
     pendingIn.slice().forEach(function(from){
       if(isMuted(from))return;
@@ -17285,7 +17407,7 @@ setInterval(function(){
 window.__social={requestFriend:requestFriend,acceptRequest:acceptRequest,
   declineRequest:declineRequest,sendGlobal:sendGlobal,receiveGlobal:receiveGlobal,
   history:function(){return gcHistory.slice();},
-  pending:function(){return {out:pendingOut.slice(),inn:pendingIn.slice()};}};
+  pending:function(){prunePending();return {out:pendingOut.slice(),inn:pendingIn.slice()};}};
 })();
 </script>
 
@@ -22489,8 +22611,10 @@ function sync(){
     }
   });
   items.forEach(function(it){
-    if(it.kind==="friendReq"&&it.status==="pending"&&inn.indexOf(it.from)<0){
-      it.status="done";changed=true; /* トースト/フレンド欄で対応済み */
+    if(it.kind==="friendReq"&&it.status==="pending"
+       &&(inn.indexOf(it.from)<0
+          ||(typeof isFriend==="function"&&isFriend(it.from)))){
+      it.status="done";changed=true; /* 対応済み／v74: 既にフレンドなら申請中を残さない */
     }
     if(it.kind==="homeInvite"&&it.status==="pending"&&
        Date.now()-(it.at||0)>10*60*1000){
@@ -38405,6 +38529,134 @@ body.touchMode #charBtn{font-size:12px}
   #ammoNum{font-size:calc(27px/var(--effZoom,1))!important}
 }
 </style>
+
+<!-- ===== v74: バグ修正（フレンド名入力／bot壁引っかかり／動けない／申請中残り／スコープ視認性） =====
+  1) フレンド申請の名前入力: スマホではロビーのstickyタブバーがスクロール
+     領域の大半を覆い、入力欄へのタップがタブバーに吸われていた。
+     モバイルではタブバーを非sticky化し、コンテナ自体はタップを透過、
+     フォーカス時にキーボードで隠れない位置へスクロールする。
+  2) bot壁引っかかり: 本体側で回避ヒステリシス・方向平滑化・段階脱出。
+  3) 動けない: 状態遷移で縦画面凍結/チャット/デバフを持ち越さない＋見張り。
+  4) 申請中残り: 成立したら送受信どちらも消す（本体側）。
+  5) スコープ: 1pxの薄い黒線→太線＋白縁＋ミルドット＋中心赤ドット、
+     外周の黒も弱めて、銃体の黒も持ち上げた。 -->
+<style>
+/* --- 1) ロビーのタブバーが入力欄を塞がない --- */
+#lobbyTabs{pointer-events:none}
+#lobbyTabs button{pointer-events:auto}
+#lobbyScroll{scroll-padding-top:118px}
+#lobbyScroll input,#lobbyScroll select,#lobbyScroll textarea{scroll-margin-top:118px}
+@media (max-width:760px),(orientation:landscape) and (max-height:540px){
+  /* 小さい画面ではstickyをやめる（スクロール領域の大半を覆って
+     入力欄・ボタンが押せなくなるため）。タブはスクロールで戻れる。 */
+  #lobbyTabs{position:static}
+  #lobbyScroll{scroll-padding-top:12px}
+  #lobbyScroll input,#lobbyScroll select,#lobbyScroll textarea{scroll-margin-top:12px}
+}
+/* --- 5) スコープのレティクル（太線＋白縁＋ミルドット＋中心ドット） --- */
+#scope{pointer-events:none;background:
+  radial-gradient(circle at 50% 50%,#ff3b30 0 3px,rgba(0,0,0,.9) 3.6px 5.2px,transparent 6.5px),
+  radial-gradient(circle at 50% 50%,transparent 29.6vmin,
+    rgba(255,255,255,.6) 30vmin,rgba(12,18,30,.95) 30.7vmin,
+    rgba(8,12,22,.62) 35vmin,rgba(8,12,22,.5) 62vmin)}
+#scope::before{left:calc(50% - 8px);top:0;width:16px;height:100%;
+  background:
+    radial-gradient(circle at 50% 50%,#0a0d12 3.2px,rgba(255,255,255,.75) 3.8px,transparent 5px) center/16px 46px repeat-y,
+    linear-gradient(to right,transparent calc(50% - 4px),rgba(255,255,255,.55) calc(50% - 4px) calc(50% - 2px),
+      rgba(8,10,14,.95) calc(50% - 2px) calc(50% + 2px),
+      rgba(255,255,255,.55) calc(50% + 2px) calc(50% + 4px),transparent calc(50% + 4px))}
+#scope::after{top:calc(50% - 8px);left:0;height:16px;width:100%;
+  background:
+    radial-gradient(circle at 50% 50%,#0a0d12 3.2px,rgba(255,255,255,.75) 3.8px,transparent 5px) center/46px 16px repeat-x,
+    linear-gradient(to bottom,transparent calc(50% - 4px),rgba(255,255,255,.55) calc(50% - 4px) calc(50% - 2px),
+      rgba(8,10,14,.95) calc(50% - 2px) calc(50% + 2px),
+      rgba(255,255,255,.55) calc(50% + 2px) calc(50% + 4px),transparent calc(50% + 4px))}
+/* ADS中のクロスヘアも太く・中心ドットを赤く大きく（スコープ外の武器含む） */
+body.adsAim #crosshair .t,body.adsAim #crosshair .b{width:3px;left:-1.5px}
+body.adsAim #crosshair .l,body.adsAim #crosshair .r{height:3px;top:-1.5px}
+body.adsAim #crosshair .dot{width:6px;height:6px;left:-3px;top:-3px;
+  background:#ff3b30!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 0 7px rgba(255,59,48,.9)}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+/* --- 入力欄フォーカス時: キー再割り当て受付を解除し、見える位置へ --- */
+document.addEventListener("focusin",function(e){
+  var t=e.target;
+  if(!t||(t.tagName!=="INPUT"&&t.tagName!=="TEXTAREA"&&t.tagName!=="SELECT"))return;
+  try{if(typeof keyRemapAction!=="undefined"&&keyRemapAction){
+    keyRemapAction=null;
+    if(typeof renderKeyMap==="function")renderKeyMap();
+  }}catch(err){}
+  if(t.closest&&t.closest("#lobbyPanel")){
+    [60,380].forEach(function(ms){
+      setTimeout(function(){
+        if(document.activeElement===t)
+          try{t.scrollIntoView({block:"center",behavior:"smooth"});}catch(err){}
+      },ms);
+    });
+  }
+},true);
+/* --- 見張り: 状態の残りで「動けない／打てない」にならないよう自己修復 --- */
+var wallStuckChecks=0;
+function overlayOn(id){var el=$(id);
+  return !!(el&&(" "+el.className+" ").indexOf(" on ")>=0);}
+setInterval(function(){
+  try{
+    if(typeof game==="undefined")return;
+    /* ロビー/結果画面で縦画面凍結（inert）が残っていたら解除 */
+    if((game.state==="lobby"||game.state==="over")
+       &&typeof orientationBlocked!=="undefined"&&orientationBlocked
+       &&typeof applyViewport==="function")applyViewport();
+    var lobby=$("lobby");
+    if(game.state==="lobby"&&lobby&&lobby.inert
+       &&!(typeof orientationBlocked!=="undefined"&&orientationBlocked))
+      lobby.inert=false;
+    /* チャット入力が閉じているのにchatOpenだけ残っていたら解除 */
+    if(typeof chatOpen!=="undefined"&&chatOpen&&!overlayOn("chatInputRow")
+       &&!($("chatInputRow")&&$("chatInputRow").className==="on"))
+      chatOpen=false;
+    /* パネルが閉じているのにuiOpenだけ残っていたら解除 */
+    if(typeof uiOpen!=="undefined"&&uiOpen){
+      var pid={shop:"shopOv",inv:"invOv",emote:"emoteOv",char:"charOv"}[uiOpen];
+      if(pid&&!overlayOn(pid))uiOpen=null;
+    }
+    /* 一時停止画面が出ていないのにpausedのままなら再開（設定/UI編集/各種
+       オーバーレイ表示中は触らない） */
+    if(game.state==="paused"&&!overlayOn("pauseOv")
+       &&!document.body.classList.contains("uiEdit")
+       &&!["settingsOv","accountOv","reportOv","oniTechOv","oniGetOv",
+           "voteOv","globalChatOv","extraOv","syncOv","renameOv",
+           "maintenanceOv","notifPanel"].some(overlayOn)){
+      game.state="play";
+    }
+    /* プレイヤーが壁の中にめり込んで動けない場合は近くの空き地点へ */
+    if(game.state==="play"&&typeof player!=="undefined"&&player.alive
+       &&player.grounded&&typeof pointBlocked==="function"
+       &&pointBlocked(player.pos.x,player.pos.z,0.3,player.pos.y)){
+      if(++wallStuckChecks>=2){
+        wallStuckChecks=0;
+        outer:
+        for(var rr=0.8;rr<=3.21;rr+=0.4){
+          for(var ai=0;ai<12;ai++){
+            var aa=ai/12*Math.PI*2;
+            var cx=player.pos.x+Math.cos(aa)*rr,cz=player.pos.z+Math.sin(aa)*rr;
+            if(pointBlocked(cx,cz,0.55,player.pos.y))continue;
+            if(Math.abs(groundHeightAt(cx,cz,player.pos.y+1.2,player.pos.y)-player.pos.y)>1.2)continue;
+            player.pos.x=cx;player.pos.z=cz;
+            player.pos.y=groundHeightAt(cx,cz,player.pos.y+1.2,player.pos.y);
+            player.velY=0;player.grounded=true;
+            break outer;
+          }
+        }
+      }
+    }else wallStuckChecks=0;
+  }catch(e){}
+},600);
+window.__v74={version:"v74"};
+})();
+</script>
 
 </body>
 </html>
