@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v51</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v52</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v51</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v52</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v51 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v52 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -28567,5 +28567,78 @@ document.addEventListener("pointerdown",function(e){
      既に覗いている場合はその照準を維持。武器切替・死亡・キャンセルでは発射しない）。
   4) 初期所持金 600→1000（シリーズ開始時リセット・表示・説明・5言語）。
 -->
+<!-- ===== v52: 鬼3連戦オンライン修正（味方と組むと鬼が現れない） =====
+  原因: WSサーバーが mode:"boss" を許可リスト外として "solo" に落とし、
+  bossState/bossDamage/bossHit も中継対象外だった。そのためオンライン開始時に
+  ホスト・ゲスト両方で battleMode が solo に上書きされ、鬼が出現しなかった
+  （ソロはサーバーを経由しないため正常）。
+  修正（クライアント側で完結・サーバー更新不要）:
+  1) 鬼専用マップ（oni/aooni/kurooni）＋mode が solo/未指定の部屋・開始通知は
+     鬼3連戦として扱う（ホストは boss 選択時に必ず鬼マップを送る）。
+  2) bossState/bossDamage/bossHit はサーバーが中継する type:"resume" に
+     bossMsg として載せ替えて送り、受信側で復元する（直接届いた場合も従来どおり処理）。
+-->
+<script>
+(function(){
+"use strict";
+function wrap(name,fn){
+  var orig=window[name];
+  if(typeof orig!=="function")return;
+  window[name]=function(){return fn(orig,this,arguments);};
+}
+function isOniMap(m){return m==="oni"||m==="aooni"||m==="kurooni";}
+function inferBoss(msg){
+  if(!msg||typeof msg!=="object")return;
+  if(isOniMap(msg.map)&&(msg.mode==null||msg.mode==="solo"))msg.mode="boss";
+}
+/* 送信: 鬼の同期メッセージを中継可能なtypeへ載せ替え。boss選択時は鬼マップを保証 */
+wrap("netSend",function(orig,self,args){
+  var obj=args[0];
+  try{
+    if(obj&&typeof obj==="object"){
+      if(obj.type==="bossState"||obj.type==="bossDamage"||obj.type==="bossHit"){
+        return orig.call(self,{type:"resume",bossMsg:obj});
+      }
+      if((obj.type==="create"||obj.type==="settings"||obj.type==="start"
+          ||obj.type==="quickMatch")
+         &&typeof sel!=="undefined"&&sel.battleMode==="boss"){
+        obj=Object.assign({},obj,{mode:"boss",map:"oni",matches:1});
+        return orig.call(self,obj);
+      }
+    }
+  }catch(e){}
+  return orig.apply(self,args);
+});
+/* 受信: 載せ替え復元＋鬼マップからboss判定（joined/players/start/voteStart等） */
+wrap("handleNet",function(orig,self,args){
+  var msg=args[0];
+  try{
+    if(msg&&msg.type==="resume"&&msg.bossMsg&&typeof msg.bossMsg==="object"){
+      args[0]=msg.bossMsg;
+      return orig.apply(self,args);
+    }
+    inferBoss(msg);
+  }catch(e){}
+  return orig.apply(self,args);
+});
+/* 設定反映・投票・開始の各経路でも上書きされないよう二重に守る */
+wrap("applyRoomSettings",function(orig,self,args){
+  try{inferBoss(args[0]);}catch(e){}
+  return orig.apply(self,args);
+});
+wrap("beginVote",function(orig,self,args){
+  try{inferBoss(args[0]);}catch(e){}
+  return orig.apply(self,args);
+});
+wrap("startGame",function(orig,self,args){
+  try{
+    var opts=args[0];
+    if(opts&&opts.players&&isOniMap(opts.map)
+       &&(opts.mode==null||opts.mode==="solo"))opts.mode="boss";
+  }catch(e){}
+  return orig.apply(self,args);
+});
+})();
+</script>
 </body>
 </html>
