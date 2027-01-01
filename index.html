@@ -1027,7 +1027,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v67</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v68</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1040,7 +1040,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v67</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v68</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1318,7 +1318,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v67 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v68 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -1783,7 +1783,26 @@ function sanitizePlayCfg(){
 }
 sanitizePlayCfg();
 function savePlayCfg(){try{localStorage.setItem("strikeArenaPlayCfg",JSON.stringify(playCfg));}catch(e){}}
-function baseFov(){return playCfg.motionReduce?Math.min(playCfg.fov,80):playCfg.fov;}
+/* v68: FOVは16:9を基準に画面比率へ追従する。縦・狭い画面では横視野が
+   潰れないよう縦FOVを広げ、超横長では横視野が開きすぎないよう抑える。
+   ADS（スコープ倍率・武器ズーム）も同じ基準から導くため倍率の意味は不変。 */
+function fovForAspect(f){
+  var a=innerWidth/Math.max(1,innerHeight),ref=16/9,rad=Math.PI/180;
+  if(a<ref){
+    var hFov=2*Math.atan(Math.tan(f*rad/2)*ref);
+    var vFov=2*Math.atan(Math.tan(hFov/2)/Math.max(.35,a))/rad;
+    return Math.min(vFov,f+(playCfg.motionReduce?18:28),playCfg.motionReduce?96:112);
+  }
+  if(a>ref*1.28){
+    var maxH=138*rad;
+    var capped=2*Math.atan(Math.tan(maxH/2)/a)/rad;
+    return Math.max(52,Math.min(f,capped));
+  }
+  return f;
+}
+function rawBaseFov(){return playCfg.motionReduce?Math.min(playCfg.fov,80):playCfg.fov;}
+function baseFov(){return fovForAspect(rawBaseFov());}
+function adsFovFor(zoomFov){return zoomFov*baseFov()/Math.max(1,rawBaseFov());}
 var EMOTES=[
  {id:"wave",label:"手を振る",emoji:"👋"},
  {id:"dance",label:"ダンス",emoji:"🕺"},
@@ -7357,9 +7376,12 @@ function updatePlayerStep(dt){
     camera.position.copy(eye);
     camera.position.y-=(playCfg.motionReduce?0:(player.landDip||0));
   }else{
-    var back=player.ads?2.6:4.8;
+    var aspect=innerWidth/Math.max(1,innerHeight);
+    var narrow=aspect<1?1:aspect<1.5?.55:0; /* v68: 狭い画面ではTPSカメラを引いてキャラで中央を塞がない */
+    var back=(player.ads?2.6:4.8)+narrow*(player.ads?.55:1.05);
+    var side=(player.ads?0.55:0.85)-narrow*(player.ads?.18:.28);
     var desired=eye.clone().add(fwd.clone().multiplyScalar(-back));
-    desired.x+=rx*(player.ads?0.55:0.85);desired.z+=rz*(player.ads?0.55:0.85);
+    desired.x+=rx*side;desired.z+=rz*side;
     desired.y+=0.55;
     var toCam=new THREE.Vector3().subVectors(desired,eye),cd=toCam.length();toCam.normalize();
     var rc=new THREE.Raycaster(eye,toCam,0.2,cd);
@@ -7372,7 +7394,7 @@ function updatePlayerStep(dt){
   // fov
   var sz=scopedZoom();
   var bf=baseFov(),kickFov=playCfg.motionReduce?0:1;
-  var targetFov=player.ads?(sz?bf/sz:WEAPONS[player.weapon].zoom)
+  var targetFov=player.ads?(sz?bf/sz:adsFovFor(WEAPONS[player.weapon].zoom))
     :(player.slideT>0?bf+12*kickFov:player.dashT>0?bf+10*kickFov:sprint&&moving?bf+5*kickFov:bf);
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*11);camera.updateProjectionMatrix();
   // view gun
@@ -8183,7 +8205,7 @@ function updateSpectate(dt){
     camera.position.set(0,26,58);camera.lookAt(0,0,0);
     player.pos.set(0,0,0);
   }
-  camera.fov+=(68-camera.fov)*Math.min(1,dt*6+0.001);camera.updateProjectionMatrix();
+  camera.fov+=(fovForAspect(68)-camera.fov)*Math.min(1,dt*6+0.001);camera.updateProjectionMatrix();
   if(viewGun)viewGun.visible=false;
   $("scope").style.display="none";player._scopeOn=false;
   setTimer("👀");
@@ -8539,7 +8561,7 @@ function renderRoom(){
     :"ホストの設定："+settingTxt+"。キャラは対戦中でも変更できます。";
 }
 function scrollToOnline(){
-  var panel=$("lobbyPanel"),box=$("onlinePanel");
+  var panel=document.getElementById("lobbyScroll")||$("lobbyPanel"),box=$("onlinePanel");
   panel.scrollTop+=box.getBoundingClientRect().top-panel.getBoundingClientRect().top-8;
 }
 function syncHostFlag(){
@@ -10049,7 +10071,7 @@ function loop(now){
           previewChar.rotation.y+=dt*0.3; /* 台座上でゆっくり回転 */
         animateChar(previewChar,now*0.004,false,0);
         previewChar.position.set(0,0,260);}
-      camera.fov+=(44-camera.fov)*dt*4;camera.updateProjectionMatrix();
+      camera.fov+=(fovForAspect(44)-camera.fov)*dt*4;camera.updateProjectionMatrix();
       camera.position.set(Math.sin(lobbyAngle)*0.5,1.95+Math.sin(lobbyAngle*0.7)*0.06,254.9);
       camera.lookAt(0,1.02,260);
       if(viewGun)viewGun.visible=false;
@@ -10155,7 +10177,7 @@ var ELEMS=[
  ["grenadeBtn","投げ物ボタン","center"],["leanLBtn","左リーンボタン","center"],
  ["leanRBtn","右リーンボタン","center"],["proneBtn","伏せボタン","center"]
 ];
-var BASE={topBar:"translateX(-50%) ",tabOv:"translateX(-50%) "};
+var BASE={topBar:"translateX(-50%) ",tabOv:"translateX(-50%) ",weaponSlots:"translateX(-50%) "};
 function $(id){return document.getElementById(id);}
 function defaults(){return {elems:{},hud:1,chSize:11,chColor:"#ffffff",mapShow:true};}
 function clone(o){return JSON.parse(JSON.stringify(o));}
@@ -10193,9 +10215,14 @@ function apply(st){
          画面サイズが戻れば元の配置に戻る。回転・特大UIでも射撃ボタンが消えない） */
       var r=el.getBoundingClientRect();
       if(r.width>=2&&r.height>=2){
-        var cx=r.left+r.width/2,cy=r.top+r.height/2;
-        var nx=Math.max(24,Math.min(innerWidth-24,cx));
-        var ny=Math.max(24,Math.min(innerHeight-24,cy));
+        /* v68: 中心ではなく要素全体がセーフエリア内に入るよう寄せる */
+        var m=4,cx=r.left+r.width/2,cy=r.top+r.height/2;
+        var minX=r.width>=innerWidth-m*2?innerWidth/2:m+r.width/2;
+        var maxX=r.width>=innerWidth-m*2?innerWidth/2:innerWidth-m-r.width/2;
+        var minY=r.height>=innerHeight-m*2?innerHeight/2:m+r.height/2;
+        var maxY=r.height>=innerHeight-m*2?innerHeight/2:innerHeight-m-r.height/2;
+        var nx=Math.max(minX,Math.min(maxX,cx));
+        var ny=Math.max(minY,Math.min(maxY,cy));
         if(nx!==cx||ny!==cy){
           /* translateのpxはzoomで拡大されて表示されるため、実測倍率
              （表示幅/素の幅 ÷ 配置スケール）で割って補正する */
@@ -10220,8 +10247,12 @@ function zoomOf(el,c){
 function clampElem(id){
   var el=$(id);if(!el)return;var r=el.getBoundingClientRect();
   if(r.width<2&&id!=="crosshair")return;
-  var cx=r.left+r.width/2,cy=r.top+r.height/2,c=cfg(work,id);
-  var nx=Math.max(16,Math.min(innerWidth-16,cx)),ny=Math.max(16,Math.min(innerHeight-16,cy));
+  var cx=r.left+r.width/2,cy=r.top+r.height/2,c=cfg(work,id),m=4;
+  var minX=r.width>=innerWidth-m*2?innerWidth/2:m+r.width/2;
+  var maxX=r.width>=innerWidth-m*2?innerWidth/2:innerWidth-m-r.width/2;
+  var minY=r.height>=innerHeight-m*2?innerHeight/2:m+r.height/2;
+  var maxY=r.height>=innerHeight-m*2?innerHeight/2:innerHeight-m-r.height/2;
+  var nx=Math.max(minX,Math.min(maxX,cx)),ny=Math.max(minY,Math.min(maxY,cy));
   if(nx!==cx||ny!==cy){var z=zoomOf(el,c);
     c.dx+=(nx-cx)/(innerWidth*z);c.dy+=(ny-cy)/(innerHeight*z);work.elems[id]=c;apply(work);}
 }
@@ -10387,8 +10418,9 @@ $("uiEditHead").addEventListener("pointerdown",function(ev){
 });
 document.addEventListener("pointermove",function(ev){
   if(!pdrag||ev.pointerId!==pdrag.pid)return;
-  var l=Math.max(0,Math.min((innerWidth-80)/pdrag.z,pdrag.l+(ev.clientX-pdrag.x)/pdrag.z));
-  var t=Math.max(0,Math.min((innerHeight-50)/pdrag.z,pdrag.t+(ev.clientY-pdrag.y)/pdrag.z));
+  var pr=panel.getBoundingClientRect();
+  var l=Math.max(0,Math.min(Math.max(0,(innerWidth-pr.width)/pdrag.z),pdrag.l+(ev.clientX-pdrag.x)/pdrag.z));
+  var t=Math.max(0,Math.min(Math.max(0,(innerHeight-pr.height)/pdrag.z),pdrag.t+(ev.clientY-pdrag.y)/pdrag.z));
   panel.style.left=l+"px";panel.style.top=t+"px";
 });
 document.addEventListener("pointerup",function(ev){if(pdrag&&ev.pointerId===pdrag.pid)pdrag=null;});
@@ -14450,7 +14482,7 @@ body.maintenanceShown:not(.maintPreview) #renameCard{max-height:calc((100dvh - v
           autocomplete="username" autocapitalize="none" spellcheck="false">
         <label for="loginPass">パスワード</label>
         <input type="password" id="loginPass" placeholder="パスワード" autocomplete="current-password">
-        <button type="submit" class="accountSubmit" id="loginSubmit">ログインする</button>
+        <button type="submit" class="accountSubmit" id="loginSubmit" form="loginForm">ログインする</button>
       </form>
       <form id="registerForm" novalidate style="display:none">
         <label for="regName">アカウント名（2〜16文字・半角英数字と - _ • .）</label>
@@ -14462,7 +14494,7 @@ body.maintenanceShown:not(.maintPreview) #renameCard{max-height:calc((100dvh - v
         <input type="password" id="regPass" placeholder="パスワード" autocomplete="new-password">
         <label for="regPass2">パスワード（確認用）</label>
         <input type="password" id="regPass2" placeholder="パスワード" autocomplete="new-password">
-        <button type="submit" class="accountSubmit" id="regSubmit">アカウントを作成する</button>
+        <button type="submit" class="accountSubmit" id="regSubmit" form="registerForm">アカウントを作成する</button>
       </form>
       <div class="accountNote">遊ぶにはログインが必要です。アカウントが無い場合は新規登録してください（ユーザーネームは半角英数字と - _ • . のみ2〜16文字、パスワードは6文字以上）。ログインするとランキング・戦績がその名前で記録されます。ユーザーネームは1ヶ月に1回変更できます。</div>
     </div>
@@ -16331,7 +16363,7 @@ function showTab(k){
   if(k==="char")charSlot.appendChild(pvBox);
   else if(k==="weapon")weaponSlot.appendChild(pvBox);
   if(k==="char"||k==="weapon")pv.dirty=true;
-  panel.scrollTop=0;
+  (document.getElementById("lobbyScroll")||panel).scrollTop=0;
 }
 renderLabels();
 showTab("battle");
@@ -30442,8 +30474,9 @@ function scrollToId(id){
   if(!id)return;
   setTimeout(function(){
     var el=$(id);if(!el)return;
-    try{panel.scrollTop+=el.getBoundingClientRect().top-
-      panel.getBoundingClientRect().top-64;}catch(e){}
+    var sc=document.getElementById("lobbyScroll")||panel;
+    try{sc.scrollTop+=el.getBoundingClientRect().top-
+      sc.getBoundingClientRect().top-12;}catch(e){}
   },70);
 }
 function openPanel(tab,scrollId){
@@ -34620,6 +34653,1684 @@ if(tabs)tabs.addEventListener("click",function(e){
 });
 window.__deviceUI={refresh:deviceClass,
   kind:function(){return document.body?document.body.getAttribute("data-device"):null;}};
+})();
+</script>
+
+<!-- ===== v68: 全機種・全端末の見やすさ／重なり・はみ出し全面調整 =====
+     UI/HUD/UX/GUI/FOV/ADS/FPS/TPS/HP/CD/AI/NPC/PvP/PvE/BR/BGM/SE/VFX/
+     Ping/同期/マッチメイキングの表示を、スマホ縦横・小スマホ縦横・
+     タブレット縦横・PC小大でゾーン分離する。ボタンは実寸48px以上を目安にし、
+     文字は切らずに折り返す。モーダル表示中は背景のボタンを隠し、
+     長いパネルは内部スクロール＋固定フッターにする。 -->
+<style>
+:root{
+  --effZoom:calc(var(--uiZoom,1)*var(--uiRestore,1));
+  --effScale:calc(var(--uiScale,1)*var(--uiRestore,1));
+  --tapHud:calc(48px/var(--effZoom));
+  --tapFixed:calc(48px/var(--effScale));
+  --safeB:max(var(--sab,0px),var(--bottom-padding,0px));
+}
+html,body{max-width:100%;overflow-x:hidden}
+button,input,select,textarea{max-width:100%}
+button{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.3}
+input,select,textarea{min-width:0}
+.v68Scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:rgba(159,216,255,.55) transparent;padding-right:2px}
+.v68Scroll::-webkit-scrollbar{display:block;width:8px}
+.v68Scroll::-webkit-scrollbar-thumb{background:rgba(159,216,255,.5);border-radius:4px}
+.v68Footer{flex:none;position:static!important;margin-top:10px}
+
+/* モーダル表示中は背景の操作ボタンを出さない（重なり・誤タップ防止） */
+body.v68ModalLobby #fnShell,body.v68ModalLobby #npcWrap,body.v68ModalLobby #npcWin,
+body.v68ModalLobby #notifBell,body.v68ModalLobby #lobbyPanel,
+body.v68ModalHud #actionBar,body.v68ModalHud #touchUI,body.v68ModalHud #weaponSlots,
+body.v68ModalHud #itemChips,body.v68ModalHud #pauseBtn,body.v68ModalHud #viewBtn,
+body.v68ModalHud #prepBanner,body.v68ModalHud #spectateBar,body.v68ModalHud #chatWrap,
+body.v68ModalHud #tabOv,body.v68ModalHud #bombActionBtn,body.v68ModalHud #deadSpecBtn{
+  visibility:hidden!important;pointer-events:none!important}
+body.v68NpcOpen #fnQuest,body.v68NpcOpen #fnMode,body.v68NpcOpen #fnBottom,
+body.v68NpcOpen #fnActions,body.v68NpcOpen #fnLevel,body.v68NpcOpen #npcWrap,
+body.v68GlobalOpen #fnQuest,body.v68GlobalOpen #fnMode,body.v68GlobalOpen #fnBottom,
+body.v68GlobalOpen #fnActions,body.v68GlobalOpen #fnLevel,body.v68GlobalOpen #npcWrap,
+body.v68NotifOpen #npcWrap{visibility:hidden!important;pointer-events:none!important}
+#lobby.fnPanelOpen #fnActions{visibility:hidden!important;pointer-events:none!important}
+
+/* ---------- ロビー共通ゾーン ---------- */
+#fnTop{min-height:56px;align-items:center}
+#fnMenuBtn,#fnSetBtn{width:48px;height:48px;min-height:48px;flex:none}
+body.fnLobbyOn #notifBell{width:48px;height:48px;min-height:48px;top:calc(4px + var(--sat,0px));
+  right:calc(62px + var(--sar,0px));z-index:66}
+#fnBellSpace{width:48px;height:48px;flex:none}
+#fnCoins{min-height:48px;display:flex;align-items:center;white-space:normal}
+#fnTabs{min-width:0}
+#fnTabs button{min-height:48px;white-space:normal;overflow-wrap:anywhere}
+#fnName{pointer-events:none}
+#fnNameMain{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}
+#fnQuest{overflow:hidden}
+#fnQuestTxt{overflow-wrap:anywhere}
+#fnMode{box-sizing:border-box}
+#fnModeTitle,#fnModeSub{overflow-wrap:anywhere}
+#fnPlayBtn{min-height:60px}
+#fnModeChange{min-height:48px}
+#fnBottom{pointer-events:none}
+#fnBottom button{pointer-events:auto;min-width:0;overflow-wrap:anywhere}
+#fnBottom button small{white-space:normal}
+#fnActions button{min-height:48px;white-space:normal}
+#fnLevelTxt{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#npcBtn{min-height:48px}
+#npcTalk{min-height:36px;display:inline-flex;align-items:center;justify-content:center;white-space:normal}
+#npcClose{width:48px;height:48px;min-height:48px;flex:none}
+#npcChoices button{min-height:52px}
+#npcWin{max-height:calc(100dvh - 24px - var(--sat,0px) - var(--safeB));overflow:hidden}
+#npcText{flex:1 1 auto;min-height:56px;overflow-y:auto;overflow-wrap:anywhere}
+#npcChoices{flex:none}
+
+/* 下部モードカードは右下アクションの幅を予約して並ぶ */
+@media (min-width:701px){
+  #fnBottom{left:calc(16px + var(--sal,0px));right:calc(292px + var(--sar,0px));
+    transform:none;display:flex;gap:8px}
+  #fnBottom button{flex:1 1 0;width:auto;height:68px}
+}
+@media (min-width:1500px) and (min-height:700px){
+  #fnBottom{left:calc(430px + var(--sal,0px));right:calc(340px + var(--sar,0px))}
+  #fnBottom button{height:80px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #fnTop{min-height:52px;padding:calc(2px + var(--sat,0px)) calc(10px + var(--sar,0px)) 6px calc(10px + var(--sal,0px))}
+  #fnMenuBtn,#fnSetBtn,body.fnLobbyOn #notifBell{width:48px;height:48px;min-height:48px}
+  body.fnLobbyOn #notifBell{top:calc(2px + var(--sat,0px));right:calc(62px + var(--sar,0px))}
+  #fnBellSpace{width:48px;height:48px}
+  #fnTabs button{font-size:13px;padding:5px 7px;min-height:48px}
+  #fnTabs button small{display:none}
+  #fnCoins{display:none}
+  #fnName{top:calc(54px + var(--sat,0px));width:min(300px,38vw)}
+  #fnNameMain{font-size:18px}#fnNameSub{font-size:11.5px}
+  #fnQuest{top:calc(62px + var(--sat,0px));left:calc(12px + var(--sal,0px));
+    width:200px;height:76px;padding:8px 11px}
+  #fnQuest .fnQHead{font-size:10px}
+  #fnQuest .fnQTitle{font-size:18px;margin:1px 0 4px}
+  #fnQuestTxt{font-size:11px;line-height:1.35;margin-top:4px}
+  #fnMode{left:calc(12px + var(--sal,0px));width:300px;padding:10px 13px 12px;
+    bottom:calc(64px + var(--safeB))}
+  #fnModeTitle{font-size:21px}#fnModeSub{font-size:11.5px;line-height:1.4}
+  #fnModeChip{margin-top:5px;padding:4px 9px;font-size:11.5px}
+  #fnPlayBtn{min-height:54px;font-size:20px;margin-top:8px}
+  #fnModeChange{min-height:48px;margin-top:6px;font-size:12.5px}
+  #fnBottom{left:calc(12px + var(--sal,0px));right:calc(292px + var(--sar,0px));
+    bottom:calc(8px + var(--safeB));transform:none;display:flex;gap:6px}
+  #fnBottom button{flex:1 1 0;width:auto;height:52px;font-size:12px;padding:5px 7px}
+  #fnBottom button small{display:none}
+  #fnActions{right:calc(12px + var(--sar,0px));bottom:calc(8px + var(--safeB));gap:6px}
+  #fnActions button{min-height:48px;padding:8px 12px;font-size:12.5px}
+  #fnLevel{right:calc(12px + var(--sar,0px));width:76px;
+    bottom:calc(68px + var(--safeB))}
+  #fnLevelBadge{width:56px;height:56px}#fnLevelBadge b{font-size:20px}
+  #fnLevelTxt{font-size:10.5px}
+  #npcWrap{top:calc(62px + var(--sat,0px));right:calc(12px + var(--sar,0px));width:104px}
+  #npcFig{width:70px;height:84px}
+  #npcName{font-size:13px}#npcTalk{font-size:11.5px;padding:5px 10px}
+  #npcWin{top:calc(58px + var(--sat,0px));right:calc(10px + var(--sar,0px));
+    bottom:calc(8px + var(--safeB));transform:none;width:min(400px,calc(100vw - 20px))}
+  #npcWin.on{transform:none}
+  #npcText{font-size:13.5px;line-height:1.6}
+  #npcChoices button{min-height:48px;font-size:12.5px}
+}
+@media (orientation:landscape) and (max-height:400px) and (max-width:700px){
+  #fnTabs button{font-size:11.5px;padding:4px 4px}
+  #fnName{top:calc(52px + var(--sat,0px));width:220px}
+  #fnNameMain{font-size:16px}#fnNameSub{display:none}
+  #fnQuest{top:calc(56px + var(--sat,0px));left:calc(8px + var(--sal,0px));
+    width:168px;height:48px;padding:6px 9px}
+  #fnQuest .fnQTitle{font-size:16px}
+  #fnQuestBar,#fnQuestTxt{display:none}
+  #fnMode{left:calc(8px + var(--sal,0px));width:252px;padding:8px 11px 10px;
+    bottom:calc(60px + var(--safeB))}
+  #fnModeTitle{font-size:19px}#fnModeSub{font-size:11px}
+  #fnModeChip{display:none}
+  #fnPlayBtn{min-height:50px;font-size:18px;margin-top:6px}
+  #fnModeChange{min-height:44px;margin-top:5px}
+  #fnBottom{left:calc(8px + var(--sal,0px));right:calc(236px + var(--sar,0px));
+    bottom:calc(4px + var(--safeB))}
+  #fnBottom button{height:52px;font-size:11px;padding:4px 5px}
+  #fnActions{right:calc(8px + var(--sar,0px));bottom:calc(4px + var(--safeB))}
+  #fnActions button{min-height:48px;padding:7px 9px;font-size:11.5px}
+  #fnLevel{right:calc(8px + var(--sar,0px));width:64px;bottom:calc(60px + var(--safeB))}
+  #fnLevelBadge{width:48px;height:48px}#fnLevelBadge b{font-size:17px}
+  #fnLevelTxt{display:none}
+  #npcWrap{top:calc(56px + var(--sat,0px));right:calc(8px + var(--sar,0px));width:88px}
+  #npcFig{width:58px;height:70px}
+  #npcName{font-size:12px}#npcTalk{font-size:10.5px;padding:4px 8px}
+}
+@media (orientation:portrait) and (min-width:701px) and (max-width:1100px){
+  #fnTop{flex-wrap:nowrap;row-gap:0;padding:calc(8px + var(--sat,0px)) calc(14px + var(--sar,0px)) 10px calc(14px + var(--sal,0px))}
+  #fnTabs{order:0;flex:1 1 auto;overflow:visible;gap:3px}
+  #fnTabs button{flex:1 1 0;font-size:13.5px;padding:6px 4px;min-height:52px}
+  #fnTabs button small{display:block;font-size:9px}
+  #fnCoins{display:none}
+  #fnName{top:calc(76px + var(--sat,0px));width:260px}
+  #fnQuest{top:calc(84px + var(--sat,0px));left:calc(16px + var(--sal,0px));width:230px}
+  #npcWrap{top:calc(84px + var(--sat,0px));right:calc(16px + var(--sar,0px));width:132px}
+  #fnMode{left:calc(16px + var(--sal,0px));width:360px;
+    bottom:calc(96px + var(--safeB))}
+  #fnBottom{left:calc(16px + var(--sal,0px));right:calc(292px + var(--sar,0px));
+    bottom:calc(14px + var(--safeB))}
+  #fnBottom button{height:68px}
+  #fnActions{right:calc(16px + var(--sar,0px));bottom:calc(14px + var(--safeB))}
+  #fnLevel{right:calc(16px + var(--sar,0px));bottom:calc(164px + var(--safeB))}
+  #npcWin{top:calc(84px + var(--sat,0px));right:calc(14px + var(--sar,0px));
+    bottom:calc(14px + var(--safeB));transform:none;width:min(420px,calc(100vw - 28px))}
+  #npcWin.on{transform:none}
+}
+@media (orientation:portrait) and (max-width:700px){
+  #fnTop{flex-wrap:wrap;row-gap:4px;gap:6px;
+    padding:calc(6px + var(--sat,0px)) calc(10px + var(--sar,0px)) 8px calc(10px + var(--sal,0px))}
+  #fnMenuBtn,#fnSetBtn,body.fnLobbyOn #notifBell{width:48px;height:48px;min-height:48px}
+  body.fnLobbyOn #notifBell{top:calc(6px + var(--sat,0px));right:calc(64px + var(--sar,0px))}
+  #fnBellSpace{width:48px;height:48px}
+  #fnCoins{display:flex;min-height:48px;font-size:13px;padding:8px 12px}
+  #fnTabs{order:3;flex:1 1 100%;overflow:visible;flex-wrap:wrap;gap:4px;padding:0}
+  #fnTabs button{flex:1 1 22%;font-size:13px;padding:6px 4px;min-height:50px;
+    background:rgba(8,16,32,.5)}
+  #fnTabs button small{display:block;font-size:9px}
+  #fnName{top:calc(118px + var(--sat,0px));width:94vw}
+  #fnNameMain{font-size:22px}#fnNameSub{display:block;font-size:12.5px}
+  #fnQuest{display:none}
+  #fnLevel{left:calc(12px + var(--sal,0px));right:auto;top:calc(176px + var(--sat,0px));
+    bottom:auto;width:84px}
+  #fnLevelBadge{width:60px;height:60px}#fnLevelBadge b{font-size:22px}
+  #npcWrap{top:calc(168px + var(--sat,0px));right:calc(10px + var(--sar,0px));width:104px}
+  #npcFig{width:76px;height:91px}
+  #fnMode{left:calc(12px + var(--sal,0px));right:calc(12px + var(--sar,0px));width:auto;
+    padding:14px 16px 16px;bottom:calc(76px + var(--safeB))}
+  #fnModeTitle{font-size:25px}#fnModeSub{font-size:13px}
+  #fnPlayBtn{min-height:62px;font-size:23px}
+  #fnModeChange{min-height:50px}
+  #fnBottom{display:none}
+  #fnActions{right:calc(12px + var(--sar,0px));bottom:calc(14px + var(--safeB))}
+  #fnActions button{min-height:52px}
+  #npcWin{left:calc(10px + var(--sal,0px));right:calc(10px + var(--sar,0px));width:auto;
+    top:calc(118px + var(--sat,0px));bottom:calc(12px + var(--safeB));transform:none}
+  #npcWin.on{transform:none}
+}
+@media (orientation:portrait) and (max-width:380px){
+  #fnCoins{font-size:12px;padding:7px 9px}
+  #fnTabs button{flex-basis:22%;font-size:11.5px;min-height:48px;padding:5px 2px}
+  #fnName{top:calc(112px + var(--sat,0px))}
+  #fnNameMain{font-size:20px}
+  #fnLevel{left:calc(8px + var(--sal,0px));top:calc(164px + var(--sat,0px));width:72px}
+  #fnLevelBadge{width:52px;height:52px}#fnLevelBadge b{font-size:19px}
+  #fnLevelTxt{font-size:10.5px}
+  #npcWrap{top:calc(160px + var(--sat,0px));right:calc(8px + var(--sar,0px));width:92px}
+  #npcFig{width:64px;height:77px}
+  #npcName{font-size:12.5px}#npcTalk{font-size:11px;padding:5px 9px}
+  #fnMode{left:calc(8px + var(--sal,0px));right:calc(8px + var(--sar,0px));
+    padding:11px 13px 13px;bottom:calc(64px + var(--safeB))}
+  #fnModeTitle{font-size:21px}#fnModeSub{font-size:12px;line-height:1.4}
+  #fnModeChip{display:none}
+  #fnPlayBtn{min-height:54px;font-size:20px;margin-top:8px}
+  #fnModeChange{min-height:48px;margin-top:7px;font-size:12.5px}
+  #fnActions{right:calc(8px + var(--sar,0px));bottom:calc(8px + var(--safeB));gap:6px}
+  #fnActions button{min-height:48px;padding:8px 11px;font-size:12.5px}
+  #npcWin{top:calc(112px + var(--sat,0px))}
+}
+
+/* ---------- ロビードロワー ---------- */
+#lobby.fnLobby #lobbyPanel{
+  top:calc((62px + var(--sat,0px))/var(--effZoom));
+  bottom:calc((8px + var(--safeB))/var(--effZoom));
+  width:min(calc(1180px/var(--effZoom)),calc((100vw - 16px)/var(--effZoom)));
+  max-width:none;max-height:none;display:flex;flex-direction:column;overflow:hidden;
+  padding:calc(10px/var(--effZoom)) calc(14px/var(--effZoom)) calc(10px/var(--effZoom))}
+#lobbyScroll{padding-right:calc(4px/var(--effZoom))}
+#startBar{position:static!important;flex:none;display:flex;flex-wrap:wrap;align-items:center;
+  gap:calc(8px/var(--effZoom));margin-top:calc(8px/var(--effZoom));
+  padding:calc(8px/var(--effZoom));border-radius:calc(14px/var(--effZoom))}
+#setupSummary{flex:1 1 calc(220px/var(--effZoom));min-width:0;overflow-wrap:anywhere}
+#startBtn{flex:1 1 calc(260px/var(--effZoom));min-height:calc(60px/var(--effZoom))}
+#lobbyPanel button,#lobbyPanel input,#lobbyPanel select,#lobbyPanel textarea{
+  min-height:var(--tapHud)}
+#lobbyPanel button{overflow-wrap:anywhere}
+#userBar{display:flex;flex-wrap:wrap;align-items:center;gap:calc(7px/var(--effZoom))}
+#nameInput{flex:1 1 calc(190px/var(--effZoom));width:auto;max-width:none}
+#langSelect{flex:1 1 calc(170px/var(--effZoom));width:auto;max-width:none}
+#accountBtn{flex:1 1 calc(170px/var(--effZoom));max-width:none;white-space:normal}
+#walletTxt,#ownedTxt,#verTag{overflow-wrap:anywhere}
+#lobbyTabs{display:flex;flex-wrap:wrap;gap:calc(5px/var(--effZoom))}
+#lobbyTabs button{flex:1 1 calc(128px/var(--effZoom));min-height:calc(54px/var(--effZoom))}
+#setupRow,#optRow,.optRow2{display:flex;flex-wrap:wrap;gap:calc(8px/var(--effZoom))}
+.setupGroup,.optGroup{flex:1 1 calc(250px/var(--effZoom));min-width:0}
+#setupRow .setupGroup:has(#battleSeg){flex:2 1 calc(430px/var(--effZoom))}
+.seg{display:flex;flex-wrap:wrap;gap:calc(6px/var(--effZoom))}
+.seg button{flex:1 1 calc(132px/var(--effZoom));min-width:0}
+.stepper{display:flex;align-items:center;gap:calc(8px/var(--effZoom))}
+.stepper button{width:var(--tapHud);height:var(--tapHud);flex:none}
+#charRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(150px/var(--effZoom)),1fr));
+  gap:calc(9px/var(--effZoom))}
+#mapRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(160px/var(--effZoom)),1fr));
+  gap:calc(9px/var(--effZoom))}
+.charCard,.mapCard{min-height:calc(72px/var(--effZoom));overflow-wrap:anywhere}
+.charDesc,.charPassive,.mapDesc{overflow-wrap:anywhere}
+.skinRow{display:flex;flex-wrap:wrap;gap:calc(7px/var(--effZoom))}
+.skinBtn,.scBtn{flex:1 1 calc(120px/var(--effZoom))}
+.scSwatch{width:var(--tapHud);height:var(--tapHud)}
+.charLayout{display:flex;flex-wrap:wrap;gap:calc(12px/var(--effZoom));align-items:flex-start}
+.previewSlot{flex:0 1 calc(300px/var(--effZoom));width:min(calc(300px/var(--effZoom)),100%)}
+.charMain{flex:1 1 calc(320px/var(--effZoom));min-width:0}
+#previewCanvas{max-width:100%}
+.onlineRow,#friendHead,#worldHead,#padHead{display:flex;flex-wrap:wrap;align-items:center;
+  gap:calc(8px/var(--effZoom))}
+.onlineRow .txtInput,#friendInput,#lobbyChatInput{flex:1 1 calc(200px/var(--effZoom));max-width:none}
+.netBtn{flex:1 1 calc(150px/var(--effZoom))}
+#roomCodeRow{display:flex;flex-wrap:wrap;gap:calc(8px/var(--effZoom));align-items:center}
+#playerList li,#friendList li,.worldRoom{display:flex;flex-wrap:wrap;align-items:center;
+  gap:calc(8px/var(--effZoom));overflow-wrap:anywhere}
+#questList>div,.questRow{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8px/var(--effZoom))}
+.questClaim,.friendJoinBtn,.friendDelBtn,.addFriendBtn,.repBtn,.muteBtn,
+.homeInviteBtn,.spectateBtn,.joinBtn{min-height:var(--tapHud)}
+.friendDelBtn{width:var(--tapHud)}
+.tabBtnRow{display:flex;flex-wrap:wrap;gap:calc(8px/var(--effZoom))}
+.tabBtnRow button,.tabBtnRow select{flex:1 1 calc(160px/var(--effZoom))}
+#globalChatPanel .gcTabs{display:flex;flex-wrap:wrap;gap:calc(6px/var(--effZoom))}
+#globalChatPanel .gcTabs button{flex:1 1 calc(120px/var(--effZoom))}
+#globalChatLog,#lobbyChatLog{overflow-y:auto;overflow-wrap:anywhere}
+#howto{overflow-wrap:anywhere}
+@media (orientation:portrait) and (max-width:700px){
+  #lobby.fnLobby #lobbyPanel{top:calc((118px + var(--sat,0px))/var(--effZoom));
+    width:calc((100vw - 16px)/var(--effZoom))}
+}
+@media (orientation:portrait) and (min-width:701px) and (max-width:1100px){
+  #lobby.fnLobby #lobbyPanel{top:calc((70px + var(--sat,0px))/var(--effZoom));
+    width:calc((100vw - 24px)/var(--effZoom))}
+}
+@media (min-width:1500px) and (min-height:700px){
+  #lobby.fnLobby #lobbyPanel{top:calc((78px + var(--sat,0px))/var(--effZoom));
+    width:min(calc(1360px/var(--effZoom)),calc((100vw - 32px)/var(--effZoom)))}
+}
+
+/* ---------- 設定・各種パネル ---------- */
+.overlay{padding:calc(8px + var(--sat,0px)) calc(8px + var(--sar,0px))
+  calc(8px + var(--safeB)) calc(8px + var(--sal,0px))}
+.overlay .card{max-width:calc((100vw - 16px)/var(--effZoom));
+  max-height:calc((100dvh - 16px - var(--sat,0px) - var(--safeB))/var(--effZoom));
+  display:flex;flex-direction:column;overflow:hidden}
+.overlay .card button,.overlay .card input,.overlay .card select,.overlay .card textarea{
+  min-height:var(--tapHud)}
+#settingsCard{width:min(calc(880px/var(--effZoom)),calc((100vw - 16px)/var(--effZoom)));
+  height:min(calc(820px/var(--effZoom)),calc((100dvh - 16px - var(--sat,0px) - var(--safeB))/var(--effZoom)));
+  padding:calc(14px/var(--effZoom))}
+#settingsCard h2,.setNote{flex:none;overflow-wrap:anywhere}
+.setTabs{flex:none;display:flex;flex-wrap:wrap;gap:calc(6px/var(--effZoom))}
+.setTabs button{flex:1 1 calc(150px/var(--effZoom));min-height:calc(52px/var(--effZoom));
+  padding:calc(8px/var(--effZoom))}
+#setPagesScroll{margin-top:calc(8px/var(--effZoom))}
+.setPage{overflow:visible}
+.setRow{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8px/var(--effZoom));
+  margin:calc(10px/var(--effZoom)) 0}
+.setRow label{flex:1 1 calc(210px/var(--effZoom));min-width:0;overflow-wrap:anywhere}
+.setRow input[type=range]{flex:2 1 calc(220px/var(--effZoom));height:var(--tapHud);min-width:0}
+.setRow output{flex:0 0 calc(72px/var(--effZoom));text-align:right}
+.setRow select{flex:1 1 calc(230px/var(--effZoom))}
+.setRow input[type=color]{flex:0 0 calc(76px/var(--effZoom));height:var(--tapHud)}
+.setSeg{display:flex;flex-wrap:wrap;gap:calc(6px/var(--effZoom))}
+.setSeg button{flex:1 1 calc(124px/var(--effZoom))}
+.setToggle{flex:1 1 calc(170px/var(--effZoom))}
+.setSwatches{display:flex;flex-wrap:wrap;gap:calc(6px/var(--effZoom))}
+.setSwatches button{width:var(--tapHud);height:var(--tapHud);flex:none}
+#settingsClose{flex:none;width:100%;min-height:calc(58px/var(--effZoom))}
+.bnPickGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(104px/var(--effZoom)),1fr));
+  gap:calc(8px/var(--effZoom))}
+.bnPick{min-height:calc(96px/var(--effZoom));overflow-wrap:anywhere}
+.bnPick svg{max-width:100%;height:calc(64px/var(--effZoom))}
+.bnSwRow{display:flex;flex-wrap:wrap;gap:calc(7px/var(--effZoom))}
+.bnSw{width:calc(68px/var(--effZoom));height:calc(56px/var(--effZoom));min-height:calc(56px/var(--effZoom))}
+#bnPreview{max-width:100%}
+.panelCard{width:min(calc(760px/var(--effZoom)),calc((100vw - 16px)/var(--effZoom)))}
+.panelCard h2,.panelCard>p{flex:none;overflow-wrap:anywhere}
+.shopGrid,.emoteGrid,.voteGrid,#charGrid{display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(calc(150px/var(--effZoom)),1fr));
+  gap:calc(9px/var(--effZoom))}
+.emoteBtn{min-height:calc(96px/var(--effZoom))}
+.voteBtn{min-height:calc(76px/var(--effZoom));overflow-wrap:anywhere}
+#invList{display:flex;flex-direction:column;gap:calc(8px/var(--effZoom))}
+#invList>div{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8px/var(--effZoom))}
+.buyBtn,.invBtn{flex:1 1 calc(140px/var(--effZoom))}
+.subBtn,.bigBtn{min-height:calc(56px/var(--effZoom));width:100%}
+#pauseOv .card,#resultOv .card{width:min(calc(560px/var(--effZoom)),calc((100vw - 16px)/var(--effZoom)))}
+.pauseSens label{display:block;overflow-wrap:anywhere}
+.sensRow,.bgmRow{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8px/var(--effZoom))}
+.sensRow input[type=range],.bgmRow input[type=range]{flex:1 1 calc(200px/var(--effZoom));
+  height:var(--tapHud)}
+.bgmMuteBtn{flex:0 1 calc(130px/var(--effZoom))}
+#resultStats{display:flex;flex-wrap:wrap;gap:calc(9px/var(--effZoom))}
+#resultStats>div{flex:1 1 calc(120px/var(--effZoom))}
+#resultDesc{overflow-wrap:anywhere}
+
+/* ショップ */
+#shopOv .vsCard{width:min(calc(1260px/var(--effZoom)),calc(100%/var(--effZoom)));
+  height:min(calc(790px/var(--effZoom)),calc(100%/var(--effZoom)));
+  display:flex;flex-direction:column;overflow:hidden;padding:0}
+.vsTop{flex:none;height:calc(64px/var(--effZoom));min-height:calc(64px/var(--effZoom))}
+.vsScore{min-width:0;overflow-wrap:anywhere}
+.vsEnemy{padding-right:calc(86px/var(--effZoom))}
+.vsTeamName{white-space:normal;overflow-wrap:anywhere}
+#shopOv #shopCloseBtn{width:calc(58px/var(--effZoom));min-width:calc(58px/var(--effZoom));
+  height:var(--tapHud);min-height:var(--tapHud);top:calc(8px/var(--effZoom));right:calc(10px/var(--effZoom))}
+.vsBody{flex:1 1 auto;min-height:0;display:flex;gap:calc(10px/var(--effZoom));
+  padding:calc(10px/var(--effZoom))}
+.vsPlayer{flex:0 1 calc(190px/var(--effZoom));width:calc(190px/var(--effZoom));min-width:0;overflow-y:auto}
+.vsCharName{overflow-wrap:anywhere}
+.vsMain{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;
+  touch-action:pan-y;overscroll-behavior:contain;padding-right:2px}
+.vsGrid{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) calc(122px/var(--effZoom));
+  gap:calc(8px/var(--effZoom))}
+.vsCol{min-width:0}
+.vsCat{overflow-wrap:anywhere}
+.vsItem{min-height:calc(78px/var(--effZoom));overflow-wrap:anywhere}
+.vsItemName{overflow-wrap:anywhere;padding-right:calc(38px/var(--effZoom))}
+.vsSil{max-height:calc(62px/var(--effZoom))}
+.vsInfo{display:flex;flex-wrap:wrap;align-items:center;gap:calc(10px/var(--effZoom))}
+.vsInfoTxt{flex:1 1 calc(260px/var(--effZoom));min-width:0;overflow-wrap:anywhere}
+#vsActionBtn{flex:1 1 calc(190px/var(--effZoom));min-height:calc(58px/var(--effZoom))}
+.vsAbility{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(8px/var(--effZoom))}
+.vsAbility .vsItem{height:auto;min-height:calc(92px/var(--effZoom))}
+@media (max-width:880px),(orientation:landscape) and (max-height:540px){
+  .vsBody{flex-direction:column;gap:calc(7px/var(--effZoom));padding:calc(8px/var(--effZoom))}
+  .vsPlayer{flex:none;width:auto;min-height:calc(64px/var(--effZoom));overflow:visible;
+    flex-direction:row;align-items:center;flex-wrap:wrap}
+  .vsCharIcon{width:calc(46px/var(--effZoom));height:calc(46px/var(--effZoom));flex:none}
+  .vsCharName{white-space:normal}
+  .vsLoadout{flex:1 1 calc(180px/var(--effZoom))}
+  .vsGrid{grid-template-columns:repeat(5,minmax(0,1fr)) calc(92px/var(--effZoom));
+    gap:calc(6px/var(--effZoom))}
+  .vsItem{min-height:calc(72px/var(--effZoom));padding:calc(6px/var(--effZoom))}
+  .vsAbility .vsItem{min-height:calc(84px/var(--effZoom))}
+}
+@media (orientation:portrait) and (max-width:700px){
+  .vsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vsItem{min-height:calc(104px/var(--effZoom))}
+  .vsAbility{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vsAbility .vsItem{min-height:calc(92px/var(--effZoom))}
+  #vsActionBtn{flex-basis:100%}
+}
+@media (orientation:portrait) and (max-width:420px){
+  .vsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vsTeamName{display:block}
+}
+
+/* アカウント・同期・通報・メンテナンス */
+#accountCard,#syncCard,#renameCard,.reportCard{
+  display:flex;flex-direction:column;overflow:hidden;
+  max-height:calc((100dvh - 20px - var(--sat,0px) - var(--safeB))/var(--effScale));
+  padding:calc(16px/var(--effScale))}
+#accountCard{width:min(calc(450px/var(--effScale)),calc((100vw - 20px)/var(--effScale)))}
+#syncCard{width:min(calc(480px/var(--effScale)),calc((100vw - 20px)/var(--effScale)))}
+#renameCard{width:min(calc(470px/var(--effScale)),calc((100vw - 20px)/var(--effScale)))}
+.reportCard{width:min(calc(540px/var(--effScale)),calc((100vw - 20px)/var(--effScale)))}
+#accountCard button,#syncCard button,#renameCard button,.reportCard button,
+#accountCard input,#syncCard input,#renameCard input,.reportCard input,
+.reportCard select,.reportCard textarea{min-height:var(--tapFixed)}
+#accountTabs{display:flex;flex-wrap:wrap;gap:calc(7px/var(--effScale))}
+#accountTabs button{flex:1 1 calc(150px/var(--effScale))}
+.accountSubmit,.accountSub{width:100%;min-height:calc(56px/var(--effScale))}
+.accountNote,#accountStatus,#renameStatus,#reportStatus{overflow-wrap:anywhere}
+.reportBtns{display:flex;flex-wrap:wrap;gap:calc(8px/var(--effScale))}
+.reportBtns button{flex:1 1 calc(160px/var(--effScale))}
+#extraBody{overflow-y:auto;overflow-wrap:anywhere}
+#extraBody button,#extraBody select,#extraBody input{min-height:var(--tapFixed)}
+.maintInner{max-height:calc((100dvh - 20px - var(--sat,0px) - var(--safeB))/var(--effScale));
+  overflow-y:auto;overflow-x:hidden}
+.maintBtns{display:flex;flex-wrap:wrap;gap:calc(8px/var(--effScale))}
+.maintBtns button{flex:1 1 calc(180px/var(--effScale));min-height:calc(54px/var(--effScale))}
+#maintDesc,#maintStatus,#maintNote{overflow-wrap:anywhere}
+body.maintenanceShown:not(.maintPreview) #accountCard,
+body.maintenanceShown:not(.maintPreview) #renameCard{
+  max-height:calc((100dvh - var(--maintH,150px) - 28px - var(--safeB))/var(--effScale))}
+
+/* ---------- HUDゾーン ---------- */
+#hud{overflow:hidden}
+#pauseBtn{top:calc((8px + var(--sat,0px))/var(--effZoom));
+  left:calc((10px + var(--sal,0px))/var(--effZoom));
+  width:calc(56px/var(--effZoom));height:calc(52px/var(--effZoom));min-height:var(--tapHud)}
+#viewBtn,body.touchMode #viewBtn{top:calc((8px + var(--sat,0px))/var(--effZoom));
+  left:calc((74px + var(--sal,0px))/var(--effZoom));right:auto;
+  width:calc(108px/var(--effZoom));height:calc(52px/var(--effZoom));min-height:var(--tapHud)}
+#topBar{top:calc((8px + var(--sat,0px))/var(--effZoom));left:50%;transform:translateX(-50%);
+  width:max-content;max-width:min(calc(620px/var(--effZoom)),calc((100vw - 380px)/var(--effZoom)));
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:calc(4px/var(--effZoom)) calc(10px/var(--effZoom));
+  padding:calc(6px/var(--effZoom)) calc(14px/var(--effZoom));overflow:visible}
+#topBar span{white-space:normal;overflow-wrap:anywhere;text-align:center}
+#minimap{top:calc((8px + var(--sat,0px))/var(--effZoom));
+  right:calc((10px + var(--sar,0px))/var(--effZoom));
+  width:calc(128px/var(--effZoom));height:calc(128px/var(--effZoom))}
+#killfeed{top:calc((68px + var(--sat,0px))/var(--effZoom));
+  left:calc((12px + var(--sal,0px))/var(--effZoom));
+  width:calc(300px/var(--effZoom));max-width:calc(300px/var(--effZoom));overflow:visible}
+#killfeed div{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+  width:fit-content;max-width:100%}
+#actionBar{top:calc((150px + var(--sat,0px))/var(--effZoom));
+  right:calc((10px + var(--sar,0px))/var(--effZoom));left:auto;
+  width:calc(184px/var(--effZoom));display:grid;grid-template-columns:1fr 1fr;
+  gap:calc(6px/var(--effZoom))}
+.actBtn{min-height:calc(52px/var(--effZoom));padding:calc(6px/var(--effZoom));
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#globalChatBtnLabel{overflow-wrap:anywhere}
+#globalChatBadge{top:2px;right:2px}
+#prepBanner,#tutorialBanner{top:calc((64px + var(--sat,0px))/var(--effZoom));left:50%;
+  transform:translateX(-50%);width:min(calc(460px/var(--effZoom)),calc((100vw - 420px)/var(--effZoom)));
+  padding:calc(10px/var(--effZoom)) calc(14px/var(--effZoom));overflow:hidden}
+#prepHint,#tutorialTxt,#tutorialSub{overflow-wrap:anywhere}
+#prepReadyList{max-height:calc(52px/var(--effZoom));overflow-y:auto;overflow-wrap:anywhere}
+#prepReadyBtn,#tutorialQuitBtn{min-height:calc(54px/var(--effZoom));width:100%}
+#hpWrap{left:calc((14px + var(--sal,0px))/var(--effZoom));
+  bottom:calc((14px + var(--safeB))/var(--effZoom));
+  width:calc(246px/var(--effZoom));padding:calc(10px/var(--effZoom));overflow:hidden}
+#hpName{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#itemChips{display:flex;gap:calc(6px/var(--effZoom))}
+.itemChip{flex:1 1 0;min-width:0;min-height:var(--tapHud);overflow-wrap:anywhere}
+#skillWrap{display:flex;align-items:center;gap:calc(8px/var(--effZoom))}
+#skillIcon{width:calc(48px/var(--effZoom));height:calc(48px/var(--effZoom));flex:none}
+#skillTxt{overflow-wrap:anywhere}
+#skillTxt span{display:inline}
+#passiveTxt,#poseTxt{display:block;white-space:normal;overflow:visible;text-overflow:clip;
+  overflow-wrap:anywhere;max-width:100%}
+#ammoWrap{right:calc((14px + var(--sar,0px))/var(--effZoom));
+  bottom:calc((14px + var(--safeB))/var(--effZoom));
+  width:calc(272px/var(--effZoom));padding:calc(10px/var(--effZoom));overflow:hidden}
+#reloadTxt{min-height:calc(20px/var(--effZoom));height:auto;overflow-wrap:anywhere}
+#weaponName{white-space:normal;overflow-wrap:anywhere}
+#weaponSlots{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc((14px + var(--safeB))/var(--effZoom));
+  width:calc(330px/var(--effZoom));display:grid;grid-template-columns:repeat(3,1fr);
+  gap:calc(6px/var(--effZoom));margin:0;z-index:6}
+.wslot{min-width:0;min-height:calc(56px/var(--effZoom));white-space:normal;
+  overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.wslot small{display:block;white-space:normal;overflow-wrap:anywhere}
+#chatWrap{left:calc((14px + var(--sal,0px))/var(--effZoom));
+  bottom:calc((226px + var(--safeB))/var(--effZoom));
+  width:calc(330px/var(--effZoom));max-width:calc(330px/var(--effZoom))}
+#chatLog{max-height:calc(96px/var(--effZoom));overflow-y:auto;overflow-wrap:anywhere}
+#chatLog div{overflow-wrap:anywhere}
+#chatInputRow{display:flex;gap:calc(6px/var(--effZoom))}
+#chatInput{flex:1 1 auto;min-height:var(--tapHud)}
+#chatSendBtn{flex:0 0 calc(82px/var(--effZoom));min-height:var(--tapHud)}
+#tabOv{top:calc((64px + var(--sat,0px))/var(--effZoom));left:50%;transform:translateX(-50%);
+  width:min(calc(540px/var(--effZoom)),calc((100vw - 24px)/var(--effZoom)));
+  max-height:calc((100dvh - 88px - var(--sat,0px) - var(--safeB))/var(--effZoom));
+  overflow-y:auto;overflow-x:hidden}
+#tabList li{overflow-wrap:anywhere}
+.tabMeta{display:flex;flex-wrap:wrap;gap:calc(8px/var(--effZoom))}
+#spectateBar{left:50%;transform:translateX(-50%);
+  bottom:calc((84px + var(--safeB))/var(--effZoom));
+  width:min(calc(760px/var(--effZoom)),calc((100vw - 24px)/var(--effZoom)));
+  display:none;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:calc(8px/var(--effZoom));padding:calc(10px/var(--effZoom))}
+#spectateBar[style*="display: flex"],#spectateBar[style*="display:flex"]{display:flex!important}
+#spectateInfo{flex:1 1 calc(220px/var(--effZoom));overflow-wrap:anywhere;text-align:center}
+.specBtn{flex:1 1 calc(150px/var(--effZoom));min-height:var(--tapHud)}
+body.spectating #actionBar,body.spectating #touchUI,body.spectating #weaponSlots,
+body.spectating #hpWrap,body.spectating #ammoWrap,body.spectating #chatWrap,
+body.spectating #pauseBtn,body.spectating #viewBtn,body.touchMode #viewBtn{display:none!important}
+#centerMsg,#subMsg{left:50%;transform:translateX(-50%);width:max-content;
+  max-width:calc((100vw - 32px)/var(--effZoom));white-space:normal;overflow-wrap:anywhere;
+  text-align:center}
+#warnTxt,#emoteBubble{max-width:calc((100vw - 32px)/var(--effZoom));white-space:normal;
+  overflow-wrap:anywhere;text-align:center}
+#scope{pointer-events:none;background:radial-gradient(circle at 50% 50%,
+  transparent 30vmin,rgba(8,12,22,.55) 34vmin,rgba(8,12,22,.78) 62vmin)}
+#dmgVin,#healVin{pointer-events:none}
+.tbtn{display:grid;place-items:center;text-align:center;white-space:normal;
+  overflow-wrap:anywhere;line-height:1.15;padding:calc(4px/var(--effZoom))}
+#joyBase,body.touchMode #joyBase{touch-action:none}
+
+/* 固定表示: チーム/PvP・爆弾・カーロード・BR・ボス/PvE・Ping・同期 */
+#teamHud{top:calc((54px + var(--sat,0px))/var(--effScale));left:50%;transform:translateX(-50%);
+  width:min(calc(760px/var(--effScale)),calc((100vw - 360px)/var(--effScale)));
+  max-width:calc((100vw - 24px)/var(--effScale));display:flex;align-items:stretch;
+  gap:calc(6px/var(--effScale))}
+.thGroup{flex:1 1 0;min-width:0;display:flex;gap:calc(4px/var(--effScale))}
+.thChip{flex:1 1 0;min-width:0;max-width:none;overflow:hidden}
+.thName{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}
+.thNum{white-space:normal;overflow-wrap:anywhere}
+.thVs{flex:none;align-self:center}
+#bombBar,#carBar,#brBar,#bossBar{left:50%;transform:translateX(-50%);
+  width:min(calc(680px/var(--effScale)),calc((100vw - 360px)/var(--effScale)));
+  max-width:calc((100vw - 24px)/var(--effScale));white-space:normal;overflow:visible;
+  text-overflow:clip;overflow-wrap:anywhere;text-align:center}
+#bombBar,#carBar,#brBar,#bossBar{top:calc((54px + var(--sat,0px))/var(--effScale))}
+body.thOn #bombBar,body.thOn #carBar,body.thOn #bossBar{
+  top:calc((106px + var(--sat,0px))/var(--effScale))}
+#bombBar,#carBar .cbRow,#bossBar .bbRow{display:flex;flex-wrap:wrap;justify-content:center;
+  align-items:center;gap:calc(3px/var(--effScale)) calc(9px/var(--effScale));white-space:normal;overflow:visible}
+#bossBar .bbRow>span{white-space:normal;overflow-wrap:anywhere}
+#bossBar{zoom:var(--effScale)}
+#brBar{zoom:var(--effScale)}
+#carTrack{position:relative;overflow:visible}
+#fpsChip{right:calc((10px + var(--sar,0px))/var(--effScale));
+  bottom:calc((176px + var(--safeB))/var(--effScale));max-width:calc((100vw - 24px)/var(--effScale))}
+#fpsChip span{white-space:normal;overflow-wrap:anywhere;font-size:12px;
+  padding:calc(6px/var(--effScale)) calc(10px/var(--effScale))}
+#bombActionBtn{left:50%;transform:translateX(-50%);
+  bottom:calc((86px + var(--safeB))/var(--effScale));
+  width:min(calc(380px/var(--effScale)),calc((100vw - 24px)/var(--effScale)));
+  min-height:calc(56px/var(--effScale));white-space:normal;overflow-wrap:anywhere}
+#bombProgWrap{left:50%;transform:translateX(-50%);
+  bottom:calc((150px + var(--safeB))/var(--effScale));
+  width:min(calc(380px/var(--effScale)),calc((100vw - 24px)/var(--effScale)))}
+#deadSpecBtn{left:50%;transform:translateX(-50%);
+  bottom:calc((86px + var(--safeB))/var(--effScale));
+  width:min(calc(360px/var(--effScale)),calc((100vw - 24px)/var(--effScale)));
+  min-height:calc(56px/var(--effScale))}
+#armorBar{left:50%;transform:translateX(-50%);
+  bottom:calc((86px + var(--safeB))/var(--effScale));
+  width:min(calc(320px/var(--effScale)),calc((100vw - 24px)/var(--effScale)))}
+#subtitleBar{left:50%;transform:translateX(-50%);
+  bottom:calc((84px + var(--safeB))/var(--effScale));
+  max-width:calc((100vw - 32px)/var(--effScale));white-space:normal;overflow-wrap:anywhere;text-align:center}
+#killcamBar{left:50%;transform:translateX(-50%);max-width:calc((100vw - 32px)/var(--effScale));
+  white-space:normal;overflow-wrap:anywhere;text-align:center}
+#stanceHint{max-width:calc((100vw - 32px)/var(--effScale));white-space:normal;overflow-wrap:anywhere}
+#wheelBox{width:min(calc(340px/var(--effScale)),calc((100vw - 24px)/var(--effScale)),
+  calc((100dvh - 24px)/var(--effScale)));
+  height:min(calc(340px/var(--effScale)),calc((100vw - 24px)/var(--effScale)),
+  calc((100dvh - 24px)/var(--effScale)))}
+#reloadNote,#errBox{max-width:calc((100vw - 24px)/var(--effScale));overflow-wrap:anywhere}
+.rotateInner{max-width:calc((100vw - 24px)/var(--effScale));max-height:calc((100dvh - 24px)/var(--effScale));
+  overflow-y:auto}
+.rotateInner button{min-height:calc(54px/var(--effScale))}
+
+/* バナー・NPC・通知・全体チャット・マッチメイキング */
+#bnOv{padding:calc(8px + var(--sat,0px)) calc(10px + var(--sar,0px))
+  calc(8px + var(--safeB)) calc(10px + var(--sal,0px));overflow:hidden}
+#bnHead{min-height:56px;display:flex;align-items:center;gap:10px;pointer-events:auto}
+#bnTitle{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#bnSkip{flex:none;min-height:52px;padding:10px 18px}
+#bnGrid{max-height:calc(100dvh - 88px - var(--sat,0px) - var(--safeB));overflow-y:auto;
+  overflow-x:hidden;overscroll-behavior:contain}
+.bnName,.bnStat{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#notifPanel{top:calc((60px + var(--sat,0px))/var(--effScale));
+  right:calc((12px + var(--sar,0px))/var(--effScale));
+  width:min(calc(404px/var(--effScale)),calc((100vw - 24px)/var(--effScale)));
+  max-height:calc((100dvh - 76px - var(--sat,0px) - var(--safeB))/var(--effScale));
+  overflow:hidden}
+#notifHead{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8px/var(--effScale))}
+#notifTitle{flex:1 1 calc(140px/var(--effScale));overflow-wrap:anywhere}
+#notifClear,#notifClose{min-height:var(--tapFixed)}
+#notifList{overflow-y:auto;overflow-x:hidden}
+.nbItem{display:flex;flex-wrap:wrap;gap:calc(8px/var(--effScale))}
+.nbTxt{flex:1 1 calc(200px/var(--effScale));overflow-wrap:anywhere}
+.nbBtns{display:flex;flex-wrap:wrap;gap:calc(7px/var(--effScale))}
+.nbBtns button,.nbDismiss{min-height:var(--tapFixed);min-width:var(--tapFixed)}
+#globalChatOv{left:calc((12px + var(--sal,0px))/var(--effScale));
+  bottom:calc((12px + var(--safeB))/var(--effScale));
+  width:min(calc(390px/var(--effScale)),calc((100vw - 24px)/var(--effScale)));
+  max-height:calc((100dvh - 24px - var(--sat,0px) - var(--safeB))/var(--effScale));
+  overflow:hidden}
+#globalChatOvLog{max-height:calc((100dvh - 190px)/var(--effScale));overflow-y:auto;overflow-wrap:anywhere}
+.gcTabs{display:flex;flex-wrap:wrap;gap:calc(6px/var(--effScale))}
+.gcTabs button{flex:1 1 calc(130px/var(--effScale));min-height:var(--tapFixed)}
+#globalChatOv .gcRow,#globalChatOv form{display:flex;flex-wrap:wrap;gap:calc(7px/var(--effScale))}
+#globalChatOvInput{flex:1 1 calc(210px/var(--effScale));min-height:var(--tapFixed)}
+#globalChatOvSend{flex:0 1 calc(96px/var(--effScale));min-height:var(--tapFixed)}
+#mmPanel{left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+  width:min(calc(450px/var(--effScale)),calc((100vw - 24px)/var(--effScale)))!important;
+  min-width:0!important;max-width:calc((100vw - 24px)/var(--effScale))!important;
+  max-height:calc((100dvh - 24px - var(--sat,0px) - var(--safeB))/var(--effScale));
+  overflow-y:auto;overflow-x:hidden;padding:calc(18px/var(--effScale))!important}
+#mmTitle,#mmSub{white-space:normal;overflow-wrap:anywhere;text-align:center}
+#mmBotBtn,#mmCancelBtn{width:100%;min-height:calc(56px/var(--effScale));white-space:normal}
+#friendToastWrap{width:min(calc(440px/var(--effScale)),calc((100vw - 24px)/var(--effScale)))}
+.friendToast{display:flex;flex-wrap:wrap;gap:calc(8px/var(--effScale));overflow-wrap:anywhere}
+.friendToast button{min-height:var(--tapFixed)}
+#uiEditPanel{width:min(calc(560px/var(--effScale)),calc((100vw - 16px)/var(--effScale)));
+  max-height:calc((100dvh - 16px - var(--sat,0px) - var(--safeB))/var(--effScale));
+  overflow-y:auto;overflow-x:hidden}
+#uiEditPanel .ueRow{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8px/var(--effScale))}
+#uiEditPanel .ueRow label{flex:1 1 calc(150px/var(--effScale))}
+#uiEditPanel .ueRow input[type=range]{flex:2 1 calc(180px/var(--effScale));height:var(--tapFixed)}
+#uiEditPanel select{min-height:var(--tapFixed)}
+#uiEditPanel .ueBtns button{min-height:var(--tapFixed)}
+#uiEditPanel .ueSw{width:var(--tapFixed);height:var(--tapFixed)}
+#uiEditPanel .ueFoot{position:static}
+
+/* タッチHUD共通（タブレット・縦画面） */
+body.touchMode #actionBar{left:calc((10px + var(--sal,0px))/var(--effZoom));right:auto;
+  top:calc((68px + var(--sat,0px))/var(--effZoom))}
+body.touchMode #killfeed{left:auto;right:calc((12px + var(--sar,0px))/var(--effZoom));
+  top:calc((148px + var(--sat,0px))/var(--effZoom));text-align:right;
+  width:calc(250px/var(--effZoom));max-width:calc(250px/var(--effZoom))}
+body.touchMode #killfeed div{margin-left:auto}
+body.touchMode #hpWrap{left:calc((148px + var(--sal,0px))/var(--effZoom))}
+body.touchMode #chatWrap{left:calc((148px + var(--sal,0px))/var(--effZoom));
+  bottom:calc((310px + var(--safeB))/var(--effZoom));width:calc(280px/var(--effZoom));
+  max-width:calc(280px/var(--effZoom))}
+#joyBase,body.touchMode #joyBase{left:calc((14px + var(--sal,0px))/var(--effZoom));
+  bottom:calc((18px + var(--safeB))/var(--effZoom));
+  width:calc(122px/var(--effZoom));height:calc(122px/var(--effZoom))}
+#joyKnob,body.touchMode #joyKnob{width:calc(56px/var(--effZoom));height:calc(56px/var(--effZoom));
+  margin:calc(-28px/var(--effZoom))}
+#leanLBtn,body.touchMode #leanLBtn,#proneBtn,body.touchMode #proneBtn,#leanRBtn,body.touchMode #leanRBtn{width:calc(56px/var(--effZoom));height:calc(56px/var(--effZoom));
+  bottom:calc((158px + var(--safeB))/var(--effZoom))}
+#leanLBtn,body.touchMode #leanLBtn{left:calc((14px + var(--sal,0px))/var(--effZoom));right:auto}
+#proneBtn,body.touchMode #proneBtn{left:calc((78px + var(--sal,0px))/var(--effZoom));right:auto}
+#leanRBtn,body.touchMode #leanRBtn{left:calc((142px + var(--sal,0px))/var(--effZoom));right:auto}
+#fireBtn,body.touchMode #fireBtn{right:calc((14px + var(--sar,0px))/var(--effZoom));
+  bottom:calc((176px + var(--safeB))/var(--effZoom));
+  width:calc(72px/var(--effZoom));height:calc(72px/var(--effZoom))}
+#jumpBtn,body.touchMode #jumpBtn{right:calc((96px + var(--sar,0px))/var(--effZoom));
+  bottom:calc((176px + var(--safeB))/var(--effZoom));
+  width:calc(60px/var(--effZoom));height:calc(60px/var(--effZoom))}
+#reloadBtn,body.touchMode #reloadBtn{right:calc((164px + var(--sar,0px))/var(--effZoom));
+  bottom:calc((176px + var(--safeB))/var(--effZoom));
+  width:calc(60px/var(--effZoom));height:calc(60px/var(--effZoom))}
+#skillBtn,body.touchMode #skillBtn{right:calc((14px + var(--sar,0px))/var(--effZoom));
+  bottom:calc((258px + var(--safeB))/var(--effZoom));
+  width:calc(64px/var(--effZoom));height:calc(64px/var(--effZoom))}
+#adsBtn,body.touchMode #adsBtn{right:calc((88px + var(--sar,0px))/var(--effZoom));
+  bottom:calc((258px + var(--safeB))/var(--effZoom));
+  width:calc(64px/var(--effZoom));height:calc(64px/var(--effZoom))}
+#crouchBtn,body.touchMode #crouchBtn{right:calc((162px + var(--sar,0px))/var(--effZoom));
+  bottom:calc((258px + var(--safeB))/var(--effZoom));
+  width:calc(64px/var(--effZoom));height:calc(64px/var(--effZoom))}
+#stanceBtn,body.touchMode #stanceBtn{right:calc((14px + var(--sar,0px))/var(--effZoom));
+  bottom:calc((332px + var(--safeB))/var(--effZoom));
+  width:calc(64px/var(--effZoom));height:calc(64px/var(--effZoom))}
+#grenadeBtn,body.touchMode #grenadeBtn{right:calc((88px + var(--sar,0px))/var(--effZoom));
+  bottom:calc((332px + var(--safeB))/var(--effZoom));
+  width:calc(64px/var(--effZoom));height:calc(64px/var(--effZoom))}
+#slideBtn,body.touchMode #slideBtn{right:calc((162px + var(--sar,0px))/var(--effZoom));
+  bottom:calc((332px + var(--safeB))/var(--effZoom));
+  width:calc(64px/var(--effZoom));height:calc(64px/var(--effZoom))}
+
+/* スマホ横HUD */
+@media (orientation:landscape) and (max-height:540px){
+  #pauseBtn{top:calc((6px + var(--sat,0px))/var(--effZoom));
+    left:calc((8px + var(--sal,0px))/var(--effZoom));
+    width:calc(52px/var(--effZoom));height:calc(48px/var(--effZoom))}
+  #viewBtn,body.touchMode #viewBtn{top:calc((6px + var(--sat,0px))/var(--effZoom));
+    left:calc((66px + var(--sal,0px))/var(--effZoom));
+    width:calc(118px/var(--effZoom));height:calc(48px/var(--effZoom))}
+  #topBar{top:calc((6px + var(--sat,0px))/var(--effZoom));
+    max-width:min(calc(430px/var(--effZoom)),calc((100vw - 420px)/var(--effZoom)));
+    padding:calc(5px/var(--effZoom)) calc(12px/var(--effZoom))}
+  #matchTxt,#modeTxt{display:inline}
+  #minimap{top:calc((6px + var(--sat,0px))/var(--effZoom));
+    right:calc((8px + var(--sar,0px))/var(--effZoom));
+    width:calc(72px/var(--effZoom));height:calc(72px/var(--effZoom))}
+  #actionBar,body.touchMode #actionBar{left:calc((8px + var(--sal,0px))/var(--effZoom));right:auto;
+    top:calc((60px + var(--sat,0px))/var(--effZoom));width:calc(176px/var(--effZoom));
+    gap:calc(5px/var(--effZoom))}
+  .actBtn{min-height:calc(46px/var(--effZoom));font-size:12px;padding:calc(5px/var(--effZoom))}
+  #fpsChip{left:calc((8px + var(--sal,0px))/var(--effZoom));right:auto;
+    bottom:calc((8px + var(--safeB))/var(--effZoom));
+    width:calc(176px/var(--effZoom));max-width:calc(176px/var(--effZoom))}
+  #fpsChip span{display:block;text-align:center}
+  #killfeed,body.touchMode #killfeed{left:auto;right:calc((88px + var(--sar,0px))/var(--effZoom));
+    top:calc((52px + var(--sat,0px))/var(--effZoom));text-align:right;
+    width:calc(150px/var(--effZoom));max-width:calc(150px/var(--effZoom));font-size:11.5px}
+  #killfeed div{margin-left:auto}
+  #teamHud{left:calc((192px + var(--sal,0px))/var(--effScale));transform:none;
+    top:calc((4px + var(--sat,0px))/var(--effScale));
+    width:calc(404px/var(--effScale));max-width:calc(404px/var(--effScale))}
+  body.thOn #topBar{left:calc((604px + var(--sal,0px))/var(--effZoom));transform:none;
+    width:calc(152px/var(--effZoom));max-width:calc(152px/var(--effZoom))}
+  body.thOn #matchTxt,body.thOn #modeTxt{display:none}
+  #bombBar,#carBar,#brBar,#bossBar{left:calc((192px + var(--sal,0px))/var(--effScale));
+    transform:none;width:calc(404px/var(--effScale));max-width:calc(404px/var(--effScale));
+    top:calc((50px + var(--sat,0px))/var(--effScale));font-size:12px;
+    padding:calc(4px/var(--effScale)) calc(10px/var(--effScale))}
+  body.thOn #bombBar,body.thOn #carBar,body.thOn #bossBar{
+    top:calc((44px + var(--sat,0px))/var(--effScale))}
+  #prepBanner,#tutorialBanner{left:calc((192px + var(--sal,0px))/var(--effZoom));transform:none;
+    top:calc((54px + var(--sat,0px))/var(--effZoom));
+    width:calc(404px/var(--effZoom));padding:calc(8px/var(--effZoom)) calc(12px/var(--effZoom))}
+  body.thOn #prepBanner,body.thOn #tutorialBanner{top:calc((72px + var(--sat,0px))/var(--effZoom))}
+  body.carOn #prepBanner,body.bossOn #prepBanner{top:calc((86px + var(--sat,0px))/var(--effZoom))}
+  #prepTitle,#tutorialStep{font-size:16px}
+  #prepHint{display:none}
+  #prepReadyList{max-height:calc(28px/var(--effZoom));font-size:11.5px}
+  #prepReadyBtn,#tutorialQuitBtn{min-height:calc(48px/var(--effZoom))}
+  #chatWrap,body.touchMode #chatWrap{left:calc((192px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((166px + var(--safeB))/var(--effZoom));
+    width:calc(172px/var(--effZoom));max-width:calc(172px/var(--effZoom))}
+  #chatLog{max-height:calc(52px/var(--effZoom));font-size:11.5px}
+  body.thOn #chatWrap,body.carOn #chatWrap,body.bossOn #chatWrap{display:none}
+  #joyBase,body.touchMode #joyBase{left:calc((192px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((8px + var(--safeB))/var(--effZoom));
+    width:calc(96px/var(--effZoom));height:calc(96px/var(--effZoom))}
+  #joyKnob,body.touchMode #joyKnob{width:calc(48px/var(--effZoom));height:calc(48px/var(--effZoom));
+    margin:calc(-24px/var(--effZoom))}
+  #leanLBtn,body.touchMode #leanLBtn,#proneBtn,body.touchMode #proneBtn,#leanRBtn,body.touchMode #leanRBtn{width:calc(52px/var(--effZoom));height:calc(52px/var(--effZoom));
+    bottom:calc((112px + var(--safeB))/var(--effZoom));font-size:11px}
+  #leanLBtn,body.touchMode #leanLBtn{left:calc((192px + var(--sal,0px))/var(--effZoom))}
+  #proneBtn,body.touchMode #proneBtn{left:calc((250px + var(--sal,0px))/var(--effZoom))}
+  #leanRBtn,body.touchMode #leanRBtn{left:calc((308px + var(--sal,0px))/var(--effZoom))}
+  #hpWrap,body.touchMode #hpWrap{left:calc((372px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((8px + var(--safeB))/var(--effZoom));
+    width:calc(224px/var(--effZoom));height:calc(140px/var(--effZoom));
+    padding:calc(8px/var(--effZoom))}
+  #hpName{width:calc(142px/var(--effZoom));font-size:12px;margin-bottom:calc(2px/var(--effZoom))}
+  #hpWrap>div:nth-child(2),#hpWrap>div:nth-child(3){width:calc(142px/var(--effZoom))}
+  #shieldBarOuter{height:calc(7px/var(--effZoom))}
+  #hpBarOuter{height:calc(12px/var(--effZoom))}
+  #hpNum{font-size:24px}#shieldNum{font-size:13px}
+  #itemChips{width:calc(142px/var(--effZoom));margin-top:calc(5px/var(--effZoom))}
+  .itemChip{min-height:calc(46px/var(--effZoom));font-size:11.5px;padding:calc(4px/var(--effZoom))}
+  #skillWrap{position:absolute;right:calc(8px/var(--effZoom));top:calc(8px/var(--effZoom));
+    width:calc(64px/var(--effZoom));flex-direction:column;gap:calc(3px/var(--effZoom));margin:0}
+  #skillIcon{width:calc(42px/var(--effZoom));height:calc(42px/var(--effZoom))}
+  #skillTxt{font-size:10.5px;line-height:1.3;text-align:center}
+  #skillTxt span{display:none}
+  #passiveTxt,#poseTxt{display:inline-block;vertical-align:top;
+    width:calc(102px/var(--effZoom));min-height:calc(24px/var(--effZoom));
+    margin-top:calc(5px/var(--effZoom));font-size:10.5px;padding:calc(3px/var(--effZoom)) calc(6px/var(--effZoom))}
+  #poseTxt{margin-left:calc(4px/var(--effZoom))}
+  #weaponSlots{left:calc((604px + var(--sal,0px))/var(--effZoom));transform:none;
+    bottom:calc((98px + var(--safeB))/var(--effZoom));width:calc(232px/var(--effZoom))}
+  .wslot{min-height:calc(52px/var(--effZoom));font-size:11px}
+  #ammoWrap{right:calc((8px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((8px + var(--safeB))/var(--effZoom));
+    width:calc(232px/var(--effZoom));height:calc(82px/var(--effZoom));
+    padding:calc(7px/var(--effZoom)) calc(10px/var(--effZoom))}
+  #reloadTxt{min-height:calc(16px/var(--effZoom));font-size:11.5px}
+  #ammoNum{font-size:32px;line-height:1}
+  #weaponName{font-size:11.5px}
+  #fireBtn,body.touchMode #fireBtn{right:calc((8px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((158px + var(--safeB))/var(--effZoom));
+    width:calc(64px/var(--effZoom));height:calc(64px/var(--effZoom))}
+  #jumpBtn,body.touchMode #jumpBtn{right:calc((80px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((158px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(58px/var(--effZoom))}
+  #reloadBtn,body.touchMode #reloadBtn{right:calc((146px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((158px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(58px/var(--effZoom))}
+  #skillBtn,body.touchMode #skillBtn{right:calc((8px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((230px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(58px/var(--effZoom))}
+  #adsBtn,body.touchMode #adsBtn{right:calc((74px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((230px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(58px/var(--effZoom))}
+  #crouchBtn,body.touchMode #crouchBtn{right:calc((140px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((230px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(58px/var(--effZoom))}
+  #stanceBtn,body.touchMode #stanceBtn{right:calc((8px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((296px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(52px/var(--effZoom))}
+  #grenadeBtn,body.touchMode #grenadeBtn{right:calc((74px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((296px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(52px/var(--effZoom))}
+  #slideBtn,body.touchMode #slideBtn{right:calc((140px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((296px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(52px/var(--effZoom))}
+  .tbtn{font-size:11px}
+  #bombActionBtn{left:calc((372px + var(--sal,0px))/var(--effScale));transform:none;
+    bottom:calc((156px + var(--safeB))/var(--effScale));width:calc(224px/var(--effScale))}
+  #bombProgWrap{left:calc((372px + var(--sal,0px))/var(--effScale));transform:none;
+    bottom:calc((220px + var(--safeB))/var(--effScale));width:calc(224px/var(--effScale))}
+  body.v68BombAction #weaponSlots{visibility:hidden!important}
+  #deadSpecBtn,#armorBar,#subtitleBar{bottom:calc((156px + var(--safeB))/var(--effScale))}
+  #spectateBar{bottom:calc((8px + var(--safeB))/var(--effZoom))}
+  #tabOv{top:calc((54px + var(--sat,0px))/var(--effZoom));
+    width:min(calc(460px/var(--effZoom)),calc((100vw - 24px)/var(--effZoom)))}
+  #centerMsg{top:34%}#subMsg{top:calc(34% + 38px)}
+}
+/* 小さいスマホ横HUD */
+@media (orientation:landscape) and (max-width:700px){
+  #pauseBtn{left:calc((4px + var(--sal,0px))/var(--effZoom));width:calc(52px/var(--effZoom))}
+  #viewBtn,body.touchMode #viewBtn{left:calc((62px + var(--sal,0px))/var(--effZoom));width:calc(106px/var(--effZoom))}
+  #topBar{left:calc((228px + var(--sal,0px))/var(--effZoom));transform:none;
+    width:calc(264px/var(--effZoom));max-width:calc(264px/var(--effZoom))}
+  #matchTxt,#modeTxt{display:none}
+  #minimap{right:calc((4px + var(--sar,0px))/var(--effZoom));
+    width:calc(60px/var(--effZoom));height:calc(60px/var(--effZoom))}
+  #actionBar,body.touchMode #actionBar{left:calc((4px + var(--sal,0px))/var(--effZoom));
+    top:calc((60px + var(--sat,0px))/var(--effZoom));width:calc(216px/var(--effZoom));
+    grid-template-columns:repeat(3,1fr);gap:calc(5px/var(--effZoom))}
+  .actBtn{min-height:calc(46px/var(--effZoom));font-size:11px}
+  #fpsChip{left:calc((4px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((92px + var(--safeB))/var(--effZoom));width:calc(80px/var(--effZoom));
+    max-width:calc(80px/var(--effZoom));font-size:10.5px}
+  #killfeed,body.touchMode #killfeed{right:calc((4px + var(--sar,0px))/var(--effZoom));
+    top:calc((70px + var(--sat,0px))/var(--effZoom));
+    width:calc(142px/var(--effZoom));max-width:calc(142px/var(--effZoom))}
+  #teamHud{left:calc((228px + var(--sal,0px))/var(--effScale));
+    top:calc((50px + var(--sat,0px))/var(--effScale));
+    width:calc(182px/var(--effScale));max-width:calc(182px/var(--effScale))}
+  body.thOn #topBar{left:calc((228px + var(--sal,0px))/var(--effZoom));
+    width:calc(264px/var(--effZoom));max-width:calc(264px/var(--effZoom))}
+  #bombBar,#carBar,#brBar,#bossBar{left:calc((228px + var(--sal,0px))/var(--effScale));
+    width:calc(182px/var(--effScale));max-width:calc(182px/var(--effScale));
+    top:calc((50px + var(--sat,0px))/var(--effScale));font-size:11px}
+  body.thOn #bombBar,body.thOn #carBar,body.thOn #bossBar{
+    top:calc((84px + var(--sat,0px))/var(--effScale))}
+  #prepBanner,#tutorialBanner{left:calc((228px + var(--sal,0px))/var(--effZoom));
+    top:calc((54px + var(--sat,0px))/var(--effZoom));width:calc(182px/var(--effZoom));
+    padding:calc(7px/var(--effZoom)) calc(9px/var(--effZoom))}
+  body.thOn #prepBanner,body.thOn #tutorialBanner{top:calc((112px + var(--sat,0px))/var(--effZoom))}
+  body.carOn #prepBanner,body.bossOn #prepBanner{top:calc((82px + var(--sat,0px))/var(--effZoom))}
+  #prepTitle,#tutorialStep{font-size:14px}
+  #prepReadyList{max-height:calc(22px/var(--effZoom));font-size:10.5px}
+  #prepReadyBtn,#tutorialQuitBtn{min-height:calc(46px/var(--effZoom));font-size:13px}
+  #chatWrap,body.touchMode #chatWrap{left:calc((228px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((92px + var(--safeB))/var(--effZoom));
+    width:calc(182px/var(--effZoom));max-width:calc(182px/var(--effZoom))}
+  #chatLog{max-height:calc(36px/var(--effZoom))}
+  body.thOn #chatWrap,body.carOn #chatWrap,body.bossOn #chatWrap{display:none}
+  #joyBase,body.touchMode #joyBase{left:calc((4px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((4px + var(--safeB))/var(--effZoom));
+    width:calc(80px/var(--effZoom));height:calc(80px/var(--effZoom))}
+  #leanLBtn,body.touchMode #leanLBtn,#proneBtn,body.touchMode #proneBtn,#leanRBtn,body.touchMode #leanRBtn{width:calc(46px/var(--effZoom));height:calc(46px/var(--effZoom));
+    bottom:calc((44px + var(--safeB))/var(--effZoom));font-size:10px}
+  #leanLBtn,body.touchMode #leanLBtn{left:calc((268px + var(--sal,0px))/var(--effZoom))}
+  #proneBtn,body.touchMode #proneBtn{left:calc((320px + var(--sal,0px))/var(--effZoom))}
+  #leanRBtn,body.touchMode #leanRBtn{left:calc((372px + var(--sal,0px))/var(--effZoom))}
+  #weaponSlots{left:calc((92px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((128px + var(--safeB))/var(--effZoom));width:calc(168px/var(--effZoom))}
+  .wslot{min-height:calc(46px/var(--effZoom));font-size:10px}
+  #hpWrap,body.touchMode #hpWrap{left:calc((92px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((4px + var(--safeB))/var(--effZoom));
+    width:calc(168px/var(--effZoom));height:calc(120px/var(--effZoom))}
+  #hpName{width:calc(98px/var(--effZoom))}
+  #hpWrap>div:nth-child(2),#hpWrap>div:nth-child(3),#itemChips{width:calc(98px/var(--effZoom))}
+  #skillWrap{width:calc(54px/var(--effZoom))}
+  #skillIcon{width:calc(38px/var(--effZoom));height:calc(38px/var(--effZoom))}
+  #passiveTxt,#poseTxt{width:calc(74px/var(--effZoom));font-size:9.5px}
+  #ammoWrap{right:calc((4px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((4px + var(--safeB))/var(--effZoom));
+    width:calc(142px/var(--effZoom));height:calc(58px/var(--effZoom));
+    padding:calc(5px/var(--effZoom)) calc(8px/var(--effZoom))}
+  #reloadTxt{min-height:calc(14px/var(--effZoom));font-size:10.5px}
+  #ammoNum{font-size:26px}#weaponName{font-size:10.5px}
+  #fireBtn,body.touchMode #fireBtn{right:calc((4px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((70px + var(--safeB))/var(--effZoom));
+    width:calc(54px/var(--effZoom));height:calc(54px/var(--effZoom))}
+  #jumpBtn,body.touchMode #jumpBtn{right:calc((64px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((70px + var(--safeB))/var(--effZoom));
+    width:calc(48px/var(--effZoom));height:calc(48px/var(--effZoom))}
+  #reloadBtn,body.touchMode #reloadBtn{right:calc((118px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((70px + var(--safeB))/var(--effZoom));
+    width:calc(48px/var(--effZoom));height:calc(48px/var(--effZoom))}
+  #skillBtn,body.touchMode #skillBtn{right:calc((4px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((130px + var(--safeB))/var(--effZoom));
+    width:calc(50px/var(--effZoom));height:calc(50px/var(--effZoom))}
+  #adsBtn,body.touchMode #adsBtn{right:calc((60px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((130px + var(--safeB))/var(--effZoom));
+    width:calc(50px/var(--effZoom));height:calc(50px/var(--effZoom))}
+  #crouchBtn,body.touchMode #crouchBtn{right:calc((116px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((130px + var(--safeB))/var(--effZoom));
+    width:calc(50px/var(--effZoom));height:calc(50px/var(--effZoom))}
+  #stanceBtn,body.touchMode #stanceBtn{right:calc((4px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((186px + var(--safeB))/var(--effZoom));
+    width:calc(50px/var(--effZoom));height:calc(46px/var(--effZoom))}
+  #grenadeBtn,body.touchMode #grenadeBtn{right:calc((60px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((186px + var(--safeB))/var(--effZoom));
+    width:calc(50px/var(--effZoom));height:calc(46px/var(--effZoom))}
+  #slideBtn,body.touchMode #slideBtn{right:calc((116px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((186px + var(--safeB))/var(--effZoom));
+    width:calc(50px/var(--effZoom));height:calc(46px/var(--effZoom))}
+  #bombActionBtn{left:calc((268px + var(--sal,0px))/var(--effScale));
+    bottom:calc((104px + var(--safeB))/var(--effScale));width:calc(142px/var(--effScale))}
+  #bombProgWrap{left:calc((268px + var(--sal,0px))/var(--effScale));
+    bottom:calc((168px + var(--safeB))/var(--effScale));width:calc(142px/var(--effScale))}
+  #deadSpecBtn,#armorBar,#subtitleBar{bottom:calc((104px + var(--safeB))/var(--effScale))}
+}
+/* 縦画面HUD（観戦・ショップ・結果などでも崩れない） */
+@media (orientation:portrait){
+  #topBar{max-width:min(calc(430px/var(--effZoom)),calc((100vw - 210px)/var(--effZoom)))}
+  #minimap{width:calc(92px/var(--effZoom));height:calc(92px/var(--effZoom))}
+  #teamHud{top:calc((64px + var(--sat,0px))/var(--effScale));
+    width:calc((100vw - 24px)/var(--effScale));max-width:calc((100vw - 24px)/var(--effScale))}
+  #bombBar,#carBar,#brBar,#bossBar{top:calc((64px + var(--sat,0px))/var(--effScale));
+    width:calc((100vw - 24px)/var(--effScale));max-width:calc((100vw - 24px)/var(--effScale))}
+  body.thOn #bombBar,body.thOn #carBar,body.thOn #bossBar{
+    top:calc((116px + var(--sat,0px))/var(--effScale))}
+  #prepBanner,#tutorialBanner{top:calc((64px + var(--sat,0px))/var(--effZoom));
+    width:min(calc(460px/var(--effZoom)),calc((100vw - 24px)/var(--effZoom)))}
+  body.thOn #prepBanner,body.thOn #tutorialBanner{top:calc((150px + var(--sat,0px))/var(--effZoom))}
+  body.touchMode #actionBar{top:calc((210px + var(--sat,0px))/var(--effZoom))}
+  body.touchMode #killfeed{top:calc((108px + var(--sat,0px))/var(--effZoom))}
+  #fpsChip{left:calc((10px + var(--sal,0px))/var(--effScale));right:auto;
+    bottom:calc((176px + var(--safeB))/var(--effScale))}
+  #weaponSlots{bottom:calc((176px + var(--safeB))/var(--effZoom))}
+  #bombActionBtn{bottom:calc((240px + var(--safeB))/var(--effScale))}
+  #bombProgWrap{bottom:calc((304px + var(--safeB))/var(--effScale))}
+}
+@media (orientation:portrait) and (max-width:700px){
+  #pauseBtn{width:calc(52px/var(--effZoom))}
+  #viewBtn,body.touchMode #viewBtn{left:calc((70px + var(--sal,0px))/var(--effZoom));width:calc(104px/var(--effZoom))}
+  #topBar{max-width:calc((100vw - 286px)/var(--effZoom))}
+  #matchTxt,#modeTxt{display:none}
+  #minimap{width:calc(76px/var(--effZoom));height:calc(76px/var(--effZoom))}
+  body.touchMode #actionBar{left:calc((8px + var(--sal,0px))/var(--effZoom));
+    top:calc((226px + var(--sat,0px))/var(--effZoom));width:calc(168px/var(--effZoom))}
+  body.touchMode #killfeed{right:calc((8px + var(--sar,0px))/var(--effZoom));
+    top:calc((92px + var(--sat,0px))/var(--effZoom));
+    width:calc(150px/var(--effZoom));max-width:calc(150px/var(--effZoom))}
+  #chatWrap,body.touchMode #chatWrap{left:auto;right:calc((8px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((486px + var(--safeB))/var(--effZoom));
+    width:calc(170px/var(--effZoom));max-width:calc(170px/var(--effZoom))}
+  #chatLog{max-height:calc(64px/var(--effZoom))}
+  #joyBase,body.touchMode #joyBase{left:calc((8px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((12px + var(--safeB))/var(--effZoom));
+    width:calc(96px/var(--effZoom));height:calc(96px/var(--effZoom))}
+  #leanLBtn,body.touchMode #leanLBtn,#proneBtn,body.touchMode #proneBtn,#leanRBtn,body.touchMode #leanRBtn{width:calc(52px/var(--effZoom));height:calc(52px/var(--effZoom));
+    bottom:calc((118px + var(--safeB))/var(--effZoom))}
+  #leanLBtn,body.touchMode #leanLBtn{left:calc((8px + var(--sal,0px))/var(--effZoom))}
+  #proneBtn,body.touchMode #proneBtn{left:calc((66px + var(--sal,0px))/var(--effZoom))}
+  #leanRBtn,body.touchMode #leanRBtn{left:calc((124px + var(--sal,0px))/var(--effZoom))}
+  #hpWrap,body.touchMode #hpWrap{left:calc((112px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((12px + var(--safeB))/var(--effZoom));
+    width:calc(158px/var(--effZoom));height:calc(150px/var(--effZoom));
+    padding:calc(8px/var(--effZoom))}
+  #hpName{width:calc(92px/var(--effZoom))}
+  #hpWrap>div:nth-child(2),#hpWrap>div:nth-child(3),#itemChips{width:calc(92px/var(--effZoom))}
+  #skillWrap{position:absolute;right:calc(8px/var(--effZoom));top:calc(8px/var(--effZoom));
+    width:calc(54px/var(--effZoom));flex-direction:column;margin:0}
+  #skillIcon{width:calc(40px/var(--effZoom));height:calc(40px/var(--effZoom))}
+  #skillTxt{font-size:10px;text-align:center}#skillTxt span{display:none}
+  #passiveTxt,#poseTxt{display:inline-block;width:calc(70px/var(--effZoom));
+    min-height:calc(28px/var(--effZoom));font-size:10px}
+  #weaponSlots{left:calc((112px + var(--sal,0px))/var(--effZoom));transform:none;
+    bottom:calc((170px + var(--safeB))/var(--effZoom));width:calc(270px/var(--effZoom))}
+  #ammoWrap{right:calc((8px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((12px + var(--safeB))/var(--effZoom));
+    width:calc(104px/var(--effZoom));height:calc(92px/var(--effZoom));
+    padding:calc(7px/var(--effZoom))}
+  #ammoNum{font-size:30px}
+  #fireBtn,body.touchMode #fireBtn{right:calc((8px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((232px + var(--safeB))/var(--effZoom));
+    width:calc(64px/var(--effZoom));height:calc(64px/var(--effZoom))}
+  #jumpBtn,body.touchMode #jumpBtn{right:calc((80px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((232px + var(--safeB))/var(--effZoom));
+    width:calc(56px/var(--effZoom));height:calc(56px/var(--effZoom))}
+  #reloadBtn,body.touchMode #reloadBtn{right:calc((144px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((232px + var(--safeB))/var(--effZoom));
+    width:calc(56px/var(--effZoom));height:calc(56px/var(--effZoom))}
+  #skillBtn,body.touchMode #skillBtn{right:calc((8px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((304px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(58px/var(--effZoom))}
+  #adsBtn,body.touchMode #adsBtn{right:calc((74px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((304px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(58px/var(--effZoom))}
+  #crouchBtn,body.touchMode #crouchBtn{right:calc((140px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((304px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(58px/var(--effZoom))}
+  #stanceBtn,body.touchMode #stanceBtn{right:calc((8px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((370px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(54px/var(--effZoom))}
+  #grenadeBtn,body.touchMode #grenadeBtn{right:calc((74px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((370px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(54px/var(--effZoom))}
+  #slideBtn,body.touchMode #slideBtn{right:calc((140px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((370px + var(--safeB))/var(--effZoom));
+    width:calc(58px/var(--effZoom));height:calc(54px/var(--effZoom))}
+  #fpsChip{left:calc((8px + var(--sal,0px))/var(--effScale));
+    bottom:calc((500px + var(--safeB))/var(--effScale))}
+  #spectateBar{bottom:calc((12px + var(--safeB))/var(--effZoom))}
+}
+@media (orientation:portrait) and (max-width:380px){
+  #topBar{max-width:calc((100vw - 272px)/var(--effZoom))}
+  #prepBanner,#tutorialBanner{top:calc((60px + var(--sat,0px))/var(--effZoom))}
+  body.thOn #prepBanner,body.thOn #tutorialBanner{top:calc((146px + var(--sat,0px))/var(--effZoom))}
+  body.touchMode #actionBar{top:calc((196px + var(--sat,0px))/var(--effZoom));
+    width:calc(156px/var(--effZoom))}
+  .actBtn{min-height:calc(46px/var(--effZoom));font-size:11px}
+  body.touchMode #killfeed{top:calc((88px + var(--sat,0px))/var(--effZoom));
+    width:calc(132px/var(--effZoom));max-width:calc(132px/var(--effZoom))}
+  #chatWrap,body.touchMode #chatWrap{bottom:calc((330px + var(--safeB))/var(--effZoom));
+    width:calc(132px/var(--effZoom));max-width:calc(132px/var(--effZoom))}
+  #chatLog{max-height:calc(48px/var(--effZoom))}
+  #joyBase,body.touchMode #joyBase{width:calc(80px/var(--effZoom));height:calc(80px/var(--effZoom));
+    bottom:calc((8px + var(--safeB))/var(--effZoom))}
+  #leanLBtn,body.touchMode #leanLBtn,#proneBtn,body.touchMode #proneBtn,#leanRBtn,body.touchMode #leanRBtn{width:calc(48px/var(--effZoom));height:calc(48px/var(--effZoom));
+    bottom:calc((96px + var(--safeB))/var(--effZoom))}
+  #leanLBtn,body.touchMode #leanLBtn{left:calc((8px + var(--sal,0px))/var(--effZoom))}
+  #proneBtn,body.touchMode #proneBtn{left:calc((62px + var(--sal,0px))/var(--effZoom))}
+  #leanRBtn,body.touchMode #leanRBtn{left:calc((116px + var(--sal,0px))/var(--effZoom))}
+  #hpWrap,body.touchMode #hpWrap{left:calc((92px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((8px + var(--safeB))/var(--effZoom));
+    width:calc(140px/var(--effZoom));height:calc(112px/var(--effZoom))}
+  #hpName,#hpWrap>div:nth-child(2),#hpWrap>div:nth-child(3),#itemChips{
+    width:calc(78px/var(--effZoom))}
+  #skillWrap{width:calc(48px/var(--effZoom))}
+  #passiveTxt,#poseTxt{display:none}
+  #weaponSlots{left:calc((92px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((128px + var(--safeB))/var(--effZoom));width:calc(220px/var(--effZoom))}
+  .wslot{min-height:calc(46px/var(--effZoom));font-size:10px}
+  #ammoWrap{width:calc(76px/var(--effZoom));height:calc(84px/var(--effZoom));
+    bottom:calc((8px + var(--safeB))/var(--effZoom))}
+  #ammoNum{font-size:24px}#weaponName{font-size:10px}
+  #fireBtn,body.touchMode #fireBtn{bottom:calc((182px + var(--safeB))/var(--effZoom));
+    width:calc(56px/var(--effZoom));height:calc(56px/var(--effZoom))}
+  #jumpBtn,body.touchMode #jumpBtn{right:calc((70px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((182px + var(--safeB))/var(--effZoom));
+    width:calc(50px/var(--effZoom));height:calc(50px/var(--effZoom))}
+  #reloadBtn,body.touchMode #reloadBtn{right:calc((126px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((182px + var(--safeB))/var(--effZoom));
+    width:calc(50px/var(--effZoom));height:calc(50px/var(--effZoom))}
+  #skillBtn,body.touchMode #skillBtn{bottom:calc((246px + var(--safeB))/var(--effZoom));
+    width:calc(52px/var(--effZoom));height:calc(52px/var(--effZoom))}
+  #adsBtn,body.touchMode #adsBtn{right:calc((66px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((246px + var(--safeB))/var(--effZoom));
+    width:calc(52px/var(--effZoom));height:calc(52px/var(--effZoom))}
+  #crouchBtn,body.touchMode #crouchBtn{right:calc((124px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((246px + var(--safeB))/var(--effZoom));
+    width:calc(52px/var(--effZoom));height:calc(52px/var(--effZoom))}
+  #stanceBtn,body.touchMode #stanceBtn{bottom:calc((306px + var(--safeB))/var(--effZoom));
+    width:calc(52px/var(--effZoom));height:calc(48px/var(--effZoom))}
+  #grenadeBtn,body.touchMode #grenadeBtn{right:calc((66px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((306px + var(--safeB))/var(--effZoom));
+    width:calc(52px/var(--effZoom));height:calc(48px/var(--effZoom))}
+  #slideBtn,body.touchMode #slideBtn{right:calc((124px + var(--sar,0px))/var(--effZoom));
+    bottom:calc((306px + var(--safeB))/var(--effZoom));
+    width:calc(52px/var(--effZoom));height:calc(48px/var(--effZoom))}
+  #fpsChip{bottom:calc((444px + var(--safeB))/var(--effScale))}
+}
+@media (min-width:1500px) and (min-height:700px){
+  #minimap{width:calc(144px/var(--effZoom));height:calc(144px/var(--effZoom))}
+  #actionBar{top:calc((166px + var(--sat,0px))/var(--effZoom));width:calc(200px/var(--effZoom))}
+  .actBtn{min-height:calc(56px/var(--effZoom));font-size:13px}
+  #hpWrap{width:calc(270px/var(--effZoom))}
+  #ammoWrap{width:calc(300px/var(--effZoom))}
+  #weaponSlots{width:calc(360px/var(--effZoom))}
+  #chatWrap{width:calc(360px/var(--effZoom));max-width:calc(360px/var(--effZoom))}
+}
+@media (prefers-reduced-motion:reduce){
+  #npcMark,.npcWaveArm{animation:none}
+  #npcFig,#npcWin{transition:none}
+}
+
+/* v68補正1: 実測で残った小さいボタン・部分表示を解消 */
+#langSelect{min-height:var(--tapHud)!important;height:var(--tapHud)}
+#pauseBtn,#viewBtn,body.touchMode #viewBtn{white-space:normal;min-width:0}
+body.touchMode .actBtn,.actBtn{min-height:calc(46px/var(--effZoom))}
+@media (orientation:landscape) and (max-height:540px){
+  body.touchMode .actBtn,.actBtn{min-height:calc(46px/var(--effZoom))}
+}
+.wslot{height:calc(52px/var(--effZoom));max-height:calc(52px/var(--effZoom));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  padding:calc(3px/var(--effZoom));font-size:10.5px;line-height:1.15}
+.wslot small{font-size:9.5px;line-height:1.15}
+#npcText{min-height:0}
+#notifClear,#notifClose{min-width:var(--tapFixed)}
+#pauseOv .v68Footer{display:grid;grid-template-columns:1fr 1fr;gap:calc(7px/var(--effZoom))}
+#pauseOv .v68Footer button{width:auto;margin:0}
+#pauseOv .v68Footer #resumeBtn{grid-column:1/-1}
+
+body.touchMode #leanLBtn,body.touchMode #proneBtn,body.touchMode #leanRBtn{position:absolute}
+
+/* v68補正2: stickyフッター廃止・全体チャット位置・背景タブ抑制 */
+#settingsClose,#shopCloseBtn,#invCloseBtn,#emoteCloseBtn,#charCloseBtn,
+#accountCard .accountSub,.panelCard>h2{position:static!important}
+#globalChatOv{top:auto}
+body.maintenanceShown:not(.maintPreview) #accountTabs button{min-height:var(--tapFixed)}
+body.v68NpcOpen #fnTop,body.v68NotifOpen #fnTop,body.v68GlobalOpen #fnTop{
+  visibility:hidden!important;pointer-events:none!important}
+@media (orientation:landscape) and (max-width:700px){
+  #fnTabs{flex:1 1 auto}
+  #fnTabs button{flex:1 1 0;min-width:0}
+}
+#nyLoginBtn{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+  max-width:100%}
+
+/* v68補正3: 縦画面・タブレット・観戦・準備バナーのゾーン分離 */
+#prepReadyBtn,#tutorialQuitBtn{min-width:0}
+body.touchMode .actBtn,.actBtn{overflow:visible!important}
+body.spectating #deadSpecBtn{display:none!important}
+@media (orientation:landscape) and (max-width:700px){
+  #actionBar,body.touchMode #actionBar{top:calc((54px + var(--sat,0px))/var(--effZoom))}
+  #weaponSlots{left:calc((228px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((96px + var(--safeB))/var(--effZoom));width:calc(182px/var(--effZoom))}
+  #hpWrap,body.touchMode #hpWrap{height:calc(106px/var(--effZoom))}
+  body.thOn #weaponSlots{left:calc((92px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((64px + var(--safeB))/var(--effZoom));width:calc(168px/var(--effZoom))}
+  body.thOn #hpWrap,body.thOn.touchMode #hpWrap{height:calc(56px/var(--effZoom))}
+  body.thOn #fpsChip{bottom:calc((64px + var(--safeB))/var(--effScale))}
+  body.thOn #joyBase{width:calc(70px/var(--effZoom));height:calc(70px/var(--effZoom))}
+  body.carOn #weaponSlots,body.bossOn #weaponSlots{
+    bottom:calc((92px + var(--safeB))/var(--effZoom))}
+  #chatWrap,body.touchMode #chatWrap{bottom:calc((156px + var(--safeB))/var(--effZoom))}
+  #chatSendBtn{flex-basis:calc(64px/var(--effZoom))}
+}
+@media (orientation:portrait){
+  body.touchMode #prepBanner,body.touchMode #tutorialBanner{
+    width:min(calc(460px/var(--effZoom)),calc((100vw - 24px)/var(--effZoom)))}
+  #prepHint{display:none}
+}
+@media (orientation:portrait) and (min-width:701px){
+  body.touchMode #hpWrap{left:calc((206px + var(--sal,0px))/var(--effZoom))}
+  body.touchMode #chatWrap{left:calc((206px + var(--sal,0px))/var(--effZoom))}
+  #prepBanner,#tutorialBanner,body.touchMode #prepBanner,body.touchMode #tutorialBanner{
+    left:calc((204px + var(--sal,0px))/var(--effZoom));transform:none;
+    width:calc(400px/var(--effZoom))}
+}
+@media (orientation:landscape) and (min-height:541px){
+  body.touchMode #hpWrap{left:calc((206px + var(--sal,0px))/var(--effZoom))}
+  body.touchMode #chatWrap{left:calc((206px + var(--sal,0px))/var(--effZoom))}
+}
+@media (orientation:portrait) and (max-width:700px){
+  #topBar{width:calc(176px/var(--effZoom));max-width:calc(176px/var(--effZoom))}
+  .actBtn{font-size:11.5px}
+  #bombActionBtn{left:calc((8px + var(--sal,0px))/var(--effScale));transform:none;
+    width:calc(172px/var(--effScale));bottom:calc((302px + var(--safeB))/var(--effScale))}
+  #bombProgWrap{left:calc((8px + var(--sal,0px))/var(--effScale));transform:none;
+    width:calc(172px/var(--effScale));bottom:calc((366px + var(--safeB))/var(--effScale))}
+  #chatWrap,body.touchMode #chatWrap{bottom:calc((294px + var(--safeB))/var(--effZoom))}
+  #weaponSlots{left:calc((184px + var(--sal,0px))/var(--effZoom));
+    width:calc(198px/var(--effZoom));bottom:calc((162px + var(--safeB))/var(--effZoom))}
+}
+@media (orientation:portrait) and (max-width:380px){
+  #topBar{width:calc(112px/var(--effZoom));max-width:calc(112px/var(--effZoom))}
+  #prepBanner,#tutorialBanner,body.touchMode #prepBanner,body.touchMode #tutorialBanner{
+    left:calc((8px + var(--sal,0px))/var(--effZoom));transform:none;
+    top:calc((60px + var(--sat,0px))/var(--effZoom));width:calc(148px/var(--effZoom));
+    padding:calc(8px/var(--effZoom))}
+  body.thOn #prepBanner,body.thOn #tutorialBanner{top:calc((144px + var(--sat,0px))/var(--effZoom))}
+  body.carOn #prepBanner,body.bossOn #prepBanner{top:calc((100px + var(--sat,0px))/var(--effZoom))}
+  #prepTitle,#tutorialStep{font-size:14px}
+  #prepReadyList{max-height:calc(36px/var(--effZoom))}
+  body.touchMode #actionBar{left:calc((8px + var(--sal,0px))/var(--effZoom));
+    top:calc((188px + var(--sat,0px))/var(--effZoom));width:calc(144px/var(--effZoom))}
+  body.thOn.touchMode #actionBar{top:calc((272px + var(--sat,0px))/var(--effZoom))}
+  body.carOn.touchMode #actionBar,body.bossOn.touchMode #actionBar{
+    top:calc((228px + var(--sat,0px))/var(--effZoom))}
+  body.touchMode #killfeed{top:calc((88px + var(--sat,0px))/var(--effZoom))}
+  #chatWrap,body.touchMode #chatWrap{left:calc((164px + var(--sal,0px))/var(--effZoom));
+    right:auto;bottom:calc((388px + var(--safeB))/var(--effZoom));
+    width:calc(148px/var(--effZoom));max-width:calc(148px/var(--effZoom))}
+  #leanLBtn,#proneBtn,#leanRBtn{bottom:calc((100px + var(--safeB))/var(--effZoom))}
+  body.thOn #leanLBtn,body.thOn #proneBtn,body.thOn #leanRBtn{
+    bottom:calc((100px + var(--safeB))/var(--effZoom))}
+  #weaponSlots{left:calc((164px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((128px + var(--safeB))/var(--effZoom));width:calc(148px/var(--effZoom))}
+  #fpsChip{left:calc((236px + var(--sal,0px))/var(--effScale));
+    bottom:calc((92px + var(--safeB))/var(--effScale));width:calc(76px/var(--effScale));
+    max-width:calc(76px/var(--effScale))}
+  #bombActionBtn{left:calc((164px + var(--sal,0px))/var(--effScale));
+    width:calc(148px/var(--effScale));bottom:calc((128px + var(--safeB))/var(--effScale))}
+  #bombProgWrap{left:calc((8px + var(--sal,0px))/var(--effScale));
+    width:calc(144px/var(--effScale));bottom:calc((184px + var(--safeB))/var(--effScale))}
+  body.v68BombAction #weaponSlots{visibility:hidden!important}
+}
+
+/* v68補正4: 残りの重なり解消（小横・縦・タブレット縦） */
+@media (orientation:landscape) and (max-width:700px){
+  #fnTop{flex-wrap:nowrap;gap:6px}
+  #fnTabs{flex:1 1 auto;min-width:0}
+  #weaponSlots{left:calc((319px + var(--sal,0px))/var(--effZoom))}
+  body.thOn #weaponSlots{left:calc((176px + var(--sal,0px))/var(--effZoom))}
+  #prepBanner,#tutorialBanner{padding:calc(8px/var(--effZoom))}
+  #prepReadyList{max-height:calc(18px/var(--effZoom))}
+  #prepReadyBtn{min-height:calc(48px/var(--effZoom))}
+  #chatWrap,body.touchMode #chatWrap{left:calc((92px + var(--sal,0px))/var(--effZoom));
+    right:auto;width:calc(128px/var(--effZoom));max-width:calc(128px/var(--effZoom));
+    bottom:calc((70px + var(--safeB))/var(--effZoom))}
+  body.thOn #chatWrap{display:none!important}
+  #hpWrap,body.touchMode #hpWrap{height:calc(58px/var(--effZoom))}
+  body.thOn #hpWrap,body.thOn.touchMode #hpWrap{height:calc(56px/var(--effZoom))}
+  #fpsChip{bottom:calc((82px + var(--safeB))/var(--effScale))}
+  #joyBase{width:calc(70px/var(--effZoom));height:calc(70px/var(--effZoom))}
+  #leanLBtn{left:calc((252px + var(--sal,0px))/var(--effZoom))}
+  #proneBtn{left:calc((300px + var(--sal,0px))/var(--effZoom))}
+  #leanRBtn{left:calc((348px + var(--sal,0px))/var(--effZoom))}
+  #bombActionBtn{left:calc((228px + var(--sal,0px))/var(--effScale));transform:none;
+    width:calc(172px/var(--effScale));bottom:calc((60px + var(--safeB))/var(--effScale))}
+  #bombProgWrap{left:calc((228px + var(--sal,0px))/var(--effScale));transform:none;
+    width:calc(172px/var(--effScale));bottom:calc((124px + var(--safeB))/var(--effScale))}
+  body.v68BombAction #weaponSlots{visibility:hidden!important}
+}
+@media (orientation:portrait) and (min-width:701px){
+  #weaponSlots{width:calc(300px/var(--effZoom));
+    bottom:calc((224px + var(--safeB))/var(--effZoom))}
+  #bombActionBtn{left:calc((234px + var(--sal,0px))/var(--effScale));transform:none;
+    width:calc(300px/var(--effScale));bottom:calc((240px + var(--safeB))/var(--effScale))}
+  #bombProgWrap{left:calc((234px + var(--sal,0px))/var(--effScale));transform:none;
+    width:calc(300px/var(--effScale));bottom:calc((304px + var(--safeB))/var(--effScale))}
+  body.v68BombAction #weaponSlots{visibility:hidden!important}
+}
+@media (orientation:portrait) and (max-width:700px){
+  #weaponSlots{left:calc((283px + var(--sal,0px))/var(--effZoom))}
+  #chatWrap,body.touchMode #chatWrap{left:calc((8px + var(--sal,0px))/var(--effZoom));
+    right:auto;width:calc(172px/var(--effZoom));max-width:calc(172px/var(--effZoom));
+    bottom:calc((302px + var(--safeB))/var(--effZoom))}
+  #bombActionBtn{left:calc((184px + var(--sal,0px))/var(--effScale));
+    width:calc(198px/var(--effScale));bottom:calc((162px + var(--safeB))/var(--effScale))}
+  #bombProgWrap{left:calc((64px + var(--sal,0px))/var(--effScale));
+    width:calc(116px/var(--effScale));bottom:calc((162px + var(--safeB))/var(--effScale))}
+  body.v68BombAction #weaponSlots{visibility:hidden!important}
+  #leanLBtn{left:calc((8px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((214px + var(--safeB))/var(--effZoom))}
+  #proneBtn{left:calc((8px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((162px + var(--safeB))/var(--effZoom))}
+  #leanRBtn{left:calc((8px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((110px + var(--safeB))/var(--effZoom))}
+}
+@media (orientation:portrait) and (max-width:380px){
+  #prepReadyList{max-height:calc(18px/var(--effZoom))}
+  #prepReadyBtn{min-height:calc(48px/var(--effZoom))}
+  body.touchMode #actionBar{grid-template-columns:repeat(3,1fr)}
+  body.touchMode #actionBar{top:calc((188px + var(--sat,0px))/var(--effZoom))}
+  body.thOn.touchMode #actionBar{top:calc((258px + var(--sat,0px))/var(--effZoom))}
+  body.carOn.touchMode #actionBar,body.bossOn.touchMode #actionBar{
+    top:calc((214px + var(--sat,0px))/var(--effZoom))}
+  #leanLBtn{left:calc((8px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((184px + var(--safeB))/var(--effZoom))}
+  #proneBtn{left:calc((56px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((184px + var(--safeB))/var(--effZoom))}
+  #leanRBtn{left:calc((104px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((184px + var(--safeB))/var(--effZoom))}
+  body.thOn #leanLBtn,body.thOn #proneBtn,body.thOn #leanRBtn{
+    bottom:calc((116px + var(--safeB))/var(--effZoom))}
+  body.carOn #leanLBtn,body.carOn #proneBtn,body.carOn #leanRBtn,
+  body.bossOn #leanLBtn,body.bossOn #proneBtn,body.bossOn #leanRBtn{
+    bottom:calc((160px + var(--safeB))/var(--effZoom))}
+  #weaponSlots{left:calc((238px + var(--sal,0px))/var(--effZoom))}
+  #hpWrap,body.touchMode #hpWrap{width:calc(148px/var(--effZoom))}
+  #ammoWrap{width:calc(64px/var(--effZoom))}
+  .itemChip{min-width:calc(44px/var(--effZoom))}
+  #fireBtn{width:calc(54px/var(--effZoom));height:calc(54px/var(--effZoom))}
+  body.touchMode #jumpBtn{right:calc((62px + var(--sar,0px))/var(--effZoom))}
+  body.touchMode #reloadBtn{right:calc((112px + var(--sar,0px))/var(--effZoom))}
+  body.touchMode #crouchBtn{right:calc((118px + var(--sar,0px))/var(--effZoom))}
+  body.touchMode #slideBtn{right:calc((116px + var(--sar,0px))/var(--effZoom))}
+  #bombActionBtn{left:calc((164px + var(--sal,0px))/var(--effScale));
+    width:calc(148px/var(--effScale));bottom:calc((128px + var(--safeB))/var(--effScale))}
+  #bombProgWrap{left:calc((164px + var(--sal,0px))/var(--effScale));
+    width:calc(148px/var(--effScale));bottom:calc((184px + var(--safeB))/var(--effScale))}
+}
+
+/* v68補正5: 小画面HUDの最終ゾーン分離 */
+@media (orientation:landscape) and (max-width:700px){
+  #prepBanner,#tutorialBanner{left:calc((307px + var(--sal,0px))/var(--effZoom));
+    width:calc(174px/var(--effZoom))}
+  #weaponSlots{left:calc((307px + var(--sal,0px))/var(--effZoom));
+    width:calc(174px/var(--effZoom))}
+  body.thOn.carOn #weaponSlots{left:calc((307px + var(--sal,0px))/var(--effZoom));
+    bottom:calc((92px + var(--safeB))/var(--effZoom))}
+  body.touchMode #leanLBtn{left:calc((252px + var(--sal,0px))/var(--effZoom))}
+  body.touchMode #proneBtn{left:calc((300px + var(--sal,0px))/var(--effZoom))}
+  body.touchMode #leanRBtn{left:calc((348px + var(--sal,0px))/var(--effZoom))}
+}
+@media (orientation:portrait) and (max-width:380px){
+  #chatWrap,body.touchMode #chatWrap{left:calc((164px + var(--sal,0px))/var(--effZoom));
+    width:calc(148px/var(--effZoom));max-width:calc(148px/var(--effZoom));
+    bottom:calc((388px + var(--safeB))/var(--effZoom))}
+  #bombActionBtn{left:calc((164px + var(--sal,0px))/var(--effScale));
+    width:calc(148px/var(--effScale));bottom:calc((128px + var(--safeB))/var(--effScale))}
+  #bombProgWrap{left:calc((164px + var(--sal,0px))/var(--effScale));
+    width:calc(148px/var(--effScale));bottom:calc((184px + var(--safeB))/var(--effScale))}
+  body.thOn #leanLBtn,body.thOn #proneBtn,body.thOn #leanRBtn{
+    bottom:calc((112px + var(--safeB))/var(--effZoom))}
+}
+
+/* v68補正6: 準備バナーと爆弾ボタンの高さ・位置を固定 */
+#bombActionBtn{height:calc(52px/var(--effScale));min-height:calc(52px/var(--effScale));
+  padding:calc(6px/var(--effScale)) calc(10px/var(--effScale))}
+@media (orientation:landscape) and (max-width:700px){
+  body.touchMode #prepBanner,body.touchMode #tutorialBanner{
+    left:calc((307px + var(--sal,0px))/var(--effZoom));width:calc(174px/var(--effZoom))}
+  #bombActionBtn{bottom:calc((124px + var(--safeB))/var(--effScale))}
+  #bombProgWrap{bottom:calc((188px + var(--safeB))/var(--effScale))}
+}
+
+/* v68補正7: 目視確認で見つけた背景HUD・名前・HPまわりの見た目重なり */
+body.v68ModalHud #hud,body.v68ModalHud #fpsChip,body.v68ModalHud #teamHud,
+body.v68ModalHud #bombBar,body.v68ModalHud #carBar,body.v68ModalHud #brBar,
+body.v68ModalHud #bossBar,body.v68ModalHud #centerMsg,body.v68ModalHud #subMsg,
+body.v68ModalHud #spectateBar,body.v68ModalHud #deadSpecBtn{
+  visibility:hidden!important;pointer-events:none!important}
+.thName{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+  overflow-wrap:anywhere;line-height:1.15}
+@media (orientation:landscape) and (max-height:540px) and (min-width:701px){
+  #hpWrap,body.touchMode #hpWrap{height:calc(92px/var(--effZoom))}
+  #weaponSlots{bottom:calc((104px + var(--safeB))/var(--effZoom))}
+  #passiveTxt,#poseTxt{font-size:11px;line-height:1.2;padding:2px 6px}
+}
+@media (orientation:portrait) and (max-width:380px){
+  #fnName{top:158px}
+  #fnLevel{top:196px;bottom:auto}
+  #npcWrap{top:196px}
+}
+@media (orientation:portrait) and (min-width:701px){
+  .fnModeCard{height:72px}
+  .fnModeCard small{display:none}
+  .fnModeCard b{font-size:13px;line-height:1.25}
+}
+@media (min-width:1025px){
+  #chatWrap{bottom:calc((212px + var(--safeB))/var(--effZoom))}
+}
+
+/* v68補正8: チーム表示を圧縮して爆弾バーと分離 */
+.thChip{padding:2px 3px}
+.thName{font-size:10px}
+.thHp,.thSh{height:3px;margin-top:2px}
+.thNum{font-size:10px;line-height:1.15}
+@media (orientation:landscape) and (max-height:540px){
+  #teamHud{top:calc((64px + var(--sat,0px))/var(--effScale))}
+  body.thOn #bombBar,body.thOn #carBar,body.thOn #bossBar{
+    top:calc((122px + var(--sat,0px))/var(--effScale))}
+}
+@media (orientation:landscape) and (max-width:700px){
+  #teamHud{top:calc((46px + var(--sat,0px))/var(--effScale))}
+  body.thOn #bombBar,body.thOn #carBar,body.thOn #bossBar{
+    top:calc((104px + var(--sat,0px))/var(--effScale))}
+  #bombProgWrap{bottom:calc((60px + var(--safeB))/var(--effScale))}
+}
+
+/* v68補正9: 監査指摘対応（背景非表示化・メンテボタン高さ・低身長アカウント） */
+body.v68ModalLobby #fnShell,body.v68ModalLobby #npcWrap,body.v68ModalLobby #npcWin,
+body.v68ModalLobby #notifBell,body.v68ModalLobby #lobbyPanel,
+body.v68ModalHud #hud,body.v68ModalHud #fpsChip,body.v68ModalHud #teamHud,
+body.v68ModalHud #bombBar,body.v68ModalHud #carBar,body.v68ModalHud #brBar,
+body.v68ModalHud #bossBar,body.v68ModalHud #centerMsg,body.v68ModalHud #subMsg,
+body.v68NpcOpen #fnTop,body.v68NotifOpen #fnTop,body.v68GlobalOpen #fnTop,
+body.v68NpcOpen #fnQuest,body.v68NpcOpen #fnMode,body.v68NpcOpen #fnBottom,
+body.v68NpcOpen #fnActions,body.v68NpcOpen #fnLevel,body.v68NpcOpen #npcWrap,
+body.v68GlobalOpen #fnQuest,body.v68GlobalOpen #fnMode,body.v68GlobalOpen #fnBottom,
+body.v68GlobalOpen #fnActions,body.v68GlobalOpen #fnLevel,body.v68GlobalOpen #npcWrap,
+body.v68NotifOpen #npcWrap,#lobby.fnPanelOpen #fnActions{
+  display:none!important;pointer-events:none!important}
+body.maintenanceBlocked:not(.maintPreview) #lobby{display:none!important}
+body.maintenanceShown.maintChecking:not(.maintPreview) #lobby{display:block!important}
+.maintBtns button{flex:1 1 calc(180px/var(--effScale));
+  height:calc(54px/var(--effScale));max-height:calc(54px/var(--effScale))}
+@media (min-width:641px) and (orientation:landscape){
+  .maintBtns{flex-direction:column}
+  .maintBtns button{flex:0 0 auto;width:100%}
+}
+#accountCard .v68Scroll{padding-bottom:calc(8px/var(--effScale));
+  scroll-padding-bottom:calc(8px/var(--effScale))}
+@media (orientation:portrait) and (max-height:820px){
+  .maintInner{padding:10px 12px;gap:3px 10px}
+  .maintIcon{font-size:28px}
+  .maintLogo{font-size:10px}
+  #maintenanceOv h1{font-size:19px;line-height:1.25;margin:2px 0 3px}
+  #maintenanceOv p{font-size:12.5px;line-height:1.45}
+  #maintStatus{margin-top:4px;font-size:12.5px;line-height:1.4}
+  #maintNote{margin-top:3px;font-size:11.5px;line-height:1.4}
+  .maintBtns{margin-top:4px}
+  .maintBtns button{height:calc(46px/var(--effScale));
+    max-height:calc(46px/var(--effScale));min-height:calc(46px/var(--effScale));
+    padding:6px 10px;font-size:14px}
+  #accountCard{padding:calc(10px/var(--effScale)) calc(12px/var(--effScale))}
+  #accountCard h2{font-size:20px;margin:0 0 calc(6px/var(--effScale))}
+  #accountCard .v68Scroll{gap:calc(5px/var(--effScale))}
+  #accountTabs button,#accountCard input,.accountSubmit,.accountSub{
+    min-height:calc(46px/var(--effScale));height:calc(46px/var(--effScale))}
+  #accountCard label{font-size:13px;line-height:1.3}
+  .accountNote{display:none}
+  #accountStatus{font-size:12.5px;line-height:1.4}
+}
+
+/* v68補正10: スマホでメンテナンス表示＋アカウント画面が一画面に収まるよう圧縮し、
+   ログイン／新規登録の実行ボタンとステータスはスクロール領域の外（固定フッター）に
+   置く。スクロール境界で黄色い実行ボタンが中途半端に切れる状態をなくすため、
+   実行ボタンは常時全体が見える位置に固定し、入力欄側だけがスクロールする。 */
+#accountCard>h2,#accountCard>#loginSubmit,#accountCard>#regSubmit,
+#accountCard>#accountStatus,#accountCard>#accountClose{flex:none}
+#accountCard>#loginSubmit,#accountCard>#regSubmit{
+  margin-top:calc(10px/var(--effScale))}
+#accountCard>#accountStatus{min-height:0;margin-top:calc(8px/var(--effScale))}
+#accountCard>#accountStatus:empty{margin-top:0}
+#accountCard>#accountClose{margin-top:calc(8px/var(--effScale))}
+#accountCard .v68Scroll{scroll-padding-bottom:calc(8px/var(--effScale))}
+@media (orientation:portrait) and (max-width:700px){
+  /* メンテナンス表示: アイコンとロゴを省いて本文を全幅にし、行数を減らす */
+  #maintenanceOv{padding:calc(8px + var(--sat,0px)) calc(10px + var(--sar,0px))
+    0 calc(10px + var(--sal,0px))}
+  body.maintenanceShown .maintInner{grid-template-columns:1fr;gap:4px;
+    padding:10px 12px;border-radius:16px}
+  body.maintenanceShown .maintIconWrap,body.maintenanceShown .maintLogo{display:none}
+  body.maintenanceShown #maintenanceOv h1{font-size:19px;line-height:1.25;margin:0 0 3px}
+  body.maintenanceShown #maintenanceOv p{font-size:12.5px;line-height:1.45}
+  body.maintenanceShown #maintStatus{margin-top:4px;font-size:12.5px;line-height:1.4}
+  body.maintenanceShown #maintNote{margin-top:3px;font-size:11.5px;line-height:1.4}
+  body.maintenanceShown .maintBtns{flex-direction:row;flex-wrap:nowrap;gap:8px;margin-top:5px}
+  body.maintenanceShown .maintBtns button{flex:1 1 0;min-width:0;
+    height:calc(48px/var(--effScale));min-height:calc(48px/var(--effScale));
+    max-height:calc(48px/var(--effScale));padding:6px 8px;font-size:14px}
+  /* アカウント画面: バナーのすぐ下に置き、余った高さを全部カードに使う */
+  #accountOv{padding-left:calc(10px + var(--sal,0px));
+    padding-right:calc(10px + var(--sar,0px));
+    padding-bottom:calc(8px + var(--safeB))}
+  body.maintenanceShown:not(.maintPreview) #accountOv{align-items:flex-start;
+    padding-top:calc(var(--maintH,150px) + 2px)}
+  body.maintenanceShown:not(.maintPreview) #accountCard{
+    max-height:calc((100dvh - var(--maintH,150px) - 12px - var(--safeB))/var(--effScale))}
+  #accountCard{padding:calc(12px/var(--effScale)) calc(14px/var(--effScale))}
+  #accountCard h2{font-size:19px;line-height:1.3;margin:0 0 calc(6px/var(--effScale))}
+  #accountTabs{margin:0 0 calc(4px/var(--effScale));gap:calc(6px/var(--effScale))}
+  #accountCard #accountTabs button{flex:1 1 0;min-width:0;
+    min-height:calc(46px/var(--effScale));height:calc(46px/var(--effScale));
+    padding:6px 4px;font-size:14.5px}
+  #accountCard label{font-size:12.5px;line-height:1.3;
+    margin:calc(7px/var(--effScale)) 0 calc(3px/var(--effScale))}
+  #accountCard input[type=text],#accountCard input[type=password]{
+    min-height:calc(48px/var(--effScale));height:calc(48px/var(--effScale));
+    padding:8px 11px;font-size:16px}
+  #accountCard .accountSubmit{min-height:calc(52px/var(--effScale));
+    height:calc(52px/var(--effScale));padding:8px;font-size:16px}
+  #accountCard .accountSub{min-height:calc(48px/var(--effScale));
+    height:calc(48px/var(--effScale));padding:8px;font-size:15px}
+  #accountCard .v68Scroll{padding-bottom:calc(2px/var(--effScale))}
+  #accountCard>#accountStatus{font-size:13px;line-height:1.45}
+}
+/* 低い縦画面では補足文を省き、さらに詰めてログイン欄まで一画面に収める */
+@media (orientation:portrait) and (max-width:700px) and (max-height:760px){
+  body.maintenanceShown #maintNote{display:none}
+}
+@media (orientation:portrait) and (max-width:700px) and (max-height:700px){
+  body.maintenanceShown .maintInner{padding:8px 10px}
+  body.maintenanceShown #maintenanceOv h1{font-size:18px}
+  body.maintenanceShown #maintenanceOv p{font-size:12px;line-height:1.4}
+  body.maintenanceShown #maintStatus{font-size:12px}
+  body.maintenanceShown .maintBtns button{
+    height:calc(44px/var(--effScale));min-height:calc(44px/var(--effScale));
+    max-height:calc(44px/var(--effScale));font-size:13.5px}
+  #accountCard{padding:calc(10px/var(--effScale)) calc(12px/var(--effScale))}
+  #accountCard h2{font-size:18px;margin-bottom:calc(4px/var(--effScale))}
+  #accountCard #accountTabs button{min-height:calc(42px/var(--effScale));
+    height:calc(42px/var(--effScale));font-size:14px}
+  #accountCard label{font-size:12px;
+    margin:calc(5px/var(--effScale)) 0 calc(2px/var(--effScale))}
+  #accountCard input[type=text],#accountCard input[type=password]{
+    min-height:calc(44px/var(--effScale));height:calc(44px/var(--effScale))}
+  #accountCard .accountSubmit{min-height:calc(48px/var(--effScale));
+    height:calc(48px/var(--effScale));font-size:15.5px}
+  #accountCard .accountSub{min-height:calc(44px/var(--effScale));
+    height:calc(44px/var(--effScale));font-size:14.5px}
+  #accountCard>#loginSubmit,#accountCard>#regSubmit{
+    margin-top:calc(8px/var(--effScale))}
+  #accountCard>#accountClose{margin-top:calc(6px/var(--effScale))}
+}
+/* 低い横画面でも実行ボタンは固定フッターで全体が見えるようにし、両表示を詰める */
+@media (orientation:landscape) and (max-height:540px){
+  body.maintenanceShown .maintInner{padding:8px 12px;gap:2px 12px}
+  body.maintenanceShown .maintIconWrap,body.maintenanceShown .maintLogo,
+  body.maintenanceShown #maintNote{display:none}
+  body.maintenanceShown #maintenanceOv h1{font-size:18px;line-height:1.25;margin:0 0 2px}
+  body.maintenanceShown #maintenanceOv p{font-size:12px;line-height:1.4}
+  body.maintenanceShown #maintStatus{margin-top:3px;font-size:12px;line-height:1.4}
+  body.maintenanceShown .maintBtns button{
+    height:calc(46px/var(--effScale));min-height:calc(46px/var(--effScale));
+    max-height:calc(46px/var(--effScale));padding:6px 10px;font-size:13.5px}
+  body.maintenanceShown:not(.maintPreview) #accountOv{align-items:flex-start;
+    padding-top:calc(var(--maintH,120px) + 2px);
+    padding-bottom:calc(8px + var(--safeB))}
+  body.maintenanceShown:not(.maintPreview) #accountCard{
+    max-height:calc((100dvh - var(--maintH,120px) - 12px - var(--safeB))/var(--effScale))}
+  body.maintenanceShown:not(.maintPreview) #accountGuestView .accountNote{display:none}
+  #accountCard{padding:calc(10px/var(--effScale)) calc(12px/var(--effScale))}
+  #accountCard h2{font-size:18px;line-height:1.3;margin:0 0 calc(4px/var(--effScale))}
+  #accountTabs{margin:0 0 calc(3px/var(--effScale));gap:calc(6px/var(--effScale))}
+  #accountCard #accountTabs button{min-height:calc(42px/var(--effScale));
+    height:calc(42px/var(--effScale));padding:5px 4px;font-size:14px}
+  #accountCard label{font-size:12px;line-height:1.3;
+    margin:calc(5px/var(--effScale)) 0 calc(2px/var(--effScale))}
+  #accountCard input[type=text],#accountCard input[type=password]{
+    min-height:calc(44px/var(--effScale));height:calc(44px/var(--effScale));
+    padding:7px 11px;font-size:16px}
+  #accountCard .accountSubmit{min-height:calc(48px/var(--effScale));
+    height:calc(48px/var(--effScale));padding:7px;font-size:15.5px}
+  #accountCard .accountSub{min-height:calc(44px/var(--effScale));
+    height:calc(44px/var(--effScale));padding:7px;font-size:14.5px}
+  #accountCard>#loginSubmit,#accountCard>#regSubmit{
+    margin-top:calc(8px/var(--effScale))}
+  #accountCard>#accountClose{margin-top:calc(6px/var(--effScale))}
+  #accountCard>#accountStatus{font-size:12.5px;line-height:1.4}
+}
+</style>
+<script>
+/* v68: 長いパネルを「内部スクロール＋固定フッター」に組み替え、
+   モーダル状態をbodyクラスへ同期して背景ボタンを隠す。 */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function makeScroll(parent,children,id){
+  if(!parent||!children.length)return null;
+  var box=document.createElement("div");
+  box.className="v68Scroll";if(id)box.id=id;
+  parent.insertBefore(box,children[0]);
+  children.forEach(function(el){if(el&&el.parentNode===parent)box.appendChild(el);});
+  return box;
+}
+function cardOf(id){var ov=$(id);return ov?ov.querySelector(".card"):null;}
+/* ロビードロワー: 開始バーだけをフッターに残す */
+var lobbyPanel=$("lobbyPanel"),startBar=$("startBar");
+if(lobbyPanel&&startBar&&!$("lobbyScroll")){
+  var lobbyKids=Array.prototype.slice.call(lobbyPanel.children).filter(function(el){
+    return el!==startBar;});
+  makeScroll(lobbyPanel,lobbyKids,"lobbyScroll");
+  lobbyPanel.appendChild(startBar);
+}
+/* 設定: ページ群だけスクロール、タブと閉じるは固定 */
+var settingsCard=$("settingsCard"),settingsClose=$("settingsClose");
+if(settingsCard&&settingsClose&&!$("setPagesScroll")){
+  var pages=Array.prototype.slice.call(settingsCard.querySelectorAll(":scope > .setPage"));
+  makeScroll(settingsCard,pages,"setPagesScroll");
+  settingsCard.appendChild(settingsClose);
+}
+/* ショップ以外のオーバーレイパネル */
+[["invOv","invCloseBtn"],["emoteOv","emoteCloseBtn"],["charOv","charCloseBtn"],
+ ["resultOv",null],["voteOv",null]].forEach(function(pair){
+  var card=cardOf(pair[0]);if(!card||card.querySelector(":scope > .v68Scroll"))return;
+  var footer=pair[1]?$(pair[1]):null;
+  var kids=Array.prototype.slice.call(card.children).filter(function(el){
+    return el!==footer&&el.tagName!=="H2";});
+  makeScroll(card,kids,null);
+  if(footer)card.appendChild(footer);
+});
+
+/* 一時停止: 再開・キャラ変更・全画面・ロビーは常時見えるフッターへ */
+var pauseCard=cardOf("pauseOv");
+if(pauseCard&&!pauseCard.querySelector(":scope > .v68Scroll")){
+  var pauseFooterIds=["resumeBtn","uiEditPauseBtn","pauseCharBtn","fsBtn","quitBtn"];
+  var pauseFooter=document.createElement("div");
+  pauseFooter.className="v68Footer";
+  var pauseKids=Array.prototype.slice.call(pauseCard.children).filter(function(el){
+    return el.tagName!=="H2"&&pauseFooterIds.indexOf(el.id)<0;});
+  makeScroll(pauseCard,pauseKids,null);
+  pauseFooterIds.forEach(function(id){var el=$(id);if(el)pauseFooter.appendChild(el);});
+  pauseCard.appendChild(pauseFooter);
+}
+/* アカウント系カード */
+[["accountCard","accountClose"],["renameCard","renameLogout"],
+ ["syncCard",null],["reportOv",null],["extraOv",null]].forEach(function(pair){
+  var card=$(pair[0])||cardOf(pair[0]);
+  if(!card&&$(pair[0]))card=$(pair[0]).querySelector(".reportCard");
+  if(!card||card.querySelector(":scope > .v68Scroll"))return;
+  var footer=pair[1]?$(pair[1]):card.querySelector(":scope > .reportBtns");
+  var kids=Array.prototype.slice.call(card.children).filter(function(el){
+    return el!==footer&&el.tagName!=="H2";});
+  makeScroll(card,kids,null);
+  if(footer)card.appendChild(footer);
+});
+/* アカウント: ログイン／新規登録の実行ボタンとステータスを、スクロール領域の
+   外（閉じるボタンの上の固定フッター）へ移す。メンテナンス表示と合わせても
+   実行ボタンがスクロール境界で切れず、常時全体が見えて押せるようにする。
+   フォームとの関連は form 属性で保つので、送信・Enter・無効化は従来どおり。 */
+var accCard=$("accountCard"),accClose=$("accountClose"),accStatus=$("accountStatus"),
+  loginSubmit=$("loginSubmit"),regSubmit=$("regSubmit");
+if(accCard&&accClose&&loginSubmit&&regSubmit){
+  loginSubmit.setAttribute("form","loginForm");
+  regSubmit.setAttribute("form","registerForm");
+  accCard.insertBefore(loginSubmit,accClose);
+  accCard.insertBefore(regSubmit,accClose);
+  if(accStatus)accCard.insertBefore(accStatus,accClose);
+  var syncAccountFooter=function(){
+    var guest=$("accountGuestView"),tabLogin=$("tabLogin");
+    var guestOn=!guest||guest.style.display!=="none";
+    var loginOn=!!(tabLogin&&tabLogin.classList.contains("sel"));
+    loginSubmit.style.display=guestOn&&loginOn?"":"none";
+    regSubmit.style.display=guestOn&&!loginOn?"":"none";
+    /* バナー圧縮後の実高さで --maintH を取り直し、カードと重ねない */
+    var mov=$("maintenanceOv");
+    if(mov&&mov.className==="on"){
+      var minner=mov.querySelector(".maintInner");
+      if(minner)document.documentElement.style.setProperty("--maintH",
+        Math.ceil(minner.getBoundingClientRect().bottom+8)+"px");
+    }
+  };
+  syncAccountFooter();
+  if(window.MutationObserver){
+    var accMo=new MutationObserver(syncAccountFooter);
+    ["tabLogin","tabRegister","accountGuestView","accountOv","maintenanceOv"]
+      .forEach(function(id){var el=$(id);
+        if(el)accMo.observe(el,{attributes:true,
+          attributeFilter:["class","style"]});});
+  }
+  ["tabLogin","tabRegister"].forEach(function(id){var el=$(id);
+    if(el)el.addEventListener("click",function(){
+      syncAccountFooter();
+      if(window.requestAnimationFrame)requestAnimationFrame(syncAccountFooter);
+    });});
+  addEventListener("resize",function(){
+    if(window.requestAnimationFrame)requestAnimationFrame(syncAccountFooter);
+  });
+}
+/* 武器スロットを弾薬欄から独立させ、専用ゾーンへ置く */
+var hud=$("hud"),weaponSlots=$("weaponSlots");
+if(hud&&weaponSlots&&weaponSlots.parentNode!==hud)hud.appendChild(weaponSlots);
+if(window.__uiEdit&&window.__uiEdit.reapply)window.__uiEdit.reapply();
+/* モーダル状態の同期 */
+function shown(el){
+  if(!el)return false;
+  var cs=getComputedStyle(el);
+  return cs.display!=="none"&&cs.visibility!=="hidden";
+}
+function overlayOn(id){var el=$(id);return !!(el&&el.classList.contains("on"));}
+function syncModalState(){
+  var lobbyModal=overlayOn("settingsOv")||shown($("accountOv"))||shown($("maintenanceOv"))||
+    shown($("syncOv"))||shown($("renameOv"))||shown($("reportOv"))||shown($("extraOv"))||
+    shown($("mmPanel"));
+  var hudModal=overlayOn("shopOv")||overlayOn("invOv")||overlayOn("emoteOv")||
+    overlayOn("charOv")||overlayOn("voteOv")||overlayOn("pauseOv")||overlayOn("resultOv")||
+    overlayOn("settingsOv")||overlayOn("bnOv")||shown($("reportOv"))||shown($("extraOv"));
+  document.body.classList.toggle("v68ModalLobby",!!lobbyModal);
+  document.body.classList.toggle("v68ModalHud",!!hudModal);
+  document.body.classList.toggle("v68NpcOpen",overlayOn("npcWin"));
+  document.body.classList.toggle("v68NotifOpen",overlayOn("notifPanel"));
+  document.body.classList.toggle("v68GlobalOpen",overlayOn("globalChatOv"));
+  var bombBtn=$("bombActionBtn");
+  document.body.classList.toggle("v68BombAction",
+    !!(bombBtn&&bombBtn.classList.contains("on")));
+}
+var watched=["settingsOv","shopOv","invOv","emoteOv","charOv","voteOv","pauseOv",
+  "resultOv","accountOv","maintenanceOv","syncOv","renameOv","reportOv","extraOv",
+  "bnOv","npcWin","notifPanel","globalChatOv","mmPanel","bombActionBtn","lobby"];
+if(window.MutationObserver){
+  var mo=new MutationObserver(syncModalState);
+  watched.forEach(function(id){var el=$(id);
+    if(el)mo.observe(el,{attributes:true,attributeFilter:["class","style"]});});
+}
+syncModalState();
+setInterval(syncModalState,400);
+addEventListener("resize",function(){
+  syncModalState();
+  if(window.__uiEdit&&window.__uiEdit.reapply)window.__uiEdit.reapply();
+});
+window.__v68UI={sync:syncModalState};
 })();
 </script>
 
