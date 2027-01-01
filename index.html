@@ -1025,7 +1025,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v61</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v62</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1038,7 +1038,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v61</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v62</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1316,7 +1316,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v61 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v62 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -11854,6 +11854,7 @@ function saveStats(){lsSet("strikeArenaStats",stats);}
 window.__saStats=stats;window.__saSaveStats=saveStats;
 window.__saRenderProfile=function(){renderProfile();};
 try{window.__saDict=DICT;window.__saDictSorted=DICT_SORTED;}catch(e){}
+try{window.__translateNode=translateNode;}catch(e){} /* v62: ショップ描画後の翻訳用 */
 function levelOf(xp){return Math.floor(Math.sqrt(Math.max(0,xp)/200))+1;}
 var ACHS=[
  ["firstKill","初キル","初めて敵を倒す",function(){return stats.kills>=1;},"新星"],
@@ -12779,6 +12780,7 @@ var GRENADE_DEFS={
   smoke:{name:"スモーク",icon:"💨",price:80,color:0x8a8f98}
 };
 function saveGrenades(){lsSet("strikeArenaGrenades",grenades);}
+window.__grenades={get:function(){return grenades;},defs:GRENADE_DEFS,save:saveGrenades,chip:function(){try{updateFpsChip();}catch(e){}}}; /* v62: ショップから投げ物を買えるよう公開 */
 var reserveAmmo=[90,18,15,108,36,0];
 var leanAmt=0,leanTarget=0,prone=false,inspectT=0;
 var streakCount=0,uavReady=false,uavT=0,spawnProtT=0;
@@ -30802,6 +30804,514 @@ syncTabs();sync();
 setInterval(sync,600);
 window.__fnLobby={open:openPanel,close:closePanel,sync:sync,
   current:function(){return curTab;}};
+})();
+</script>
+<!-- ===== v62: VALORANT風武器ショップ（添付画像のレイアウトを自作素材で再現） =====
+  上部: 自チーム(緑)/敵チーム(赤)スコアバー＋中央タイマー＋右上×。
+  左: 自キャラアイコン・所持金・所持武器。中央: カテゴリ列グリッド
+  (サイドアーム/サブマシンガン/ショットガン/ライフル/スナイパー/スコープ/
+  アタッチメント)、武器シルエットは自作SVG。右: シールド枠・アイテム枠。
+  下部: アビリティー欄(スキル/投げ物/回復)。半透明で試合画面が透ける。
+  購入は既存buyItem経由(アタッチメント・スコープ・拡張マガジン・投げ物も従来通り)。
+  カード1回タップ=選択(緑ハイライト＋説明表示)、もう一度タップ or 購入ボタンで購入。
+  所有武器タップ=装備、所有アタッチメントは説明欄のボタンで今の武器に装着/外す。 -->
+<style>
+#shopOv{background:rgba(3,8,14,.40);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+  padding:calc(10px + var(--sat,0px)) calc(10px + var(--sar,0px))
+          calc(10px + max(var(--sab,0px),var(--bottom-padding,0px))) calc(10px + var(--sal,0px))}
+#shopOv .vsCard{width:min(1260px,100%);height:min(790px,100%);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(9,18,29,.60),rgba(6,12,20,.72));
+  border:1px solid rgba(110,230,200,.28);border-radius:14px;padding:0;overflow:hidden;
+  text-align:left;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+/* --- 上部スコアバー --- */
+.vsTop{position:relative;flex:none;display:flex;align-items:stretch;height:60px;
+  background:rgba(5,10,17,.55);border-bottom:1px solid rgba(255,255,255,.14)}
+.vsScore{flex:1;display:flex;align-items:center;gap:14px;padding:0 18px;min-width:0}
+.vsScore b{font-size:32px;font-weight:900;font-style:italic;line-height:1;
+  font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.vsTeamName{font-size:13px;font-weight:900;letter-spacing:.14em;white-space:nowrap;
+  text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.vsMine{justify-content:flex-end;text-align:right;color:#d9fff2;
+  background:linear-gradient(90deg,rgba(16,150,110,.10),rgba(16,170,120,.62) 78%,rgba(20,190,135,.78))}
+.vsEnemy{justify-content:flex-start;color:#ffe3e7;
+  background:linear-gradient(270deg,rgba(200,40,60,.10),rgba(215,55,75,.58) 78%,rgba(230,70,90,.75))}
+.vsTimerWrap{flex:none;width:158px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;background:rgba(5,10,17,.35)}
+.vsTimer{position:relative;font-size:27px;font-weight:900;line-height:1.05;color:#fff;
+  font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.85);padding:2px 16px}
+.vsTimer::before{content:"";position:absolute;inset:-3px 6px;border:2px solid rgba(255,255,255,.75);
+  transform:skewX(-14deg);border-radius:3px;pointer-events:none}
+.vsPhase{font-size:10.5px;font-weight:900;letter-spacing:.22em;color:#bfe9ff;
+  text-shadow:0 1px 5px #000}
+#shopOv #shopCloseBtn{position:absolute;top:8px;right:10px;z-index:3;width:auto;min-width:48px;
+  height:44px;min-height:44px;margin:0;padding:0 12px;border-radius:8px;
+  border:1.5px solid rgba(255,255,255,.45);background:rgba(8,14,24,.72);color:#fff;
+  font-size:19px;font-weight:900;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:3px}
+#shopOv #shopCloseBtn:active{background:rgba(255,84,104,.75)}
+#shopOv #shopCloseBtn .kbdBadge{font-size:10px;font-weight:800;color:#bfe9ff}
+/* --- 本体 --- */
+.vsBody{flex:1;display:flex;gap:10px;padding:10px 12px 12px;min-height:0}
+.vsPlayer{flex:none;width:190px;display:flex;flex-direction:column;gap:9px;
+  background:rgba(8,16,26,.58);border:1px solid rgba(255,255,255,.15);border-radius:6px;
+  padding:14px 13px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+.vsCharIcon{width:72px;height:72px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:38px;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);
+  border:2px solid rgba(255,255,255,.4);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.vsCharName{font-size:17px;font-weight:900;line-height:1.3;word-break:break-all}
+.vsCharName small{display:block;font-size:11.5px;color:#9fd8ff;font-weight:800;margin-top:1px}
+.vsCredits span{display:block;font-size:11px;font-weight:900;letter-spacing:.14em;color:#bfe9ff}
+.vsCredits b{font-size:25px;font-weight:900;color:#ffd23f;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.vsLoadoutLabel{font-size:11px;font-weight:900;letter-spacing:.14em;color:#bfe9ff}
+.vsLoadout{display:flex;flex-wrap:wrap;gap:5px}
+.vsLoadout i{font-style:normal;font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:4px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.25);color:#d7e7f7}
+.vsLoadout i.eq{background:rgba(24,180,130,.55);border-color:#2ee6a8;color:#eafff6}
+.vsBars{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.vsBarRow{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:900;color:#d7e7f7}
+.vsBarRow span{width:52px;flex:none}
+.vsBar{flex:1;height:9px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);
+  border-radius:3px;overflow:hidden;transform:skewX(-12deg)}
+.vsBar b{display:block;height:100%}
+.vsBarHp b{background:linear-gradient(90deg,#18b26b,#2ee6a8)}
+.vsBarSh b{background:linear-gradient(90deg,#1e9bff,#54d8ff)}
+.vsMain{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+/* --- カテゴリ列グリッド --- */
+.vsGrid{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 122px;gap:8px;min-height:0}
+.vsCol{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+.vsCat{flex:none;font-size:12.5px;font-weight:900;letter-spacing:.16em;text-align:center;color:#d8fff1;
+  background:linear-gradient(90deg,rgba(14,120,95,.72),rgba(18,150,118,.55));
+  padding:6px 4px;text-shadow:0 1px 5px rgba(0,0,0,.7);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 11px) 100%,0 100%)}
+.vsItem{flex:1;position:relative;display:flex;flex-direction:column;align-items:stretch;
+  justify-content:space-between;gap:2px;min-height:66px;margin:0;padding:8px 10px;
+  background:rgba(15,27,40,.58);border:1.5px solid rgba(165,205,225,.30);border-radius:4px;
+  color:#eef6ff;text-align:left;font-family:inherit;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%);
+  transition:border-color .12s,background .12s}
+.vsItem:hover{border-color:rgba(120,255,210,.75);background:rgba(19,44,54,.68)}
+.vsItem:focus-visible{outline:2px solid #2ee6a8;outline-offset:1px}
+.vsItem.owned{border-color:rgba(46,230,168,.60)}
+.vsItem.equipped{background:linear-gradient(180deg,rgba(22,140,105,.50),rgba(14,84,66,.55));
+  border-color:rgba(46,230,168,.85)}
+.vsItem.sel{border-color:#2ee6a8;background:linear-gradient(180deg,rgba(26,175,125,.62),rgba(16,98,76,.62));
+  box-shadow:inset 0 0 0 1px #2ee6a8,0 8px 20px rgba(0,0,0,.35)}
+.vsItem.poor{opacity:.46;filter:saturate(.35)}
+.vsItemName{font-size:13.5px;font-weight:900;line-height:1.3;text-shadow:0 1px 5px rgba(0,0,0,.8);
+  padding-right:34px}
+.vsSil{align-self:center;width:92%;max-width:158px;color:#ecf4fc;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
+.vsSil svg{width:100%;height:auto;display:block}
+.vsItemFoot{display:flex;align-items:center;gap:8px;min-height:18px}
+.vsPrice{font-size:13px;font-weight:900;color:#d9ecff;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.vsItem.poor .vsPrice{color:#ff9db0}
+.vsOwnTag{font-size:12px;font-weight:900;color:#2ee6a8;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.vsCount{position:absolute;top:7px;right:8px;font-size:11.5px;font-weight:900;color:#fff;
+  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:1px 8px}
+.vsEqMark{position:absolute;top:7px;right:8px;font-size:10.5px;font-weight:900;color:#03251a;
+  background:#2ee6a8;border-radius:3px;padding:2px 6px}
+.vsRailItem .vsSil{max-width:76px}
+/* --- 説明＋購入ボタン --- */
+.vsInfo{flex:none;min-height:54px;display:flex;align-items:center;gap:12px;
+  background:rgba(7,14,23,.70);border:1px solid rgba(255,255,255,.17);border-radius:6px;padding:8px 12px}
+.vsInfoTxt{flex:1;min-width:0;font-size:12.5px;line-height:1.55;color:#d7e7f7}
+.vsInfoTxt b{color:#fff;font-size:14.5px;margin-right:8px}
+#vsActionBtn{flex:none;border:none;border-radius:6px;padding:12px 24px;font-size:15.5px;font-weight:900;
+  background:linear-gradient(180deg,#3df2b4,#12b981);color:#03251a;min-height:50px;font-family:inherit;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+#vsActionBtn:disabled{background:rgba(255,255,255,.16);color:#93a9c0}
+/* --- アビリティー欄 --- */
+.vsAbilityHead{flex:none;font-size:12.5px;font-weight:900;letter-spacing:.34em;text-align:center;
+  color:#d8fff1;background:linear-gradient(90deg,rgba(14,120,95,.35),rgba(18,150,118,.62),rgba(14,120,95,.35));
+  padding:6px 4px 6px 12px;text-shadow:0 1px 5px rgba(0,0,0,.7)}
+.vsAbility{flex:none;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:8px}
+.vsAbility .vsItem{flex:none;height:82px;min-height:82px}
+.vsAbility .vsSil{max-width:92px}
+.vsAbility .vsItemName{font-size:12.5px}
+/* --- 中画面 --- */
+@media (max-width:1080px){
+  .vsPlayer{width:158px}
+  .vsGrid{grid-template-columns:repeat(5,minmax(0,1fr)) 104px}
+  .vsItemName{font-size:12.5px}
+  .vsCharIcon{width:58px;height:58px;font-size:30px}
+}
+/* --- スマホ横・低い画面：プレイヤー欄を上部ストリップに --- */
+@media (max-width:880px),(orientation:landscape) and (max-height:540px){
+  .vsTop{height:50px}
+  .vsScore b{font-size:24px}.vsTeamName{font-size:11px}
+  .vsTimerWrap{width:122px}.vsTimer{font-size:21px}
+  .vsBody{flex-direction:column;gap:7px;padding:8px 9px 9px}
+  .vsPlayer{width:auto;flex-direction:row;align-items:center;gap:10px;padding:7px 11px;
+    clip-path:none;border-radius:6px}
+  .vsCharIcon{width:42px;height:42px;font-size:22px;flex:none}
+  .vsCharName{font-size:14px;white-space:nowrap}
+  .vsCharName small{display:inline;margin-left:6px}
+  .vsCredits{display:flex;align-items:baseline;gap:7px}
+  .vsCredits span{display:inline}
+  .vsCredits b{font-size:19px}
+  .vsLoadoutLabel{display:none}
+  .vsLoadout{flex:1;justify-content:flex-end}
+  .vsBars{display:none}
+  .vsGrid{grid-template-columns:repeat(5,minmax(0,1fr)) 92px;gap:6px}
+  .vsCat{font-size:11px;letter-spacing:.06em;padding:5px 2px}
+  .vsItem{min-height:54px;padding:6px 7px}
+  .vsItemName{font-size:11.5px;padding-right:26px}
+  .vsPrice,.vsOwnTag{font-size:11px}
+  .vsInfo{min-height:46px;padding:6px 10px}
+  .vsInfoTxt{font-size:11.5px}
+  #vsActionBtn{padding:10px 16px;font-size:14px;min-height:44px}
+  .vsAbility{gap:6px}
+  .vsAbility .vsItem{height:64px;min-height:64px}
+  .vsAbility .vsSil{max-width:70px}
+}
+/* --- スマホ縦：グリッドを折り返してスクロール --- */
+@media (orientation:portrait) and (max-width:700px){
+  .vsScore{padding:0 10px;gap:8px}
+  .vsTimerWrap{width:104px}
+  .vsLoadout{display:none}
+  .vsMain{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding-right:2px}
+  .vsGrid{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .vsCol{gap:6px}
+  .vsItem{flex:none;min-height:96px}
+  .vsCol .vsItem{height:96px}
+  .vsAbility{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vsAbility .vsItem{height:78px;min-height:78px}
+  .vsInfo{flex-wrap:wrap}
+  #vsActionBtn{width:100%}
+}
+@media (orientation:portrait) and (max-width:420px){
+  .vsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vsTeamName{display:none}
+  .vsCharName small{display:none}
+}
+</style>
+<script>
+(function(){
+"use strict";
+var ov=document.getElementById("shopOv");
+if(!ov||typeof WEAPONS==="undefined")return;
+/* ---------- 多言語ラベル（既存DICTへ追加） ---------- */
+try{
+  var extra=[
+   ["サイドアーム","Sidearm","副武器","보조 무기","Arma secundaria"],
+   ["サブマシンガン","SMG","冲锋枪","기관단총","Subfusil"],
+   ["ライフル","Rifle","步枪","라이플","Rifle"],
+   ["スナイパー","Sniper","狙击枪","스나이퍼","Francotirador"],
+   ["スコープ","Scopes","瞄准镜","스코프","Miras"],
+   ["アタッチメント","Attachments","配件","부착물","Accesorios"],
+   ["シールド","Shield","护盾","실드","Escudo"],
+   ["アイテム","Item","道具","아이템","Objeto"],
+   ["アビリティー","Abilities","技能","어빌리티","Habilidades"],
+   ["自チーム","Your Team","我方队伍","우리 팀","Tu equipo"],
+   ["敵チーム","Enemy Team","敌方队伍","적 팀","Equipo enemigo"],
+   ["敵トップ","Top Enemy","敌方最高","적 1위","Mejor rival"],
+   ["所持武器","Owned Weapons","持有武器","보유 무기","Armas"],
+   ["装備中","Equipped","装备中","장착 중","Equipado"],
+   ["今の武器に装着","Equip on current weapon","装到当前武器","현재 무기에 장착","Equipar en el arma actual"],
+   ["外す","Unequip","卸下","해제","Quitar"],
+   ["練習中","Training","练习中","연습 중","Entrenamiento"],
+   ["対戦中","In Match","对战中","대전 중","En partida"],
+   ["カードを選ぶと説明が出ます。もう一度タップで購入できます。",
+    "Tap a card for details. Tap again to buy.",
+    "点选卡片查看说明，再点一次购买。",
+    "카드를 누르면 설명이 나옵니다. 한 번 더 누르면 구매합니다.",
+    "Toca una carta para ver detalles. Tócala otra vez para comprar."],
+   ["所有武器はタップで装備できます。",
+    "Tap an owned weapon to equip it.",
+    "点选已拥有的武器即可装备。",
+    "보유 무기는 눌러서 장착할 수 있습니다.",
+    "Toca un arma en propiedad para equiparla."]
+  ];
+  if(window.__saDict){extra.forEach(function(e){window.__saDict.push(e);});
+    if(window.__saDictSorted){extra.forEach(function(e){window.__saDictSorted.push(e);});
+      window.__saDictSorted.sort(function(a,b){return b[0].length-a[0].length;});}}
+}catch(e){}
+/* ---------- 自作シルエットSVG（viewBox 120x40） ---------- */
+function svg(inner){return '<svg viewBox="0 0 120 40" fill="currentColor" aria-hidden="true">'+inner+'</svg>';}
+var SIL={
+ ar:svg('<path d="M4 14 L26 12 L30 8 L62 8 L64 11 L104 11 L104 15 L66 15 L64 19 L52 19 L50 32 L42 32 L40 19 L34 19 L32 27 L25 27 L26 18 L10 20 L4 20 Z"/><rect x="104" y="10" width="10" height="6"/><rect x="40" y="3" width="16" height="5"/>'),
+ smg:svg('<path d="M18 12 L70 10 L72 14 L96 14 L96 19 L74 19 L72 23 L58 23 L57 36 L49 36 L48 23 L40 23 L38 30 L31 30 L32 21 L20 21 Z"/><rect x="96" y="13" width="9" height="7"/><rect x="34" y="6" width="20" height="4"/>'),
+ sg:svg('<path d="M6 15 L30 12 L34 10 L96 10 L96 16 L60 16 L58 21 L44 21 L44 17 L34 17 L32 26 L25 26 L25 19 L10 22 L6 22 Z"/><rect x="96" y="9" width="12" height="8"/><rect x="52" y="16" width="20" height="5"/>'),
+ sr:svg('<path d="M4 16 L28 13 L34 11 L70 11 L72 14 L112 14 L112 17 L74 17 L72 20 L58 20 L56 30 L49 30 L47 20 L38 20 L36 27 L29 27 L30 19 L10 22 L4 22 Z"/><rect x="44" y="4" width="24" height="6" rx="3"/><rect x="52" y="10" width="4" height="3"/><rect x="62" y="10" width="4" height="3"/>'),
+ pistol:svg('<path d="M28 8 L84 8 L86 12 L86 17 L58 17 L54 34 L40 34 L38 17 L28 17 Z"/><rect x="84" y="7" width="8" height="6"/><rect x="34" y="4" width="8" height="4"/>'),
+ knife:svg('<path d="M14 30 L58 12 L104 4 L108 8 L66 20 L26 34 Z"/><path d="M8 34 L26 26 L30 32 L14 38 Z"/>'),
+ dot:svg('<rect x="42" y="6" width="34" height="26" rx="3"/><rect x="52" y="32" width="14" height="5"/><circle cx="59" cy="19" r="7" fill="rgba(10,20,30,.85)"/><circle cx="59" cy="19" r="2.6" fill="#ff4757"/>'),
+ scope:svg('<rect x="18" y="14" width="84" height="12" rx="6"/><rect x="92" y="11" width="16" height="18" rx="4"/><rect x="12" y="12" width="12" height="16" rx="4"/><rect x="50" y="26" width="6" height="8"/><rect x="66" y="26" width="6" height="8"/><rect x="52" y="7" width="12" height="7" rx="2"/>'),
+ muzzle:svg('<path d="M14 16 L52 16 L52 24 L14 24 Z"/><path d="M58 20 L84 6 L80 16 L104 12 L88 20 L104 28 L80 24 L84 34 Z"/>'),
+ extmag:svg('<path d="M46 4 L68 4 L64 34 L44 34 Z"/><rect x="42" y="34" width="26" height="4"/>'),
+ shield:svg('<path d="M60 3 L92 12 L92 22 C92 31 78 37 60 39 C42 37 28 31 28 22 L28 12 Z"/><path d="M60 9 L84 15 L84 22 C84 28 74 33 60 35 C46 33 36 28 36 22 L36 15 Z" fill="rgba(10,20,30,.55)"/>'),
+ heal:svg('<rect x="32" y="8" width="56" height="26" rx="5"/><path d="M54 13 L66 13 L66 18 L72 18 L72 24 L66 24 L66 29 L54 29 L54 24 L48 24 L48 18 L54 18 Z" fill="rgba(10,20,30,.8)"/><rect x="50" y="3" width="20" height="5" rx="2"/>'),
+ frag:svg('<circle cx="58" cy="25" r="14"/><rect x="52" y="6" width="12" height="7"/><path d="M64 6 L82 2 L84 7 L66 11 Z"/><circle cx="86" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="3"/>'),
+ flash:svg('<rect x="46" y="10" width="26" height="26" rx="4"/><rect x="52" y="4" width="14" height="6"/><path d="M84 6 L88 14 L96 12 L90 19 L97 24 L88 24 L89 33 L83 26 L76 31 L78 22 L69 20 L77 15 L73 7 L81 12 Z"/>'),
+ smoke:svg('<rect x="40" y="16" width="24" height="20" rx="4"/><rect x="46" y="10" width="12" height="6"/><circle cx="78" cy="14" r="9" opacity=".75"/><circle cx="92" cy="20" r="11" opacity=".55"/><circle cx="80" cy="27" r="8" opacity=".65"/>')
+};
+function silFor(key){
+  if(key.indexOf("w:")===0)return SIL[WEAPONS[+key.slice(2)].id]||SIL.ar;
+  if(key.indexOf("a:")===0){var id=key.slice(2);
+    if(id==="dot")return SIL.dot;
+    if(id.indexOf("scope")===0)return SIL.scope;
+    if(id==="muzzle")return SIL.muzzle;
+    return SIL.extmag;}
+  if(key==="shield")return SIL.shield;
+  if(key==="heal")return SIL.heal;
+  if(key.indexOf("g:")===0)return SIL[key.slice(2)]||SIL.frag;
+  return "";
+}
+/* ---------- アイテム定義 ---------- */
+function defOf(key){
+  if(key.indexOf("w:")===0){var i=+key.slice(2),w=WEAPONS[i];
+    return {key:key,kind:"weapon",i:i,name:w.name,desc:w.desc,price:WEAPON_PRICES[i],
+      owned:!!profile.owned[i],equipped:player.weapon===i};}
+  if(key.indexOf("a:")===0){var a=attachDef(key.slice(2));if(!a)return null;
+    var eq=profile.attachEq[a.id];
+    return {key:key,kind:"attach",id:a.id,name:a.name,desc:a.desc,price:a.price,
+      owned:!!profile.attach[a.id],equipped:eq===player.weapon,eqWi:eq};}
+  if(key==="shield")return {key:key,kind:"shield",name:"シールドセル",price:ITEM_PRICES.shield,
+    desc:"消耗品。使うとシールド+50（最大100）。ダメージはシールドから先に減る。",count:profile.items.shield};
+  if(key==="heal")return {key:key,kind:"heal",name:"回復キット",price:ITEM_PRICES.heal,
+    desc:"消耗品。使うとHP+50回復する。",count:profile.items.heal};
+  if(key.indexOf("g:")===0){var gk=key.slice(2),g=window.__grenades.defs[gk],gn=window.__grenades.get();
+    var gd={frag:"爆発する投げ物。範囲ダメージ（最大約72）。Hキーで投げる。",
+      flash:"目くらまし。ボットを約2秒止める。Hキーで投げる。",
+      smoke:"煙幕を張る。敵の視界を遮る。Hキーで投げる。"}[gk];
+    return {key:key,kind:"grenade",gk:gk,name:g.name,desc:gd,price:g.price,
+      count:gn[gk]|0,full:(gn[gk]|0)>=3};}
+  if(key==="skill"){var c=CHARS[sel.char];
+    return {key:key,kind:"skill",name:c.skill,price:0,
+      desc:c.desc+"（クールダウン "+c.cd+"秒）／ パッシブ「"+c.passive+"」"+c.passiveDesc};}
+  return null;
+}
+function buyable(d){return d&&!d.owned&&d.kind!=="skill"&&!d.full;}
+function afford(d){return profile.credits>=d.price;}
+/* ---------- DOM構築（1回だけ。IDは既存連携のため維持） ---------- */
+ov.innerHTML=
+ '<div class="card vsCard">'
+ +'<div class="vsTop">'
+ + '<div class="vsScore vsMine"><span class="vsTeamName" id="vsMineName">自チーム</span><b id="vsMineScore">0</b></div>'
+ + '<div class="vsTimerWrap"><div class="vsTimer" id="vsTimer">0:30</div><div class="vsPhase" id="vsPhase">準備フェーズ</div></div>'
+ + '<div class="vsScore vsEnemy"><b id="vsEnemyScore">0</b><span class="vsTeamName" id="vsEnemyName">敵チーム</span></div>'
+ + '<button id="shopCloseBtn" aria-label="閉じる" title="閉じる">✕</button>'
+ +'</div>'
+ +'<div class="vsBody">'
+ + '<aside class="vsPlayer">'
+ +  '<div class="vsCharIcon" id="vsCharIcon">疾</div>'
+ +  '<div class="vsCharName" id="vsCharName"></div>'
+ +  '<div class="vsCredits"><span>所持クレジット</span><b id="shopCredits">💰 1000</b></div>'
+ +  '<div class="vsLoadoutLabel">所持武器</div>'
+ +  '<div class="vsLoadout" id="vsLoadout"></div>'
+ +  '<div class="vsBars" id="vsBars"></div>'
+ + '</aside>'
+ + '<div class="vsMain">'
+ +  '<div class="vsGrid" id="shopGrid"></div>'
+ +  '<div class="vsInfo"><div class="vsInfoTxt" id="vsInfoTxt"></div>'
+ +  '<button id="vsActionBtn">購入</button></div>'
+ +  '<div class="vsAbilityHead">アビリティー</div>'
+ +  '<div class="vsAbility" id="vsAbility"></div>'
+ + '</div>'
+ +'</div></div>';
+document.getElementById("shopCloseBtn").onclick=function(){closePanel(true);};
+var selKey="w:4";
+/* ---------- カードHTML ---------- */
+function cardHTML(key,rail){
+  var d=defOf(key);if(!d)return "";
+  var cls="vsItem"+(rail?" vsRailItem":"");
+  if(d.owned)cls+=" owned";
+  if(d.equipped)cls+=" equipped";
+  if(buyable(d)&&!afford(d))cls+=" poor";
+  if(key===selKey)cls+=" sel";
+  var foot;
+  if(d.kind==="skill")foot='<span class="vsOwnTag">スキル</span>';
+  else if(d.owned)foot='<span class="vsOwnTag">所有済み</span>';
+  else foot='<span class="vsPrice">💰 '+d.price+'</span>';
+  var mark="";
+  if(d.equipped)mark='<span class="vsEqMark">装備中</span>';
+  else if(d.count!=null)mark='<span class="vsCount">×'+d.count+'</span>';
+  var sil=d.kind==="skill"
+    ? '<span class="vsSil" style="text-align:center;font-size:30px;font-weight:900;line-height:1.2">'
+      +esc(CHARS[sel.char].glyph)+'</span>'
+    : '<span class="vsSil">'+silFor(key)+'</span>';
+  return '<button type="button" class="'+cls+'" data-vs="'+key+'" aria-label="'+esc(d.name)+'">'
+    +'<span class="vsItemName">'+esc(d.name)+'</span>'+mark+sil
+    +'<span class="vsItemFoot">'+foot+'</span></button>';
+}
+function colHTML(sections){
+  var h='<div class="vsCol">';
+  sections.forEach(function(s){
+    h+='<div class="vsCat">'+esc(s[0])+'</div>';
+    s[1].forEach(function(k){h+=cardHTML(k,false);});
+  });
+  return h+'</div>';
+}
+/* ---------- 上部バー・プレイヤー欄 ---------- */
+function setText(id,t){var el=document.getElementById(id);
+  if(el&&el.textContent!==t)el.textContent=t;}
+function updateTop(){
+  try{
+    var team=(typeof isTeam==="function"&&isTeam());
+    if(team){
+      setText("vsMineName","自チーム");setText("vsEnemyName","敵チーム");
+      setText("vsMineScore",String(game.teamKills[player.team]|0));
+      setText("vsEnemyScore",String(game.teamKills[1-player.team]|0));
+    }else{
+      var top=0;
+      if(typeof bots!=="undefined")bots.forEach(function(b){top=Math.max(top,b.kills|0);});
+      if(typeof net!=="undefined"&&net.peers)
+        Object.keys(net.peers).forEach(function(id){top=Math.max(top,net.peers[id].kills|0);});
+      setText("vsMineName","自分");setText("vsEnemyName","敵トップ");
+      setText("vsMineScore",String(game.kills|0));
+      setText("vsEnemyScore",String(top));
+    }
+    var t=game.phase==="prep"?game.prepT:game.time;
+    setText("vsTimer",fmtTime(t));
+    setText("vsPhase",game.tutorial?"練習中":game.phase==="prep"?"準備フェーズ":"対戦中");
+    setText("shopCredits","💰 "+profile.credits);
+  }catch(e){}
+}
+function renderPlayer(){
+  try{
+    var c=CHARS[sel.char];
+    var icon=document.getElementById("vsCharIcon");
+    icon.textContent=c.glyph;
+    icon.style.background="linear-gradient(150deg,"+myCharCss()+",rgba(0,0,0,.55))";
+    document.getElementById("vsCharName").innerHTML=
+      esc(profile.name||"Player")+"<small>"+esc(c.name)+"（"+esc(c.role)+"）</small>";
+    var chips="";
+    WEAPONS.forEach(function(w,i){
+      if(profile.owned[i])
+        chips+='<i class="'+(player.weapon===i?"eq":"")+'">'+esc(w.short)+'</i>';
+    });
+    document.getElementById("vsLoadout").innerHTML=chips;
+    var hpPct=Math.max(0,Math.min(100,player.hp/player.maxHp*100));
+    var shPct=Math.max(0,Math.min(100,player.shield));
+    document.getElementById("vsBars").innerHTML=
+      '<div class="vsBarRow"><span>HP '+Math.ceil(player.hp)+'</span>'
+      +'<div class="vsBar vsBarHp"><b style="width:'+hpPct+'%"></b></div></div>'
+      +'<div class="vsBarRow"><span>🛡 '+Math.ceil(player.shield)+'</span>'
+      +'<div class="vsBar vsBarSh"><b style="width:'+shPct+'%"></b></div></div>';
+  }catch(e){}
+}
+/* ---------- 説明欄＋アクションボタン ---------- */
+function renderInfo(){
+  var d=defOf(selKey);
+  var txt=document.getElementById("vsInfoTxt");
+  var btn=document.getElementById("vsActionBtn");
+  if(!d){txt.textContent="カードを選ぶと説明が出ます。もう一度タップで購入できます。";
+    btn.disabled=true;btn.textContent="購入";return;}
+  var extra="";
+  if(d.kind==="attach"&&d.owned)
+    extra=d.eqWi>=0?"（"+WEAPONS[d.eqWi].name+"に装着中）":"（未装着）";
+  if(d.count!=null)extra="（所持 ×"+d.count+"）";
+  txt.innerHTML="<b>"+esc(d.name)+"</b>"+esc(d.desc)+esc(extra);
+  btn.disabled=false;
+  if(d.kind==="skill"){btn.disabled=true;btn.textContent="スキル";}
+  else if(d.kind==="weapon"&&d.owned){
+    btn.textContent=d.equipped?"装備中":"装備する";btn.disabled=!!d.equipped;}
+  else if(d.kind==="attach"&&d.owned){
+    if(player.weapon===5&&!d.equipped){btn.disabled=true;btn.textContent="ナイフには装着不可";}
+    else btn.textContent=d.equipped?"外す":"今の武器に装着";}
+  else if(d.full){btn.disabled=true;btn.textContent="所持上限（3）";}
+  else if(!afford(d)){btn.disabled=true;
+    btn.textContent="💰 "+d.price+"（あと "+(d.price-profile.credits)+" 不足）";}
+  else btn.textContent="💰 "+d.price+" で購入";
+}
+/* ---------- メイン描画（既存renderShopを置換） ---------- */
+function renderVsShop(){
+  try{updateWalletUI();}catch(e){}
+  var focusKey=null;
+  try{var ae=document.activeElement;
+    if(ae&&ae.getAttribute&&ae.getAttribute("data-vs"))focusKey=ae.getAttribute("data-vs");}catch(e){}
+  document.getElementById("shopGrid").innerHTML=
+      colHTML([["サイドアーム",["w:4","w:5"]]])
+    + colHTML([["サブマシンガン",["w:3"]],["ショットガン",["w:1"]]])
+    + colHTML([["ライフル",["w:0"]],["スナイパー",["w:2"]]])
+    + colHTML([["スコープ",["a:dot","a:scope2","a:scope3","a:scope4","a:scope12"]]])
+    + colHTML([["アタッチメント",["a:muzzle","a:extmag1","a:extmag2","a:extmag3"]]])
+    + '<div class="vsCol"><div class="vsCat">シールド</div>'+cardHTML("shield",true)
+    + '<div class="vsCat">アイテム</div>'+cardHTML("heal",true)+'</div>';
+  document.getElementById("vsAbility").innerHTML=
+      cardHTML("skill",false)+cardHTML("g:frag",false)+cardHTML("g:flash",false)
+    + cardHTML("g:smoke",false)+cardHTML("heal",false);
+  renderPlayer();updateTop();renderInfo();
+  if(window.__translateNode){try{window.__translateNode(ov);}catch(e){}}
+  if(focusKey){var el=ov.querySelector('[data-vs="'+focusKey+'"]');
+    if(el)el.focus({preventScroll:true});}
+}
+window.renderShop=renderVsShop;
+/* ---------- 購入・装備 ---------- */
+function purchase(d){
+  if(d.kind==="grenade"){
+    var gn=window.__grenades.get();
+    if(profile.credits<d.price||(gn[d.gk]|0)>=3)return;
+    profile.credits-=d.price;gn[d.gk]++;window.__grenades.save();
+    questProgress("buy",1);
+    saveProfile();updateWalletUI();renderVsShop();
+    window.__grenades.chip();
+    centerMsg("購入しました！",window.__grenades.defs[d.gk].icon+" "+d.name+"　残り 💰"+profile.credits);
+    return;
+  }
+  var it={kind:d.kind,price:d.price,name:d.name,
+    icon:d.kind==="weapon"?WEAPONS[d.i].icon
+        :d.kind==="attach"?attachDef(d.id).icon
+        :d.kind==="shield"?"🛡":"💊"};
+  if(d.kind==="weapon")it.i=d.i;
+  if(d.kind==="attach")it.id=d.id;
+  buyItem(it); /* 既存処理（残高・保存・装備・再描画まで） */
+}
+function toggleAttach(d){
+  var a=attachDef(d.id);if(!a)return;
+  if(player.weapon===5&&profile.attachEq[a.id]!==player.weapon){
+    centerMsg("🗡 ナイフには装着できません","銃に切り替えてから装着してください");return;}
+  var prevEq=profile.attachEq[a.id];
+  var prevCap=prevEq>=0?magCap(prevEq):null;
+  var nextCap=magCap(player.weapon);
+  if(prevEq===player.weapon){
+    profile.attachEq[a.id]=-1;
+    syncAmmoAfterAttach(prevEq,prevCap);
+    saveProfile();tone(720,0.09,0.12,"square");
+    centerMsg(a.icon+" "+a.name+"を外しました",WEAPONS[player.weapon].name);
+  }else{
+    if(a.scope)clearOtherScopes(a.id,player.weapon);
+    profile.attachEq[a.id]=player.weapon;
+    if(prevEq>=0)syncAmmoAfterAttach(prevEq,prevCap);
+    syncAmmoAfterAttach(player.weapon,nextCap);
+    saveProfile();tone(1180,0.09,0.14,"square");
+    centerMsg(a.icon+" "+a.name+"を装着",WEAPONS[player.weapon].name);
+  }
+  applyExtMagVisuals();
+  if(isOnline())sendStateNow();
+  renderVsShop();updateHUD();
+}
+function activate(key,viaButton){
+  var d=defOf(key);if(!d)return;
+  var wasSel=(selKey===key);
+  selKey=key;
+  if(d.kind==="weapon"&&d.owned){
+    if(!d.equipped){switchWeapon(d.i);}
+    renderVsShop();return;
+  }
+  if(d.kind==="attach"&&d.owned){
+    if(viaButton)toggleAttach(d);else renderVsShop();
+    return;
+  }
+  if(buyable(d)&&(wasSel||viaButton)){
+    if(afford(d))purchase(d);else renderVsShop();
+    return;
+  }
+  renderVsShop();
+}
+ov.addEventListener("click",function(e){
+  var t=e.target;
+  if(t&&t.id==="vsActionBtn"){activate(selKey,true);return;}
+  var card=t&&t.closest?t.closest("[data-vs]"):null;
+  if(card)activate(card.getAttribute("data-vs"),false);
+});
+/* 準備タイマー・スコア・残高をリアルタイム更新（再描画はしない） */
+setInterval(function(){
+  if(ov.className.indexOf("on")>=0)updateTop();
+},250);
+renderVsShop();
+window.__vsShop={render:renderVsShop,select:function(k){selKey=k;renderVsShop();}};
 })();
 </script>
 </body>
