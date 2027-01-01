@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v49</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v50</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v49</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v50</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v49 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v50 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -4038,7 +4038,14 @@ function openSettings(from){
   syncSettingsUI();
   $("settingsOv").className="overlay on";
 }
-function closeSettings(){$("settingsOv").className="overlay";}
+function closeSettings(){$("settingsOv").className="overlay";
+  /* v50: キー割り当て受付中に設定を閉じたら受付を解除する
+     （残るとロビーの入力欄で打った最初の文字が割り当てに吸われる） */
+  if(typeof keyRemapAction!=="undefined"&&keyRemapAction){
+    keyRemapAction=null;
+    if(typeof renderKeyMap==="function")renderKeyMap();
+  }
+}
 function segSync(id,val){
   Array.prototype.forEach.call($(id).children,function(b){
     b.classList.toggle("sel",b.getAttribute("data-v")===String(val));});
@@ -4358,6 +4365,9 @@ function refreshKeyHelp(){
   };
   document.addEventListener("keydown",function(ev){
     if(!keyRemapAction)return;
+    /* v50: 入力欄への文字入力は割り当てに吸わない */
+    var tag=(ev.target&&ev.target.tagName)||"";
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
     ev.preventDefault();ev.stopPropagation();
     if(ev.code==="Escape"&&keyRemapAction!=="pause"){
       keyRemapAction=null;renderKeyMap();
@@ -6018,6 +6028,10 @@ function startGame(opts){
   document.body.classList.toggle("touchMode",IS_TOUCH);
   $("killfeed").innerHTML="";$("adsBtn").className="tbtn";$("dmgVin").style.opacity=0;
   $("pauseOv").className="overlay";$("resultOv").className="overlay";
+  /* v50: サーバーstartが投票中に来ても投票UIと投票タイマーを残さない
+     （残ると投票画面が試合に重なり、15秒後にfinishVoteで試合が再開始する） */
+  clearInterval(net.voteTimer);net.vote=null;$("voteOv").className="overlay";
+  try{if(typeof quickWaiting!=="undefined"&&quickWaiting){quickWaiting=false;syncQuickBtn();}}catch(e){}
   closePanel(false);
   $("emoteBubble").className="";
   setBgmMood("prep"); /* 準備フェーズは中くらいの曲 */
@@ -8638,8 +8652,10 @@ function onNetStart(msg){
   }
   if(msg.players)net.players=msg.players;
   net.inRoom=true;syncHostFlag();
-  if((game.state==="play"||game.state==="paused")&&Date.now()-net.matchStartedAt<8000)
-    return; /* 二重のstartは無視 */
+  /* v50: 試合中の二重startは時間によらず無視（投票終了で先に開始済みの
+     ところへサーバーstartが遅れて来ても試合を再開始しない。
+     シリーズ次戦はstate==="over"から来るので影響なし） */
+  if(game.state==="play"||game.state==="paused")return;
   var players=net.players;
   var delay=0;
   if(msg.startsAt){
@@ -8654,7 +8670,13 @@ function onNetStart(msg){
   var begin=function(){startGame({map:msg.map!=null?msg.map:sel.map,players:players,
     matches:msg.matches!=null?msg.matches:sel.matches,mode:msg.mode||sel.battleMode,
     seriesNext:seriesNext,prepSec:msg.prepSec,matchMin:msg.matchMin});};
-  if(delay>250){setNetStatus("対戦開始！","ok");setTimeout(begin,delay);}
+  if(delay>250){
+    if(net.startScheduled)return; /* v50: 遅延開始の二重予約防止 */
+    net.startScheduled=true;
+    setNetStatus("対戦開始！","ok");
+    setTimeout(function(){net.startScheduled=false;
+      if(game.state!=="play"&&game.state!=="paused")begin();},delay);
+  }
   else begin();
 }
 function onPeerState(msg){
@@ -9270,7 +9292,10 @@ function onSignal(msg){
 
 /* ================= マップ投票 ================= */
 function beginVote(msg){
+  /* v50: 試合中に遅れて来た投票開始で投票画面を重ねない（次戦投票はoverから） */
+  if(!spectate.on&&(game.state==="play"||game.state==="paused"))return;
   clearTimeout(net.startFallback);
+  try{if(typeof quickWaiting!=="undefined"&&quickWaiting){quickWaiting=false;syncQuickBtn();}}catch(e){}
   if(msg.players)net.players=msg.players;
   net.inRoom=true;syncHostFlag();
   applyRoomSettings(msg);
@@ -13733,6 +13758,9 @@ maintWrap("handleClose",function(orig,self,args){
    （ログインやロビー閲覧は可能。試合開始はguardStartで別途止める）。 */
 document.addEventListener("click",function(e){
   if(!maint.blocked)return;
+  /* v50: 入力欄へのフォーカス・文字入力は止めない（開始操作は従来どおり遮断） */
+  var tag=(e.target&&e.target.tagName)||"";
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
   var ov=mel("maintenanceOv");
   if(ov&&e.target&&ov.contains(e.target))return;
   var rov=mel("rotateOv");
@@ -13742,6 +13770,8 @@ document.addEventListener("click",function(e){
 },true);
 document.addEventListener("keydown",function(e){
   if(!maint.blocked)return; /* 確認中表示だけの間はキー操作を止めない */
+  var tag=(e.target&&e.target.tagName)||""; /* v50: 入力欄の文字入力は止めない */
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
   if(e.code==="KeyF"||e.key==="F5")return; /* 全画面・再読み込みは許可 */
   /* 再確認ボタンと（preview時の）ロビータブはキーボードでも操作可能に */
   if(e.target&&e.target.closest&&
@@ -18342,6 +18372,8 @@ specBtn.addEventListener("click",function(e){e.preventDefault();cycleSpec();});
 function cycleSpec(){B.specIdx++;try{tone(740,0.06,0.1,"square");}catch(e){}}
 document.addEventListener("keydown",function(e){
   if(e.repeat)return;
+  var tag=(e.target&&e.target.tagName)||""; /* v50: 入力欄の文字入力を吸わない */
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
   if(e.code==="KeyG"&&bombOn()&&game.phase==="play"&&player.alive&&isMeCarrier()&&siteAt(player.pos)){
     e.preventDefault();e.stopPropagation();plantKeyHeld=true;
   }
@@ -25755,6 +25787,8 @@ oniTechOv.addEventListener("pointerdown",function(ev){
 });
 addEventListener("keydown",function(ev){
   if(!oniWheelOpen)return;
+  var tag=(ev.target&&ev.target.tagName)||""; /* v50: 入力欄の文字入力を吸わない */
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
   if(ev.code==="Escape"||ev.code==="KeyQ"){
     ev.preventDefault();ev.stopPropagation();
     closeOniWheel(true);
@@ -28447,5 +28481,38 @@ window.startGame=function(){
      （オーバーレイ表示中はポインタロック解除で一時停止しない）。
   機能・仕様・バランスは変更なし。
 -->
+<!-- ===== v50: 全機種×全モード オンライン確認＋フレンド入力欄修正 =====
+  検証: スマホ横/タブレット/PCで個人戦/チーム戦/爆弾解除/カーロード/
+  鬼3連戦/クイック/ランク/ホーム/観戦をモックWS＋2ブラウザで自動検証
+  （参加・開始・状態同期・チャット・フレンド申請/承認/部屋参加・
+  ホーム招待/参加・観戦同期）。実サーバー・実プレイヤーでの確認は未実施。
+  修正:
+  1) サーバーstartがマップ投票中に来ると投票画面が試合に重なったまま残り、
+     15秒後の投票タイマーで試合が再開始するバグ（開始時に投票UI/タイマー
+     を閉じ、試合中の二重start・遅延投票開始を無視）。
+  2) クイック/ランクのゲスト側で待機状態が試合開始後も残る問題。
+  3) フレンド追加の入力欄に文字が打てない報告への対策: キー割り当て受付が
+     設定を閉じても残って入力を吸う問題、爆弾/鬼技/メンテナンスのキー捕捉が
+     入力欄の文字入力を吸う問題を修正し、入力欄タップで確実にフォーカス＋
+     固定バーに隠れないスクロール余白を追加。
+-->
+<style>
+#lobbyPanel{scroll-padding-top:76px;scroll-padding-bottom:110px}
+#friendPanel input,#onlinePanel input,#homePanel input{scroll-margin-bottom:110px}
+</style>
+<script>
+(function(){
+"use strict";
+/* 入力欄はタップ/クリックで確実にフォーカスする（Chromebook等のタッチ＋
+   キーボード併用でも文字入力できるように）。既存の入力処理は変更しない。 */
+document.addEventListener("pointerdown",function(e){
+  var el=e.target;
+  if(!el||(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA"))return;
+  if(el.disabled||el.readOnly)return;
+  if(el.type==="range"||el.type==="checkbox"||el.type==="radio")return;
+  try{el.focus({preventScroll:true});}catch(err){try{el.focus();}catch(e2){}}
+},true);
+})();
+</script>
 </body>
 </html>
