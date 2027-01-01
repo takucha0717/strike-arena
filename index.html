@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v46</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v47</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v46</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v47</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v46 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v47 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -7547,8 +7547,13 @@ function requestGlobalStats(){
 function renderWorld(){
   var stats=$("worldStats"),status=$("worldStatus"),box=$("worldRooms");
   if(!stats)return;
-  /* プライベート部屋はサーバーがOfficial_Takuにだけ送るため、来たものはそのまま表示する */
-  var allRooms=(world.rooms||[]).filter(function(r){return !!r;});
+  /* プライベート部屋の観戦はサーバー側でアカウントトークンにより認可される
+     （globalStats/spectate送信時にtokenを付与。表示名では判定しない）。
+     クライアントでも未ログイン時はプライベート部屋を出さない。 */
+  var loggedIn=false;
+  try{loggedIn=!!(window.__account&&window.__account.state().loggedIn);}catch(e){}
+  var allRooms=(world.rooms||[]).filter(function(r){
+    return !!r&&(!r.private||loggedIn);});
   var started=allRooms.filter(function(r){return r.started;});
   var waiting=allRooms.filter(function(r){return !r.started;});
   var pubWaiting=waiting.filter(function(r){return !r.private;});
@@ -7590,7 +7595,7 @@ function renderWorld(){
     var full=(r.players|0)>=maxP;
     /* 状態表示（参加可否は情報として出すだけ。観戦ボタンは常に出す） */
     if(r.private){
-      /* プライベート部屋は参加せず観戦のみ（Official_Taku専用） */
+      /* プライベート部屋は参加せず観戦のみ（サーバーのトークン認可が必要） */
       info.innerHTML+=r.started
         ?" ／ ⚔ 試合中（観戦のみ）"
         :" ／ 募集中（"+(r.players|0)+"/"+maxP+"人・観戦のみ）";
@@ -10598,12 +10603,7 @@ var DICT=[
 ["送信が多すぎます。しばらく待ってから再試行してください。","Too many sends. Please wait and retry.","发送过多，请等待后重试。","전송이 너무 많습니다. 잠시 기다렸다 다시 시도하세요.","Demasiados envíos. Espera e inténtalo de nuevo."],
 ["詳細を入力してください。","Please enter details.","请输入详情。","상세 내용을 입력하세요.","Escribe los detalles."],
 ["自分を通報することはできません。","You cannot report yourself.","不能举报自己。","자기 자신은 신고할 수 없습니다.","No puedes reportarte a ti mismo."],
-["チート・AIエイム使用は即BAN（24時間）です。","Cheating / AI aimbot = instant 24h BAN.","作弊·AI自瞄即封禁24小时。","치트·AI 에임 사용은 즉시 BAN(24시간)입니다.","Trampas / aimbot IA = BAN instantáneo de 24 h."],
-["がチート検知でBANされました","was BANNED by anti-cheat","因作弊检测被封禁","가 치트 감지로 BAN되었습니다","fue BANEADO por anti-trampas"],
-["BANされました","You have been BANNED","你已被封禁","BAN되었습니다","Has sido BANEADO"],
 ["理由：","Reason: ","理由：","이유: ","Motivo: "],
-["解除時刻：","Unban time: ","解封时间：","해제 시각: ","Fin del BAN: "],
-["オンライン対戦には参加できません。ボット対戦は遊べます。","You cannot join online matches. Bot matches still work.","无法参加在线对战，可玩人机。","온라인 대전에는 참가할 수 없습니다. 봇 대전은 가능합니다.","No puedes jugar online. Sí contra bots."],
 ["クイックマッチ","Quick match","快速匹配","퀵 매치","Partida rápida"],
 ["ランキング","Ranking","排行榜","랭킹","Clasificación"],
 ["実績","Achievements","成就","업적","Logros"],
@@ -11097,7 +11097,7 @@ var DICT=[
 ["投げ物：","Throwables: ","投掷物：","투척물: ","Arrojadizos: "],
 ["グレネード💰100／フラッシュ💰100／スモーク💰80（ショップ）。爆発樽は撃つと爆発、木箱を壊すと回復/弾薬が出ます。予備弾薬は無限で、リロードすれば何度でも撃てます。","Grenade 💰100 / flash 💰100 / smoke 💰80 (shop). Barrels explode when shot; crates drop heal/ammo. Reserve ammo is infinite; reload to keep firing.","手雷💰100／闪光💰100／烟雾💰80（商店）。油桶射击爆炸，木箱掉治疗/弹药。备弹无限，装弹即可继续射击。","그레네이드💰100/플래시💰100/스모크💰80(상점). 폭발 통은 쏘면 폭발, 나무 상자를 부수면 회복/탄약. 예비 탄약은 무한, 재장전하면 계속 사격 가능.","Granada 💰100 / flash 💰100 / humo 💰80 (tienda). Barriles explotan; cajas dan cura/munición. Reserva infinita: recarga y sigue disparando."],
 ["ルール：","Rules: ","规则：","규칙: ","Reglas: "],
-["🚫 チート・AIエイム使用は即BAN（24時間）です。通報は参加者一覧からできます。","🚫 Cheating / AI aimbot = instant 24h BAN. Report from the player list.","🚫 作弊/AI自瞄立即封禁24小时。在玩家列表举报。","🚫 치트·AI 에임 사용은 즉시 BAN(24시간). 신고는 참가자 목록에서.","🚫 Trampas / aimbot IA = BAN instantáneo 24h. Denuncia desde la lista."],
+["通報は参加者一覧からできます。","Report from the player list.","可在玩家列表举报。","신고는 참가자 목록에서 할 수 있습니다.","Denuncia desde la lista de jugadores."],
 ["武器バランス表","Weapon balance","武器平衡表","무기 밸런스표","Balance de armas"],
 ["威力","DMG","威力","위력","Daño"],
 ["連射","Rate","射速","연사","Cadencia"],
@@ -11642,7 +11642,7 @@ extraPanel.innerHTML=
  '<button id="lobbyBugBtn">🐛 バグ報告</button>'+
  '<button id="lobbyReqBtn">💡 要望</button>'+
  '</div>'+
- '<div style="font-size:12px;font-weight:900;color:#ff9aa5;margin-top:7px">🚫 チート・AIエイム使用は即BAN（24時間）です。</div>';
+ '';
 (function placeExtra(){
   var wp=$("worldPanel");
   if(wp&&wp.parentNode)wp.parentNode.insertBefore(extraPanel,wp.nextSibling);
@@ -11740,7 +11740,7 @@ $("helpBtn").onclick=function(){
    "<p><b>新アクション：</b>H投げ物／J投げ物切替／Z・Lリーン／P伏せ／U射撃モード／I武器インスペクト／Kキルストリーク（3連続キルでUAV）／N長押し武器ホイール。キー・コントローラー・タッチボタンは設定で変更できます。</p>"+
    "<p><b>投げ物：</b>グレネード💰100／フラッシュ💰100／スモーク💰80（ショップ）。爆発樽は撃つと爆発、木箱を壊すと回復/弾薬が出ます。予備弾薬は無限で、リロードすれば何度でも撃てます。</p>"+
    "<p><b>拡張マガジン：</b>Lv1 装弾数+10（💰150）／Lv2 +15（💰250）／Lv3 +20（💰400）。ショップで買って武器に装着（インベントリで付け替え・外すことも可能）。同じ武器に複数付けても一番大きい効果だけが効き、リロードが少し長くなります（Lv1 +0.1秒／Lv2 +0.2秒／Lv3 +0.3秒）。</p>"+
-   "<p><b>ルール：</b>🚫 チート・AIエイム使用は即BAN（24時間）です。通報は参加者一覧からできます。</p>"+
+   "<p><b>ルール：</b>通報は参加者一覧からできます。</p>"+
    "<p><b>武器バランス表</b></p><table class='balanceTbl'><tr><th>武器</th><th>威力</th><th>連射</th><th>弾数</th><th>リロード</th><th>価格</th></tr>"+rows+"</table>"+
    "<p><b>キャラクター</b></p><table class='balanceTbl'><tr><th>キャラ</th><th>HP</th><th>スキル</th><th>パッシブ</th></tr>"+crows+"</table>");
 };
@@ -11993,22 +11993,7 @@ new MutationObserver(function(){enhanceTabList();}).observe($("tabList"),{childL
   bar.appendChild(b);
 })();
 
-/* ================= BAN通知 ================= */
-function showBan(reason,until){
-  var untilTxt="";
-  if(until){
-    var d=new Date(typeof until==="number"&&until<1e12?until*1000:until);
-    if(!isNaN(d.getTime())){
-      try{untilTxt=new Intl.DateTimeFormat(localeOf(),{dateStyle:"full",timeStyle:"short"}).format(d);}
-      catch(e){untilTxt=d.toLocaleString();}
-    }
-  }
-  showExtra("🚫 BANされました",
-    "<p>理由："+esc(reason||"チート検知")+"</p>"+
-    (untilTxt?"<p>解除時刻："+esc(untilTxt)+"</p>":"")+
-    "<p>オンライン対戦には参加できません。ボット対戦は遊べます。</p>");
-}
-/* ================= オンライン拡張（クイック/カスタム/ランキング/BAN） ================= */
+/* ================= オンライン拡張（クイック/カスタム/ランキング） ================= */
 var quickWaiting=false,quickCountdown=null,pendingScore=null;
 function wrapFn(name,fn){
   var orig=window[name];
@@ -12053,27 +12038,6 @@ wrapFn("handleNet",function(orig,self,args){
     return;
   }
   if(msg&&msg.type==="scoreSaved"){
-    return;
-  }
-  if(msg&&msg.type==="banned"){
-    var mine=(msg.id==null)||(typeof net!=="undefined"&&msg.id===net.id);
-    if(mine){
-      quickWaiting=false;syncQuickBtn();
-      try{leaveRoom(true);}catch(e){}
-      try{if(game.state!=="lobby")toLobby(false);}catch(e){}
-      showBan(msg.reason,msg.until);
-      return;
-    }
-    var nm=msg.name||"プレイヤー";
-    try{
-      removePeer(msg.id);
-      net.players=net.players.filter(function(p){return p.id!==msg.id;});
-      renderRoom();
-    }catch(e){}
-    var note="🚫 "+nm+" がチート検知でBANされました"+(msg.reason?"（"+msg.reason+"）":"");
-    try{addChatLine("システム",note);}catch(e){}
-    try{feed(esc(note));}catch(e){}
-    try{centerMsg(note,"");}catch(e){}
     return;
   }
   var r=orig.apply(self,args);
@@ -14206,7 +14170,7 @@ var SYNC_KEYS=["strikeArenaAttach","strikeArenaBgmMuted","strikeArenaBgmVol","st
  "strikeArenaSubtitles","strikeArenaXlUI","strikeArenaCharQuests","strikeArenaBtnHints","strikeArenaSniperFireAds",
  "strikeArenaUiV1","strikeArenaFriendReqOut","strikeArenaFriendReqIn","strikeArenaFriendNotices",
  "strikeArenaRank","strikeArenaVictoryEmote","strikeArenaFriendNick","strikeArenaOniChars","strikeArenaNotifsV1",
- "strikeArenaOniAnnounceV42"];
+ "strikeArenaOniAnnounceV42","strikeArenaPlayCfg"];
 var PROGRESS_KEYS=["strikeArenaStats","strikeArenaSkins","strikeArenaFriends","strikeArenaQuests",
  "strikeArenaOwned","strikeArenaItems","strikeArenaCredits","strikeArenaGrenades","strikeArenaMuted",
  "strikeArenaAttach","strikeArenaCharQuests","strikeArenaRank","strikeArenaOniChars"];
@@ -14765,7 +14729,7 @@ if(typeof window.sendPresence==="function"){
   };
 }
 /* オンライン接続メッセージ（create/join/quickMatch/spectate/globalStats等）に必ずtokenを含める。
-   globalStatsはtokenでOfficial_Takuと判定された場合のみプライベート部屋も一覧に含まれる */
+   globalStatsはtokenで認可されたアカウントの場合のみプライベート部屋も一覧に含まれる（表示名では判定しない） */
 if(typeof window.netSend==="function"){
   var origNetSend=window.netSend;
   window.netSend=function(obj){
@@ -18390,7 +18354,10 @@ function clearGroup(gr){
   try{scene.remove(gr);}catch(e){}
   gr.traverse(function(o){
     if(o.geometry)o.geometry.dispose();
-    if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}
+    /* v47: マテリアル配列では .map が Array.prototype.map になり
+       dispose 例外でロビー復帰が止まるため、配列を先に展開する */
+    if(o.material)(Array.isArray(o.material)?o.material:[o.material])
+      .forEach(function(m){if(m.map&&m.map.dispose)m.map.dispose();m.dispose();});
   });
 }
 function buildSites(){
@@ -19619,9 +19586,9 @@ function clearGroup(gr){
   try{scene.remove(gr);}catch(e){}
   gr.traverse(function(o){
     if(o.geometry)o.geometry.dispose();
-    if(o.material){if(o.material.map)o.material.map.dispose();
-      if(Array.isArray(o.material))o.material.forEach(function(m){m.dispose();});
-      else o.material.dispose();}
+    /* v47: マテリアル配列対応（.map は Array.prototype.map のため先に展開） */
+    if(o.material)(Array.isArray(o.material)?o.material:[o.material])
+      .forEach(function(m){if(m.map&&m.map.dispose)m.map.dispose();m.dispose();});
   });
 }
 function distToRoute(x,z){
@@ -20682,7 +20649,7 @@ if(typeof window.handleNet==="function"){
     try{
       if(msg&&(msg.type==="joined"||msg.type==="start"||msg.type==="voteStart")&&msg.ranked)
         setWaiting(true);
-      if(msg&&(msg.type==="error"||msg.type==="banned")&&rankedWaiting&&!rankedMatch)
+      if(msg&&msg.type==="error"&&rankedWaiting&&!rankedMatch)
         setWaiting(false);
     }catch(e){}
     return origHandleNet.apply(this,arguments);
@@ -23878,7 +23845,8 @@ function teleMat(color,op){
 function clearTelegraph(){
   if(B.tele){scene.remove(B.tele);
     B.tele.traverse(function(o){if(o.geometry)o.geometry.dispose();
-      if(o.material)o.material.dispose();});
+      if(o.material)(Array.isArray(o.material)?o.material:[o.material])
+        .forEach(function(m){m.dispose();});});
     B.tele=null;}
   B.teleSig="";
 }
@@ -28365,6 +28333,34 @@ body.thOn #bombBar,body.thOn #carBar{top:calc(98px + var(--sat,0px))}
 #actionBar{width:184px}
 @media (orientation:landscape) and (min-height:541px){body.touchMode #actionBar{width:192px}}
 @media (orientation:landscape) and (max-width:700px){#bossBar{width:calc(100vw - 252px)}#actionBar,body.touchMode #actionBar{width:112px}}
+</style>
+
+<!-- ===== v47: 全体バグ確認・修正 =====
+  1) カーロード／爆弾解除の3Dグループ破棄でマテリアル配列の .map を
+     dispose しようとして例外になり、試合後にロビーへ戻れない・次の
+     試合が始められないバグを修正（clearGroup／テレグラフ破棄）。
+  2) アカウント画面で全てのサブボタンが sticky になり、低い画面で
+     「閉じる」が説明文に重なって文字が隠れるバグを修正
+     （sticky を外しカード下部に余白）。
+  3) ゲームプレイ設定（FOV・音量・クロスヘア等 strikeArenaPlayCfg）が
+     アカウント同期の対象外で、別端末ログイン時に引き継がれないバグを修正。
+  4) 鬼登場カットインとボスHPバー／チームHUDが横画面で重なる表示を修正。
+  5) BAN機能を削除（BAN通知・チート検知BAN表示・関連UI/文言。通報は維持）。
+-->
+<style>
+/* アカウント画面: stickyは閉じるボタンだけ（他ボタンは通常配置） */
+#accountCard .accountSub{position:static;box-shadow:none}
+#accountCard #accountClose{position:static;
+  background:rgba(24,34,52,.98)}
+#accountCard{padding-bottom:22px}
+/* 設定・ショップ等のsticky閉じるボタンで末尾が隠れないよう下余白 */
+.panelCard{padding-bottom:26px}
+@media (orientation:landscape) and (max-height:540px){
+  /* 鬼カットインをボスバー／チームHUDの下へ */
+  #oniCut .cutBox{top:calc(126px + env(safe-area-inset-top,0px))}
+  #oniCut .cutTitle{font-size:min(6.5vw,32px)}
+  body.thOn #bossBar{top:calc(122px + env(safe-area-inset-top,0px))}
+}
 </style>
 
 </body>
