@@ -428,7 +428,7 @@ input[type=range]{touch-action:pan-y}
   padding:calc(20px + var(--sat)) calc(22px + var(--sar)) calc(20px + var(--sab)) calc(22px + var(--sal));
   background:radial-gradient(120% 90% at 50% 18%,#1d3a63 0%,#0d1a30 52%,#060c16 100%)}
 body.portraitBlocked #rotateOv{display:grid}
-@media (orientation:portrait){#rotateOv{display:grid}}
+/* v67: 縦画面でもロビー・ショップ・設定・バナーは使える。回転案内は試合中だけ（JSがportraitBlockedを付ける） */
 .rotateInner{max-width:340px;width:100%}
 .rotateLogo{font-size:15px;font-weight:900;letter-spacing:.34em;color:#9fd8ff}
 .rotateLogo span{color:var(--accent,#ffd23f)}
@@ -1027,7 +1027,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v66</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v67</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1040,7 +1040,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v66</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v67</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1318,7 +1318,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v66 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v67 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -2102,7 +2102,9 @@ function applyViewport(){
   camera.aspect=w/h;camera.updateProjectionMatrix();
   renderer.setPixelRatio(curPixelRatio);
   renderer.setSize(w,h,false);
-  setOrientationBlocked(h>w); /* 縦画面は案内を出して遊べないようにする */
+  /* v67: 縦画面はメニュー（ロビー/ショップ/設定/バナー/結果）はそのまま使え、
+     試合中（play/spectate）だけ回転案内を出して入力を止める */
+  setOrientationBlocked(h>w&&(game.state==="play"||game.state==="spectate"));
   if(!orientationBlocked&&game.state!=="lobby")drawMinimap();
 }
 var viewportRaf=0;
@@ -34249,6 +34251,375 @@ window.__compat={
   selfTest:runSelfTest,toast:toast,
   cfg:function(){return Object.assign({},cfg);}
 };
+})();
+</script>
+
+<!-- ===== v67: 全機種UI調整（スマホ横/縦・小スマホ・タブレット横/縦・PC） =====
+     ・縦画面でもロビー(Fortnite風)/ショップ(VALORANT風)/設定/バナー/NPC/結果が
+       そのまま使えるようにした（回転案内は試合中だけ）。
+     ・機種ごとに一目で分かる大きさへ調整: PCは大きく広く、タブレットは中間、
+       スマホ横はタブ/PLAY/カードを押しやすく、スマホ縦はタブ横スクロール＋
+       下部シート型PLAYカード、設定は行を折り返して文字とスライダーを拡大。
+     ・重なり対策: 縦ではレベル/NPC/名前/モード/アクションを四隅へ分離、
+       横小画面ではコインを畳んでタブを確保、HUDは端寄せのまま数値を拡大。 -->
+<style>
+/* ---------- 共通: 押しやすさ・読みやすさの底上げ ---------- */
+#fnTabs button{min-height:46px}
+#fnMenuBtn,#fnSetBtn{width:48px;height:48px;min-height:48px}
+body.fnLobbyOn #notifBell{width:48px;height:48px;min-height:48px;right:calc(66px + var(--sar,0px))}
+#fnCoins{min-height:44px;font-size:15px;padding:9px 16px}
+#fnActions button{min-height:48px;font-size:14.5px;padding:11px 18px}
+#fnModeChange{min-height:46px;font-size:14px}
+.setTabs button{min-height:48px;font-size:14px;padding:10px 6px}
+.setSeg button{min-height:44px;font-size:13.5px;padding:9px 14px}
+.setRow{font-size:14px}
+.setRow select{min-height:44px;font-size:14px}
+.setRow input[type=range]{height:34px}
+#bnSkip{min-height:46px;padding:10px 18px;font-size:14px}
+button:focus-visible{outline:3px solid #7ce7ff;outline-offset:2px}
+
+/* ---------- PC・大画面（1500px以上）: 大きく広く ---------- */
+@media (min-width:1500px) and (min-height:700px){
+  #fnTop{gap:14px;padding:calc(12px + var(--sat,0px)) calc(22px + var(--sar,0px)) 20px calc(22px + var(--sal,0px))}
+  #fnMenuBtn,#fnSetBtn{width:54px;height:54px;min-height:54px;font-size:23px}
+  body.fnLobbyOn #notifBell{top:calc(12px + var(--sat,0px));right:calc(88px + var(--sar,0px));width:54px;height:54px;min-height:54px}
+  #fnBellSpace{width:54px;height:54px}
+  #fnLogo{font-size:22px}#fnLogo small{font-size:10.5px}
+  #fnTabs{gap:6px}
+  #fnTabs button{font-size:19px;padding:10px 17px 9px;min-height:56px;border-radius:10px}
+  #fnTabs button small{font-size:10.5px;margin-top:3px}
+  #fnCoins{font-size:16.5px;padding:11px 20px;min-height:50px}
+  #fnName{top:calc(84px + var(--sat,0px));width:min(560px,60vw)}
+  #fnNameMain{font-size:28px}#fnNameSub{font-size:15px}
+  #fnQuest{top:calc(96px + var(--sat,0px));left:calc(24px + var(--sal,0px));width:296px;padding:16px 18px;border-radius:18px}
+  #fnQuest .fnQTitle{font-size:28px}#fnQuestTxt{font-size:13.5px}
+  #fnMode{left:calc(24px + var(--sal,0px));width:392px;padding:20px 22px 22px;border-radius:18px;
+    bottom:calc(112px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:33px}#fnModeSub{font-size:14.5px}
+  #fnModeChip{font-size:13.5px;padding:7px 14px}
+  #fnPlayBtn{min-height:72px;font-size:28px;margin-top:16px;border-radius:13px}
+  #fnModeChange{min-height:52px;font-size:15.5px;margin-top:11px}
+  #fnBottom{gap:11px;bottom:calc(18px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnBottom button{width:142px;height:80px;font-size:16.5px;padding:11px 14px;border-radius:14px}
+  #fnBottom button small{font-size:11px}
+  #fnLevel{right:calc(26px + var(--sar,0px));width:112px;
+    bottom:calc(206px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnLevelBadge{width:84px;height:84px;border-width:4px}
+  #fnLevelBadge b{font-size:32px}#fnLevelTxt{font-size:12.5px}
+  #fnActions{right:calc(22px + var(--sar,0px));bottom:calc(18px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnActions button{min-height:54px;font-size:15.5px;padding:13px 22px}
+  #npcWrap{right:calc(22px + var(--sar,0px));top:calc(112px + var(--sat,0px));width:172px}
+  #npcFig{width:132px;height:158px}#npcName{font-size:18px}
+  #npcTalk{font-size:15px;padding:8px 18px}
+  #npcWin{width:min(440px,calc(100vw - 32px));padding:16px 18px}
+  #npcText{font-size:16px}#npcChoices button{min-height:52px;font-size:15px}
+  #lobby.fnLobby #lobbyPanel{width:min(calc(1360px/var(--uiZoom,1)),calc((100vw - 32px)/var(--uiZoom,1)));
+    top:calc((84px + var(--sat,0px))/var(--uiZoom,1));padding:14px 22px 18px}
+  #settingsCard{width:min(880px,calc(96vw/var(--uiZoom,1)))}
+  #settingsCard h2{font-size:26px}
+  .setRow{font-size:15px;margin:10px 0}.setRow label{flex-basis:210px}
+  .setTabs button{font-size:15px;min-height:54px}
+  .vsItemName{font-size:15.5px}.vsPrice,.vsOwnTag{font-size:14.5px}
+  .vsCat{font-size:14px;padding:8px 4px}
+  .vsInfoTxt{font-size:14px}.vsInfoTxt b{font-size:16.5px}
+  #vsActionBtn{min-height:58px;font-size:17px;padding:14px 30px}
+  .vsAbility .vsItem{height:96px;min-height:96px}
+  #minimap{width:152px;height:152px}
+  #hpNum{font-size:31px}#ammoNum{font-size:50px}
+  #bnGrid{width:min(1320px,97vw)}
+  #bnGrid.bnL{--bnMin:198px;--bnFig:198px}#bnGrid.bnM{--bnMin:170px;--bnFig:162px}
+  .bnName{font-size:16px}.bnStat{font-size:12.5px}.bnStat b{font-size:17px}
+  #bnTitle{font-size:30px}
+}
+
+/* ---------- タブレット横・ノートPC（高さ541px以上・1500px未満） ---------- */
+@media (orientation:landscape) and (min-height:541px) and (max-width:1499px){
+  #fnTabs button{font-size:16.5px;padding:9px 13px 8px;min-height:52px}
+  #fnTabs button small{font-size:10px}
+  #fnName{top:calc(76px + var(--sat,0px))}
+  #fnNameMain{font-size:24px}#fnNameSub{font-size:13.5px}
+  #fnQuest{top:calc(88px + var(--sat,0px));width:264px;padding:14px 16px}
+  #fnQuest .fnQTitle{font-size:25px}
+  #fnMode{width:352px;padding:17px 19px 19px;
+    bottom:calc(100px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:29px}#fnModeSub{font-size:13.5px}
+  #fnPlayBtn{min-height:64px;font-size:25px}
+  #fnBottom button{width:124px;height:70px;font-size:15px;padding:9px 12px}
+  #fnBottom button small{font-size:10.5px}
+  #fnLevel{width:102px;bottom:calc(186px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnLevelBadge{width:74px;height:74px}#fnLevelBadge b{font-size:28px}
+  #npcWrap{top:calc(100px + var(--sat,0px));width:154px}
+  #npcFig{width:116px;height:139px}#npcName{font-size:16.5px}
+  #settingsCard{width:min(800px,calc(96vw/var(--uiZoom,1)))}
+  .vsItemName{font-size:14.5px}
+  #minimap{width:134px;height:134px}
+  #hpNum{font-size:28px}#ammoNum{font-size:45px}
+}
+
+/* ---------- スマホ横（高さ540px以下）: タブとPLAYを大きく、重なり排除 ---------- */
+@media (orientation:landscape) and (max-height:540px){
+  #fnTop{gap:7px;padding:calc(5px + var(--sat,0px)) calc(10px + var(--sar,0px)) 12px calc(10px + var(--sal,0px))}
+  #fnMenuBtn,#fnSetBtn{width:46px;height:46px;min-height:46px;font-size:20px}
+  body.fnLobbyOn #notifBell{top:calc(5px + var(--sat,0px));right:calc(62px + var(--sar,0px));
+    width:46px;height:46px;min-height:46px}
+  #fnBellSpace{width:46px;height:46px}
+  #fnTabs{gap:3px}
+  #fnTabs button{font-size:14px;padding:8px 10px 7px;min-height:46px;border-radius:8px}
+  #fnCoins{min-height:42px;font-size:13.5px;padding:7px 13px}
+  #fnName{top:calc(56px + var(--sat,0px));width:min(420px,44vw)}
+  #fnNameMain{font-size:19px}#fnNameSub{font-size:12px}
+  #fnQuest{top:calc(62px + var(--sat,0px));left:calc(12px + var(--sal,0px));width:214px;padding:10px 13px}
+  #fnQuest .fnQTitle{font-size:20px}#fnQuestTxt{font-size:11.5px}
+  #fnMode{left:calc(12px + var(--sal,0px));width:292px;padding:12px 15px 14px;
+    bottom:calc(70px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:23px}#fnModeSub{font-size:12px}
+  #fnPlayBtn{min-height:56px;font-size:21px;margin-top:10px}
+  #fnModeChange{min-height:44px;font-size:13px;margin-top:7px}
+  #fnBottom{gap:7px;bottom:calc(10px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnBottom button{width:100px;height:54px;font-size:13px;padding:6px 9px}
+  #fnLevel{right:calc(14px + var(--sar,0px));width:86px;
+    bottom:calc(140px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnLevelBadge{width:60px;height:60px}#fnLevelBadge b{font-size:22px}
+  #fnActions{right:calc(12px + var(--sar,0px));bottom:calc(10px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnActions button{min-height:46px;font-size:13.5px;padding:9px 15px}
+  #npcWrap{top:calc(60px + var(--sat,0px));right:calc(12px + var(--sar,0px));width:120px}
+  #npcFig{width:86px;height:103px}#npcName{font-size:14px}
+  #npcTalk{font-size:12.5px;padding:6px 13px}
+  #npcWin{width:min(400px,calc(100vw - 20px))}
+  #npcText{font-size:14px}#npcChoices button{min-height:46px;font-size:13.5px}
+  #lobby.fnLobby #lobbyPanel{top:calc((58px + var(--sat,0px))/var(--uiZoom,1));
+    width:min(calc(1180px/var(--uiZoom,1)),calc((100vw - 16px)/var(--uiZoom,1)));padding:9px 14px 12px}
+  .setTabs button{min-height:46px;font-size:13.5px}
+  .vsItemName{font-size:12.5px}.vsPrice,.vsOwnTag{font-size:12px}
+  .vsItem{min-height:60px}
+  .vsAbility .vsItem{height:70px;min-height:70px}
+  #vsActionBtn{min-height:50px;font-size:15px}
+  #minimap{width:98px;height:98px}
+  #hpNum{font-size:26px}#ammoNum{font-size:38px}
+  #bnSkip{min-height:44px}
+}
+/* 横で幅が狭い機種: コインを畳んでタブの幅を確保 */
+@media (orientation:landscape) and (max-width:900px){
+  #fnCoins{display:none}
+  #fnTabs button{font-size:12.5px;padding:7px 6px 6px}
+}
+/* 小さいスマホ横（高さ400px以下） */
+@media (orientation:landscape) and (max-height:400px){
+  #fnTabs button{font-size:12px;min-height:44px;padding:6px 5px}
+  #fnName{top:calc(52px + var(--sat,0px))}
+  #fnNameMain{font-size:17px}
+  #fnQuest{width:184px;padding:8px 11px}
+  #fnQuest .fnQTitle{font-size:17px}
+  #fnMode{width:min(276px,42vw);padding:10px 13px 12px;
+    bottom:calc(62px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:20px}
+  #fnPlayBtn{min-height:52px;font-size:19px}
+  #fnModeChange{min-height:42px}
+  #fnBottom button{width:90px;height:48px;font-size:12px}
+  #fnLevel{bottom:calc(122px + max(var(--sab,0px),var(--bottom-padding,0px)));width:76px}
+  #fnLevelBadge{width:52px;height:52px}#fnLevelBadge b{font-size:19px}
+  #fnActions button{min-height:44px;font-size:12.5px;padding:8px 12px}
+  #npcWrap{top:calc(54px + var(--sat,0px));width:104px}
+  #npcFig{width:72px;height:86px}
+  #npcTalk{font-size:11.5px;padding:5px 11px}
+  .vsItem{min-height:54px}
+  .vsAbility .vsItem{height:62px;min-height:62px}
+}
+
+/* ---------- タブレット縦（701〜1100px） ---------- */
+@media (orientation:portrait) and (min-width:701px) and (max-width:1100px){
+  #fnTop{flex-wrap:wrap;row-gap:6px;padding:calc(10px + var(--sat,0px)) calc(16px + var(--sar,0px)) 14px calc(16px + var(--sal,0px))}
+  #fnTabs{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto;touch-action:pan-x;
+    scrollbar-width:none;padding-bottom:2px}
+  #fnTabs::-webkit-scrollbar{display:none}
+  #fnTabs button{flex:none;font-size:16px;padding:10px 16px 9px;min-height:54px}
+  #fnTabs button small{display:block;font-size:10px}
+  #fnName{top:calc(140px + var(--sat,0px));width:min(480px,62vw)}
+  #fnNameMain{font-size:26px}#fnNameSub{font-size:14px}
+  #fnQuest{display:block;top:calc(150px + var(--sat,0px));left:calc(18px + var(--sal,0px));
+    width:256px;padding:14px 16px}
+  #fnQuest .fnQTitle{font-size:24px}#fnQuestTxt{font-size:12.5px}
+  #npcWrap{top:calc(150px + var(--sat,0px));right:calc(18px + var(--sar,0px));width:140px}
+  #npcFig{width:104px;height:124px}
+  #fnMode{left:calc(20px + var(--sal,0px));width:380px;padding:18px 20px 20px;
+    bottom:calc(108px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:30px}#fnModeSub{font-size:14px}
+  #fnPlayBtn{min-height:66px;font-size:26px}
+  #fnBottom{display:flex;gap:9px;bottom:calc(20px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnBottom button{width:118px;height:70px;font-size:15px;padding:9px 12px}
+  #fnBottom button small{display:block;font-size:10.5px}
+  #fnLevel{right:calc(22px + var(--sar,0px));width:104px;
+    bottom:calc(196px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnLevelBadge{width:76px;height:76px}#fnLevelBadge b{font-size:29px}
+  #fnLevelTxt{display:block}
+  #fnActions{right:calc(18px + var(--sar,0px));bottom:calc(20px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #lobby.fnLobby #lobbyPanel{top:calc((132px + var(--sat,0px))/var(--uiZoom,1));
+    width:calc((100vw - 28px)/var(--uiZoom,1));padding:13px 18px 16px}
+  #settingsCard{width:min(820px,calc(95vw/var(--uiZoom,1)))}
+  .vsPlayer{width:164px}
+  .vsGrid{grid-template-columns:repeat(5,minmax(0,1fr)) 106px}
+  .vsItemName{font-size:13.5px}
+  #bnGrid.bnL{--bnMin:182px;--bnFig:182px}#bnGrid.bnM{--bnMin:158px;--bnFig:150px}
+  #minimap{width:126px;height:126px}
+}
+
+/* ---------- スマホ縦（700px以下）: タブ横スクロール＋下部シート ---------- */
+@media (orientation:portrait) and (max-width:700px){
+  #fnTop{flex-wrap:wrap;row-gap:5px;gap:7px;
+    padding:calc(8px + var(--sat,0px)) calc(12px + var(--sar,0px)) 12px calc(12px + var(--sal,0px))}
+  #fnMenuBtn,#fnSetBtn{width:50px;height:50px;min-height:50px;font-size:21px}
+  body.fnLobbyOn #notifBell{top:calc(8px + var(--sat,0px));right:calc(68px + var(--sar,0px));
+    width:50px;height:50px;min-height:50px}
+  #fnBellSpace{width:50px;height:50px}
+  #fnCoins{display:block;min-height:46px;font-size:14px;padding:9px 15px}
+  #fnTabs{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto;touch-action:pan-x;
+    scrollbar-width:none;gap:4px;padding:2px 0}
+  #fnTabs::-webkit-scrollbar{display:none}
+  #fnTabs button{flex:none;font-size:14.5px;padding:9px 15px 8px;min-height:54px;border-radius:10px;
+    background:rgba(8,16,32,.45)}
+  #fnTabs button small{display:block;font-size:9.5px;margin-top:2px}
+  #fnTabs button.sel{background:#fff}
+  #fnName{top:calc(134px + var(--sat,0px));width:94vw}
+  #fnNameMain{font-size:24px}#fnNameSub{display:block;font-size:13.5px}
+  #fnQuest{display:none}
+  #fnLevel{left:calc(12px + var(--sal,0px));right:auto;top:calc(196px + var(--sat,0px));
+    bottom:auto;width:88px}
+  #fnLevelBadge{width:64px;height:64px}#fnLevelBadge b{font-size:24px}
+  #fnLevelTxt{display:block;font-size:11.5px}
+  #npcWrap{top:calc(188px + var(--sat,0px));right:calc(10px + var(--sar,0px));width:108px}
+  #npcFig{width:80px;height:96px}#npcName{font-size:14.5px}
+  #npcTalk{font-size:12.5px;padding:7px 13px}
+  #npcWin{left:calc(10px + var(--sal,0px));right:calc(10px + var(--sar,0px));width:auto;
+    top:auto;bottom:calc(12px + max(var(--sab,0px),var(--bottom-padding,0px)));
+    transform:translateY(14px);max-height:calc(100dvh - 150px);padding:14px 16px}
+  #npcWin.on{transform:none}
+  #npcText{font-size:15.5px;line-height:1.8}
+  #npcChoices button{min-height:54px;font-size:14.5px;padding:11px 10px}
+  #fnMode{left:calc(12px + var(--sal,0px));right:calc(12px + var(--sar,0px));width:auto;
+    padding:16px 18px 18px;border-radius:18px;
+    bottom:calc(76px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:27px}#fnModeSub{font-size:13.5px}
+  #fnModeChip{font-size:13px;padding:6px 13px}
+  #fnPlayBtn{min-height:66px;font-size:25px;margin-top:14px;border-radius:13px}
+  #fnModeChange{min-height:50px;font-size:14.5px;margin-top:10px}
+  #fnBottom{display:none}
+  #fnActions{right:calc(12px + var(--sar,0px));left:auto;
+    bottom:calc(14px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnActions button{min-height:50px;font-size:14px;padding:11px 17px}
+  #lobby.fnLobby #lobbyPanel{top:calc((128px + var(--sat,0px))/var(--uiZoom,1));
+    width:calc((100vw - 16px)/var(--uiZoom,1));padding:12px 14px 16px;border-radius:16px}
+  #charRow{grid-template-columns:repeat(2,1fr);gap:9px}
+  .seg button,.setupGroup .seg button{min-height:50px;font-size:13.5px;padding:9px 13px}
+  .netBtn{min-height:54px;font-size:15px}
+  .txtInput{min-height:52px;font-size:15px}
+  #startBtn{min-height:62px;font-size:21px}
+  /* 設定: タブ3列・行を折り返して文字とスライダーを大きく */
+  #settingsCard{width:calc(97vw/var(--uiZoom,1));padding:16px 16px 20px}
+  #settingsCard h2{font-size:24px}
+  .setTabs{gap:7px}
+  .setTabs button{flex:1 1 29%;min-height:54px;font-size:14.5px}
+  .setRow{flex-wrap:wrap;font-size:14.5px;margin:12px 0;row-gap:5px}
+  .setRow label{flex:1 1 100%;font-size:14.5px}
+  .setRow input[type=range]{flex:1 1 60%;height:40px}
+  .setRow output{flex:0 0 68px;font-size:15.5px}
+  .setRow select{flex:1 1 100%;min-height:50px;font-size:15px}
+  .setSeg button{min-height:50px;font-size:14px;padding:10px 15px}
+  .setToggle{min-height:52px;font-size:15px}
+  .setNote{font-size:12.5px}
+  /* ショップ縦: カードと購入ボタンを大きく */
+  .vsTop{height:58px}
+  .vsScore b{font-size:27px}.vsTimer{font-size:23px}
+  #shopOv #shopCloseBtn{min-width:56px;height:50px;min-height:50px;font-size:21px}
+  .vsCharIcon{width:48px;height:48px;font-size:25px}
+  .vsCharName{font-size:15.5px}.vsCredits b{font-size:21px}
+  .vsCat{font-size:12.5px;padding:7px 3px}
+  .vsItem{min-height:106px;padding:9px 10px}
+  .vsCol .vsItem{height:106px}
+  .vsItemName{font-size:13.5px}
+  .vsPrice,.vsOwnTag{font-size:13px}
+  .vsAbility .vsItem{height:88px;min-height:88px}
+  .vsInfoTxt{font-size:13px}.vsInfoTxt b{font-size:15.5px}
+  #vsActionBtn{min-height:58px;font-size:17px}
+  /* バナー縦: カードを大きく、多い時はスクロール */
+  #bnTitle{font-size:22px}
+  #bnSkip{min-height:50px;padding:11px 19px;font-size:14.5px}
+  #bnGrid{gap:9px;width:98vw}
+  #bnGrid.bnL{--bnMin:152px;--bnFig:152px}#bnGrid.bnM{--bnMin:134px;--bnFig:126px}
+  #bnGrid.bnS{--bnMin:114px;--bnFig:106px}
+  #bnGrid.bnXS{--bnMin:100px;--bnFig:90px;max-height:calc(100dvh - 104px)}
+  .bnName{font-size:15px;padding:8px 10px 5px}
+  .bnStat{font-size:12px}.bnStat b{font-size:16.5px}.bnStat b.bnRank{font-size:14.5px}
+  #bnPreview{max-width:262px}#bnPreview .bnCard{max-width:262px}
+  #bnPreview .bnFig{height:216px}
+  .bnPickGrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .bnPick{min-height:52px;font-size:13px}.bnPick svg{height:64px}
+  .bnSw{width:60px;height:48px;min-height:48px;font-size:11.5px}
+  /* HUD縦（観戦・結果・ショップ中など） */
+  #topBar{max-width:calc((100vw - 16px)/var(--uiZoom,1));gap:9px;padding:7px 13px;font-size:13.5px}
+  #minimap{width:94px;height:94px}
+  #hpWrap{width:min(210px,calc(52vw/var(--uiZoom,1)))}
+  #hpNum{font-size:27px}#ammoNum{font-size:40px}
+  #chatWrap{width:calc(80vw/var(--uiZoom,1));
+    bottom:calc(196px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  .card{max-width:calc((100vw - 16px)/var(--uiZoom,1))}
+  .panelCard{width:min(600px,calc((100vw - 16px)/var(--uiZoom,1)))}
+}
+/* 小さいスマホ縦（380px以下） */
+@media (orientation:portrait) and (max-width:380px){
+  #fnTabs button{font-size:13.5px;padding:8px 12px 7px;min-height:50px}
+  #fnNameMain{font-size:21px}
+  #fnLevel{top:calc(188px + var(--sat,0px));width:76px}
+  #fnLevelBadge{width:56px;height:56px}#fnLevelBadge b{font-size:21px}
+  #npcWrap{top:calc(182px + var(--sat,0px));width:96px}
+  #npcFig{width:68px;height:82px}
+  #fnMode{padding:14px 15px 16px}
+  #fnModeTitle{font-size:23px}
+  #fnPlayBtn{min-height:60px;font-size:22px}
+  #fnActions button{padding:10px 13px;font-size:13px}
+  .setTabs button{flex-basis:45%}
+  .vsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){#npcWin{transition:none}}
+</style>
+<script>
+/* v67: 縦画面はメニュー使用可・試合中だけ回転案内。機種クラスも付与して
+   どの端末でも同じ判定でUIが切り替わるようにする。 */
+(function(){
+"use strict";
+function deviceClass(){
+  var w=window.innerWidth,h=window.innerHeight;
+  if(!w||!h||!document.body)return;
+  var portrait=h>w;
+  var kind=portrait?(w<=700?"phone-portrait":w<=1100?"tablet-portrait":"pc")
+    :(h<=540?"phone-landscape":w>=1500?"pc":w>=701?"tablet-landscape":"phone-landscape");
+  document.body.setAttribute("data-device",kind);
+  document.body.classList.toggle("devPortrait",portrait);
+  document.body.classList.toggle("devLandscape",!portrait);
+  /* 試合が始まった/終わった瞬間に回転案内を出し入れする（resizeが無くても追従） */
+  try{
+    if(typeof game!=="undefined"&&typeof setOrientationBlocked==="function"){
+      var blocked=portrait&&(game.state==="play"||game.state==="spectate");
+      if(blocked!==document.body.classList.contains("portraitBlocked"))
+        setOrientationBlocked(blocked);
+    }
+  }catch(e){}
+}
+deviceClass();
+addEventListener("resize",deviceClass);
+addEventListener("orientationchange",function(){
+  deviceClass();setTimeout(deviceClass,150);setTimeout(deviceClass,400);});
+if(window.visualViewport)visualViewport.addEventListener("resize",deviceClass);
+setInterval(deviceClass,500);
+/* 縦画面のタブ横スクロール: 選んだタブが見える位置へ寄せる */
+var tabs=document.getElementById("fnTabs");
+if(tabs)tabs.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest("button"):null;
+  if(b&&b.scrollIntoView)setTimeout(function(){
+    try{b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});}catch(err){}
+  },30);
+});
+window.__deviceUI={refresh:deviceClass,
+  kind:function(){return document.body?document.body.getAttribute("data-device"):null;}};
 })();
 </script>
 
