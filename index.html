@@ -1027,7 +1027,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v70</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v71</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1040,7 +1040,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v70</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v71</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1318,7 +1318,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v68 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v71 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -11324,7 +11324,7 @@ var DICT=[
 ["デイリー報酬（受取済み）","Daily reward (claimed)","每日奖励（已领取）","일일 보상 (수령 완료)","Recompensa diaria (reclamada)"],
 ["称号なし","No title","无称号","칭호 없음","Sin título"],
 ["単発","Single","单场","단판","Única"],
-["ボット","Bots ","机器人","봇 ","Bots "],
+["ボット","Bots: ","机器人","봇 ","Bots: "],
 ["ボット（1〜8）","Bots (1-8)","机器人（1-8）","봇 (1~8)","Bots (1-8)"],
 ["試合数を減らす","Fewer matches","减少场数","경기 수 줄이기","Menos partidas"],
 ["試合数を増やす","More matches","增加场数","경기 수 늘리기","Más partidas"],
@@ -11762,7 +11762,129 @@ var DICT=[
 ["もう一度押すと初期値に戻ります", "Press again to reset", "再按一次重置", "한 번 더 누르면 초기화됩니다", "Pulsa otra vez para restablecer"],
 ["初期値に戻しました", "Settings reset", "已重置", "초기화했습니다", "Ajustes restablecidos"],
 ["変更は即反映・自動保存されます。FOVは60〜110、モーション軽減ON時は最大80までになります。", "Changes apply and save instantly. FOV 60–110 (max 80 with motion reduction on).", "更改立即生效并自动保存。FOV 60〜110，减少动态开启时最大80。", "변경은 즉시 반영·자동 저장됩니다. FOV는 60~110, 모션 감소 ON 시 최대 80까지입니다.", "Los cambios se aplican y guardan al instante. FOV 60–110 (máx. 80 con reducción de movimiento)."],
-["音量", "Volume", "音量", "볼륨", "Volumen"]
+["音量", "Volume", "音量", "볼륨", "Volumen"],
+["推奨環境を満たしています", "Meets recommended specs", "满足推荐配置", "권장 환경을 충족합니다", "Cumple lo recomendado"],
+["最低環境を満たしています（画質「自動」推奨）", "Meets minimum specs (Auto graphics recommended)", "满足最低配置（推荐画质「自动」）", "최소 환경을 충족합니다(화질「자동」권장)", "Cumple el mínimo (gráficos Auto recomendado)"],
+["性能が低めです（画質「低」・省電力モード推奨）", "Low performance (Low graphics / power-saving recommended)", "性能较低（推荐画质「低」·省电模式）", "성능이 낮습니다(화질「낮음」·절전 모드 권장)", "Rendimiento bajo (gráficos Bajos / ahorro recomendado)"],
+["描画（WebGL）", "Graphics (WebGL)", "渲染（WebGL）", "렌더링(WebGL)", "Gráficos (WebGL)"],
+["保存領域（localStorage）", "Storage (localStorage)", "存储空间（localStorage）", "저장 영역(localStorage)", "Almacenamiento (localStorage)"],
+["音声（Web Audio）", "Audio (Web Audio)", "音频（Web Audio）", "오디오(Web Audio)", "Audio (Web Audio)"],
+["オンライン接続", "Online connection", "在线连接", "온라인 연결", "Conexión en línea"],
+["接続中", "connected", "已连接", "연결됨", "conectado"],
+["接続試行中", "connecting", "连接中", "연결 시도 중", "conectando"],
+["未接続（ボット戦は可）", "not connected (bot matches OK)", "未连接（可打人机）", "미연결(봇 대전 가능)", "sin conexión (bots OK)"],
+["ネットワーク", "Network", "网络", "네트워크", "Red"],
+["未接続", "none connected", "未连接", "미연결", "sin conexión"],
+["タッチ操作", "Touch", "触摸操作", "터치 조작", "Táctil"],
+["ポインターロック（PC視点）", "Pointer Lock", "指针锁定（PC视角）", "포인터 락(PC 시점)", "Bloqueo de puntero"],
+["全画面表示", "Fullscreen", "全屏显示", "전체 화면", "Pantalla completa"],
+["ボイスチャット（WebRTC）", "Voice chat (WebRTC)", "语音聊天（WebRTC）", "음성 채팅(WebRTC)", "Chat de voz (WebRTC)"],
+["バッテリー情報", "Battery API", "电池信息", "배터리 정보", "Batería (API)"],
+["セーフエリア（ノッチ対応）", "Safe area (notch)", "安全区（刘海屏）", "세이프 에어리어(노치 대응)", "Área segura (notch)"],
+["リフレッシュレート計測", "Refresh rate", "刷新率测量", "주사율 측정", "Medición de refresco"],
+["⚠ 読み込めませんでした（ファイル形式を確認してください）", "⚠ Import failed (check the file format)", "⚠ 读取失败（请确认文件格式）", "⚠ 불러오지 못했습니다(파일 형식을 확인해 주세요)", "⚠ Importación fallida (revisa el formato)"],
+["もう一度押すと実行します", "Press again to confirm", "再按一次执行", "한 번 더 누르면 실행합니다", "Pulsa otra vez para confirmar"],
+["FPS（平均／1% low）", "FPS (avg / 1% low)", "FPS（平均／1% low）", "FPS(평균/1% low)", "FPS (media / 1% low)"],
+["フレーム時間", "Frame time", "帧时间", "프레임 시간", "Tiempo de fotograma"],
+["長いフレーム（50ms超）", "Long frames (>50ms)", "长帧（超过50ms）", "긴 프레임(50ms 초과)", "Fotogramas largos (>50ms)"],
+["リフレッシュレート", "Refresh rate", "刷新率", "주사율", "Refresco"],
+["描画解像度倍率", "Render scale", "渲染分辨率倍率", "렌더링 해상도 배율", "Escala de renderizado"],
+["ドローコール／三角形", "Draw calls / triangles", "绘制调用／三角形", "드로우 콜/삼각형", "Draw calls / triángulos"],
+["GPUリソース（形状／質感）", "GPU resources (geo/tex)", "GPU资源（几何／纹理）", "GPU 리소스(형상/질감)", "Recursos GPU (geo/tex)"],
+["JSメモリ", "JS heap", "JS内存", "JS 메모리", "Memoria JS"],
+["通信状態", "Connection", "通信状态", "통신 상태", "Conexión"],
+["応答が遅れています", "responses delayed", "响应延迟", "응답이 지연되고 있습니다", "respuestas lentas"],
+["破棄した不正・過剰メッセージ", "Dropped invalid/excess msgs", "已丢弃的无效/过量消息", "폐기한 부정·과잉 메시지", "Mensajes inválidos descartados"],
+["読み込み時間", "Load time", "加载时间", "로딩 시간", "Tiempo de carga"],
+["この端末", "This device", "此设备", "이 기기", "Este dispositivo"],
+["ブラウザ", "Browser", "浏览器", "브라우저", "Navegador"],
+["画面", "Screen", "画面", "화면", "Pantalla"],
+["コア", " cores", " 核", " 코어", " núcleos"],
+["非公開", "n/a", "未公开", "비공개", "n/d"],
+["描画", "Graphics", "渲染", "렌더링", "Gráficos"],
+["WebGL不可", "No WebGL", "WebGL不可用", "WebGL 불가", "Sin WebGL"],
+["入力", "Input", "输入", "입력", "Entrada"],
+["回線", "Network", "线路", "회선", "Red"],
+["データセーバーON", "data saver ON", "省流量已开", "데이터 세이버 ON", "ahorro de datos ON"],
+["バッテリー", "Battery", "电池", "배터리", "Batería"],
+["（充電中）", " (charging)", "（充电中）", "(충전 중)", " (cargando)"],
+["言語／タイムゾーン", "Language / timezone", "语言／时区", "언어/시간대", "Idioma / zona horaria"],
+["動作性能（ライブ）", "Performance (live)", "运行性能（实时）", "동작 성능(라이브)", "Rendimiento (en vivo)"],
+["省電力・表示", "Power & display", "省电·显示", "절전·표시", "Ahorro y pantalla"],
+["省電力モード（30fps・エフェクト削減）", "Power-saving mode (30fps, fewer effects)", "省电模式（30fps·减少特效）", "절전 모드(30fps·이펙트 감소)", "Ahorro (30fps, menos efectos)"],
+["試合中に画面を消さない（WakeLock）", "Keep screen on during matches (WakeLock)", "比赛中保持屏幕常亮（WakeLock）", "경기 중 화면 켜짐 유지(WakeLock)", "Pantalla encendida en partida (WakeLock)"],
+["高コントラスト表示", "High contrast", "高对比度显示", "고대비 표시", "Contraste alto"],
+["アカウント・サーバー", "Account & server", "账号·服务器", "계정·서버", "Cuenta y servidor"],
+["オフライン可（前回ログイン済み）", "offline OK (previously logged in)", "可离线（此前已登录）", "오프라인 가능(이전 로그인됨)", "sin conexión OK (sesión previa)"],
+["未ログイン", "not logged in", "未登录", "미로그인", "sin sesión"],
+["サーバー状態", "Server", "服务器状态", "서버 상태", "Servidor"],
+["メンテナンス中", "maintenance", "维护中", "점검 중", "mantenimiento"],
+["接続できません", "unreachable", "无法连接", "연결할 수 없습니다", "inaccesible"],
+["正常", "OK", "正常", "정상", "OK"],
+["確認中", "checking", "确认中", "확인 중", "comprobando"],
+["オンライン人数", "Players online", "在线人数", "온라인 인원", "Jugadores en línea"],
+["端末時刻のずれ", "Clock skew", "设备时间偏差", "기기 시각 오차", "Desfase del reloj"],
+["（ずれが大きいです）", "(large skew)", "（偏差较大）", "(오차가 큽니다)", "(desfase grande)"],
+["💾 今すぐアカウントへ同期", "💾 Sync to account now", "💾 立即同步到账号", "💾 지금 계정에 동기화", "💾 Sincronizar ahora"],
+["🔄 更新・サーバー状態を確認", "🔄 Check update / server", "🔄 检查更新·服务器状态", "🔄 업데이트·서버 상태 확인", "🔄 Comprobar actualización / servidor"],
+["データ保護・ストレージ", "Data protection & storage", "数据保护·存储", "데이터 보호·스토리지", "Protección y almacenamiento"],
+["この端末の保存データ", "Local save data", "此设备的存档", "이 기기의 저장 데이터", "Datos locales"],
+["ブラウザ容量（使用／上限）", "Browser storage (used / quota)", "浏览器容量（已用／上限）", "브라우저 용량(사용/상한)", "Almacenamiento del navegador (uso / cuota)"],
+["自動削除からの保護", "Eviction protection", "防自动删除保护", "자동 삭제 보호", "Protección contra borrado"],
+["保護中", "persisted", "保护中", "보호 중", "protegido"],
+["未保護", "not persisted", "未保护", "미보호", "sin proteger"],
+["バックアップ", "Backup", "备份", "백업", "Copia"],
+["なし", "none", "无", "없음", "ninguna"],
+["🛡 保存データを保護する", "🛡 Protect save data", "🛡 保护存档数据", "🛡 저장 데이터 보호", "🛡 Proteger datos"],
+["📤 セーブを書き出す", "📤 Export save", "📤 导出存档", "📤 세이브 내보내기", "📤 Exportar partida"],
+["📥 セーブを読み込む", "📥 Import save", "📥 导入存档", "📥 세이브 불러오기", "📥 Importar partida"],
+["↩ バックアップから復旧", "↩ Restore from backup", "↩ 从备份恢复", "↩ 백업에서 복구", "↩ Restaurar copia"],
+["🧹 キャッシュ・ログを消す", "🧹 Clear cache & logs", "🧹 清除缓存·日志", "🧹 캐시·로그 삭제", "🧹 Borrar caché y registro"],
+["♻ メモリ整理", "♻ Free memory", "♻ 整理内存", "♻ 메모리 정리", "♻ Liberar memoria"],
+["権限・入出力機器", "Permissions & devices", "权限·输入输出设备", "권한·입출력 기기", "Permisos y dispositivos"],
+["マイク権限", "Microphone", "麦克风权限", "마이크 권한", "Micrófono"],
+["通知権限", "Notifications", "通知权限", "알림 권한", "Notificaciones"],
+["音声出力／マイク数", "Audio out / mics", "音频输出／麦克风数", "오디오 출력/마이크 수", "Salida de audio / micrófonos"],
+["出力先切替（setSinkId）", "Output switching", "输出切换（setSinkId）", "출력 전환(setSinkId)", "Cambio de salida"],
+["外部ディスプレイ", "External display", "外部显示器", "외부 디스플레이", "Pantalla externa"],
+["未接続／非対応", "none / unsupported", "未连接／不支持", "미연결/미지원", "ninguna / no compatible"],
+["🔔 通知を許可する", "🔔 Allow notifications", "🔔 允许通知", "🔔 알림 허용", "🔔 Permitir notificaciones"],
+["🖥 外部ディスプレイを確認", "🖥 Check external displays", "🖥 检查外部显示器", "🖥 외부 디스플레이 확인", "🖥 Comprobar pantallas externas"],
+["動作チェック", "Self-test", "运行检查", "동작 체크", "Autoprueba"],
+["ボタンを押すとこの端末で使える機能を確認します。", "Press the button to check what works on this device.", "按下按钮检查此设备可用的功能。", "버튼을 누르면 이 기기에서 쓸 수 있는 기능을 확인합니다.", "Pulsa el botón para comprobar qué funciona en este dispositivo."],
+["▶ 動作チェックを実行", "▶ Run self-test", "▶ 运行检查", "▶ 동작 체크 실행", "▶ Ejecutar autoprueba"],
+["対応環境", "Supported environment", "支持环境", "대응 환경", "Entorno compatible"],
+["プライバシー・ログ", "Privacy & logs", "隐私·日志", "프라이버시·로그", "Privacidad y registro"],
+["（エラー・異常の記録はありません）", "(no errors or anomalies recorded)", "（无错误·异常记录）", "(오류·이상 기록이 없습니다)", "(sin errores registrados)"],
+["異常検知: ", "Anomalies: ", "异常检测: ", "이상 감지: ", "Anomalías: "],
+["📋 ログをコピー", "📋 Copy log", "📋 复制日志", "📋 로그 복사", "📋 Copiar registro"],
+["👤 アカウント画面（削除含む）", "👤 Account (incl. deletion)", "👤 账号页面（含删除）", "👤 계정 화면(삭제 포함)", "👤 Cuenta (incl. eliminar)"],
+["🗑 この端末のデータを全削除", "🗑 Delete all local data", "🗑 删除此设备全部数据", "🗑 이 기기 데이터 전체 삭제", "🗑 Borrar todos los datos locales"],
+["💾 同期しました", "💾 Synced", "💾 已同步", "💾 동기화했습니다", "💾 Sincronizado"],
+["⚠ 同期できませんでした（ログイン・通信を確認）", "⚠ Sync failed (check login/connection)", "⚠ 同步失败（请确认登录·通信）", "⚠ 동기화하지 못했습니다(로그인·통신 확인)", "⚠ Sincronización fallida (revisa sesión/conexión)"],
+["⚠ サーバーに接続できませんでした", "⚠ Could not reach the server", "⚠ 无法连接服务器", "⚠ 서버에 연결하지 못했습니다", "⚠ No se pudo conectar al servidor"],
+["🛡 保存データを保護しました", "🛡 Save data is protected", "🛡 已保护存档数据", "🛡 저장 데이터를 보호했습니다", "🛡 Datos protegidos"],
+["△ ブラウザが保護を許可しませんでした（アカウント同期が安全です）", "△ Browser did not grant persistence (account sync is safer)", "△ 浏览器未允许保护（账号同步更安全）", "△ 브라우저가 보호를 허용하지 않았습니다(계정 동기화가 안전합니다)", "△ El navegador no permitió la protección (sincroniza tu cuenta)"],
+["△ このブラウザは対応していません", "△ Not supported here", "△ 此浏览器不支持", "△ 이 브라우저는 지원하지 않습니다", "△ No compatible en este navegador"],
+["↩ バックアップから復旧しました。再読み込みします", "↩ Restored from backup. Reloading…", "↩ 已从备份恢复，正在重新加载", "↩ 백업에서 복구했습니다. 다시 불러옵니다", "↩ Restaurado. Recargando…"],
+["⚠ 使えるバックアップがありません", "⚠ No usable backup", "⚠ 无可用备份", "⚠ 쓸 수 있는 백업이 없습니다", "⚠ Sin copia utilizable"],
+["🧹 キャッシュ・ログを消しました", "🧹 Cache & logs cleared", "🧹 已清除缓存·日志", "🧹 캐시·로그를 지웠습니다", "🧹 Caché y registro borrados"],
+["🧹 ログを消しました", "🧹 Logs cleared", "🧹 已清除日志", "🧹 로그를 지웠습니다", "🧹 Registro borrado"],
+["♻ メモリ整理をしました", "♻ Memory freed", "♻ 已整理内存", "♻ 메모리를 정리했습니다", "♻ Memoria liberada"],
+["△ このブラウザは通知に対応していません", "△ Notifications unsupported", "△ 此浏览器不支持通知", "△ 이 브라우저는 알림을 지원하지 않습니다", "△ Notificaciones no compatibles"],
+["🔔 通知を許可しました", "🔔 Notifications allowed", "🔔 已允许通知", "🔔 알림을 허용했습니다", "🔔 Notificaciones permitidas"],
+["通知は許可されませんでした", "Notifications not allowed", "通知未获允许", "알림이 허용되지 않았습니다", "Notificaciones no permitidas"],
+["△ 確認できませんでした（権限が必要です）", "△ Could not check (permission required)", "△ 无法确认（需要权限）", "△ 확인할 수 없었습니다(권한 필요)", "△ No se pudo comprobar (permiso necesario)"],
+["🖥 外部ディスプレイに接続中です", "🖥 External display connected", "🖥 已连接外部显示器", "🖥 외부 디스플레이에 연결 중입니다", "🖥 Pantalla externa conectada"],
+["△ 外部ディスプレイは検出されませんでした", "△ No external display detected", "△ 未检测到外部显示器", "△ 외부 디스플레이가 감지되지 않았습니다", "△ No se detectó pantalla externa"],
+["📋 ログをコピーしました", "📋 Log copied", "📋 已复制日志", "📋 로그를 복사했습니다", "📋 Registro copiado"],
+["🗑 この端末のデータを削除しました。再読み込みします", "🗑 Local data deleted. Reloading…", "🗑 已删除此设备数据，正在重新加载", "🗑 이 기기 데이터를 삭제했습니다. 다시 불러옵니다", "🗑 Datos locales borrados. Recargando…"],
+["バトルロワイヤル", "Battle Royale", "大逃杀", "배틀로얄", "Battle Royale"],
+["バナー", "Banner", "横幅", "배너", "Estandarte"],
+["ミナ", "Mina", "米娜", "미나", "Mina"],
+["話しかける", "Talk", "交谈", "말 걸기", "Hablar"],
+["案内NPC", "GUIDE NPC", "向导NPC", "안내 NPC", "NPC guía"],
+["初期", "Start", "初始", "초기", "Inicio"]
 ];
 var DICT_SORTED=DICT.slice().sort(function(a,b){return b[0].length-a[0].length;});
 var langChoice="auto",curLang="ja";
@@ -11775,13 +11897,17 @@ function tzLang(){
   return null;
 }
 function detectLang(){
+  /* 国（タイムゾーン）を最優先: 日本在住ならブラウザ言語が英語でも日本語。
+     判定できない国ではブラウザ言語、それも無ければ英語。手動選択が常に優先。 */
+  var tz=tzLang();
+  if(tz)return tz;
   var list=[];
   try{list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];}catch(e){}
   for(var i=0;i<list.length;i++){
     var p=String(list[i]||"").toLowerCase().split("-")[0];
     if(LANGS.indexOf(p)>=0)return p;
   }
-  return tzLang()||"en";
+  return "en";
 }
 var trCache={},trCacheN=0;
 function translateStr(s){
@@ -30351,61 +30477,66 @@ function $(id){return document.getElementById(id);}
 var lobby=$("lobby"),panel=$("lobbyPanel");
 if(!lobby||!panel||$("fnShell"))return;
 var L={
- ja:{battle:"対戦",char:"キャラクター",weapon:"武器・スキン",pass:"実績・報酬",quests:"クエスト",
-  compete:"ランク",career:"プロフィール",daily:"デイリークエスト",questTitle:"クエスト",
+ ja:{tabMain:{play:"プレイ",locker:"ロッカー",shop:"アイテムショップ",pass:"バトルパス",quests:"クエスト",compete:"ランク",career:"プロフィール"},
+  logoSub:"FPS・TPSバトル",tabShort:{play:"プレイ",locker:"ロッカー",shop:"ショップ",pass:"パス",quests:"クエスト",compete:"ランク",career:"プロフ"},battle:"対戦",char:"キャラクター",weapon:"武器・スキン",pass:"実績・報酬",quests:"デイリー",
+  compete:"ランクマッチ",career:"戦績・称号",daily:"デイリークエスト",questTitle:"クエスト",
   questDone:function(a,b){return "今日のクエスト "+a+" / "+b+" 完了";},
   claim:"🎉 報酬を受け取れます！",event:"🎍 ログインボーナスあり",
-  play:"▶ PLAY",hostPlay:"▶ 対戦開始",waitHost:"ホストの開始待ち…",roomPlay:"▶ 部屋を作る／参加",
+  play:"▶ プレイ",hostPlay:"▶ 対戦開始",waitHost:"ホストの開始待ち…",roomPlay:"▶ 部屋を作る／参加",
   change:"モード・マップ・部屋を変更",chat:"💬 チャット",emote:"😀 エモート",back:"↩ 戻る",
-  ready:"準備OK",notReady:"Not Ready",inRoom:"部屋に入っています",
+  ready:"準備OK",notReady:"準備中",inRoom:"部屋に入っています",
   bot:"ボット対戦",online:"オンライン対戦",matches:function(n){return n+"試合";},
   modes:{solo:["個人戦","ソロ・デスマッチ"],team:["チーム戦","青 vs 赤"],
    bomb:["爆弾解除","5試合・3勝先取"],car:["カーロード","車をゴールへ"],
    boss:["鬼3連戦","期間限定ボス"],br:["バトルロワイヤル","最後の1人がチャンピオン"]},
   menu:"練習・遊び方",settings:"詳細設定",coins:"コイン"},
- en:{battle:"Battle",char:"Character",weapon:"Weapons & skins",pass:"Rewards",quests:"Quests",
+ en:{tabMain:{play:"PLAY",locker:"LOCKER",shop:"ITEM SHOP",pass:"BATTLE PASS",quests:"QUESTS",compete:"COMPETE",career:"CAREER"},
+  logoSub:"FPS / TPS BATTLE",tabShort:{play:"PLAY",locker:"LOCKER",shop:"SHOP",pass:"PASS",quests:"QUESTS",compete:"RANK",career:"PROFILE"},battle:"Battle",char:"Character",weapon:"Weapons & skins",pass:"Rewards",quests:"Daily",
   compete:"Ranked",career:"Profile",daily:"DAILY QUESTS",questTitle:"QUESTS",
   questDone:function(a,b){return "Today's quests "+a+" / "+b+" done";},
   claim:"🎉 Reward ready to claim!",event:"🎍 Login bonus available",
   play:"▶ PLAY",hostPlay:"▶ START MATCH",waitHost:"Waiting for host…",roomPlay:"▶ Create / join room",
   change:"Change mode / map / room",chat:"💬 Chat",emote:"😀 Emote",back:"↩ Back",
-  ready:"Ready",notReady:"Not Ready",inRoom:"In a room",
+  ready:"Ready",notReady:"Not ready",inRoom:"In a room",
   bot:"Bot match",online:"Online match",matches:function(n){return n+(n>1?" matches":" match");},
   modes:{solo:["Free-for-all","Solo deathmatch"],team:["Team battle","Blue vs Red"],
    bomb:["Bomb defusal","Best of 5"],car:["Carload","Push the car"],
    boss:["Triple Oni","Limited boss"],br:["Battle Royale","Last one standing"]},
   menu:"Practice & help",settings:"Settings",coins:"coins"},
- zh:{battle:"对战",char:"角色",weapon:"武器·皮肤",pass:"成就·奖励",quests:"任务",
-  compete:"排位",career:"个人资料",daily:"每日任务",questTitle:"任务",
+ zh:{tabMain:{play:"开始游戏",locker:"储物柜",shop:"道具商店",pass:"战斗通行证",quests:"任务",compete:"排位赛",career:"个人资料"},
+  logoSub:"FPS·TPS对战",tabShort:{play:"开始",locker:"储物柜",shop:"商店",pass:"通行证",quests:"任务",compete:"排位",career:"资料"},battle:"对战",char:"角色",weapon:"武器·皮肤",pass:"成就·奖励",quests:"每日",
+  compete:"排位",career:"战绩",daily:"每日任务",questTitle:"任务",
   questDone:function(a,b){return "今日任务 "+a+" / "+b+" 完成";},
   claim:"🎉 有奖励可领取！",event:"🎍 有登录奖励",
-  play:"▶ PLAY",hostPlay:"▶ 开始比赛",waitHost:"等待房主开始…",roomPlay:"▶ 创建／加入房间",
+  play:"▶ 开始游戏",hostPlay:"▶ 开始比赛",waitHost:"等待房主开始…",roomPlay:"▶ 创建／加入房间",
   change:"更改模式·地图·房间",chat:"💬 聊天",emote:"😀 表情",back:"↩ 返回",
-  ready:"已准备",notReady:"Not Ready",inRoom:"已在房间中",
+  ready:"已准备",notReady:"未准备",inRoom:"已在房间中",
   bot:"人机战",online:"在线对战",matches:function(n){return n+"局";},
   modes:{solo:["个人战","单人死斗"],team:["团队战","蓝 vs 红"],
    bomb:["拆弹模式","5局3胜"],car:["推车模式","把车推到终点"],
    boss:["鬼三连战","限时Boss"],br:["大逃杀","最后一人为冠军"]},
   menu:"练习·玩法",settings:"详细设置",coins:"金币"},
- ko:{battle:"대전",char:"캐릭터",weapon:"무기·스킨",pass:"업적·보상",quests:"퀘스트",
-  compete:"랭크",career:"프로필",daily:"데일리 퀘스트",questTitle:"퀘스트",
+ ko:{tabMain:{play:"플레이",locker:"라커",shop:"아이템 상점",pass:"배틀 패스",quests:"퀘스트",compete:"랭크전",career:"프로필"},
+  logoSub:"FPS·TPS 대전",tabShort:{play:"플레이",locker:"라커",shop:"상점",pass:"패스",quests:"퀘스트",compete:"랭크",career:"프로필"},battle:"대전",char:"캐릭터",weapon:"무기·스킨",pass:"업적·보상",quests:"데일리",
+  compete:"랭크",career:"전적",daily:"데일리 퀘스트",questTitle:"퀘스트",
   questDone:function(a,b){return "오늘의 퀘스트 "+a+" / "+b+" 완료";},
   claim:"🎉 보상을 받을 수 있어요!",event:"🎍 로그인 보너스 있음",
-  play:"▶ PLAY",hostPlay:"▶ 대전 시작",waitHost:"호스트 시작 대기 중…",roomPlay:"▶ 방 만들기／참가",
+  play:"▶ 플레이",hostPlay:"▶ 대전 시작",waitHost:"호스트 시작 대기 중…",roomPlay:"▶ 방 만들기／참가",
   change:"모드·맵·방 변경",chat:"💬 채팅",emote:"😀 이모트",back:"↩ 돌아가기",
-  ready:"준비 완료",notReady:"Not Ready",inRoom:"방에 들어가 있음",
+  ready:"준비 완료",notReady:"준비 중",inRoom:"방에 들어가 있음",
   bot:"봇 대전",online:"온라인 대전",matches:function(n){return n+"경기";},
   modes:{solo:["개인전","솔로 데스매치"],team:["팀전","블루 vs 레드"],
    bomb:["폭탄 해제","5경기 3승 선취"],car:["카로드","차를 골로"],
    boss:["오니 3연전","기간 한정 보스"],br:["배틀로얄","최후의 1인이 챔피언"]},
   menu:"연습·조작법",settings:"상세 설정",coins:"코인"},
- es:{battle:"Batalla",char:"Personaje",weapon:"Armas y aspectos",pass:"Recompensas",quests:"Misiones",
-  compete:"Clasificatoria",career:"Perfil",daily:"MISIONES DIARIAS",questTitle:"MISIONES",
+ es:{tabMain:{play:"JUGAR",locker:"TAQUILLA",shop:"TIENDA",pass:"PASE DE BATALLA",quests:"MISIONES",compete:"COMPETIR",career:"PERFIL"},
+  logoSub:"BATALLA FPS / TPS",tabShort:{play:"JUGAR",locker:"ARMARIO",shop:"TIENDA",pass:"PASE",quests:"MISIONES",compete:"RANK",career:"PERFIL"},battle:"Batalla",char:"Personaje",weapon:"Armas y aspectos",pass:"Recompensas",quests:"Diarias",
+  compete:"Clasificatoria",career:"Estadísticas",daily:"MISIONES DIARIAS",questTitle:"MISIONES",
   questDone:function(a,b){return "Misiones de hoy "+a+" / "+b;},
   claim:"🎉 ¡Recompensa lista!",event:"🎍 Bonus de acceso disponible",
-  play:"▶ PLAY",hostPlay:"▶ INICIAR",waitHost:"Esperando al anfitrión…",roomPlay:"▶ Crear / unirse",
+  play:"▶ JUGAR",hostPlay:"▶ INICIAR",waitHost:"Esperando al anfitrión…",roomPlay:"▶ Crear / unirse",
   change:"Cambiar modo / mapa / sala",chat:"💬 Chat",emote:"😀 Gesto",back:"↩ Volver",
-  ready:"Listo",notReady:"Not Ready",inRoom:"En una sala",
+  ready:"Listo",notReady:"No listo",inRoom:"En una sala",
   bot:"Contra bots",online:"En línea",matches:function(n){return n+(n>1?" partidas":" partida");},
   modes:{solo:["Todos contra todos","Solitario"],team:["Por equipos","Azul vs Rojo"],
    bomb:["Desactivar bomba","Al mejor de 5"],car:["Carload","Empuja el coche"],
@@ -30416,9 +30547,9 @@ function lang(){try{return L[window.__curLang&&window.__curLang()]||L.ja;}catch(
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var TABS=[
- ["play","PLAY","battle"],["locker","LOCKER","char"],["shop","ITEM SHOP","weapon"],
- ["pass","BATTLE PASS","pass"],["quests","QUESTS","quests"],
- ["compete","COMPETE","compete"],["career","CAREER","career"]];
+ ["play","battle"],["locker","char"],["shop","weapon"],
+ ["pass","pass"],["quests","quests"],
+ ["compete","compete"],["career","career"]];
 var MODES=[["solo","⚔","linear-gradient(150deg,#1d4e89,#0d2440)"],
  ["team","👥","linear-gradient(150deg,#1450b4,#7a1626)"],
  ["bomb","💣","linear-gradient(150deg,#b45a12,#4a2408)"],
@@ -30431,7 +30562,7 @@ shell.innerHTML=
  '<div id="fnStageHit" aria-hidden="true"></div>'+
  '<div id="fnTop">'+
   '<button id="fnMenuBtn" type="button" aria-label="menu">☰</button>'+
-  '<div id="fnLogo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE</small></div>'+
+  '<div id="fnLogo">STRIKE<span>ARENA</span><small id="fnLogoSub"></small></div>'+
   '<nav id="fnTabs" role="tablist"></nav>'+
   '<div id="fnRight"><button id="fnCoins" type="button"></button><span id="fnBellSpace"></span>'+
   '<button id="fnSetBtn" type="button" aria-label="settings">⚙</button></div>'+
@@ -30443,7 +30574,7 @@ shell.innerHTML=
   '<span id="fnModeChip"></span><button id="fnPlayBtn" type="button"></button>'+
   '<button id="fnModeChange" type="button"></button></div>'+
  '<div id="fnBottom"></div>'+
- '<div id="fnLevel"><div id="fnLevelBadge"><small>LVL</small><b></b></div>'+
+ '<div id="fnLevel"><div id="fnLevelBadge"><small>Lv</small><b></b></div>'+
   '<div id="fnXpBar"><b></b></div><div id="fnLevelTxt"></div></div>'+
  '<div id="fnActions"><button id="fnChatBtn" type="button"></button>'+
   '<button id="fnEmoteBtn" type="button"></button>'+
@@ -30456,7 +30587,7 @@ var tabsEl=$("fnTabs");
 TABS.forEach(function(t){
   var b=document.createElement("button");
   b.type="button";b.dataset.tab=t[0];b.setAttribute("role","tab");
-  b.innerHTML=esc(t[1])+"<small></small>";
+  b.innerHTML="<span class=\"fnTabMain\"></span><small></small>";
   b.onclick=function(){onTab(t[0]);};
   tabsEl.appendChild(b);tabBtns[t[0]]=b;
 });
@@ -30549,7 +30680,7 @@ $("fnEmoteBtn").onclick=function(){
       netSend({type:"homeEmote",emote:em.id,from:profile.name});
     }
     var t=$("fnEmoteTxt");
-    t.textContent=em.emoji+" "+(em.label||"");
+    t.textContent=em.emoji+" "+trStr(em.label||"");
     t.className="on";
     clearTimeout(emoteTimer);
     emoteTimer=setTimeout(function(){t.className="";},2150);
@@ -30792,15 +30923,34 @@ if(typeof window.refreshPreview==="function"){
 }
 try{if(typeof refreshPreview==="function")refreshPreview();}catch(e){}
 /* ===== 表示同期 ===== */
+/* キャラ名・マップ名・ランク表示など日本語の固有名詞を現在の言語へ */
+function trStr(s){
+  try{
+    var cur=window.__curLang&&window.__curLang();
+    if(!s||!cur||cur==="ja")return s;
+    var idx=["ja","en","zh","ko","es"].indexOf(cur);
+    var dict=window.__saDictSorted||window.__saDict||[];
+    var out=String(s);
+    for(var i=0;i<dict.length;i++){
+      var ja=dict[i]&&dict[i][0];
+      if(!ja||ja.length<2)continue;
+      if(out.indexOf(ja)>=0)out=out.split(ja).join(dict[i][idx]);
+    }
+    return out;
+  }catch(e){return s;}
+}
 var lastSig="";
 function sync(){
   var t=lang();
   try{
     /* タブ・モードカードのラベル */
     TABS.forEach(function(tb){
+      var main=tabBtns[tb[0]].querySelector(".fnTabMain");
+      if(main)main.textContent=((innerWidth<=760&&t.tabShort&&t.tabShort[tb[0]])||(t.tabMain&&t.tabMain[tb[0]]))||tb[0];
       var small=tabBtns[tb[0]].querySelector("small");
-      if(small)small.textContent=t[tb[2]];
+      if(small)small.textContent=t[tb[1]];
     });
+    var logoSub=$("fnLogoSub");if(logoSub)logoSub.textContent=t.logoSub||"";
     MODES.forEach(function(m){
       var b=modeBtns[m[0]];
       b.querySelector("span").textContent=t.modes[m[0]][0];
@@ -30822,7 +30972,7 @@ function sync(){
     var xpPct=xpNext>xpCur?Math.round((xp-xpCur)/(xpNext-xpCur)*100):0;
     var name=(typeof profile!=="undefined"&&profile.name)||"Player";
     var charName="";
-    try{charName=CHARS[sel.char].name;}catch(e){}
+    try{charName=trStr(CHARS[sel.char].name);}catch(e){}
     $("fnNameMain").innerHTML='<span class="fnCrown">👑</span> '+esc(name)+
       ' <span style="color:#9fd8ff;font-size:13px">Lv'+lv+'</span>';
     var inRoom=typeof net!=="undefined"&&net.inRoom;
@@ -30842,11 +30992,11 @@ function sync(){
     $("fnModeTitle").textContent=modeInfo[0].toUpperCase();
     var online=typeof isOnline==="function"&&isOnline();
     var mapName="";
-    try{mapName=MAPS[sel.map].name;}catch(e){}
+    try{mapName=trStr(MAPS[sel.map].name);}catch(e){}
     $("fnModeSub").textContent=(online?t.online:t.bot)+" ／ "+mapName+
       " ／ "+t.matches(sel.matches)+" ／ "+charName;
     var chip="";
-    try{chip=window.__rankedLabel?window.__rankedLabel():"";}catch(e){}
+    try{chip=window.__rankedLabel?trStr(window.__rankedLabel()):"";}catch(e){}
     $("fnModeChip").textContent=chip||modeInfo[1];
     var play=$("fnPlayBtn");
     play.textContent=inRoom?(net.host?t.hostPlay:t.waitHost):
@@ -32153,7 +32303,7 @@ body.maintenanceShown.maintPreview #npcWrap,body.maintenanceShown.maintPreview #
 function $(id){return document.getElementById(id);}
 var lobby=$("lobby");
 if(!lobby||$("npcWrap"))return;
-function langKey(){try{return window.__curLang&&window.__curLang()==="en"?"en":"ja";}catch(e){return "ja";}}
+function langKey(){try{var k=window.__curLang&&window.__curLang();return ["ja","en","zh","ko","es"].indexOf(k)>=0?k:"ja";}catch(e){return "ja";}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function beep(f){try{if(typeof tone==="function")tone(f,0.07,0.08,"square");}catch(e){}}
@@ -32206,76 +32356,82 @@ var UI={
  ja:{name:"ミナ",sub:"案内NPC",talk:"💬 話しかける",close:"閉じる",
      back:"↩ 戻る",end:"会話を終える",more:"もっと雑談する",bye:"またね！ いつでも話しかけてね。"},
  en:{name:"Mina",sub:"GUIDE NPC",talk:"💬 Talk",close:"Close",
-     back:"↩ Back",end:"End conversation",more:"Chat more",bye:"See you! Come talk anytime."}
+     back:"↩ Back",end:"End conversation",more:"Chat more",bye:"See you! Come talk anytime."},
+ zh:{name:"米娜",sub:"向导NPC",talk:"💬 交谈",close:"关闭",
+     back:"↩ 返回",end:"结束对话",more:"再聊聊",bye:"下次见！随时来找我聊天。"},
+ ko:{name:"미나",sub:"안내 NPC",talk:"💬 말 걸기",close:"닫기",
+     back:"↩ 돌아가기",end:"대화 끝내기",more:"더 잡담하기",bye:"또 봐요! 언제든 말 걸어 주세요."},
+ es:{name:"Mina",sub:"NPC guía",talk:"💬 Hablar",close:"Cerrar",
+     back:"↩ Volver",end:"Terminar",more:"Seguir charlando",bye:"¡Hasta luego! Ven a hablar cuando quieras."}
 };
 
 /* 会話ツリー：t=セリフ（複数行）／c=[行き先, 日本語ラベル, 英語ラベル] */
 var NODES={
- root:{c:[["howto","遊び方を教えて","How do I play?"],
-          ["modes","おすすめモードは？","Recommended modes?"],
-          ["oni","鬼3連戦について","About Triple Oni"],
-          ["br","バトルロワイヤルについて","About Battle Royale"],
-          ["tips","強くなるコツ","Tips to get stronger"],
-          ["chat","雑談しよう","Let's chat"],
+ root:{c:[["howto","遊び方を教えて","How do I play?","教我玩法","플레이 방법 알려줘","Cómo jugar"],
+          ["modes","おすすめモードは？","Recommended modes?","推荐模式？","추천 모드는?","Modos recomendados"],
+          ["oni","鬼3連戦について","About Triple Oni","关于鬼三连战","오니 3연전에 대해","Sobre Triple Oni"],
+          ["br","バトルロワイヤルについて","About Battle Royale","关于大逃杀","배틀로얄에 대해","Sobre Battle Royale"],
+          ["tips","強くなるコツ","Tips to get stronger","变强诀窍","강해지는 팁","Consejos"],
+          ["chat","雑談しよう","Let's chat","聊聊天","잡담하자","Charlemos"],
           ["__end","",""]]},
  howto:{t:{ja:"基本はシンプルだよ。\nパラシュートで降下して、準備フェーズでショップ（Bキー）で武器を買って、対戦開始！\n先に15キルした人が勝利。チーム戦ならチーム合計だよ。",
-           en:"It's simple!\nDrop in by parachute, buy weapons in the shop (B key) during prep, then fight.\nFirst to 15 kills wins — in team battle it's the team total."},
-  c:[["howtoPc","PCの操作","PC controls"],["howtoTouch","スマホの操作","Touch controls"],
-     ["howtoWin","勝ち方・ルール","Rules & winning"],["howtoBanner","バナーアイコンって？","What's a banner?"],
+           en:"It's simple!\nDrop in by parachute, buy weapons in the shop (B key) during prep, then fight.\nFirst to 15 kills wins — in team battle it's the team total.",zh:"玩法很简单！\n跳伞降落，在准备阶段去商店（B键）买武器，然后开打！\n先拿到15杀的人获胜，团队战看团队总和。",ko:"기본은 심플해요.\n낙하산으로 강하하고, 준비 단계에서 상점(B키)으로 무기를 사서 대전 시작!\n먼저 15킬한 사람이 승리, 팀전은 팀 합계예요.",es:"¡Es simple!\nSalta en paracaídas, compra armas en la tienda (tecla B) durante la preparación y a luchar.\nGana quien llegue a 15 kills; por equipos cuenta el total."},
+  c:[["howtoPc","PCの操作","PC controls","PC操作","PC 조작","Controles PC"],["howtoTouch","スマホの操作","Touch controls","手机操作","스마트폰 조작","Controles táctiles"],
+     ["howtoWin","勝ち方・ルール","Rules & winning","胜负规则","승리 방법·룰","Reglas"],["howtoBanner","バナーアイコンって？","What's a banner?","横幅图标是什么？","배너 아이콘이란?","¿Qué es un estandarte?"],
      ["__back","",""],["__end","",""]]},
  howtoPc:{t:{ja:"PCは WASD移動、マウスで視点、クリック射撃、右クリック照準だよ。\nShiftダッシュ、C・Ctrlしゃがみ（ダッシュ中ならスライディング）、Spaceジャンプ。\nQスキル、Rリロード、1〜3・6・ホイールで武器切替。VでFPS／TPS切替もできるよ。",
-             en:"PC: WASD to move, mouse to look, click to shoot, right-click to aim.\nShift dash, C/Ctrl crouch (slide while dashing), Space jump.\nQ skill, R reload, 1-3/6/wheel to swap weapons, V toggles FPS/TPS."},
+             en:"PC: WASD to move, mouse to look, click to shoot, right-click to aim.\nShift dash, C/Ctrl crouch (slide while dashing), Space jump.\nQ skill, R reload, 1-3/6/wheel to swap weapons, V toggles FPS/TPS.",zh:"PC：WASD移动，鼠标视角，点击射击，右键瞄准。\nShift冲刺，C/Ctrl蹲下（冲刺中为滑铲），Space跳跃。\nQ技能，R装弹，1〜3·6·滚轮切换武器。V可切换FPS/TPS。",ko:"PC는 WASD 이동, 마우스 시점, 클릭 사격, 우클릭 조준이에요.\nShift 대시, C·Ctrl 앉기(대시 중이면 슬라이딩), Space 점프.\nQ 스킬, R 재장전, 1~3·6·휠로 무기 교체. V로 FPS/TPS 전환도 돼요.",es:"PC: WASD para moverte, ratón para mirar, clic para disparar, clic derecho para apuntar.\nShift correr, C/Ctrl agacharse (deslizar al correr), Espacio saltar.\nQ habilidad, R recargar, 1-3/6/rueda para cambiar de arma, V alterna FPS/TPS."},
   c:[["__back","",""],["__end","",""]]},
  howtoTouch:{t:{ja:"スマホ・タブレットは横画面で遊んでね。\n左スティックで移動（倒し切りでダッシュ）、右側ドラッグで視点。\n射撃・しゃがみ・スライド・ピンは画面のボタンだよ。ボタン配置は設定から自由に変えられるよ。",
-               en:"Play in landscape on phones/tablets.\nLeft stick to move (push fully to dash), drag the right side to look.\nShoot/crouch/slide/pin are on-screen buttons — you can rearrange them in settings."},
+               en:"Play in landscape on phones/tablets.\nLeft stick to move (push fully to dash), drag the right side to look.\nShoot/crouch/slide/pin are on-screen buttons — you can rearrange them in settings.",zh:"手机·平板请横屏游玩。\n左摇杆移动（推满为冲刺），右侧拖动视角。\n射击·蹲下·滑铲·标记都是屏幕按钮，按钮布局可在设置中自由更改。",ko:"스마트폰·태블릿은 가로 화면으로 플레이해 주세요.\n왼쪽 스틱 이동(끝까지 밀면 대시), 오른쪽 드래그로 시점.\n사격·앉기·슬라이드·핀은 화면 버튼이에요. 버튼 배치는 설정에서 바꿀 수 있어요.",es:"Juega en horizontal en móvil/tablet.\nStick izquierdo para moverte (a fondo para correr), arrastra a la derecha para mirar.\nDisparo/agacharse/deslizar/marcador son botones en pantalla; puedes reordenarlos en ajustes."},
   c:[["__back","",""],["__end","",""]]},
  howtoWin:{t:{ja:"個人戦・チーム戦は先に15キルで勝利、時間切れならキル数が多い方の勝ち。\n倒されても数秒で復活するから、どんどん攻めて大丈夫。\nシリーズ戦（2〜10試合）では所持金や武器を次の試合へ引き継げるよ。",
-             en:"Free-for-all and team battle: first to 15 kills, or most kills when time runs out.\nYou respawn a few seconds after being defeated, so keep pushing.\nIn a series (2-10 matches), money and weapons carry over."},
+             en:"Free-for-all and team battle: first to 15 kills, or most kills when time runs out.\nYou respawn a few seconds after being defeated, so keep pushing.\nIn a series (2-10 matches), money and weapons carry over.",zh:"个人战·团队战先拿到15杀获胜，时间到则杀数多者胜。\n被击倒几秒后复活，放心进攻吧。\n系列赛（2〜10局）中金钱和武器可带到下一局。",ko:"개인전·팀전은 먼저 15킬하면 승리, 시간 종료 시 킬이 많은 쪽이 이겨요.\n쓰러져도 몇 초 뒤 부활하니마음껏攻めて도 돼요.\n시리즈전(2~10경기)에서는 돈과 무기를 다음 경기로 가져갈 수 있어요.",es:"Individual y por equipos: gana quien llegue a 15 kills, o más kills al acabar el tiempo.\nReapareces a los pocos segundos, así que ataca sin miedo.\nEn serie (2-10 partidas) el dinero y las armas se conservan."},
   c:[["__back","",""],["__end","",""]]},
  howtoBanner:{t:{ja:"試合開始前に、全員のバナーアイコンが表示されるよ。\n累計キル数と最高ランクが載るから、相手の強さがひと目で分かるんだ。\n自分のバナーは 設定 →「🏳 バナー」タブ で、表示キャラとポーズを自由に変えられるよ。",
-               en:"Before a match, everyone's banner icon is shown.\nIt displays total kills and best rank, so you can size up opponents.\nCustomize yours in Settings → Banner tab: pick the character and pose freely."},
+               en:"Before a match, everyone's banner icon is shown.\nIt displays total kills and best rank, so you can size up opponents.\nCustomize yours in Settings → Banner tab: pick the character and pose freely.",zh:"比赛开始前会显示全员的横幅图标。\n上面有累计击杀和最高段位，一眼就能看出对手实力。\n自己的横幅可在 设置 →「🏳 横幅」标签 中自由更换角色和姿势。",ko:"경기 시작 전에 전원의 배너 아이콘이 표시돼요.\n누적 킬과 최고 랭크가 실려 상대 실력을 한눈에 알 수 있어요.\n내 배너는 설정 →「🏳 배너」탭에서 캐릭터와 포즈를 바꿀 수 있어요.",es:"Antes de la partida se muestra el estandarte de todos.\nMuestra kills totales y mejor rango, para medir a tus rivales.\nPersonaliza el tuyo en Ajustes → Estandarte: personaje y pose."},
   c:[["__back","",""],["__end","",""]]},
  modes:{t:{ja:"気分で選ぶのが一番だよ。\nサクッと撃ち合うなら個人戦、友達とならチーム戦や爆弾解除が盛り上がるよ。\nどのモードの話が聞きたい？",
-           en:"Pick by mood!\nFree-for-all for quick fights, team battle or bomb defusal with friends.\nWhich mode do you want to hear about?"},
-  c:[["modeSolo","個人戦・チーム戦","FFA / Team"],["modeBomb","爆弾解除・カーロード","Bomb / Carload"],
-     ["modeRank","ランクマッチ","Ranked"],["__back","",""],["__end","",""]]},
+           en:"Pick by mood!\nFree-for-all for quick fights, team battle or bomb defusal with friends.\nWhich mode do you want to hear about?",zh:"按心情选最好。\n快速对枪选个人战，和朋友玩团队战或拆弹更热闹。\n想听哪个模式的介绍？",ko:"기분으로 고르는 게 제일 좋아요.\n빠른 교전은 개인전, 친구와는 팀전이나 폭탄 해제가 신나요.\n어떤 모드 이야기를 들을래요?",es:"¡Elige según tu humor!\nIndividual para duelos rápidos, equipos o bomba con amigos.\n¿De qué modo quieres saber más?"},
+  c:[["modeSolo","個人戦・チーム戦","FFA / Team","个人战·团队战","개인전·팀전","Individual / Equipos"],["modeBomb","爆弾解除・カーロード","Bomb / Carload","拆弹·推车","폭탄 해제·카로드","Bomba / Carload"],
+     ["modeRank","ランクマッチ","Ranked","排位赛","랭크전","Clasificatoria"],["__back","",""],["__end","",""]]},
  modeSolo:{t:{ja:"個人戦は全員が敵のデスマッチ。15キル先取だよ。\nチーム戦は青 vs 赤で、味方へのダメージは無効。\nボット戦ならボットの数（1〜8体）と強さも選べるから、練習にもぴったりだよ。",
-             en:"Free-for-all: everyone is your enemy, first to 15 kills.\nTeam battle is Blue vs Red with no friendly fire.\nBot matches let you pick 1-8 bots and their difficulty — great practice."},
+             en:"Free-for-all: everyone is your enemy, first to 15 kills.\nTeam battle is Blue vs Red with no friendly fire.\nBot matches let you pick 1-8 bots and their difficulty — great practice.",zh:"个人战是全员皆敌的死斗，先15杀。\n团队战蓝 vs 红，无友伤。\n人机战可选机器人数量（1〜8）和强度，很适合练习。",ko:"개인전은 전원이 적인 데스매치, 15킬 선취예요.\n팀전은 블루 vs 레드, 아군 피해는 무효예요.\n봇 대전은 봇 수(1~8)와 강함을 고를 수 있어 연습에 딱이에요.",es:"Individual: todos son enemigos, gana quien llegue a 15 kills.\nEquipos Azul vs Rojo sin fuego amigo.\nContra bots eliges 1-8 bots y dificultad: ideal para practicar."},
   c:[["__back","",""],["__end","",""]]},
  modeBomb:{t:{ja:"爆弾解除は5試合で3勝先取。爆弾を設置する側と解除する側に分かれるよ。\nカーロードは車を押してゴールまで運ぶモード。車の近くにいると進むよ。\nどちらもチームの連携が大事だね。",
-             en:"Bomb defusal is best-of-5: plant the bomb or defuse it.\nCarload: push the car to the goal by staying near it.\nTeamwork matters in both!"},
+             en:"Bomb defusal is best-of-5: plant the bomb or defuse it.\nCarload: push the car to the goal by staying near it.\nTeamwork matters in both!",zh:"拆弹是5局3胜，分为安放方和拆除方。\n推车模式把车推到终点，站在车旁就会前进。\n两个模式团队配合都很重要。",ko:"폭탄 해제는 5경기 3승 선취, 설치 측과 해제 측으로 나뉘어요.\n카로드는 차를 골까지 미는 모드, 차 근처에 있으면 진행돼요.\n둘 다 팀 연계가 중요해요.",es:"Desactivar la bomba es al mejor de 5: plantar o desactivar.\nCarload: empuja el coche hasta la meta quedándote cerca.\n¡El trabajo en equipo es clave en ambos!"},
   c:[["__back","",""],["__end","",""]]},
  modeRank:{t:{ja:"ランクマッチはプレイヤー同士のチーム戦で、勝つとRPが増えて昇格していくよ。\nブロンズからレジェンドまで7つの帯があるんだ。\n最高ランクはバナーアイコンにも表示されるよ。",
-             en:"Ranked is player-vs-player team battle. Win to gain RP and climb.\nThere are 7 tiers from Bronze to Legend.\nYour best rank also shows on your banner icon."},
+             en:"Ranked is player-vs-player team battle. Win to gain RP and climb.\nThere are 7 tiers from Bronze to Legend.\nYour best rank also shows on your banner icon.",zh:"排位赛是玩家间的团队战，获胜增加RP并晋升。\n从青铜到传说共7个段位。\n最高段位也会显示在横幅图标上。",ko:"랭크전은 플레이어끼리의 팀전으로, 이기면 RP가 올라 승격해요.\n브론즈부터 레전드까지 7개 구간이 있어요.\n최고 랭크는 배너 아이콘에도 표시돼요.",es:"La clasificatoria es por equipos entre jugadores. Gana para sumar RP y subir.\nHay 7 rangos, de Bronce a Leyenda.\nTu mejor rango se muestra en tu estandarte."},
   c:[["__back","",""],["__end","",""]]},
  oni:{t:{ja:"鬼3連戦は期間限定の協力ボス戦だよ。\n赤鬼 → 青鬼 → 黒鬼 の順に、時間制限なしで続けて戦うんだ。\n復活なしだから、味方と協力して立ち回るのが大事だよ。",
-          en:"Triple Oni is a limited-time co-op boss mode.\nYou fight Red Oni → Blue Oni → Black Oni back to back, with no time limit.\nNo respawns, so teamwork is key."},
-  c:[["oniWin","勝ち方・報酬","How to win & rewards"],["oniTip","鬼と戦うコツ","Oni fighting tips"],
+          en:"Triple Oni is a limited-time co-op boss mode.\nYou fight Red Oni → Blue Oni → Black Oni back to back, with no time limit.\nNo respawns, so teamwork is key.",zh:"鬼三连战是限时合作Boss战。\n按赤鬼 → 青鬼 → 黑鬼顺序连续战斗，无时间限制。\n没有复活，和队友配合走位很重要。",ko:"오니 3연전은 기간 한정 협력 보스전이에요.\n아카오니 → 아오오니 → 쿠로오니 순으로 시간 제한 없이 이어 싸워요.\n부활이 없으니 아군과 협력하는 게 중요해요.",es:"Triple Oni es un modo jefe cooperativo por tiempo limitado.\nLuchas contra Oni Rojo → Azul → Negro seguidos, sin límite de tiempo.\nSin reapariciones: el trabajo en equipo es clave."},
+  c:[["oniWin","勝ち方・報酬","How to win & rewards","打法·奖励","공략·보상","Cómo ganar y premios"],["oniTip","鬼と戦うコツ","Oni fighting tips","打鬼诀窍","오니와 싸우는 팁","Consejos contra Oni"],
      ["__back","",""],["__end","",""]]},
  oniWin:{t:{ja:"黒鬼まで倒せば完全勝利！ コイン報酬もたっぷりだよ。\nクリアすると、未入手の鬼キャラ（赤鬼／青鬼／黒鬼）の中から1体を確定で入手できるんだ。\n入手した鬼はキャラ選択で装備して、通常の試合でも使えるよ。",
-           en:"Beat Black Oni for a full clear and lots of coins!\nClearing also grants one Oni character you don't own yet (Red/Blue/Black).\nEquip it in character select and use it in normal matches too."},
+           en:"Beat Black Oni for a full clear and lots of coins!\nClearing also grants one Oni character you don't own yet (Red/Blue/Black).\nEquip it in character select and use it in normal matches too.",zh:"打倒黑鬼即完全胜利！金币奖励也很丰厚。\n通关可确定获得1个未拥有的鬼角色（赤鬼/青鬼/黑鬼）。\n获得的鬼可在角色选择中装备，普通比赛也能用。",ko:"쿠로오니까지쓰러뜨리면 완전 승리! 코인 보상도 듬뿍이에요.\n클리어하면 미보유 오니 캐릭터(아카/아오/쿠로) 중 1명을 확정 획득해요.\n획득한 오니는 캐릭터 선택에서 장비해 일반 경기에서도 쓸 수 있어요.",es:"¡Vence al Oni Negro para completar y ganar muchas monedas!\nAl completar obtienes un personaje Oni que no tengas (Rojo/Azul/Negro).\nEquípalo en selección de personaje y úsalo en partidas normales."},
   c:[["__back","",""],["__end","",""]]},
  oniTip:{t:{ja:"鬼の攻撃は赤い範囲表示が出たらすぐ避けてね。\nHPが減ると怒り状態になって強くなるから、回復キットとシールドセルを多めに持っていくのがおすすめ。\n人数が多いほど鬼も強くなるけど、報酬も増えるよ。",
-           en:"When a red area marker appears, move out fast.\nOni enrage at low HP, so bring extra heal kits and shield cells.\nMore players make the Oni stronger — but rewards grow too."},
+           en:"When a red area marker appears, move out fast.\nOni enrage at low HP, so bring extra heal kits and shield cells.\nMore players make the Oni stronger — but rewards grow too.",zh:"鬼的攻击出现红色范围提示时立刻躲开。\nHP减少会进入愤怒状态变强，建议多带治疗包和护盾电池。\n人数越多鬼越强，但奖励也越多。",ko:"오니 공격은 빨간 범위 표시가 나오면 바로 피해 주세요.\nHP가 줄면 분노 상태로 강해지니 회복 킷과 실드 셀을 많이 가져가세요.\n인원이 많을수록 오니도 강해지지만 보상도 늘어요.",es:"Cuando aparezca un marcador rojo, sal de ahí rápido.\nLos Oni se enfurecen con poca vida: lleva kits y celdas extra.\nMás jugadores hacen al Oni más fuerte, pero también más recompensa."},
   c:[["__back","",""],["__end","",""]]},
  br:{t:{ja:"バトルロワイヤルは全員敵で、復活なしの生き残り戦だよ。\n最後の1人がチャンピオン！\n開始1分30秒後からストームが縮小してくるから、円の外にいるとダメージを受けるよ。",
-         en:"Battle Royale: everyone is an enemy, no respawns.\nLast one standing is the champion!\nAfter 1:30 the storm shrinks — stay inside the circle or take damage."},
-  c:[["brTip","生き残るコツ","Survival tips"],["__back","",""],["__end","",""]]},
+         en:"Battle Royale: everyone is an enemy, no respawns.\nLast one standing is the champion!\nAfter 1:30 the storm shrinks — stay inside the circle or take damage.",zh:"大逃杀全员皆敌、无复活的生存战。\n最后1人是冠军！\n开始1分30秒后风暴缩小，圈外会受到伤害。",ko:"배틀로얄은 전원이 적이고 부활 없는 생존전이에요.\n최후의 1인이 챔피언!\n시작 1분 30초 후부터 스톰이 줄어들어 원 밖에 있으면 피해를 받아요.",es:"Battle Royale: todos son enemigos, sin reapariciones.\n¡El último en pie es el campeón!\nTras 1:30 la tormenta se cierra: quédate dentro del círculo."},
+  c:[["brTip","生き残るコツ","Survival tips","生存诀窍","생존 팁","Consejos de supervivencia"],["__back","",""],["__end","",""]]},
  brTip:{t:{ja:"序盤は無理に戦わず、武器と回復を集めるのがおすすめ。\nストームの円はミニマップと画面上部で確認できるよ。\n終盤は高所を取ると有利。足音…じゃなくて、敵の位置表示をよく見てね。",
-          en:"Early on, loot weapons and heals instead of fighting.\nCheck the storm circle on the minimap and top bar.\nLate game, high ground wins. Watch enemy markers closely!"},
+          en:"Early on, loot weapons and heals instead of fighting.\nCheck the storm circle on the minimap and top bar.\nLate game, high ground wins. Watch enemy markers closely!",zh:"前期建议先收集武器和治疗，不要硬拼。\n风暴圈可在小地图和屏幕上方确认。\n终盘占高地有利。仔细看敌人位置标记哦。",ko:"초반에는 무리해 싸우지 말고 무기와 회복을 모으는 게 좋아요.\n스톰 원은 미니맵과 화면 상단에서 확인할 수 있어요.\n종반에는 고지를 잡으면 유리해요. 적 위치 표시를 잘 봐 주세요.",es:"Al principio recoge armas y curación en vez de luchar.\nMira el círculo en el minimapa y la barra superior.\nAl final, la altura manda. Vigila los marcadores enemigos."},
   c:[["__back","",""],["__end","",""]]},
  tips:{t:{ja:"強くなる近道は3つ。\n①照準（ADS）で撃つ ②遮蔽物を使う ③準備フェーズで買い物する。\nもっと詳しく聞きたい？",
-           en:"Three shortcuts to getting stronger:\n1) Aim down sights  2) Use cover  3) Shop during prep.\nWant details?"},
-  c:[["tipAim","射撃のコツ","Shooting tips"],["tipMove","立ち回りのコツ","Movement tips"],
-     ["tipShop","ショップの買い方","Shopping guide"],["__back","",""],["__end","",""]]},
+           en:"Three shortcuts to getting stronger:\n1) Aim down sights  2) Use cover  3) Shop during prep.\nWant details?",zh:"变强捷径有3个。\n①瞄准（ADS）射击 ②利用掩体 ③准备阶段购物。\n想听更详细的吗？",ko:"강해지는 지름길은 3가지예요.\n①조준(ADS)으로 쏘기 ②엄폐물 쓰기 ③준비 단계에서 쇼핑하기.\n더 자세히 들을래요?",es:"Tres atajos para mejorar:\n1) Apunta (ADS) 2) Usa coberturas 3) Compra en la preparación.\n¿Quieres detalles?"},
+  c:[["tipAim","射撃のコツ","Shooting tips","射击诀窍","사격 팁","Consejos de tiro"],["tipMove","立ち回りのコツ","Movement tips","走位诀窍","움직임 팁","Consejos de movimiento"],
+     ["tipShop","ショップの買い方","Shopping guide","商店购物","상점 구매법","Guía de tienda"],["__back","",""],["__end","",""]]},
  tipAim:{t:{ja:"照準（右クリック／照準ボタン）で撃つと弾がまっすぐ飛ぶよ。\nARは中距離、SMGは近距離、SGは至近距離、SRは遠距離が得意。\nドットサイトやスコープを付けると狙いやすくなるよ。",
-           en:"Aiming down sights makes shots fly straight.\nAR mid-range, SMG close, SG point-blank, SR long-range.\nDot sights and scopes make aiming much easier."},
+           en:"Aiming down sights makes shots fly straight.\nAR mid-range, SMG close, SG point-blank, SR long-range.\nDot sights and scopes make aiming much easier.",zh:"瞄准（右键/瞄准按钮）射击子弹会直飞。\nAR中距离、SMG近距离、SG贴脸、SR远距离各有所长。\n装红点或瞄具更容易瞄准。",ko:"조준(우클릭/조준 버튼)으로 쏘면 탄이 똑바로 날아가요.\nAR 중거리, SMG 근거리, SG 초근거리, SR 원거리가 특기예요.\n도트 사이트나 스코프를 달면 조준이 쉬워져요.",es:"Apuntar hace que las balas vayan rectas.\nAR media distancia, SMG cerca, SG a quemarropa, SR lejos.\nLas miras y visores facilitan apuntar."},
   c:[["__back","",""],["__end","",""]]},
  tipMove:{t:{ja:"ダッシュ中にしゃがむとスライディングで一気に距離を詰められるよ。\nナイフ装備中は移動速度が+10%になるから、移動用に持ち替えるのもアリ。\n箱やコンテナはジャンプ＋前進で登れるから、高所も狙ってみて。",
-            en:"Crouch while dashing to slide and close distance fast.\nHolding the knife gives +10% move speed — handy for rotating.\nJump + forward climbs crates and containers for high ground."},
+            en:"Crouch while dashing to slide and close distance fast.\nHolding the knife gives +10% move speed — handy for rotating.\nJump + forward climbs crates and containers for high ground.",zh:"冲刺中蹲下会滑铲，一口气拉近距离。\n装备小刀时移动速度+10%，适合赶路换装。\n箱子和集装箱跳跃+前进可爬上去，占高地吧。",ko:"대시 중 앉으면 슬라이딩으로 단번에 거리를 좁힐 수 있어요.\n나이프 장비 중 이동 속도 +10%라 이동용으로 바꿔 드는 것도 좋아요.\n상자와 컨테이너는 점프+전진으로 오를 수 있어 고지도 노려 보세요.",es:"Agacharte al correr te desliza y acorta distancias.\nCon el cuchillo corres +10%: útil para rotar.\nSalta + avanza para subir a cajas y contenedores."},
   c:[["__back","",""],["__end","",""]]},
  tipShop:{t:{ja:"初期装備はピストル＋ナイフ＋回復キット、所持金1000だよ。\nAR・SMG・SGは500、SRは550。拡張マガジンは装弾数が増えて連戦に強いよ。\n余ったらシールドセル（100）と回復キット（100）を買っておくと安心だね。",
-            en:"You start with pistol + knife + heal kit and 1000 credits.\nAR/SMG/SG cost 500, SR 550. Extended mags help in long fights.\nSpend leftovers on shield cells (100) and heal kits (100)."},
+            en:"You start with pistol + knife + heal kit and 1000 credits.\nAR/SMG/SG cost 500, SR 550. Extended mags help in long fights.\nSpend leftovers on shield cells (100) and heal kits (100).",zh:"初始装备是手枪+小刀+治疗包，初始金钱1000。\nAR·SMG·SG 500，SR 550。扩容弹匣增加装弹，适合连战。\n有剩余买护盾电池（100）和治疗包（100）更安心。",ko:"초기 장비는 피스톨+나이프+회복 킷, 소지금 1000이에요.\nAR·SMG·SG는 500, SR은 550. 확장 탄창은 장탄수가 늘어 연전에 강해요.\n남으면 실드 셀(100)과 회복 킷(100)을 사 두면 안심이에요.",es:"Empiezas con pistola + cuchillo + kit y 1000 créditos.\nAR/SMG/SG cuestan 500, SR 550. Los cargadores extendidos ayudan en rachas.\nGasta el resto en celdas (100) y kits (100)."},
   c:[["__back","",""],["__end","",""]]}
 };
 var CHAT={
@@ -32288,7 +32444,7 @@ var CHAT={
      "エモートは試合中Tキー、ロビーでも披露できるよ。勝利エモートもあるんだ。",
      "感度設定は低・中・高だけじゃなく、スライダーで細かく変えられるよ。",
      "フレンドを登録すると、オンラインのときに部屋へ参加できるよ。",
-     "私はいつもここにいるから、困ったら話しかけてね。"],
+     "私はいつもここにいるから、곤란하면話しかけてね。"],
  en:["Nice night in the lobby, right? The moon over the castle stage is pretty.",
      "My favorite character is Rei — fast as the wind.",
      "Checking banners before a match is exciting. You can spot the strong players!",
@@ -32298,7 +32454,37 @@ var CHAT={
      "Emotes: T key in a match, and you can show them in the lobby too.",
      "Sensitivity isn't just low/mid/high — there's a fine slider too.",
      "Register friends and you can join their rooms when they're online.",
-     "I'm always here, so come talk whenever you need help."]
+     "I'm always here, so come talk whenever you need help."],
+ zh:["今天大厅天气不错呢。夜城舞台的月亮很美吧？",
+     "我最喜欢的角色是レイ，像疾风一样快又帅。",
+     "比赛前看横幅，能看出谁强，心跳加速呢。",
+     "装备小刀跑得更快，你知道吗？移动会轻松很多。",
+     "每日任务今天做了吗？奖励能解锁皮肤哦。",
+     "鬼三连战的黑鬼真的很强…赢了可以炫耀哦。",
+     "表情比赛中按T键，大厅也能展示。还有胜利表情呢。",
+     "灵敏度不只是低·中·高，还能用滑杆细调哦。",
+     "登记好友后，在线时就能加入他们的房间。",
+     "我一直在这里，有困难随时来找我。"],
+ ko:["오늘 로비는 날씨가 좋네요. 밤의 성 스테이지, 달이 예쁘죠?",
+     "제 최애 캐릭터는 레이. 질풍처럼 빠르고 멋져요.",
+     "경기 전에 배너를 보면 강한 사람을 알 수 있어 두근거려요.",
+     "나이프를 들면 더 빨리 달리는 거, 알았어요? 이동이 편해져요.",
+     "데일리 퀘스트, 오늘 분은 했어요? 보상으로 스킨을 열 수 있어요.",
+     "오니 3연전의 쿠로오니, 정말 강하죠… 이기면 자랑해도 돼요.",
+     "이모트는 경기 중 T키, 로비에서도 보여줄 수 있어요. 승리 이모트도 있어요.",
+     "감도는 낮음·중간·높음만이 아니라 슬라이더로 세밀하게 바꿀 수 있어요.",
+     "친구를 등록하면 온라인일 때 방에 참가할 수 있어요.",
+     "저는 항상 여기 있으니,곤란하면 말 걸어 주세요."],
+ es:["Bonita noche en el lobby, ¿verdad? La luna sobre el castillo es preciosa.",
+     "Mi personaje favorito es Rei: rápido como el viento.",
+     "Mirar los estandartes antes de la partida emociona. ¡Se ven los fuertes!",
+     "¿Sabías que con el cuchillo corres más rápido?",
+     "¿Ya hiciste las misiones diarias? Las recompensas desbloquean aspectos.",
+     "El Oni Negro de Triple Oni es durísimo. Presume si lo vences.",
+     "Gestos: tecla T en partida, y también en el lobby. Hay gestos de victoria.",
+     "La sensibilidad no es solo baja/media/alta: hay un deslizador fino.",
+     "Registra amigos y podrás unirte a sus salas cuando estén en línea.",
+     "Siempre estoy aquí, ven a hablar cuando lo necesites."]
 };
 var GREET={
  ja:["やっほー！ 案内NPCのミナだよ。\n遊び方やモードのこと、何でも聞いてね。",
@@ -32306,7 +32492,16 @@ var GREET={
      "おかえり！ 試合の前に、気になることある？"],
  en:["Hey there! I'm Mina, the guide NPC.\nAsk me anything about how to play or the modes.",
      "You're back! What would you like to know today?",
-     "Welcome back! Anything on your mind before the match?"]
+     "Welcome back! Anything on your mind before the match?"],
+ zh:["你好呀！我是向导NPC米娜。\n玩法和模式的事，什么都可以问我。",
+     "你又来啦！\n今天想问什么？",
+     "欢迎回来！比赛前有什么在意的事吗？"],
+ ko:["안녕! 안내 NPC 미나예요.\n플레이 방법이나 모드 등 뭐든 물어보세요.",
+     "또 와 줬네요!\n오늘은 뭘 묻고 싶어요?",
+     "어서 와요! 경기 전에 궁금한 거 있어요?"],
+ es:["¡Hola! Soy Mina, la NPC guía.\nPregúntame lo que sea sobre cómo jugar o los modos.",
+     "¡Has vuelto! ¿Qué quieres saber hoy?",
+     "¡Bienvenido de nuevo! ¿Algo en mente antes de la partida?"]
 };
 
 var open=false,current="root",stack=[],chatBag=[],greetCount=0,byeTimer=null,byeUntil=0;
@@ -32340,13 +32535,13 @@ function showNode(id,textOverride){
   $("npcText").scrollTop=0;
   var box=$("npcChoices");box.innerHTML="";
   var choices=(id==="chat")
-    ?[["__chat",t.more,t.more],["__back","",""],["__end","",""]]
+    ?[["__chat",t.more,t.more,t.more,t.more,t.more],["__back","",""],["__end","",""]]
     :node.c;
   choices.forEach(function(c){
     var b=document.createElement("button");b.type="button";
     if(c[0]==="__end"){b.textContent=t.end;b.className="npcEnd";}
     else if(c[0]==="__back"){b.textContent=t.back;b.className="npcBack";}
-    else b.textContent=lk==="en"?c[2]:c[1];
+    else b.textContent=c[["ja","en","zh","ko","es"].indexOf(lk)+1]||c[2]||c[1];
     b.onclick=function(){choose(c[0]);};
     box.appendChild(b);
   });
@@ -32513,12 +32708,12 @@ var POSES=[
  {id:"jump",ja:"ジャンプ",en:"Jump",zh:"跳跃",ko:"점프",es:"Salto"},
  {id:"thumb",ja:"グッド",en:"Thumbs up",zh:"点赞",ko:"엄지척",es:"Pulgar"}];
 var BGS=[
- {ja:"ネイビー",en:"Navy",css:"linear-gradient(165deg,#1d4e89,#0a1830 72%)"},
- {ja:"サンセット",en:"Sunset",css:"linear-gradient(165deg,#ff9a3d,#c22e5c 72%)"},
- {ja:"エメラルド",en:"Emerald",css:"linear-gradient(165deg,#12b981,#064e3b 72%)"},
- {ja:"バイオレット",en:"Violet",css:"linear-gradient(165deg,#8b5cf6,#2e1065 72%)"},
- {ja:"クリムゾン",en:"Crimson",css:"linear-gradient(165deg,#e11d48,#450a0a 72%)"},
- {ja:"ゴールド",en:"Gold",css:"linear-gradient(165deg,#f5c542,#7c4a03 72%)"}];
+ {ja:"ネイビー",en:"Navy",zh:"海军蓝",ko:"네이비",es:"Azul marino",css:"linear-gradient(165deg,#1d4e89,#0a1830 72%)"},
+ {ja:"サンセット",en:"Sunset",zh:"日落",ko:"선셋",es:"Atardecer",css:"linear-gradient(165deg,#ff9a3d,#c22e5c 72%)"},
+ {ja:"エメラルド",en:"Emerald",zh:"翡翠",ko:"에메랄드",es:"Esmeralda",css:"linear-gradient(165deg,#12b981,#064e3b 72%)"},
+ {ja:"バイオレット",en:"Violet",zh:"紫罗兰",ko:"바이올렛",es:"Violeta",css:"linear-gradient(165deg,#8b5cf6,#2e1065 72%)"},
+ {ja:"クリムゾン",en:"Crimson",zh:"绯红",ko:"크림슨",es:"Carmesí",css:"linear-gradient(165deg,#e11d48,#450a0a 72%)"},
+ {ja:"ゴールド",en:"Gold",zh:"金色",ko:"골드",es:"Dorado",css:"linear-gradient(165deg,#f5c542,#7c4a03 72%)"}];
 var L={
  ja:{tab:"🏳 バナー",preview:"プレビュー",char:"表示キャラクター",pose:"ポーズ",bg:"背景",
   flip:"向きを反転",test:"▶ バナーをテスト表示",kills:"累計キル",rank:"最高ランク",
@@ -32880,7 +33075,7 @@ function renderSettings(force){
    +BGS.map(function(b,i){
       return '<button type="button" class="bnSw'+(i===cfg.bg?" sel":"")
         +'" data-bnbg="'+i+'" style="background:'+b.css+'">'
-        +esc(lk==="ja"?b.ja:b.en)+'</button>';
+        +esc(b[lk]||b.en)+'</button>';
     }).join("")
    +'</div><div class="setRow" style="margin-top:10px"><label>'+esc(tt.flip)+'</label>'
    +'<button type="button" class="setToggle'+(cfg.flip?" on":"")+'" id="bnFlipBtn">'
@@ -32939,6 +33134,7 @@ if(tabs&&card&&closeBtn&&!$("setPage-banner")){
   });
   renderSettings(true);
   setInterval(function(){
+    if(tabBtn)tabBtn.textContent=t().tab;
     var so=$("settingsOv");
     if(so&&so.className.indexOf("on")>=0&&page.classList.contains("on"))
       renderSettings(false);
@@ -33650,7 +33846,21 @@ function serverNow(){
 }
 
 /* ---------- 設定「環境」タブ（16/17/20/24/30/33 の表示と操作） ---------- */
-function P(ja,en){return lang()==="ja"?ja:en;}
+function P(ja,en){
+  var l=lang();
+  if(l==="ja")return ja;
+  if(l==="en")return en;
+  var idx=["ja","en","zh","ko","es"].indexOf(l);
+  var dict=window.__saDictSorted||window.__saDict||[];
+  for(var i=0;i<dict.length;i++)
+    if(dict[i]&&dict[i][0]===ja)return dict[i][idx];
+  var out=ja;
+  for(var j=0;j<dict.length;j++){
+    var k=dict[j]&&dict[j][0];
+    if(k&&k.length>=2&&out.indexOf(k)>=0)out=out.split(k).join(dict[j][idx]);
+  }
+  return out===ja?en:out;
+}
 function mark(ok,mid){return ok?'<span class="compatOk">○</span>'
   :mid?'<span class="compatMid">△</span>':'<span class="compatNg">×</span>';}
 function fmtBytes(n){
@@ -34239,6 +34449,7 @@ function wirePanel(){
   panelTabBtn.setAttribute("data-page","compat");
   panelTabBtn.textContent=t().tab;
   tabs.appendChild(panelTabBtn);
+  setInterval(function(){panelTabBtn.textContent=t().tab;},1200);
   panelPage=document.createElement("div");
   panelPage.className="setPage noTr";panelPage.id="setPage-compat";
   card.insertBefore(panelPage,closeBtn);
@@ -36528,6 +36739,430 @@ body.touchMode #charBtn{font-size:12px}
   body.bossOn.touchMode #actionBar{gap:calc(4px/var(--effZoom))}
   body.thOn.touchMode .actBtn,body.carOn.touchMode .actBtn,
   body.bossOn.touchMode .actBtn{min-height:calc(36px/var(--effZoom))}
+}
+</style>
+
+
+<!-- ===== v71: 言語追従（ロビー上部メニュー等）＋モバイル被り全面修正 =====
+     スマホ縦390×844/320×568・横844×390/568×320を実撮影して目視確認し、
+     タブと名前プレート、クエストとモードカード、HUDの武器スロットと
+     タッチボタン、ステータスチップとアクションバー、チャット入力欄の
+     常時表示、ショップ/設定のはみ出し等の被りをゾーン分けで解消。
+     #hud内はzoom(--effZoom)配下のため calc(実px/var(--effZoom)) で指定。 -->
+<style>
+/* ---------- 共通（モバイル） ---------- */
+@media (max-width:760px),(orientation:landscape) and (max-height:540px){
+  #chatInputRow{display:none!important}
+  #chatInputRow.on{display:flex!important}
+  #npcTalk{white-space:nowrap}
+  .bnStat{white-space:nowrap}
+  #lobby.fnLobby #lobbyPanel{display:flex;flex-direction:column}
+  #lobbyScroll{flex:1 1 0!important;min-height:0!important;overflow-y:auto}
+  #lobby.fnLobby #lobbyPanel{overflow:hidden}
+  #startBar{flex:none}
+  #fnTabs button{overflow:hidden;text-overflow:ellipsis}
+  /* 設定: カード内に収め、閉じるボタンを常に見せる */
+  #settingsCard{max-height:calc((100dvh - 14px)/var(--effZoom,1));display:flex;flex-direction:column}
+  #settingsCard .setPage{overflow-y:auto;min-height:0}
+  #settingsCard h2{font-size:20px;margin:4px 0}
+  #settingsCard .setNote{font-size:12px;margin:2px 0 8px}
+  .setTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .setTabs button{min-height:44px;font-size:12.5px;padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #settingsClose{min-height:calc(50px/var(--effZoom,1));font-size:16px}
+  /* ショップ */
+  #shopOv{padding:6px}
+  #shopOv .vsCard{width:calc((100vw - 12px)/var(--effZoom,1));height:calc((100dvh - 12px)/var(--effZoom,1))}
+  .vsTop{height:calc(48px/var(--effZoom,1))}
+  .vsScore{padding:0 10px;gap:8px}
+  .vsScore b{font-size:24px}
+  .vsTeamName{font-size:11px;white-space:nowrap}
+  .vsTimerWrap{width:calc(104px/var(--effZoom,1))}
+  .vsTimer{font-size:20px;padding:1px 10px}
+  .vsPhase{font-size:9.5px;white-space:nowrap}
+  #shopOv #shopCloseBtn{min-width:46px;height:40px;min-height:40px;top:4px;right:6px}
+  .vsItemName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:2px}
+  .vsInfo{padding:6px 10px}
+  .vsInfoTxt{font-size:12px}
+  #vsActionBtn{min-height:44px;font-size:14px;padding:8px 18px;white-space:nowrap}
+  .vsAbilityHead{font-size:11px;padding:4px 10px 0}
+  .vsAbility{gap:6px;padding:6px 10px 8px}
+  .vsAbility .vsItem{height:58px;min-height:58px}
+  /* HUD共通 */
+  #passiveTxt,#poseTxt{display:none!important}
+  #hpWrap>div{margin-top:calc(2px/var(--effZoom,1))!important;margin-bottom:calc(2px/var(--effZoom,1))!important}
+  #shieldNum,#hpNum{line-height:1!important}
+  #hpName{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:calc(12.5px/var(--effZoom,1))!important}
+  #skillTxt span{display:none!important}
+  .actBtn{font-size:calc(12px/var(--effZoom,1))!important;line-height:1.15!important;padding:calc(4px/var(--effZoom,1))!important;overflow:hidden!important;box-sizing:border-box!important}
+  #pauseBtn{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;font-size:calc(14px/var(--effZoom,1))!important;line-height:1.1!important;padding:2px!important}
+  #centerMsg{font-size:calc(23px/var(--effZoom,1))!important;max-width:calc(94vw/var(--effZoom,1))!important;white-space:normal!important}
+  #subMsg{font-size:calc(12.5px/var(--effZoom,1))!important;max-width:calc(94vw/var(--effZoom,1))!important;white-space:normal!important;text-align:center!important}
+  #weaponSlots{position:absolute!important;display:grid!important;transform:none!important;grid-template-columns:repeat(6,1fr)!important;gap:calc(4px/var(--effZoom,1))!important;margin:0!important}
+  .wslot{min-height:calc(44px/var(--effZoom,1))!important;font-size:calc(11px/var(--effZoom,1))!important;padding:calc(3px/var(--effZoom,1))!important;white-space:normal!important;line-height:1.15!important}
+  .wslot small{font-size:calc(8.5px/var(--effZoom,1))!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #itemChips{gap:calc(5px/var(--effZoom,1))!important}
+  .itemChip{min-height:calc(32px/var(--effZoom,1))!important;font-size:calc(11.5px/var(--effZoom,1))!important;padding:calc(4px/var(--effZoom,1)) calc(6px/var(--effZoom,1))!important;white-space:nowrap!important}
+  #fpsChip{align-items:flex-start!important;gap:calc(3px/var(--effScale,1))!important}
+  #fpsChip span{font-size:calc(11px/var(--effScale,1))!important;padding:calc(3px/var(--effScale,1)) calc(8px/var(--effScale,1))!important;white-space:nowrap!important}
+  #teamHud,#bossBar,#brBar,#bombBar,#carBar{max-width:calc((100vw - 16px)/var(--effScale,1))!important}
+  #teamHud:not(.on),#bossBar:not(.on),#brBar:not(.on),#bombBar:not(.on),#carBar:not(.on){display:none!important}
+  #ammoNum{white-space:nowrap!important}
+  #ammoWrap{height:auto!important;overflow:visible!important}
+  #skillWrap{flex-direction:row!important;align-items:center!important}
+  #hpWrap{height:auto!important;overflow:visible!important}
+  .wslot{height:calc(44px/var(--effZoom,1))!important;overflow:hidden!important}
+}
+/* ---------- スマホ縦 ---------- */
+@media (orientation:portrait) and (max-width:760px){
+  /* ロビー */
+  #fnTop{flex-wrap:wrap;gap:6px;padding:calc(6px + var(--sat,0px)) 10px 8px}
+  #fnMenuBtn,#fnSetBtn{width:44px;height:44px;min-height:44px}
+  #fnRight{margin-left:auto;gap:6px}
+  #fnCoins{display:block;min-height:40px;font-size:13px;padding:7px 11px}
+  #fnCoins .fnCredits{display:none}
+  #fnBellSpace{width:44px;height:44px}
+  body.fnLobbyOn #notifBell{top:calc(6px + var(--sat,0px));right:60px;width:44px;height:44px;min-height:44px}
+  #fnTabs{order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}
+  #fnTabs button{min-height:52px;font-size:12.5px;padding:5px 2px;white-space:normal;line-height:1.15}
+  #fnTabs button .fnTabMain{display:block}
+  #fnTabs button small{display:block;font-size:10px;margin-top:1px}
+  #fnName{top:calc(184px + var(--sat,0px));width:min(360px,92vw)}
+  #fnNameMain{font-size:19px}#fnNameSub{font-size:12px}
+  #fnQuest{display:none}
+  #fnLevel{top:calc(238px + var(--sat,0px));left:10px;right:auto;bottom:auto;width:72px}
+  #fnLevelBadge{width:56px;height:56px}#fnLevelBadge b{font-size:21px}
+  #fnLevelTxt{font-size:11px}
+  #npcWrap{top:calc(232px + var(--sat,0px));right:10px;width:96px}
+  #npcFig{width:72px;height:86px}#npcName{font-size:13px}
+  #npcTalk{font-size:12px;padding:6px 10px}
+  #fnMode{left:10px;right:10px;width:auto;padding:12px 14px;
+    bottom:calc(66px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:22px}#fnModeSub{font-size:12.5px;margin-top:3px}
+  #fnModeChip{margin-top:6px;font-size:12px}
+  #fnPlayBtn{min-height:54px;font-size:20px;margin-top:10px}
+  #fnModeChange{min-height:42px;font-size:13px;margin-top:7px}
+  #fnBottom{display:none}
+  #fnActions{right:10px;bottom:calc(10px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnActions button{min-height:46px;font-size:13px;padding:9px 14px}
+  #lobby.fnLobby #lobbyPanel{top:calc((184px + var(--sat,0px))/var(--effZoom,1));
+    bottom:calc((8px + max(var(--sab,0px),var(--bottom-padding,0px)))/var(--effZoom,1));
+    width:calc((100vw - 16px)/var(--effZoom,1));padding:10px 12px}
+  #lobbyTabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  #lobbyTabs button{min-height:48px;font-size:13px}
+  #lobbyTabs button small{font-size:10px}
+  .seg button{font-size:12.5px;min-height:42px;padding:7px 10px}
+  #lobbyScroll{padding-bottom:calc(88px/var(--effZoom,1))}
+  /* ショップ縦 */
+  .vsBody{flex-direction:column}
+  .vsPlayer{flex:none;display:flex;flex-direction:row;align-items:center;gap:8px;padding:6px 10px;width:auto}
+  .vsCharIcon{width:40px;height:40px;font-size:20px;flex:none}
+  .vsCharName{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;text-align:left}
+  .vsCredits{font-size:12.5px;white-space:nowrap}
+  .vsLoadoutLabel,.vsBars{display:none}
+  .vsLoadout{display:flex;gap:4px}
+  .vsGrid{grid-template-columns:repeat(2,1fr);gap:6px;padding:8px;overflow-y:auto}
+  .vsCat{font-size:12px;padding:5px 4px}
+  .vsItem{min-height:76px;padding:6px}
+  .vsItemName{font-size:12.5px}
+  .vsSil{height:34px}
+  .vsPrice,.vsOwnTag{font-size:12px}
+  /* HUD縦 */
+  #pauseBtn{top:calc(8px/var(--effZoom,1))!important;left:calc(8px/var(--effZoom,1))!important;width:calc(46px/var(--effZoom,1))!important;height:calc(46px/var(--effZoom,1))!important;min-height:calc(46px/var(--effZoom,1))!important}
+  #pauseBtn .fnLabel{font-size:calc(9px/var(--effZoom,1))!important;white-space:nowrap!important}
+  #topBar{left:calc(60px/var(--effZoom,1))!important;right:calc(84px/var(--effZoom,1))!important;width:auto!important;transform:none!important;
+    top:calc(8px/var(--effZoom,1))!important;max-width:none!important;padding:calc(5px/var(--effZoom,1)) calc(8px/var(--effZoom,1))!important;
+    gap:calc(7px/var(--effZoom,1));flex-wrap:wrap;justify-content:center}
+  #modeTxt{display:none!important}
+  #timer{font-size:calc(17px/var(--effZoom,1))!important}
+  #scoreTxt,#creditTxt{font-size:calc(13px/var(--effZoom,1))!important}
+  #minimap{width:calc(68px/var(--effZoom,1))!important;height:calc(68px/var(--effZoom,1))!important;top:calc(8px/var(--effZoom,1))!important;right:calc(8px/var(--effZoom,1))!important}
+  #actionBar,body.touchMode #actionBar{left:calc(8px/var(--effZoom,1))!important;right:auto!important;top:calc(88px/var(--effZoom,1))!important;
+    display:grid!important;grid-template-columns:repeat(2,calc(78px/var(--effZoom,1)))!important;gap:calc(5px/var(--effZoom,1))!important;width:auto!important}
+  .actBtn{height:calc(40px/var(--effZoom,1))!important;min-height:calc(40px/var(--effZoom,1))!important}
+  #fpsChip{left:calc(8px/var(--effScale,1))!important;right:auto!important;top:calc(322px/var(--effScale,1))!important;bottom:auto!important;max-width:calc(168px/var(--effScale,1))!important}
+  #chatWrap,body.touchMode #chatWrap{left:calc(8px/var(--effZoom,1))!important;bottom:calc(248px/var(--effZoom,1))!important;width:calc(280px/var(--effZoom,1))!important;max-width:calc(72vw/var(--effZoom,1))!important}
+  #teamHud,#bossBar,#brBar,#bombBar,#carBar{top:calc(82px/var(--effScale,1))!important}
+  #prepBanner,#tutorialBanner{top:calc(82px/var(--effZoom,1))!important;width:calc((100vw - 20px)/var(--effZoom,1))!important;padding:calc(8px/var(--effZoom,1)) calc(10px/var(--effZoom,1))!important}
+  #tabOv{top:calc(82px/var(--effZoom,1))!important;width:calc((100vw - 20px)/var(--effZoom,1))!important}
+  /* タッチボタン右クラスタ */
+  .tbtn{width:calc(56px/var(--effZoom,1))!important;height:calc(56px/var(--effZoom,1))!important;font-size:calc(12px/var(--effZoom,1))!important}
+  #slideBtn{right:calc(136px/var(--effZoom,1))!important;bottom:calc(356px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #grenadeBtn{right:calc(72px/var(--effZoom,1))!important;bottom:calc(356px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #skillBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(356px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #crouchBtn{right:calc(136px/var(--effZoom,1))!important;bottom:calc(292px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #adsBtn{right:calc(72px/var(--effZoom,1))!important;bottom:calc(292px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #jumpBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(292px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #reloadBtn{right:calc(136px/var(--effZoom,1))!important;bottom:calc(228px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #fireBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(222px/var(--effZoom,1))!important;left:auto!important;top:auto!important;
+    width:calc(120px/var(--effZoom,1))!important;height:calc(62px/var(--effZoom,1))!important;border-radius:calc(18px/var(--effZoom,1))!important}
+  #leanLBtn{left:calc(8px/var(--effZoom,1))!important;bottom:calc(176px/var(--effZoom,1))!important;right:auto!important;top:auto!important;width:calc(52px/var(--effZoom,1))!important;height:calc(52px/var(--effZoom,1))!important}
+  #proneBtn{left:calc(66px/var(--effZoom,1))!important;bottom:calc(176px/var(--effZoom,1))!important;right:auto!important;top:auto!important;width:calc(52px/var(--effZoom,1))!important;height:calc(52px/var(--effZoom,1))!important}
+  #leanRBtn{left:calc(124px/var(--effZoom,1))!important;bottom:calc(176px/var(--effZoom,1))!important;right:auto!important;top:auto!important;width:calc(52px/var(--effZoom,1))!important;height:calc(52px/var(--effZoom,1))!important}
+  #skillWrap{position:absolute!important;top:auto!important;right:auto!important;left:calc(80px/var(--effZoom,1))!important;bottom:calc(166px/var(--effZoom,1))!important;
+    width:calc(198px/var(--effZoom,1))!important;display:flex!important;align-items:center!important;gap:calc(7px/var(--effZoom,1))!important;
+    background:rgba(6,11,20,.82);border:1px solid rgba(255,255,255,.28);border-radius:calc(12px/var(--effZoom,1));
+    padding:calc(5px/var(--effZoom,1)) calc(9px/var(--effZoom,1))}
+  #skillIcon{width:calc(36px/var(--effZoom,1))!important;height:calc(36px/var(--effZoom,1))!important;flex:none!important}
+  #skillTxt{font-size:calc(11.5px/var(--effZoom,1))!important;line-height:1.3!important}
+  #weaponSlots{left:calc(8px/var(--effZoom,1))!important;right:auto!important;
+    bottom:calc(128px/var(--effZoom,1))!important;width:calc((100vw - 16px)/var(--effZoom,1))!important}
+  #joyBase{left:calc(8px/var(--effZoom,1))!important;bottom:calc((8px + var(--safeB,0px))/var(--effZoom,1))!important;
+    width:calc(88px/var(--effZoom,1))!important;height:calc(88px/var(--effZoom,1))!important}
+  #joyKnob{width:calc(48px/var(--effZoom,1))!important;height:calc(48px/var(--effZoom,1))!important}
+  #hpWrap,body.touchMode #hpWrap{left:calc(104px/var(--effZoom,1))!important;bottom:calc((8px + var(--safeB,0px))/var(--effZoom,1))!important;
+    width:calc(160px/var(--effZoom,1))!important;padding:calc(7px/var(--effZoom,1)) calc(10px/var(--effZoom,1))!important}
+  #hpNum{font-size:calc(24px/var(--effZoom,1))!important}
+  #ammoWrap{right:calc(8px/var(--effZoom,1))!important;bottom:calc((8px + var(--safeB,0px))/var(--effZoom,1))!important;
+    width:calc(104px/var(--effZoom,1))!important;padding:calc(7px/var(--effZoom,1)) calc(10px/var(--effZoom,1))!important}
+  #ammoNum{font-size:calc(33px/var(--effZoom,1))!important}
+  #weaponName{font-size:calc(12px/var(--effZoom,1))!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #reloadTxt{min-height:calc(14px/var(--effZoom,1))!important;font-size:calc(11px/var(--effZoom,1))!important}
+  #bnGrid{grid-template-columns:repeat(2,1fr)}
+  .bnName{font-size:13px}.bnStat{font-size:10.5px}
+}
+/* ---------- 小スマホ縦（320×568等） ---------- */
+@media (orientation:portrait) and (max-width:380px),(orientation:portrait) and (max-height:640px){
+  #fnMenuBtn,#fnSetBtn{width:42px;height:42px;min-height:42px}
+  body.fnLobbyOn #notifBell{right:56px;width:42px;height:42px;min-height:42px}
+  #fnBellSpace{width:42px;height:42px}
+  #fnCoins{min-height:38px;font-size:12px;padding:6px 9px}
+  #fnTabs button{min-height:47px;font-size:11.5px}
+  #fnTabs button small{font-size:9.5px}
+  #fnName{top:calc(164px + var(--sat,0px))}
+  #fnNameMain{font-size:17px}#fnNameSub{font-size:11px}
+  #fnLevel{display:none}
+  #npcWrap{top:calc(212px + var(--sat,0px));width:84px}
+  #npcFig{width:60px;height:72px}#npcName{font-size:12px}
+  #npcTalk{font-size:11px;padding:5px 8px}
+  #fnMode{padding:10px 12px;bottom:calc(60px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:19px}#fnModeSub{font-size:11.5px}
+  #fnPlayBtn{min-height:48px;font-size:18px;margin-top:8px}
+  #fnModeChange{min-height:38px;font-size:12px;margin-top:6px}
+  #fnActions button{min-height:42px;font-size:12px;padding:8px 12px}
+  #lobby.fnLobby #lobbyPanel{top:calc((164px + var(--sat,0px))/var(--effZoom,1))}
+  .setTabs button{font-size:10.5px;min-height:42px;padding:4px 1px}
+  /* HUD小縦 */
+  #pauseBtn{width:calc(42px/var(--effZoom,1))!important;height:calc(42px/var(--effZoom,1))!important;min-height:calc(42px/var(--effZoom,1))!important}
+  #topBar{left:calc(54px/var(--effZoom,1))!important;right:calc(74px/var(--effZoom,1))!important}
+  #minimap{width:calc(60px/var(--effZoom,1))!important;height:calc(60px/var(--effZoom,1))!important}
+  #actionBar,body.touchMode #actionBar{top:calc(58px/var(--effZoom,1))!important;
+    grid-template-columns:repeat(3,calc(62px/var(--effZoom,1)))!important;gap:calc(4px/var(--effZoom,1))!important}
+  .actBtn{height:calc(36px/var(--effZoom,1))!important;min-height:calc(36px/var(--effZoom,1))!important;font-size:calc(10px/var(--effZoom,1))!important;padding:calc(1px/var(--effZoom,1))!important}
+  body.touchMode #charBtn{grid-column:auto}
+  #fpsChip{top:calc(182px/var(--effScale,1))!important;max-width:calc(150px/var(--effScale,1))!important}
+  #fpsChip span{font-size:calc(10px/var(--effScale,1))!important}
+  #centerMsg{top:46%!important}
+  #subMsg{top:calc(46% + 34px)!important}
+  #chatWrap,body.touchMode #chatWrap{bottom:calc(184px/var(--effZoom,1))!important;width:calc(220px/var(--effZoom,1))!important}
+  .tbtn{width:calc(48px/var(--effZoom,1))!important;height:calc(48px/var(--effZoom,1))!important;font-size:calc(11px/var(--effZoom,1))!important}
+  #slideBtn{right:calc(116px/var(--effZoom,1))!important;bottom:calc(248px/var(--effZoom,1))!important}
+  #grenadeBtn{right:calc(62px/var(--effZoom,1))!important;bottom:calc(248px/var(--effZoom,1))!important}
+  #skillBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(248px/var(--effZoom,1))!important}
+  #crouchBtn{right:calc(116px/var(--effZoom,1))!important;bottom:calc(196px/var(--effZoom,1))!important}
+  #adsBtn{right:calc(62px/var(--effZoom,1))!important;bottom:calc(196px/var(--effZoom,1))!important}
+  #jumpBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(196px/var(--effZoom,1))!important}
+  #reloadBtn{right:calc(116px/var(--effZoom,1))!important;bottom:calc(146px/var(--effZoom,1))!important}
+  #fireBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(144px/var(--effZoom,1))!important;
+    width:calc(102px/var(--effZoom,1))!important;height:calc(52px/var(--effZoom,1))!important}
+  #leanLBtn{left:calc(8px/var(--effZoom,1))!important;bottom:calc(144px/var(--effZoom,1))!important;width:calc(44px/var(--effZoom,1))!important;height:calc(44px/var(--effZoom,1))!important}
+  #proneBtn{left:calc(56px/var(--effZoom,1))!important;bottom:calc(144px/var(--effZoom,1))!important;width:calc(44px/var(--effZoom,1))!important;height:calc(44px/var(--effZoom,1))!important}
+  #leanRBtn{left:calc(104px/var(--effZoom,1))!important;bottom:calc(144px/var(--effZoom,1))!important;width:calc(44px/var(--effZoom,1))!important;height:calc(44px/var(--effZoom,1))!important}
+  #skillWrap{display:none!important}
+  #weaponSlots{left:calc(8px/var(--effZoom,1))!important;bottom:calc(100px/var(--effZoom,1))!important}
+  .wslot{min-height:calc(40px/var(--effZoom,1))!important;height:calc(40px/var(--effZoom,1))!important;font-size:calc(10px/var(--effZoom,1))!important}
+  .wslot small{font-size:calc(7.5px/var(--effZoom,1))!important}
+  #joyBase{width:calc(76px/var(--effZoom,1))!important;height:calc(76px/var(--effZoom,1))!important}
+  #hpWrap,body.touchMode #hpWrap{left:calc(92px/var(--effZoom,1))!important;width:calc(132px/var(--effZoom,1))!important;
+    padding:calc(6px/var(--effZoom,1)) calc(8px/var(--effZoom,1))!important}
+  #hpName{font-size:calc(11px/var(--effZoom,1))!important}
+  #hpNum{font-size:calc(20px/var(--effZoom,1))!important}
+  .itemChip{min-height:calc(28px/var(--effZoom,1))!important;font-size:calc(10.5px/var(--effZoom,1))!important}
+  #ammoWrap{width:calc(84px/var(--effZoom,1))!important;padding:calc(6px/var(--effZoom,1)) calc(8px/var(--effZoom,1))!important}
+  #ammoNum{font-size:calc(24px/var(--effZoom,1))!important}
+}
+/* ---------- スマホ横 ---------- */
+@media (orientation:landscape) and (max-height:540px){
+  #fnTop{flex-wrap:nowrap;gap:6px;padding:calc(4px + var(--sat,0px)) 10px 6px}
+  #fnMenuBtn,#fnSetBtn{width:44px;height:44px;min-height:44px}
+  #fnTabs{order:2;flex:1;min-width:0;gap:2px}
+  #fnRight{order:3;margin-left:0;gap:6px}
+  #fnBellSpace{width:44px;height:44px}
+  body.fnLobbyOn #notifBell{top:calc(4px + var(--sat,0px));right:60px;width:44px;height:44px;min-height:44px}
+  #fnTabs button{font-size:12.5px;padding:6px 4px;min-height:44px;white-space:nowrap}
+  #fnTabs button small{display:none}
+  #fnName{top:calc(54px + var(--sat,0px));width:min(420px,44vw)}
+  #fnNameMain{font-size:17px}#fnNameSub{font-size:11px}
+  #fnQuest{top:calc(58px + var(--sat,0px));left:10px;width:196px;padding:7px 11px}
+  #fnQuest .fnQHead{font-size:10px}
+  #fnQuest .fnQTitle{font-size:15px;margin:1px 0 4px}
+  #fnQuestTxt{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #fnMode{left:10px;width:272px;padding:10px 13px;
+    bottom:calc(68px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:20px}#fnModeSub{font-size:11.5px;margin-top:3px}
+  #fnModeChip{margin-top:5px;font-size:11.5px}
+  #fnPlayBtn{min-height:50px;font-size:19px;margin-top:8px}
+  #fnModeChange{min-height:40px;font-size:12.5px;margin-top:6px}
+  #fnBottom{left:10px;transform:none;gap:5px;bottom:calc(8px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnBottom button{width:84px;height:48px;font-size:12px;padding:5px 7px;white-space:normal;line-height:1.15}
+  #fnBottom button small{display:block;font-size:9.5px}
+  #fnLevel{right:12px;width:72px;bottom:calc(104px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnLevelBadge{width:54px;height:54px}#fnLevelBadge b{font-size:20px}
+  #fnLevelTxt{font-size:11px}
+  #npcWrap{top:calc(54px + var(--sat,0px));right:10px;width:96px}
+  #npcFig{width:70px;height:84px}#npcName{font-size:13px}
+  #npcTalk{font-size:12px;padding:6px 10px}
+  #fnActions{right:10px;bottom:calc(8px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnActions button{min-height:44px;font-size:12.5px;padding:8px 13px}
+  #lobby.fnLobby #lobbyPanel{top:calc((54px + var(--sat,0px))/var(--effZoom,1));
+    bottom:calc((8px + max(var(--sab,0px),var(--bottom-padding,0px)))/var(--effZoom,1));
+    width:calc((100vw - 16px)/var(--effZoom,1));padding:9px 13px}
+  .seg button{font-size:12.5px;min-height:42px;padding:7px 10px}
+  #lobbyScroll{padding-bottom:calc(80px/var(--effZoom,1))}
+  /* 設定横 */
+  #settingsCard h2{font-size:18px}
+  #settingsCard .setNote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+  .setTabs{grid-template-columns:repeat(5,1fr)}
+  #settingsCard .setPage{padding-bottom:14px}
+  .setTabs button{min-height:40px;font-size:12px}
+  /* ショップ横 */
+  .vsBody{flex-direction:row}
+  .vsPlayer{flex:none;width:150px;padding:8px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;overflow-y:auto}
+  .vsCredits{font-size:11.5px}
+  .vsCharIcon{width:46px;height:46px;font-size:22px}
+  .vsCharName{font-size:12.5px}
+  .vsCredits{font-size:12.5px}
+  .vsBars{display:none}
+  .vsGrid{gap:6px;padding:8px;overflow-y:auto}
+  .vsCat{font-size:11.5px;padding:4px}
+  .vsItem{min-height:64px;padding:5px}
+  .vsItemName{font-size:11.5px}
+  .vsSil{height:28px}
+  .vsPrice,.vsOwnTag{font-size:11.5px}
+  .vsAbility .vsItem{height:54px;min-height:54px}
+  /* HUD横 */
+  #pauseBtn{top:calc(6px/var(--effZoom,1))!important;left:calc(8px/var(--effZoom,1))!important;width:calc(44px/var(--effZoom,1))!important;height:calc(44px/var(--effZoom,1))!important;min-height:calc(44px/var(--effZoom,1))!important}
+  #pauseBtn .fnLabel{font-size:calc(9px/var(--effZoom,1))!important;white-space:nowrap!important}
+  #topBar{top:calc(6px/var(--effZoom,1))!important;width:auto!important;max-width:calc((100vw - 260px)/var(--effZoom,1))!important;
+    padding:calc(4px/var(--effZoom,1)) calc(12px/var(--effZoom,1))!important;gap:calc(10px/var(--effZoom,1))!important}
+  #timer{font-size:calc(18px/var(--effZoom,1))!important}
+  #scoreTxt,#creditTxt{font-size:calc(13.5px/var(--effZoom,1))!important}
+  #modeTxt{font-size:calc(12px/var(--effZoom,1))!important}
+  #minimap{width:calc(72px/var(--effZoom,1))!important;height:calc(72px/var(--effZoom,1))!important;top:calc(6px/var(--effZoom,1))!important;right:calc(8px/var(--effZoom,1))!important}
+  #actionBar,body.touchMode #actionBar{left:calc(8px/var(--effZoom,1))!important;right:auto!important;top:calc(56px/var(--effZoom,1))!important;
+    display:grid!important;grid-template-columns:repeat(3,calc(58px/var(--effZoom,1)))!important;gap:calc(4px/var(--effZoom,1))!important;width:auto!important}
+  .actBtn{height:calc(38px/var(--effZoom,1))!important;min-height:calc(38px/var(--effZoom,1))!important;font-size:calc(10.5px/var(--effZoom,1))!important;padding:calc(2px/var(--effZoom,1))!important}
+  #fpsChip{left:calc(8px/var(--effScale,1))!important;right:auto!important;top:calc(184px/var(--effScale,1))!important;bottom:auto!important;max-width:calc(150px/var(--effScale,1))!important}
+  #fpsChip span{max-width:calc(150px/var(--effScale,1))!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #chatWrap,body.touchMode #chatWrap{left:calc(196px/var(--effZoom,1))!important;top:calc(54px/var(--effZoom,1))!important;bottom:auto!important;
+    width:calc(320px/var(--effZoom,1))!important;max-width:calc(38vw/var(--effZoom,1))!important}
+  #teamHud,#bossBar,#brBar,#bombBar,#carBar{top:calc(50px/var(--effScale,1))!important}
+  #prepBanner,#tutorialBanner{top:calc(50px/var(--effZoom,1))!important}
+  #tabOv{top:calc(50px/var(--effZoom,1))!important}
+  .tbtn{width:calc(56px/var(--effZoom,1))!important;height:calc(56px/var(--effZoom,1))!important;font-size:calc(12px/var(--effZoom,1))!important}
+  #slideBtn{right:calc(132px/var(--effZoom,1))!important;bottom:calc(248px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #grenadeBtn{right:calc(70px/var(--effZoom,1))!important;bottom:calc(248px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #skillBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(248px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #crouchBtn{right:calc(132px/var(--effZoom,1))!important;bottom:calc(186px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #adsBtn{right:calc(70px/var(--effZoom,1))!important;bottom:calc(186px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #jumpBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(186px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #reloadBtn{right:calc(132px/var(--effZoom,1))!important;bottom:calc(124px/var(--effZoom,1))!important;left:auto!important;top:auto!important}
+  #fireBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(118px/var(--effZoom,1))!important;left:auto!important;top:auto!important;
+    width:calc(118px/var(--effZoom,1))!important;height:calc(62px/var(--effZoom,1))!important;border-radius:calc(18px/var(--effZoom,1))!important}
+  #leanLBtn{left:calc(196px/var(--effZoom,1))!important;bottom:calc(144px/var(--effZoom,1))!important;right:auto!important;top:auto!important;width:calc(46px/var(--effZoom,1))!important;height:calc(46px/var(--effZoom,1))!important}
+  #proneBtn{left:calc(246px/var(--effZoom,1))!important;bottom:calc(144px/var(--effZoom,1))!important;right:auto!important;top:auto!important;width:calc(46px/var(--effZoom,1))!important;height:calc(46px/var(--effZoom,1))!important}
+  #leanRBtn{left:calc(296px/var(--effZoom,1))!important;bottom:calc(144px/var(--effZoom,1))!important;right:auto!important;top:auto!important;width:calc(46px/var(--effZoom,1))!important;height:calc(46px/var(--effZoom,1))!important}
+  #skillWrap{position:absolute!important;top:auto!important;right:auto!important;left:calc(72px/var(--effZoom,1))!important;bottom:calc(88px/var(--effZoom,1))!important;
+    width:calc(140px/var(--effZoom,1))!important;display:flex!important;align-items:center!important;gap:calc(7px/var(--effZoom,1))!important;
+    background:rgba(6,11,20,.82);border:1px solid rgba(255,255,255,.28);border-radius:calc(12px/var(--effZoom,1));
+    padding:calc(5px/var(--effZoom,1)) calc(9px/var(--effZoom,1))}
+  #skillIcon{width:calc(36px/var(--effZoom,1))!important;height:calc(36px/var(--effZoom,1))!important;flex:none!important}
+  #skillTxt{font-size:calc(10.5px/var(--effZoom,1))!important;line-height:1.3!important}
+  #weaponSlots{left:calc(322px/var(--effZoom,1))!important;right:auto!important;
+    bottom:calc(88px/var(--effZoom,1))!important;width:calc((100vw - 530px)/var(--effZoom,1))!important}
+  #joyBase{left:calc(8px/var(--effZoom,1))!important;bottom:calc((8px + var(--safeB,0px))/var(--effZoom,1))!important;
+    width:calc(88px/var(--effZoom,1))!important;height:calc(88px/var(--effZoom,1))!important}
+  #joyKnob{width:calc(48px/var(--effZoom,1))!important;height:calc(48px/var(--effZoom,1))!important}
+  #hpWrap,body.touchMode #hpWrap{left:calc(104px/var(--effZoom,1))!important;bottom:calc((8px + var(--safeB,0px))/var(--effZoom,1))!important;
+    width:calc(210px/var(--effZoom,1))!important;padding:calc(7px/var(--effZoom,1)) calc(10px/var(--effZoom,1))!important}
+  #hpNum{font-size:calc(24px/var(--effZoom,1))!important}
+  #ammoWrap{right:calc(8px/var(--effZoom,1))!important;bottom:calc((8px + var(--safeB,0px))/var(--effZoom,1))!important;
+    width:calc(150px/var(--effZoom,1))!important;padding:calc(7px/var(--effZoom,1)) calc(10px/var(--effZoom,1))!important}
+  #ammoNum{font-size:calc(34px/var(--effZoom,1))!important}
+  #weaponName{font-size:calc(12px/var(--effZoom,1))!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #reloadTxt{min-height:calc(14px/var(--effZoom,1))!important;font-size:calc(11px/var(--effZoom,1))!important}
+  .bnName{font-size:13px}.bnStat{font-size:10.5px}
+}
+/* ---------- 小スマホ横（568×320等） ---------- */
+@media (orientation:landscape) and (max-height:400px) and (max-width:760px){
+  #fnMenuBtn,#fnSetBtn{width:40px;height:40px;min-height:40px}
+  body.fnLobbyOn #notifBell{right:56px;width:40px;height:40px;min-height:40px}
+  #fnBellSpace{width:40px;height:40px}
+  #fnTabs button{font-size:11px;padding:5px 2px;min-height:40px}
+  #fnName{top:calc(50px + var(--sat,0px))}
+  #fnNameMain{font-size:15px}#fnNameSub{font-size:10px}
+  #fnQuest{display:none}
+  #fnMode{width:248px;padding:9px 12px;bottom:calc(56px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:18px}#fnModeSub{font-size:11px}
+  #fnPlayBtn{min-height:46px;font-size:17px;margin-top:7px}
+  #fnModeChange{min-height:36px;font-size:12px;margin-top:5px}
+  #fnBottom{display:none}
+  #fnLevel{display:none}
+  #npcWrap{top:calc(50px + var(--sat,0px));width:80px}
+  #npcFig{width:56px;height:67px}#npcName{font-size:12px}
+  #npcTalk{font-size:11px;padding:5px 8px}
+  #fnActions button{min-height:42px;font-size:12px;padding:7px 11px}
+  #lobby.fnLobby #lobbyPanel{top:calc((50px + var(--sat,0px))/var(--effZoom,1))}
+  #v45Banner{padding:8px 10px!important;margin-bottom:6px}
+  #v45Banner h3{font-size:13px;margin:0 0 2px}
+  #v45Banner p{font-size:11px;line-height:1.35;margin:0 0 6px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #v45Banner button{min-height:34px!important}
+  #settingsCard .setNote{display:none}
+  .setTabs button{font-size:11px;min-height:38px;padding:4px 2px}
+  .vsPlayer{width:118px;padding:6px}
+  .vsGrid{grid-template-columns:repeat(3,1fr)}
+  .vsItem{min-height:58px}
+  .vsAbility .vsItem{height:50px;min-height:50px}
+  /* HUD小横 */
+  #pauseBtn{width:calc(40px/var(--effZoom,1))!important;height:calc(40px/var(--effZoom,1))!important;min-height:calc(40px/var(--effZoom,1))!important}
+  #topBar{max-width:calc((100vw - 190px)/var(--effZoom,1))!important;padding:calc(3px/var(--effZoom,1)) calc(8px/var(--effZoom,1))!important;gap:calc(6px/var(--effZoom,1))!important}
+  #modeTxt{display:none!important}
+  #timer{font-size:calc(15px/var(--effZoom,1))!important}
+  #scoreTxt,#creditTxt{font-size:calc(12px/var(--effZoom,1))!important}
+  #minimap{width:calc(56px/var(--effZoom,1))!important;height:calc(56px/var(--effZoom,1))!important}
+  #actionBar,body.touchMode #actionBar{top:calc(50px/var(--effZoom,1))!important;
+    grid-template-columns:repeat(3,calc(52px/var(--effZoom,1)))!important;gap:calc(3px/var(--effZoom,1))!important}
+  .actBtn{height:calc(34px/var(--effZoom,1))!important;min-height:calc(34px/var(--effZoom,1))!important;font-size:calc(10.5px/var(--effZoom,1))!important}
+  #fpsChip{top:calc(158px/var(--effScale,1))!important;max-width:calc(118px/var(--effScale,1))!important}
+  #fpsChip span{font-size:calc(9px/var(--effScale,1))!important;max-width:calc(118px/var(--effScale,1))!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #chatWrap,body.touchMode #chatWrap{left:calc(176px/var(--effZoom,1))!important;top:calc(48px/var(--effZoom,1))!important;width:calc(240px/var(--effZoom,1))!important}
+  #centerMsg{font-size:calc(19px/var(--effZoom,1))!important}
+  .tbtn{width:calc(48px/var(--effZoom,1))!important;height:calc(48px/var(--effZoom,1))!important;font-size:calc(11px/var(--effZoom,1))!important}
+  #slideBtn{right:calc(112px/var(--effZoom,1))!important;bottom:calc(204px/var(--effZoom,1))!important}
+  #grenadeBtn{right:calc(60px/var(--effZoom,1))!important;bottom:calc(204px/var(--effZoom,1))!important}
+  #skillBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(204px/var(--effZoom,1))!important}
+  #crouchBtn{right:calc(112px/var(--effZoom,1))!important;bottom:calc(152px/var(--effZoom,1))!important}
+  #adsBtn{right:calc(60px/var(--effZoom,1))!important;bottom:calc(152px/var(--effZoom,1))!important}
+  #jumpBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(152px/var(--effZoom,1))!important}
+  #reloadBtn{right:calc(112px/var(--effZoom,1))!important;bottom:calc(100px/var(--effZoom,1))!important}
+  #fireBtn{right:calc(8px/var(--effZoom,1))!important;bottom:calc(92px/var(--effZoom,1))!important;
+    width:calc(100px/var(--effZoom,1))!important;height:calc(54px/var(--effZoom,1))!important}
+  #leanLBtn{left:calc(224px/var(--effZoom,1))!important;bottom:calc(132px/var(--effZoom,1))!important;width:calc(40px/var(--effZoom,1))!important;height:calc(40px/var(--effZoom,1))!important}
+  #proneBtn{left:calc(268px/var(--effZoom,1))!important;bottom:calc(132px/var(--effZoom,1))!important;width:calc(40px/var(--effZoom,1))!important;height:calc(40px/var(--effZoom,1))!important}
+  #leanRBtn{left:calc(312px/var(--effZoom,1))!important;bottom:calc(132px/var(--effZoom,1))!important;width:calc(40px/var(--effZoom,1))!important;height:calc(40px/var(--effZoom,1))!important}
+  #skillWrap{display:none!important}
+  #weaponSlots{left:calc(224px/var(--effZoom,1))!important;right:auto!important;bottom:calc(84px/var(--effZoom,1))!important;width:calc(172px/var(--effZoom,1))!important}
+  #hpName{display:none!important}
+  .wslot{min-height:calc(40px/var(--effZoom,1))!important;height:calc(40px/var(--effZoom,1))!important;font-size:calc(8.5px/var(--effZoom,1))!important;padding:calc(1px/var(--effZoom,1))!important;letter-spacing:0!important}
+  .wslot small{display:none!important}
+  #joyBase{width:calc(72px/var(--effZoom,1))!important;height:calc(72px/var(--effZoom,1))!important}
+  #hpWrap,body.touchMode #hpWrap{left:calc(88px/var(--effZoom,1))!important;width:calc(188px/var(--effZoom,1))!important;
+    padding:calc(6px/var(--effZoom,1)) calc(8px/var(--effZoom,1))!important}
+  #hpName{font-size:calc(11px/var(--effZoom,1))!important}
+  #hpNum{font-size:calc(20px/var(--effZoom,1))!important}
+  .itemChip{min-height:calc(28px/var(--effZoom,1))!important;font-size:calc(10.5px/var(--effZoom,1))!important}
+  #ammoWrap{width:calc(108px/var(--effZoom,1))!important;padding:calc(6px/var(--effZoom,1)) calc(8px/var(--effZoom,1))!important}
+  #ammoNum{font-size:calc(27px/var(--effZoom,1))!important}
 }
 </style>
 
