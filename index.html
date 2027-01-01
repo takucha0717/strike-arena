@@ -1025,7 +1025,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v59</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v60</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1038,7 +1038,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v59</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v60</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1316,7 +1316,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v59 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v60 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -1715,7 +1715,7 @@ try{
 }catch(e){}
 function sanitizePlayCfg(){
   playCfg.fov=clamp(isFinite(+playCfg.fov)?+playCfg.fov:74,60,110);
-  playCfg.subtitleSize=clamp(Math.round(+playCfg.subtitleSize)||1,0,2);
+  playCfg.subtitleSize=clamp(isFinite(+playCfg.subtitleSize)?Math.round(+playCfg.subtitleSize):1,0,2); /* v60: 0(小)が1に戻る不具合修正 */
   ["masterVol","sfxVol","voiceVol","chOpacity","minimapOpacity"].forEach(function(k){
     playCfg[k]=clamp(isFinite(+playCfg[k])?+playCfg[k]:1,0,1);});
   playCfg.minimapSize=clamp(isFinite(+playCfg.minimapSize)?+playCfg.minimapSize:1,0.7,1.5);
@@ -1745,15 +1745,26 @@ var profile={name:"",credits:1000,owned:[false,false,false,false,true,true],item
   charSkins:{},weaponSkin:0,knifeSkin:0,unlocked:[],bonusCredits:0,tutorialBonusDay:"",
   customSkin:{head:null,torso:null,arms:null,legs:null,accent:null,pattern:0,accessory:0,hair:0,outfit:0,held:0,face:0}};
 function loadProfile(){
+  /* v60: 1つのキーが壊れても他の保存データを巻き添えで消さないよう、
+     キーごとに読み込む（以前は1件の破損で以降が全部初期化され、
+     saveProfileで上書きされて所有武器・スキン等が消えていた） */
   try{
     var n=localStorage.getItem("strikeArenaName");
     profile.name=(n&&n.trim())?n.trim().slice(0,16):"Player"+Math.floor(rand(1000,10000));
+  }catch(e){if(!profile.name)profile.name="Player"+Math.floor(rand(1000,10000));}
+  try{
     var c=parseInt(localStorage.getItem("strikeArenaCredits"),10);
     if(isFinite(c)&&c>=0)profile.credits=c;
+  }catch(e){}
+  try{
     var o=JSON.parse(localStorage.getItem("strikeArenaOwned")||"null");
     if(o&&o.length===6)profile.owned=[!!o[0],!!o[1],!!o[2],!!o[3],true,true];
+  }catch(e){}
+  try{
     var it=JSON.parse(localStorage.getItem("strikeArenaItems")||"null");
-    if(it)profile.items={shield:Math.max(0,it.shield|0),heal:Math.max(0,it.heal|0)};
+    if(it&&typeof it==="object")profile.items={shield:Math.max(0,it.shield|0),heal:Math.max(0,it.heal|0)};
+  }catch(e){}
+  try{
     var at=JSON.parse(localStorage.getItem("strikeArenaAttach")||"null");
     if(at&&at.a&&at.e){
       ATTACHMENTS.forEach(function(a){
@@ -1773,8 +1784,10 @@ function loadProfile(){
         if(keep)clearOtherScopes(keep,swi);
       }
     }
+  }catch(e){}
+  try{
     var sk=JSON.parse(localStorage.getItem("strikeArenaSkins")||"null");
-    if(sk){profile.charSkins=sk.charSkins||{};
+    if(sk&&typeof sk==="object"){profile.charSkins=(sk.charSkins&&typeof sk.charSkins==="object")?sk.charSkins:{};
       profile.weaponSkin=clamp(sk.weaponSkin|0,0,WEAPON_SKINS.length-1);
       profile.knifeSkin=clamp(sk.knifeSkin|0,0,KNIFE_SKINS.length-1);profile.unlocked=Array.isArray(sk.unlocked)?sk.unlocked:[];
       profile.bonusCredits=Math.max(0,sk.bonusCredits|0);
@@ -2495,9 +2508,24 @@ function makeBuilding(cx,cz,w,d,h,color,opts){
   return true;
 }
 
+/* v60: 使い終わった3DオブジェクトのGPUリソースを解放する。
+   共有マテリアル／キャッシュ済みテクスチャはdispose後も再描画時に
+   自動で再アップロードされるので、そのまま使い回せる。 */
+function disposeDeep(obj){
+  if(!obj||!obj.traverse)return;
+  obj.traverse(function(o){
+    if(o.geometry&&o.geometry.dispose)o.geometry.dispose();
+    var ms=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+    ms.forEach(function(m){
+      if(m.map&&m.map.dispose)m.map.dispose();
+      if(m.dispose)m.dispose();
+    });
+  });
+}
 function buildMap(idx){
-  if(worldGroup){ /* 旧マップのジオメトリを解放（マップ切替のたびに溜めない） */
-    worldGroup.traverse(function(o){if(o.geometry)o.geometry.dispose();});
+  if(worldGroup){ /* 旧マップを解放（ジオメトリだけでなくマテリアル／
+       テクスチャも。以前は切替のたびにGPUメモリが溜まっていた） */
+    disposeDeep(worldGroup);
     scene.remove(worldGroup);
   }
   worldGroup=new THREE.Group();scene.add(worldGroup);
@@ -4757,7 +4785,8 @@ var TEAM_SPAWNS=[
 function teamSpawn(team,slot){var a=TEAM_SPAWNS[team?1:0];return a[((slot||0)%a.length+a.length)%a.length];}
 function randomTeamSpawn(team){return teamSpawn(team,Math.floor(rand(0,5)));}
 function clearBots(){bots.forEach(function(b){scene.remove(b.model);scene.remove(b.label);
-  if(b.chute)scene.remove(b.chute);if(b.shieldMesh)scene.remove(b.shieldMesh);});bots=[];}
+  if(b.chute)scene.remove(b.chute);if(b.shieldMesh)scene.remove(b.shieldMesh);
+  disposeDeep(b.model);disposeDeep(b.label);disposeDeep(b.chute);disposeDeep(b.shieldMesh);});bots=[];}
 /* パラシュート（キャノピー＋ロープ） */
 function makeParachute(colorHex){
   var g=new THREE.Group();
@@ -4809,13 +4838,14 @@ function spawnBot(i,team){
 function clearPeers(){
   Object.keys(net.peers).forEach(function(id){var p=net.peers[id];
     scene.remove(p.model);scene.remove(p.label);if(p.shieldMesh)scene.remove(p.shieldMesh);
-    if(p.chute)scene.remove(p.chute);});
+    if(p.chute)scene.remove(p.chute);
+    disposeDeep(p.model);disposeDeep(p.label);disposeDeep(p.chute);disposeDeep(p.shieldMesh);});
   net.peers={};
 }
 function rebuildPeerModel(p){
   var skinColor=CHAR_SKINS[p.charIdx][clamp(p.skin|0,0,CHAR_SKINS[p.charIdx].length-1)].color;
   p.color=isTeam()?teamHex(p.team):skinColor;
-  scene.remove(p.model);
+  scene.remove(p.model);disposeDeep(p.model);
   p.model=makeCharacter(p.color,false,skinColor,p.customSkin);
   /* v59: モデル作り直しでスコープ／拡張マガジンの見た目が消えないよう引き継ぐ */
   p.model.userData.scope=p.scope||null;
@@ -4853,6 +4883,7 @@ function removePeer(id){
   var p=net.peers[id];if(!p)return;
   scene.remove(p.model);scene.remove(p.label);if(p.shieldMesh)scene.remove(p.shieldMesh);
   if(p.chute)scene.remove(p.chute);
+  disposeDeep(p.model);disposeDeep(p.label);disposeDeep(p.chute);disposeDeep(p.shieldMesh);
   delete net.peers[id];
 }
 function updatePeers(dt){
@@ -6228,7 +6259,7 @@ function endGame(result,descOverride){
   if(isFinal)clearMatchState();else saveMatchState();
   var desc=descOverride||(win?"15キル達成！ "+CHARS[sel.char].name+"で見事な勝利です。":
     draw?"同点で引き分け！":"時間切れ。"+game.kills+"キルでした。もう一度挑戦しよう！");
-  if(isTeam()){
+  if(isTeam()&&!isBoss()){ /* v60: 鬼3連戦は全員味方なので青vs赤の表示を出さない */
     desc+="<br><br><span class='teamBlue'><b>🔵 青チーム "+game.teamKills[player.team]+"キル</b></span>"
       +" - <span class='teamRed'><b>"+game.teamKills[1-player.team]+"キル 赤チーム 🔴</b></span>";
   }else if(isOnline()){ /* オンラインは全員のキル数ランキングを表示 */
@@ -8150,7 +8181,9 @@ function padVibrate(duration,strong,weak){
   strong=clamp(strong*playCfg.vibStrength,0,1);
   weak=clamp(weak*playCfg.vibStrength,0,1);
   try{
-    if(IS_TOUCH&&navigator.vibrate)navigator.vibrate(Math.round(duration*playCfg.vibStrength));
+    /* v60: ユーザー操作前はvibrateがブロックされて警告が出るので呼ばない */
+    if(IS_TOUCH&&navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))
+      navigator.vibrate(Math.round(duration*playCfg.vibStrength));
     var gps=navigator.getGamepads?navigator.getGamepads():[];
     var gp=pad.index>=0?gps[pad.index]:null;
     if(gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect){
@@ -9549,6 +9582,7 @@ function renderVote(){
       netSend({type:"vote",map:i});
       audio();tone(990,0.07,0.12,"square");
       renderVote();
+      maybeFinishVoteEarly(); /* v60: 全員投票済みなら15秒待たない */
     };
     grid.appendChild(b);
   });
@@ -9560,6 +9594,21 @@ function onVote(msg){
   if(!net.vote)return;
   if(msg.id!=null&&msg.map!=null)net.vote.votes[msg.id]=mapIndex(msg.map);
   if(!spectate.on)renderVote();
+  maybeFinishVoteEarly(); /* v60 */
+}
+/* v60: 参加者全員が投票したら、残り時間を待たずに少し置いて締め切る
+   （以前は全員投票済みでも毎回15秒待たされていた）。
+   全員の票が揃ったクライアントだけが締め切るので、勝者判定は全員一致する。 */
+function maybeFinishVoteEarly(){
+  var v=net.vote;
+  if(!v||spectate.on||v.earlyTimer)return;
+  var players=v.players||[];
+  if(!players.length)return;
+  for(var i=0;i<players.length;i++)
+    if(v.votes[players[i].id]==null)return; /* まだ投票していない人がいる */
+  v.earlyTimer=setTimeout(function(){
+    if(net.vote===v)finishVote();
+  },900);
 }
 function finishVote(){
   clearInterval(net.voteTimer);
@@ -16685,7 +16734,7 @@ if(typeof window.handleNet==="function"){
       return;
     }
     if(msg&&msg.type==="globalChat"){
-      receiveGlobal(msg.from,msg.text);
+      receiveGlobal(msg.from||msg.name,msg.text); /* v60: name形式でも表示 */
       return;
     }
     return origHandleNet2.apply(this,arguments);
@@ -29958,5 +30007,36 @@ window.__v57={
   悪目立ちとも回復量0）、鬼当たり判定のレイキャスト統合、鬼3連戦の
   フレンドリーファイア無効（攻撃側・受信側）、スコープ4種の倍率・
   感度・装着排他・オンライン同期、死亡三人称（通常／チーム／鬼／車）。 -->
+<!-- ===== v60: 全バグ徹底確認（全機種×全モード×全マップ／モック2ブラウザ
+  オンライン同期／メンテ・接続不良／保存データ破損）で見つけた修正 =====
+  検証方法: ヘッドレスChrome＋モックサーバー（API/WS）で実プレイ。
+  スマホ横/縦・小スマホ横・タブレット横/縦・PC 2解像度、bot/チーム/
+  爆弾/カーロード/鬼3連戦×全8マップ、チュートリアル、ロビー全タブ全
+  ボタン、設定全入力、5言語、ショップ/インベントリ/スコープ/拡張
+  マガジン、全9キャラ（鬼キャラ未入手の差し戻し含む）、死亡→復活
+  （爆弾=ラウンド内復活なし／鬼ソロ=全滅敗北）、鬼3体討伐→勝利演出
+  →結果→ロビー、シリーズ自動次戦、特殊モード3種、ホーム作成/退出、
+  ランク開始、2ブラウザで全体/部屋チャット・フレンド申請・部屋作成/
+  参加・投票・開始・位置/チーム同期・途中退出・クイック・観戦、
+  明示メンテ表示/開始不可/復旧解除、接続不良でbot戦可、未ログイン
+  ゲート、全キー破損・型破損でも起動。JSエラー0件を確認。
+  修正:
+  1) 字幕サイズ「小(0)」が再読み込みで「中(1)」に戻っていた。
+  2) 保存データの1キーが壊れると、以降の所有武器/アイテム/
+     アタッチメント/スキンまで初期化され上書き保存で消えていた。
+     キーごとに読み込むよう分離。
+  3) マップ投票は全員投票済みでも15秒待たされていた。全員揃ったら
+     約1秒で締め切る（票が揃った側だけ締め切るので判定は全員一致）。
+  4) マップ切替・ボット/他プレイヤーモデル破棄でマテリアルと
+     テクスチャが解放されず、長時間プレイでGPUメモリが溜まっていた。
+     disposeDeepで解放（共有分は再描画時に自動再アップロード）。
+  5) 鬼3連戦の結果画面に「青チーム vs 赤チーム」のキル数が
+     出ていた（全員味方なので削除）。
+  6) ユーザー操作前にnavigator.vibrateを呼んでブロック警告が出ていた。
+  7) 全体チャットは送信者名がname形式で来ても表示できるようにした。
+  問題なし確認: 全インラインJS構文、ID参照、重複定義（IIFE内のみ）、
+  チャット/名前のエスケープ、ショップ購入ガード、クエスト/ログイン
+  特典の二重受取防止、設定コード読み込みの検証、縦画面凍結、
+  スコープ/拡張マガジンの排他と弾数同期。 -->
 </body>
 </html>
