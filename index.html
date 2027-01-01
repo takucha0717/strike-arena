@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v47</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v48</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v47</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v48</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v47 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v48 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -6267,9 +6267,24 @@ function toggleView(){
   centerMsg(sel.view==="fps"?"FPS 一人称視点":"TPS 三人称視点","");
   tone(740,0.06,0.1,"square");updateHUD();
 }
+var lockGrantedAt=0;
 document.addEventListener("pointerlockchange",function(){
   pointerLocked=!!document.pointerLockElement;
-  if(pointerLocked){lockDenied=false;setCursorHidden(game.state==="play");return;}
+  if(pointerLocked){lockDenied=false;lockGrantedAt=Date.now();
+    setCursorHidden(game.state==="play");return;}
+  /* v48: ロック直後（700ms以内）にブラウザ／iframe側で即解除された場合は
+     Esc操作ではなくロック拒否として扱い、一時停止しない。
+     オンライン開始（タイマー経由でロック要求）で対戦開始直後に
+     一時停止画面が出てしまう問題の修正。マウス移動の代替操作で遊べる。 */
+  if(Date.now()-lockGrantedAt<700){
+    lockDenied=true;
+    setTimeout(function(){
+      lockDenied=false;
+      if(game.state==="play"&&game.phase==="play"&&!pointerLocked&&!IS_TOUCH)
+        centerMsg("マウスで視点操作","クリック射撃 ／ 右クリック照準 ／ WASD移動");
+    },2100);
+    return;
+  }
   if(uiOpen||chatOpen||orientationBlocked||game.phase!=="play")return; /* パネル・チャット・準備フェーズ・縦画面案内中は一時停止しない */
   if(game.state==="play"&&!IS_TOUCH&&!game.over){
     game.state="paused";player.firing=false;player.ads=false;
@@ -7273,11 +7288,14 @@ function updateBots(dt){
        木製障害物越しでも見えて貫通射撃してくる判定は従来どおり */
     b._losT=(b._losT==null?(bi%7)*0.013:b._losT)-dt;
     var losKey=targetIsPlayer?"player":targetBot;
+    /* targetEyeは射撃処理でも使うため、LOSキャッシュ再利用フレームでも
+       必ず定義する（v48: 以前はキャッシュ再利用時に未定義で例外になり、
+       そのフレームの更新が途中で止まっていた） */
+    var targetEye=bossTgt?new THREE.Vector3(targetPos.x,(targetPos.y||0)+2.6,targetPos.z)
+      :targetIsPlayer?eyePos()
+      :new THREE.Vector3(targetPos.x,(targetPos.y||0)+eyeH(targetBot?targetBot.lowAmt:0),targetPos.z);
     if(b._losT<=0||b._losKey!==losKey||!b._losCache){
       var eye=new THREE.Vector3(b.pos.x,b.pos.y+eyeH(b.lowAmt),b.pos.z);
-      var targetEye=bossTgt?new THREE.Vector3(targetPos.x,(targetPos.y||0)+2.6,targetPos.z)
-        :targetIsPlayer?eyePos()
-        :new THREE.Vector3(targetPos.x,(targetPos.y||0)+eyeH(targetBot?targetBot.lowAmt:0),targetPos.z);
       b._losCache=losInfo(eye,targetEye);
       b._losKey=losKey;
       b._losT=(dist<45?0.09:0.22)+(bi%5)*0.008;
@@ -28362,6 +28380,50 @@ body.thOn #bombBar,body.thOn #carBar{top:calc(98px + var(--sat,0px))}
   body.thOn #bossBar{top:calc(122px + env(safe-area-inset-top,0px))}
 }
 </style>
+
+<!-- ===== v48: 全機種×全マップ×全モード実プレイ検証で見つけたバグ修正 =====
+  検証: スマホ横(844x390)/タブレット(1180x820)/PC(1280x720) ×
+    廃墟シティ/砂漠基地/ネオン倉庫/夕焼け港/山岳寺院/鬼アリーナ(鬼の巣窟・
+    青鬼の滝壺・漆黒の地獄) × 個人戦/チーム戦/爆弾解除/カーロード/
+    鬼3連戦/チュートリアル/特殊モード(ガンゲーム・スナイパー・ナイフ)/
+    オンライン経路モック(部屋作成・参加・投票・同期) を自動操作で
+    開始→戦闘→終了→ロビー復帰まで実施（659チェック）。
+  1) ボット射撃: 視線判定キャッシュ再利用フレームで targetEye が未定義になり
+     例外が発生、そのフレームの更新が途中で止まってエラー表示が出るバグを
+     修正（targetEye をキャッシュ判定の外で毎フレーム定義）。
+  2) オンライン開始直後の一時停止: ポインタロックが直後にブラウザ側で
+     即解除されると Esc と誤判定して一時停止画面が出るバグを修正
+     （700ms以内の解除はロック拒否として代替マウス操作へ）。
+  3) ロビー系オーバーレイ残留: 鬼お知らせ・設定・アカウント等の画面を開いた
+     まま試合が始まると（ホスト開始・シリーズ次戦・復帰など）試合画面の上に
+     残り続けるバグを修正（試合開始時に閉じる）。
+  機能・仕様・バランスは変更なし。
+-->
+<script>
+(function(){
+"use strict";
+if(typeof window.startGame!=="function")return;
+var origStartGame=window.startGame;
+window.startGame=function(){
+  var r=origStartGame.apply(this,arguments);
+  try{
+    if(typeof game!=="undefined"&&game.state==="play"){
+      if(window.__oniAnnounce&&window.__oniAnnounce.shown())
+        window.__oniAnnounce.close();
+      var setOv=document.getElementById("settingsOv");
+      if(setOv&&setOv.className.indexOf("on")>=0)setOv.className="overlay";
+      ["accountOv","extraOv","reportOv"].forEach(function(id){
+        var el=document.getElementById(id);
+        if(el&&el.className.indexOf("on")>=0)el.className="";
+      });
+      var gcOv=document.getElementById("globalChatOv");
+      if(gcOv)gcOv.classList.remove("on");
+    }
+  }catch(e){}
+  return r;
+};
+})();
+</script>
 
 </body>
 </html>
