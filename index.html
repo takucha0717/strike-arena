@@ -1027,7 +1027,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v68</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v70</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1040,7 +1040,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v69</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v70</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -10681,7 +10681,7 @@ var DICT=[
 ["ショップ","Shop","商店","상점","Tienda"],
 ["バッグ","Bag","背包","가방","Mochila"],
 ["エモート","Emote","表情","이모트","Gesto"],
-["キャラ変更","Change character","更换角色","캐릭터 변경","Cambiar personaje"],
+["キャラ変更","Character","换角色","캐릭터","Personaje"],
 ["キャラクター変更","Change character","更换角色","캐릭터 변경","Cambiar personaje"],
 ["ピン","Ping","标记","핑","Marcador"],
 ["チャット","Chat","聊天","채팅","Chat"],
@@ -36339,5 +36339,198 @@ window.__v68UI={sync:syncModalState};
 })();
 </script>
 
+<!-- ===== v70: 全機種・全端末 見やすさ調整（文字階層／コントラスト／背景の透け具合／重要情報の視認性） =====
+     方針: 重要情報（HP・CD・残弾・タイマー・Ping/FPS・ストーム・ボスHP・チームHP）を一段大きく太く、
+     背景プレートを濃くして明るい3D背景の上でも読めるようにする。補助文字は薄い青灰色をやめて明るく。
+     配置・ゾーン・タップ領域はv68のまま（重なり・はみ出し・文字切れゼロを維持）。 -->
+<style>
+/* ---------- 共通: 補助文字のコントラスト底上げ ---------- */
+.charDesc,.mapDesc,.shopItem .siDesc,.panelNote,#worldStatus,.statBar,
+.charPassive span,#lobbyInfo,#prepHint,.tabDesc,#howto{color:#d6e6f7}
+.secLabel{font-size:13.5px;letter-spacing:.1em;color:#cdeaff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid #7ce7ff;outline-offset:2px}
+
+/* ---------- ロビー/GUI: パネルを濃く、文字を一段大きく ---------- */
+.charCard,.mapCard,.optGroup,#onlinePanel,#userBar,.card{
+  background:rgba(9,15,27,.95);border-color:rgba(255,255,255,.32)}
+.charName{font-size:17.5px}.charName small{font-size:11px;color:#cdeaff}
+.charSkill{font-size:12.5px}
+.charDesc{font-size:12.5px;line-height:1.55}
+.charPassive{font-size:12.5px}.charPassive span{font-size:11.5px}
+.statBar{font-size:10.5px}
+.mapName{font-size:15.5px}.mapDesc{font-size:12.5px;line-height:1.5}
+.seg button{font-size:14.5px;padding:8px 15px}
+#startBtn{font-size:23px}
+#userBar label{font-size:13.5px}
+#walletTxt{font-size:16px}#ownedTxt{font-size:13px;color:#cdeaff}
+#worldStatus{font-size:13px}
+#netStatus{font-size:14.5px}
+#lobbyTabs button small{font-size:11.5px;color:#cdeaff}
+.card p{font-size:15.5px;line-height:1.8}
+.bigBtn{font-size:18.5px}.subBtn{font-size:16.5px}
+.shopItem .siName{font-size:17px}.shopItem .siDesc{font-size:12.5px}
+.setRow{font-size:14.5px}.setRow label{line-height:1.45}
+.setRow output{font-size:15px}
+#fnTabs button small{font-size:11.5px;color:rgba(255,255,255,.94)}
+#fnBottom button small{font-size:11.5px;color:rgba(255,255,255,.96)}
+#fnMode{border-color:rgba(255,255,255,.34)}
+#fnModeSub{font-size:15px;color:#e4effc}
+#fnModeChip{font-size:13px}
+#fnQuest{border-color:rgba(124,231,255,.8)}
+#fnQuest .fnQHead{font-size:12px}
+#fnQuestTxt{font-size:13.5px;color:#eef6ff;line-height:1.55}
+#fnLevelTxt{font-size:12.5px}
+#fnModeChange{font-size:14px}
+
+/* ---------- HUD: 重要情報プレートを濃く・大きく ---------- */
+#topBar{background:rgba(6,11,20,.9);border:1.5px solid rgba(255,255,255,.4);
+  box-shadow:0 6px 22px rgba(0,0,0,.55);padding:7px 18px}
+#timer{font-size:24px}
+#scoreTxt{font-size:15.5px}
+#creditTxt{font-size:15px}
+#modeTxt{font-size:12.5px;color:#cdeaff}
+#hpWrap,#ammoWrap{background:rgba(5,10,20,.86);
+  border:1.5px solid rgba(255,255,255,.32);box-shadow:0 8px 26px rgba(0,0,0,.55)}
+#hpName{font-size:13.5px}
+#hpBarOuter{height:21px;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.72)}
+#shieldBarOuter{height:14px;border:1.5px solid rgba(84,216,255,.85);background:rgba(0,0,0,.72)}
+#hpNum{font-size:30px}
+#shieldNum{font-size:17px}
+#skillIcon{border-width:2.5px;background:rgba(6,11,20,.9)}
+#skillCd{background:repeating-linear-gradient(45deg,rgba(0,0,0,.8) 0 8px,rgba(26,38,62,.8) 8px 16px);
+  border-top:2.5px solid #ffd23f}
+#skillTxt{font-size:13px;line-height:1.55}
+#passiveTxt,#poseTxt{background:rgba(6,11,20,.9);font-size:12.5px;
+  border-color:rgba(124,231,255,.7)}
+#ammoNum{font-size:47px}
+#ammoNum small{font-size:20px;color:#d6e6f7}
+#weaponName{font-size:14px;color:#d8efff}
+#reloadTxt{font-size:15px}
+.wslot{background:rgba(6,11,20,.9);border-color:rgba(255,255,255,.42);font-size:12.5px}
+.wslot small{font-size:10.5px;color:#d6e6f7}
+.wslot.sel{background:rgba(62,46,0,.94)}
+.itemChip{background:rgba(6,11,20,.9);border-color:rgba(255,255,255,.42);font-size:13px}
+#killfeed{font-size:14.5px;line-height:1.75}
+#killfeed div{background:rgba(6,11,20,.88);border:1px solid rgba(255,255,255,.28);
+  padding:2px 10px}
+#chatLog{font-size:14px;text-shadow:0 1px 3px #000,0 2px 10px #000}
+#minimap{border:2px solid rgba(255,255,255,.52);background:rgba(6,11,20,.8)}
+#pauseBtn,#viewBtn{background:rgba(6,11,20,.9);border-color:rgba(255,255,255,.48)}
+#pauseBtn{font-size:14px}#viewBtn{font-size:13px}
+.actBtn{background:rgba(6,11,20,.92);border-color:rgba(255,255,255,.45);font-size:14px}
+.tbtn{background:rgba(8,14,26,.7);border-color:rgba(255,255,255,.62);
+  text-shadow:0 1px 4px #000}
+#fireBtn{background:rgba(255,80,50,.58);border-color:rgba(255,210,63,.95)}
+#crosshair i{box-shadow:0 0 5px rgba(0,0,0,.95),0 0 2px #000,0 0 1px #000}
+#centerMsg{text-shadow:0 2px 0 rgba(0,0,0,.85),0 4px 26px #000,0 0 34px rgba(0,0,0,.65)}
+#subMsg{font-size:17px;background:rgba(6,11,20,.85);
+  border:1.5px solid rgba(255,210,63,.7);border-radius:999px;padding:6px 20px}
+#warnTxt{background:rgba(66,8,14,.94);border-width:2.5px}
+#prepBanner{background:rgba(6,11,20,.95);border-width:2px}
+#prepTitle{font-size:21px}
+#prepHint{font-size:13px;line-height:1.6}
+#prepReadyList{font-size:13.5px}
+
+/* ---------- Ping/FPS・同期ステータス ---------- */
+#fpsChip span{background:rgba(6,11,20,.9);border:1.5px solid rgba(255,255,255,.48);
+  font-size:14px;padding:5px 13px}
+#fpsChip span.warn{background:rgba(72,10,17,.94);border-color:#ff6b7a;color:#ffe3e3}
+
+/* ---------- ボスHP／ストーム(BR)／爆弾／カーロード ---------- */
+#bossBar{background:rgba(24,3,9,.94);border:2px solid rgba(255,71,87,.92);font-size:15px}
+#bossBar .bbName{font-size:19px;color:#ffd0d6}
+#bossBar .bbTech{color:#ffc7cf}
+#bossTrack{height:22px;border:2px solid rgba(255,255,255,.65)}
+#brBar{background:rgba(34,8,62,.93);border:2px solid rgba(196,181,253,.92);font-size:15px}
+#bombBar{background:rgba(18,10,3,.92);border-width:2px;font-size:15px}
+#carBar{background:rgba(5,20,13,.92);border-width:2px;font-size:15px}
+#bombProgTxt{font-size:16px}
+#bombProgOuter{height:18px;border-width:2px}
+
+/* ---------- チームHUD（味方/敵HP） ---------- */
+.thGroup{background:rgba(6,11,20,.9);border-width:2px}
+.thChip .thName{font-size:11.5px}
+.thChip .thHp{height:8px}
+.thChip .thSh{height:5px}
+.thChip .thNum{font-size:10.5px;color:#e8f3ff}
+.thVs{font-size:12.5px}
+
+/* ---------- 小さい横画面（スマホ横）: 拡大率を抑えて重なりゼロ維持 ---------- */
+@media (orientation:landscape) and (max-height:540px){
+  #timer{font-size:19px}#scoreTxt{font-size:14px}#creditTxt{font-size:13.5px}
+  #hpNum{font-size:28px}#shieldNum{font-size:15px}
+  #hpBarOuter{height:calc(16px/var(--effZoom))}
+  #shieldBarOuter{height:calc(11px/var(--effZoom))}
+  #ammoNum{font-size:37px}#ammoNum small{font-size:16px}
+  #weaponName{font-size:13px}#skillTxt{font-size:12px}
+  #killfeed{font-size:13px}#chatLog{font-size:12.5px}
+  .actBtn{font-size:12.5px}
+  #fnModeSub{font-size:13px}#fnQuestTxt{font-size:12.5px}
+  #subMsg{font-size:15px;padding:5px 16px}
+}
+@media (orientation:landscape) and (max-width:700px){
+  #timer{font-size:18px}
+  #hpNum{font-size:26px}
+  #ammoNum{font-size:30px}#ammoNum small{font-size:14px}
+  #weaponName{font-size:12px}#skillTxt{font-size:11.5px}
+  .actBtn{font-size:12px}
+}
+/* ---------- スマホ縦・小さい画面 ---------- */
+@media (max-width:700px){
+  .charName{font-size:15.5px}.mapName{font-size:14px}
+  .seg button{font-size:13px;padding:7px 11px}
+  #bossBar{font-size:13px}#bossBar .bbName{font-size:16.5px}
+  #bossTrack{height:18px}
+  #brBar,#bombBar,#carBar{font-size:13px}
+  .thChip .thName{font-size:10.5px}
+  #prepTitle{font-size:18px}
+}
+@media (orientation:portrait) and (max-width:700px){
+  #timer{font-size:19px}#scoreTxt{font-size:14px}
+  #hpNum{font-size:27px}
+  #ammoNum{font-size:34px}
+  #weaponName{font-size:12.5px}#skillTxt{font-size:12px}
+  #killfeed{font-size:13px}
+}
+@media (max-width:560px){
+  #lobbyTabs button small{font-size:10px}
+  .setRow label{font-size:13px}
+}
+</style>
+
+<!-- ===== charBtn文字切れ修正 =====
+     原因: body.touchMode .actBtn の white-space:nowrap が後段の折り返し指定より
+     詳細度で勝ち、長いラベル（旧 "🔄 Change character"）が1行のまま
+     ボタン幅を超えて溢れていた。
+     対策: (1) HUDボタンの翻訳ラベルを短縮（Character / Personaje / 캐릭터 / 换角色。
+     パネル見出し・一時停止の「キャラクター変更」は従来どおり全文）
+     (2) charBtnだけ折り返しを許可し、単語の途中では切らない
+     (3) 小スマホ縦（3列で1ボタン約44px）ではcharBtnを2列分に広げる。
+     他のボタン・配置・タップ領域は不変。 -->
+<style>
+#charBtn{white-space:normal;overflow-wrap:normal;word-break:keep-all;
+  line-height:1.25;font-size:13px;padding-left:4px;padding-right:4px}
+body.touchMode #charBtn{font-size:12px}
+@media (orientation:landscape) and (max-height:540px){
+  #charBtn,body.touchMode #charBtn{font-size:11px}
+}
+@media (orientation:portrait) and (max-width:380px){
+  body.touchMode #charBtn{grid-column:span 2}
+}
+/* 小スマホ縦でチーム/車/ボス表示中は、2列化で増えた1行分だけ
+   ボタン群を詰めて下のリーン系ボタンと重ならないようにする */
+@media (orientation:portrait) and (max-width:380px) and (max-height:620px){
+  body.thOn.touchMode #actionBar{top:calc((248px + var(--sat,0px))/var(--effZoom))}
+  body.carOn.touchMode #actionBar,body.bossOn.touchMode #actionBar{
+    top:calc((204px + var(--sat,0px))/var(--effZoom))}
+  body.thOn.touchMode #actionBar,body.carOn.touchMode #actionBar,
+  body.bossOn.touchMode #actionBar{gap:calc(4px/var(--effZoom))}
+  body.thOn.touchMode .actBtn,body.carOn.touchMode .actBtn,
+  body.bossOn.touchMode .actBtn{min-height:calc(36px/var(--effZoom))}
+}
+</style>
+
 </body>
 </html>
+
