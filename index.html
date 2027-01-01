@@ -931,6 +931,10 @@ body.maintNetDown .maintInner{border-color:rgba(124,231,255,.65)}
 body.maintenanceBlocked{cursor:default}
 /* メンテナンス表示中だけ縦画面案内を出さない（通常時は横画面専用のまま） */
 body.maintenanceShown #rotateOv{display:none}
+/* v59: 接続不良・確認中は横画面案内を消さない（縦画面でロビーが
+   inertなのに理由が分からない状態を防ぐ。明示メンテナンス中は従来どおり） */
+body.maintenanceShown.maintNetDown.portraitBlocked #rotateOv,
+body.maintenanceShown.maintChecking.portraitBlocked #rotateOv{display:grid}
 /* preview時だけログイン画面を前面に出さない（表示状態classは残るので、
    復旧したら未ログインならログイン画面に戻る）。
    データ引き継ぎ／他パネルはどちらでも前面に出さない */
@@ -1021,7 +1025,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v58</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v59</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1034,7 +1038,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v58</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v59</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1312,7 +1316,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v58 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v59 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -1758,6 +1762,16 @@ function loadProfile(){
         /* 未所有・ナイフ装着などの壊れた保存値は未装着に戻す */
         profile.attachEq[a.id]=(profile.attach[a.id]&&eq>=0&&eq!==5)?eq:-1;
       });
+      /* v59: 旧データで1武器に照準が複数付いていたら最大倍率の1つだけ残す */
+      for(var swi=0;swi<5;swi++){
+        var keep=null,keepZ=-1;
+        ATTACHMENTS.forEach(function(a){
+          if(!a.scope||profile.attachEq[a.id]!==swi)return;
+          var z=a.id==="scope12"?1.5:a.zoom;
+          if(z>keepZ){keepZ=z;keep=a.id;}
+        });
+        if(keep)clearOtherScopes(keep,swi);
+      }
     }
     var sk=JSON.parse(localStorage.getItem("strikeArenaSkins")||"null");
     if(sk){profile.charSkins=sk.charSkins||{};
@@ -4803,6 +4817,9 @@ function rebuildPeerModel(p){
   p.color=isTeam()?teamHex(p.team):skinColor;
   scene.remove(p.model);
   p.model=makeCharacter(p.color,false,skinColor,p.customSkin);
+  /* v59: モデル作り直しでスコープ／拡張マガジンの見た目が消えないよう引き継ぐ */
+  p.model.userData.scope=p.scope||null;
+  p.model.userData.extMag=p.extMag|0;
   setCharGun(p.model,p.weapon,p.weapon===5?p.knifeSkin:p.weaponSkin);
   p.model.position.copy(p.pos);
   scene.add(p.model);
@@ -11207,13 +11224,13 @@ var DICT=[
 ["今すぐ再確認する","Check again now","立即重新确认","지금 다시 확인하기","Comprobar ahora"],
 ["ページを再読み込み","Reload page","重新加载页面","페이지 새로고침","Recargar página"],
 ["サーバーに接続できません（オンライン対戦のみ停止中）","Cannot connect to the server (online play only is paused)","无法连接服务器（仅在线对战暂停）","서버에 연결할 수 없습니다(온라인 대전만 중지 중)","No se puede conectar al servidor (solo el juego online está pausado)"],
-["サーバーの状態確認に失敗しました。ボット対戦などオフラインのモードはそのまま遊べます。オンライン対戦・マッチメイキング・観戦・ホームは、接続が復旧するまで使えません。","The server status check failed. Offline modes such as bot matches are still playable. Online play, matchmaking, spectating and home are unavailable until the connection recovers.","服务器状态确认失败。人机对战等离线模式仍可游玩。在线对战、匹配、观战和家园在连接恢复前不可用。","서버 상태 확인에 실패했습니다. 봇 대전 등 오프라인 모드는 그대로 플레이할 수 있습니다. 온라인 대전·매치메이킹·관전·홈은 연결이 복구될 때까지 사용할 수 없습니다.","La comprobación del servidor falló. Los modos offline, como contra bots, siguen disponibles. El juego online, emparejamiento, espectar y casa no están disponibles hasta que se recupere la conexión."],
+["サーバーの状態確認に失敗しました。ログイン済みの端末ではボット対戦などオフラインのモードはそのまま遊べます。オンライン対戦・マッチメイキング・観戦・ホームは、接続が復旧するまで使えません。","The server status check failed. On a device where you have logged in before, offline modes such as bot matches are still playable. Online play, matchmaking, spectating and home are unavailable until the connection recovers.","服务器状态确认失败。在登录过的设备上，人机对战等离线模式仍可游玩。在线对战、匹配、观战和家园在连接恢复前不可用。","서버 상태 확인에 실패했습니다. 로그인한 적 있는 기기에서는 봇 대전 등 오프라인 모드는 그대로 플레이할 수 있습니다. 온라인 대전·매치메이킹·관전·홈은 연결이 복구될 때까지 사용할 수 없습니다.","La comprobación del servidor falló. En un dispositivo donde ya iniciaste sesión, los modos offline, como contra bots, siguen disponibles. El juego online, emparejamiento, espectar y casa no están disponibles hasta que se recupere la conexión."],
 ["自動で再確認しています。復旧したら自動で戻ります。再読み込みしても直らない場合は、通信環境を変えてお試しください。","Rechecking automatically. It returns on its own when the connection recovers. If reloading does not help, try a different network.","正在自动重新确认，恢复后会自动返回。如重新加载仍无效，请换个网络试试。","자동으로 다시 확인 중입니다. 복구되면 자동으로 돌아갑니다. 새로고침해도 안 되면 다른 네트워크에서 시도해 주세요.","Comprobando automáticamente. Volverá solo al recuperarse. Si recargar no ayuda, prueba otra red."],
 ["復旧したら自動で戻ります（未ログインの場合はログイン画面が出ます）。再読み込みは不要です。","It returns automatically when the server is back (the login screen appears if you are not logged in). No reload needed.","恢复后将自动返回（未登录时会显示登录画面），无需刷新。","복구되면 자동으로 돌아갑니다(미로그인 시 로그인 화면이 나옵니다). 새로고침은 필요 없습니다.","Vuelve automáticamente cuando el servidor regrese (si no has iniciado sesión, aparecerá la pantalla de inicio de sesión). No hace falta recargar."],
 ["サーバーの状態を確認しています","Checking server status","正在确认服务器状态","서버 상태를 확인 중입니다","Comprobando el estado del servidor"],
 ["サーバーを確認しています","Checking the server","正在确认服务器","서버를 확인 중입니다","Comprobando el servidor"],
 ["サーバーの状態を確認しています。確認が終わるまで試合は開始できません。サーバーが再起動中の場合は、そのままお待ちください。","Checking the server status. Matches cannot start until the check finishes. If the server is restarting, please wait.","正在确认服务器状态。确认完成前无法开始比赛。如果服务器正在重启，请稍等。","서버 상태를 확인 중입니다. 확인이 끝날 때까지 경기를 시작할 수 없습니다. 서버가 재시작 중이면 그대로 기다려 주세요.","Comprobando el estado del servidor. No se pueden iniciar partidas hasta que termine. Si el servidor se está reiniciando, espera."],
-["サーバーの状態を確認しています。確認が終わるまでオンライン対戦は開始できません。ボット対戦などオフラインのモードはそのまま遊べます。","Checking the server status. Online play cannot start until the check finishes. Offline modes such as bot matches are still playable.","正在确认服务器状态。确认完成前无法开始在线对战。人机对战等离线模式仍可游玩。","서버 상태를 확인 중입니다. 확인이 끝나기 전에는 온라인 대전을 시작할 수 없습니다. 봇 대전 등 오프라인 모드는 그대로 플레이할 수 있습니다.","Comprobando el estado del servidor. El juego online no puede empezar hasta terminar. Los modos offline, como contra bots, siguen disponibles."],
+["サーバーの状態を確認しています。確認が終わるまでオンライン対戦は開始できません。ログイン済みの端末ではボット対戦などオフラインのモードはそのまま遊べます。","Checking the server status. Online play cannot start until the check finishes. On a device where you have logged in before, offline modes such as bot matches are still playable.","正在确认服务器状态。确认完成前无法开始在线对战。在登录过的设备上，人机对战等离线模式仍可游玩。","서버 상태를 확인 중입니다. 확인이 끝나기 전에는 온라인 대전을 시작할 수 없습니다. 로그인한 적 있는 기기에서는 봇 대전 등 오프라인 모드는 그대로 플레이할 수 있습니다.","Comprobando el estado del servidor. El juego online no puede empezar hasta terminar. En un dispositivo donde ya iniciaste sesión, los modos offline, como contra bots, siguen disponibles."],
 ["確認が終わったら自動で戻ります。再読み込みは不要です。","It returns automatically when the check finishes. No reload needed.","确认完成后会自动返回，无需刷新。","확인이 끝나면 자동으로 돌아갑니다. 새로고침은 필요 없습니다.","Vuelve automáticamente cuando termine la comprobación. No hace falta recargar."],
 ["ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。復旧までお待ちください。","The server is restarting. Nobody can play during maintenance (no bot matches, online play, matchmaking, spectating, home or tutorial). Please wait for it to return.","服务器正在重启。维护期间任何人都无法游玩（人机对战、在线对战、匹配、观战、家园、教程均不可）。请等待恢复。","서버를 재시작 중입니다. 점검 중에는 누구도 플레이할 수 없습니다(봇 대전·온라인 대전·매치메이킹·관전·홈·튜토리얼 불가). 복구까지 기다려 주세요.","El servidor se está reiniciando. Nadie puede jugar durante el mantenimiento (sin bots, online, emparejamiento, espectar, casa ni tutorial). Espera a que vuelva."],
 ["復旧したら自動で戻ります。再読み込みは不要です。","It returns automatically when the server is back. No reload needed.","恢复后将自动返回，无需刷新。","복구되면 자동으로 돌아갑니다. 새로고침은 필요 없습니다.","Vuelve automáticamente cuando el servidor regrese. No hace falta recargar."],
@@ -11403,6 +11420,7 @@ var DICT=[
 ["👤 ログイン / 新規登録","👤 Log in / Sign up","👤 登录 / 注册","👤 로그인 / 회원가입","👤 Iniciar sesión / Registrarse"],
 ["👤 ログイン中：","👤 Logged in: ","👤 已登录：","👤 로그인 중: ","👤 Sesión iniciada: "],
 ["👤 確認中…","👤 Checking…","👤 确认中…","👤 확인 중…","👤 Comprobando…"],
+["👤 オフライン（bot戦可）：","👤 Offline (bot matches OK):","👤 离线（可打人机）：","👤 오프라인(bot전 가능)：","👤 Sin conexión (bots OK):"],
 ["👤 アカウント","👤 Account","👤 账户","👤 계정","👤 Cuenta"],
 ["🔒 アカウント名（変更はアカウント画面・月1回）","🔒 Account name (change in account, monthly)","🔒 账户名（在账户画面每月可改1次）","🔒 계정 이름 (계정 화면에서 월 1회 변경)","🔒 Nombre de cuenta (cambio mensual en la cuenta)"],
 ["ログイン","Log in","登录","로그인","Iniciar sesión"],
@@ -13820,9 +13838,9 @@ function showOverlay(mode){
   if(desc&&desc.dataset.maintMode!==mode){
     desc.dataset.maintMode=mode;
     desc.textContent=checking
-      ?"サーバーの状態を確認しています。確認が終わるまでオンライン対戦は開始できません。ボット対戦などオフラインのモードはそのまま遊べます。"
+      ?"サーバーの状態を確認しています。確認が終わるまでオンライン対戦は開始できません。ログイン済みの端末ではボット対戦などオフラインのモードはそのまま遊べます。"
       :mode==="netdown"
-      ?"サーバーの状態確認に失敗しました。ボット対戦などオフラインのモードはそのまま遊べます。オンライン対戦・マッチメイキング・観戦・ホームは、接続が復旧するまで使えません。"
+      ?"サーバーの状態確認に失敗しました。ログイン済みの端末ではボット対戦などオフラインのモードはそのまま遊べます。オンライン対戦・マッチメイキング・観戦・ホームは、接続が復旧するまで使えません。"
       :mode==="preview"
       ?"ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。ログインしなくてもロビーの表示だけ確認できます。"
       :"ただいまサーバーを再起動しています。メンテナンス中は誰も遊べません（ボット対戦・オンライン対戦・マッチメイキング・観戦・ホーム・チュートリアル不可）。復旧までお待ちください。";
@@ -14392,7 +14410,8 @@ body.maintenanceShown:not(.maintPreview) #renameCard{max-height:calc((100dvh - v
 "use strict";
 function $(id){return document.getElementById(id);}
 var API="https://takucha-strike-arena-ws.onrender.com";
-var TOKEN_KEY="strikeArenaAccountToken",GUEST_KEY="strikeArenaGuestName";
+var TOKEN_KEY="strikeArenaAccountToken",GUEST_KEY="strikeArenaGuestName",
+  ACCOUNT_NAME_KEY="strikeArenaAccountName"; /* v59: オフラインbot戦用の前回ログイン名 */
 var account=null; /* {name,entry} ログイン中のみ */
 var loginGateShown=false,meSettled=false,lastMeAt=0,lastLoginRequiredAt=0;
 var renameForced=false,nextRenameAt=null,lastRenameRequiredAt=0; /* サーバーrename_required／次回変更可能時刻 */
@@ -14405,9 +14424,26 @@ function saveToken(t){
   token=t||null;
   try{
     if(token)localStorage.setItem(TOKEN_KEY,token);
-    else localStorage.removeItem(TOKEN_KEY);
+    else{localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(ACCOUNT_NAME_KEY);}
   }catch(e){}
 }
+/* v59: サーバーに繋がらない端末でも、この端末で前にログイン済みなら
+   bot戦などオフラインだけ遊べる（オンラインはサーバー確認が必須）。
+   名前キャッシュが無い旧バージョンからの移行は、ログイン時に保存された
+   profile.name を前回ログイン名として使う。 */
+function cachedAccountName(){
+  try{
+    var n=localStorage.getItem(ACCOUNT_NAME_KEY);
+    if(n&&NAME_RE.test(n))return n;
+  }catch(e){}
+  try{
+    if(typeof profile!=="undefined"&&profile.name&&NAME_RE.test(profile.name))
+      return profile.name;
+  }catch(e){}
+  return "";
+}
+function offlineAccountOk(){return !!(token&&cachedAccountName());}
 /* ---- ロビーのアカウントボタン＋名前ロック表示 ---- */
 var btn=document.createElement("button");
 btn.type="button";btn.id="accountBtn";
@@ -14432,8 +14468,9 @@ function syncAccountUI(){
     if(ni){ni.disabled=true;ni.value=account.name;}
   }else{
     btn.className="";
-    label.textContent=pendingMe?"👤 確認中…":"👤 ログイン / 新規登録";
-    nm.textContent="";
+    label.textContent=pendingMe?"👤 確認中…"
+      :offlineAccountOk()?"👤 オフライン（bot戦可）：":"👤 ログイン / 新規登録";
+    nm.textContent=offlineAccountOk()?cachedAccountName():"";
     lockNote.className="";
     if(ni)ni.disabled=false;
   }
@@ -14809,6 +14846,7 @@ function applyLogin(name,entry,msg,autoClose,syncInfo){
       localStorage.setItem(GUEST_KEY,profile.name);
   }catch(e){}
   account={name:name,entry:entry||null};
+  try{localStorage.setItem(ACCOUNT_NAME_KEY,name);}catch(e){} /* v59 */
   if(syncInfo){
     if(syncInfo.freshAuth)renameForced=false;
     var nr=parseRenameDate(syncInfo.nextRenameAt);
@@ -15151,6 +15189,7 @@ function requireLogin(){
 }
 function maybeShowLoginGate(){
   if(account||pendingMe||!meSettled||loginGateShown)return;
+  if(offlineAccountOk())return; /* v59: 前回ログイン済みはbot戦可。ログイン画面で塞がない */
   if(maintenanceShown())return; /* 復旧後のポーリングで出す */
   requireLogin();
 }
@@ -15158,6 +15197,13 @@ function guardStartFn(name,needsArg){
   var orig=window[name];
   if(typeof orig!=="function")return;
   window[name]=function(){
+    /* v59: オフライン開始（playersなしのstartGame＝bot戦・チュートリアル・
+       鬼ソロ等）は、前回ログイン済みの端末ならサーバー未確認でも許可。
+       オンライン開始・観戦・部屋作成は従来どおりログイン確認必須。 */
+    var offlineStart=name==="startGame"
+      &&!(arguments[0]&&arguments[0].players);
+    if(offlineStart&&!account&&offlineAccountOk())
+      return orig.apply(this,arguments);
     if((!account||renameRequired())&&(!needsArg||arguments[0])){
       requireLogin();
       return;
@@ -15251,6 +15297,7 @@ window.__account={
   state:function(){return {loggedIn:!!account,
     name:account?account.name:null,pending:pendingMe,hasToken:!!token,
     syncConflict:syncConflict,renameRequired:renameRequired(),
+    offlineOk:offlineAccountOk(),cachedName:cachedAccountName(),
     nextRenameAt:nextRenameAt};},
   renameRequired:renameRequired,validUserName:validUserName,
   showRename:function(){enforceRename();},
@@ -19319,6 +19366,11 @@ function updatePlayerChannel(dt){
 /* ================= 死亡時：味方観戦（敵位置は出さない） ================= */
 function deadSpectateCam(){
   if(!bombOn()||game.phase!=="play"||player.alive||game.over||game.state!=="play")return;
+  /* v59: 倒れた直後は三人称で自分の倒れる姿を見せてから味方観戦へ */
+  try{
+    var deadAt=playerModel&&playerModel.userData?playerModel.userData.deadAt:0;
+    if(deadAt&&performance.now()-deadAt<1400)return;
+  }catch(e){}
   var allies=roster().filter(function(e){
     return e.team===player.team&&e.alive&&!e.me&&e.pos;});
   try{if(viewGun)viewGun.visible=false;}catch(e){}
@@ -29824,9 +29876,24 @@ if(typeof window.endGame==="function"){
   if(typeof orig!=="function")return;
   window[name]=function(){stopCelebration();return orig.apply(this,arguments);};
 });
-function skip(){if(celeb.active&&!celeb.shownResult)showResult();}
+var suppressClickUntil=0;
+function skip(e){
+  if(!celeb.active||celeb.shownResult)return;
+  /* v59: スキップ入力が結果画面のボタン（もう一度／ロビー）を
+     誤って押さないよう、その入力自体と直後のclickを止める */
+  if(e){e.preventDefault();e.stopPropagation();}
+  suppressClickUntil=performance.now()+600;
+  showResult();
+}
 window.addEventListener("pointerdown",skip,true);
-window.addEventListener("keydown",skip,true);
+window.addEventListener("keydown",function(e){
+  if(e.code==="Enter"||e.code==="Space"||e.code==="Escape")skip(e);
+},true);
+window.addEventListener("click",function(e){
+  if(performance.now()<suppressClickUntil){
+    e.preventDefault();e.stopPropagation();
+  }
+},true);
 /* 結果画面の間もステージ中央を三人称で映し、エモートを繰り返す */
 function celebLoop(){
   requestAnimationFrame(celebLoop);
@@ -29872,5 +29939,24 @@ window.__v57={
 };
 })();
 </script>
+<!-- ===== v59: バグ確認（全機種・全モード／v55〜v58回帰）で見つけた修正 =====
+  1) v58回帰: サーバー未接続でもbot戦可のはずが、ログイン確認（/me）が
+     通らないとログイン画面に塞がれて開始できなかった。この端末で前に
+     ログイン済み（トークン＋名前）ならオフライン開始（bot戦・
+     チュートリアル・鬼ソロ等）を許可し、ログイン画面も自動表示しない。
+     オンライン開始・観戦・部屋作成は従来どおりログイン確認必須。
+  2) 縦画面＋接続不良／確認中: 横画面案内が消えてロビーが操作不能な
+     理由が分からなかった。明示メンテナンス以外は案内を表示する。
+  3) v57回帰: 勝利演出のスキップ入力（タップ／Enter等）が結果画面の
+     ボタンを誤って押すことがあった。スキップ入力と直後のclickを止める。
+  4) v57回帰: 爆弾解除モードで倒れると即味方観戦になり、倒れる姿が
+     見えなかった。倒れてから1.4秒は三人称で自分の姿を見せる。
+  5) v57回帰: 他プレイヤーのモデル作り直し（キャラ／スキン／チーム変更）
+     でスコープ・拡張マガジンの見た目が消えていた。引き継ぐよう修正。
+  6) 旧セーブで1武器に照準が複数付いていた場合、最大倍率の1つだけ残す。
+  確認済みで問題なし: 全インラインJS構文、鬼の回復経路（技・水場・
+  悪目立ちとも回復量0）、鬼当たり判定のレイキャスト統合、鬼3連戦の
+  フレンドリーファイア無効（攻撃側・受信側）、スコープ4種の倍率・
+  感度・装着排他・オンライン同期、死亡三人称（通常／チーム／鬼／車）。 -->
 </body>
 </html>
