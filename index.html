@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v55</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v56</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v55</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v56</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v55 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v56 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -29225,6 +29225,163 @@ try{
 /* 検証・保守用フック */
 window.__oniMapGuardV54={isOniMap:isOniMap,fallback:fallback,
   oniIdxs:oniIdxs,voteBoss:voteBoss};
+})();
+</script>
+
+<!-- ===== v56: 👹鬼3連戦 フレンドリーファイア無効を徹底 =====
+  確認結果（修正前）:
+  ○ 全武器（AR/SG/SR/SMG/ピストル）・ナイフ・投げナイフ・グレネード・
+     爆発樽・カイのブラスト・鬼キャラ技は、味方を対象から除外し
+     damagePeer/damageBot でも味方ダメージを弾いていた（2人まで）。
+  × オンライン3人以上: チーム自動バランス（途中参加用）が鬼3連戦でも
+     働き、2人目の味方ピアが赤チーム（team=1）扱いになっていた。
+     state同期で team=0 に直るまでの間、その味方を撃てる／弾が味方で
+     止まる／鬼技・爆発の対象になる。受信側の組み合わせ次第で
+     実際にダメージが通る組み合わせもあった。
+  × 味方のフラッシュで目くらましが入っていた（HPダメージなし）。
+  × 鬼キャラ「ガードくずし」通知と鬼技デバフは受信側のチーム判定が
+     不完全で、味方からでも条件次第で入る経路があった。
+  修正（鬼3連戦のみ。他モードの仕様・バランスは変更なし）:
+  1) 鬼3連戦では自分・全ピアの team を常に 0 に正規化
+     （makePeer／state受信／開始時／試合復帰時）。
+  2) 攻撃側ガード: 鬼3連戦では damagePeer/damageBot/oniHit（鬼以外）を
+     無効化。全武器・ナイフ・投げ物・爆発・スキル・鬼技はこの経路を
+     通るため、チーム情報がずれても味方にダメージ・デバフ・ノック
+     バックは入らない。鬼ボスへのダメージは従来どおり。
+  3) 受信側ガード: 鬼3連戦ではプレイヤーからの hit 通知と、味方を
+     キラーとする自分の死亡通知を無視（鬼の攻撃は bossHit 経由で
+     従来どおり）。味方フラッシュの目くらまし、ガードくずし、鬼技
+     デバフも無効化（演出・音だけ表示）。
+  自分へのダメージ（自分のグレネード／爆発樽の自爆、自分のフラッシュ）
+  と溶岩・鬼の攻撃は従来どおり。ホスト／ゲスト共通（各自のクライアント
+  で攻撃側・受信側の両方を守る）。
+-->
+<script>
+(function(){
+"use strict";
+function wrap(name,fn){
+  var orig=window[name];
+  if(typeof orig!=="function")return;
+  window[name]=function(){return fn(orig,this,arguments);};
+}
+function bossMode(){
+  try{return typeof sel!=="undefined"&&sel.battleMode==="boss";}catch(e){return false;}
+}
+function normalizeTeams(){
+  if(!bossMode())return;
+  try{if(typeof player!=="undefined")player.team=0;}catch(e){}
+  try{
+    if(typeof net!=="undefined"&&net.peers)
+      Object.keys(net.peers).forEach(function(id){
+        if(net.peers[id])net.peers[id].team=0;
+      });
+  }catch(e){}
+}
+/* 1) チーム正規化: 自動バランス等で赤チーム扱いになった味方を青へ戻す */
+wrap("makePeer",function(orig,self,args){
+  var p=orig.apply(self,args);
+  try{if(bossMode()&&p)p.team=0;}catch(e){}
+  return p;
+});
+wrap("onPeerState",function(orig,self,args){
+  try{
+    var msg=args[0];
+    if(bossMode()&&msg&&msg.team!=null)msg.team=0;
+  }catch(e){}
+  var r=orig.apply(self,args);
+  normalizeTeams();
+  return r;
+});
+wrap("startGame",function(orig,self,args){
+  var r=orig.apply(self,args);
+  normalizeTeams();
+  return r;
+});
+wrap("restoreMatchState",function(orig,self,args){
+  var bossResume=false;
+  try{
+    var ri=(typeof resumeInfo!=="undefined")?resumeInfo:null;
+    if(ri&&(ri.mode==="boss"
+       ||((ri.mode==null||ri.mode==="solo")
+          &&(ri.map==="oni"||ri.map==="aooni"||ri.map==="kurooni"))))
+      bossResume=true;
+  }catch(e){}
+  var r=orig.apply(self,args);
+  try{
+    if(bossResume||bossMode()){
+      if(typeof player!=="undefined")player.team=0;
+      normalizeTeams();
+    }
+  }catch(e){}
+  return r;
+});
+/* 2) 攻撃側ガード: 味方（ピア／ボット）へのダメージ・デバフを無効化 */
+wrap("damagePeer",function(orig,self,args){
+  if(bossMode())return;
+  return orig.apply(self,args);
+});
+wrap("damageBot",function(orig,self,args){
+  if(bossMode())return;
+  return orig.apply(self,args);
+});
+wrap("oniHit",function(orig,self,args){
+  try{
+    if(bossMode()&&args[0]&&!args[0].boss)return;
+  }catch(e){}
+  return orig.apply(self,args);
+});
+/* 3) 受信側ガード: 味方からの被弾・死亡通知を無視 */
+wrap("handleNet",function(orig,self,args){
+  try{
+    var msg=args[0];
+    if(bossMode()&&msg){
+      if(msg.type==="hit")return;
+      if(msg.type==="died"&&msg.killerId!=null
+         &&typeof net!=="undefined"&&msg.id===net.id)return;
+    }
+  }catch(e){}
+  return orig.apply(self,args);
+});
+wrap("onPeerSkill",function(orig,self,args){
+  try{
+    var msg=args[0];
+    if(bossMode()&&msg){
+      if(msg.skill==="flash"){
+        /* 味方フラッシュ: 演出と音だけ（目くらましなし） */
+        if(msg.pos&&msg.pos.length>=3
+           &&typeof THREE!=="undefined"&&typeof burst==="function"){
+          burst(new THREE.Vector3(+msg.pos[0]||0,+msg.pos[1]||0,
+            +msg.pos[2]||0),0xffffff,36,7,0.09);
+        }
+        if(typeof tone==="function")tone(1800,0.25,0.16,"sine",900);
+        return;
+      }
+      if(msg.skill==="oniTech"){
+        if(msg.tech==="guardbreak")return; /* 味方のガードくずし無効 */
+        /* 味方鬼技のデバフ無効（演出・音は従来どおり） */
+        msg.bind=false;msg.slow=false;msg.freeze=false;
+        msg.atkDown=false;msg.armorDown=false;
+      }
+    }
+  }catch(e){}
+  return orig.apply(self,args);
+});
+normalizeTeams();
+/* 検証・保守用フック */
+window.__v56={
+  bossMode:bossMode,
+  normalize:normalizeTeams,
+  check:function(){
+    var peers={};
+    try{
+      Object.keys(net.peers).forEach(function(id){
+        peers[id]=net.peers[id].team;});
+    }catch(e){}
+    return {mode:(typeof sel!=="undefined")?sel.battleMode:null,
+      playerTeam:(typeof player!=="undefined")?player.team:null,
+      peerTeams:peers};
+  }
+};
 })();
 </script>
 </body>
