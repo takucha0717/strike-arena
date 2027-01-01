@@ -1025,7 +1025,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v60</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v61</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1038,7 +1038,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v60</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v61</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1316,7 +1316,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v60 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v61 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -3916,7 +3916,7 @@ function refreshPreview(){
   if(previewChar)scene.remove(previewChar);
   previewChar=makeCharacter(myCharColor(),true,myCharColor(),profile.customSkin);
   setCharGun(previewChar,4);
-  previewChar.position.set(0,0,30);
+  previewChar.position.set(0,0,260); /* v61: ロビーステージの台座上 */
   scene.add(previewChar);
 }
 function buildLobby(){
@@ -9984,12 +9984,15 @@ function loop(now){
       if(net.pingT<=0){net.pingT=2;netSend({type:"pingMsg",t:Date.now()});}
     }
     if(game.state==="lobby"){
-      lobbyAngle+=dt*0.35;
-      if(previewChar){previewChar.rotation.y+=dt*0.55;
-        animateChar(previewChar,now*0.004,false,0);previewChar.position.y=0;}
-      camera.fov+=(58-camera.fov)*dt*4;camera.updateProjectionMatrix();
-      camera.position.set(Math.sin(lobbyAngle)*7.4,3.4,30+Math.cos(lobbyAngle)*7.4);
-      camera.lookAt(0,0.55,30);
+      lobbyAngle+=dt*0.14;
+      if(previewChar){
+        if(!(previewChar.userData&&previewChar.userData.emote))
+          previewChar.rotation.y+=dt*0.3; /* 台座上でゆっくり回転 */
+        animateChar(previewChar,now*0.004,false,0);
+        previewChar.position.set(0,0,260);}
+      camera.fov+=(44-camera.fov)*dt*4;camera.updateProjectionMatrix();
+      camera.position.set(Math.sin(lobbyAngle)*0.5,1.95+Math.sin(lobbyAngle*0.7)*0.06,254.9);
+      camera.lookAt(0,1.02,260);
       if(viewGun)viewGun.visible=false;
     }else if(game.state==="play"){
       tickPhase(dt); /* 降下→準備→（オンラインは3秒カウントダウン）→対戦 */
@@ -30038,5 +30041,768 @@ window.__v57={
   チャット/名前のエスケープ、ショップ購入ガード、クエスト/ログイン
   特典の二重受取防止、設定コード読み込みの検証、縦画面凍結、
   スコープ/拡張マガジンの排他と弾数同期。 -->
+<!-- ===== v61: Fortnite風ロビー（上部タブ／夜の城ステージ／台座／PLAYカード） =====
+  添付画像のレイアウトを自作素材で再現。上部タブは既存機能への割当:
+  PLAY=対戦ホーム / LOCKER=キャラクター / ITEM SHOP=武器・スキン /
+  BATTLE PASS=実績・報酬 / QUESTS=デイリークエスト / COMPETE=ランク /
+  CAREER=プロフィール・戦績。既存ロビーパネルはドロワーとして全機能そのまま。
+  中央キャラは夜の城・月・霧の3Dステージで光る台座の上に立つ。 -->
+<style>
+#lobby.fnLobby{background:linear-gradient(180deg,rgba(4,9,22,.38) 0%,rgba(4,9,22,0) 22%,rgba(4,9,22,0) 55%,rgba(3,7,16,.55) 100%)}
+#lobby.fnLobby #lobbyTop{display:none}
+#fnShell{position:absolute;inset:0;z-index:5;pointer-events:none;font-family:inherit}
+#fnShell button{pointer-events:auto}
+#fnStageHit{position:absolute;inset:0;pointer-events:auto;touch-action:none;cursor:grab}
+#fnStageHit:active{cursor:grabbing}
+#lobby.fnPanelOpen #fnStageHit{display:none}
+/* --- 上部バー --- */
+#fnTop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;
+  padding:calc(7px + var(--sat,0px)) calc(14px + var(--sar,0px)) 16px calc(14px + var(--sal,0px));
+  background:linear-gradient(180deg,rgba(3,8,20,.78),rgba(3,8,20,0))}
+#fnMenuBtn{flex:none;width:44px;height:44px;min-height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);
+  background:rgba(8,16,32,.55);color:#fff;font-size:20px;font-weight:900;line-height:1}
+#fnLogo{flex:none;font-size:17px;font-weight:900;font-style:italic;letter-spacing:.05em;color:#fff;
+  text-shadow:0 2px 10px rgba(0,0,0,.8);line-height:1.05}
+#fnLogo span{color:var(--accent,#ffd23f)}
+#fnLogo small{display:block;font-size:9px;letter-spacing:.3em;color:#9fd8ff;font-style:normal}
+#fnTabs{flex:1;display:flex;justify-content:center;align-items:center;gap:2px;min-width:0}
+#fnTabs button{flex:0 1 auto;min-width:0;border:none;background:transparent;color:#fff;
+  font-size:15px;font-weight:900;font-style:italic;letter-spacing:.04em;line-height:1.1;
+  padding:7px 11px 6px;border-radius:7px;text-shadow:0 2px 8px rgba(0,0,0,.85);white-space:nowrap}
+#fnTabs button small{display:block;font-size:9px;font-weight:800;font-style:normal;letter-spacing:.08em;
+  color:#bcd9ff;margin-top:2px}
+#fnTabs button:hover{background:rgba(255,255,255,.16)}
+#fnTabs button.sel{background:#fff;color:#10151f;text-shadow:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#fnTabs button.sel small{color:#5a6b82}
+#fnRight{flex:none;display:flex;align-items:center;gap:8px;margin-left:auto}
+#fnBellSpace{flex:none;width:48px;height:44px}
+#fnCoins{border:1.5px solid rgba(255,255,255,.3);background:rgba(8,16,32,.55);color:#fff;border-radius:999px;
+  padding:8px 14px;font-size:14px;font-weight:900;min-height:40px;white-space:nowrap}
+#fnCoins b{color:var(--accent,#ffd23f)}
+#fnSetBtn{flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);
+  background:rgba(8,16,32,.55);color:#fff;font-size:20px;line-height:1}
+/* 通知ベルを上部バーの右クラスタへ */
+body.fnLobbyOn #notifBell{top:calc(7px + var(--sat,0px));right:calc(62px + var(--sar,0px));
+  width:44px;height:44px;min-height:44px;z-index:65}
+body.fnLobbyOn #notifBell .nbIcon{font-size:21px}
+body.fnLobbyOn #notifPanel{top:calc(60px + var(--sat,0px))}
+/* --- 名前プレート（中央上） --- */
+#fnName{position:absolute;top:calc(62px + var(--sat,0px));left:50%;transform:translateX(-50%);
+  text-align:center;pointer-events:none;width:min(420px,60vw)}
+#fnNameMain{font-size:21px;font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.9);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fnNameMain .fnCrown{color:var(--accent,#ffd23f)}
+#fnNameSub{margin-top:2px;font-size:12.5px;font-weight:900;color:#ffb03a;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+#fnNameSub.ready{color:#7dffb0}
+#fnEmoteTxt{margin-top:4px;font-size:15px;font-weight:900;color:#fff;text-shadow:0 2px 10px #000;
+  opacity:0;transition:opacity .18s}
+#fnEmoteTxt.on{opacity:1}
+/* --- 左上クエストカード --- */
+#fnQuest{position:absolute;top:calc(72px + var(--sat,0px));left:calc(16px + var(--sal,0px));
+  width:238px;text-align:left;border:1.5px solid rgba(124,231,255,.55);border-radius:14px;
+  padding:12px 14px;color:#fff;overflow:hidden;
+  background:linear-gradient(140deg,rgba(10,80,96,.92),rgba(8,24,52,.94) 70%);
+  box-shadow:0 14px 34px rgba(0,0,0,.55)}
+#fnQuest::after{content:"👑";position:absolute;right:8px;top:2px;font-size:44px;opacity:.28}
+#fnQuest .fnQHead{font-size:11px;font-weight:900;letter-spacing:.22em;color:#7ce7ff}
+#fnQuest .fnQTitle{font-size:23px;font-weight:900;font-style:italic;line-height:1.1;margin:2px 0 7px}
+#fnQuestBar{height:9px;border-radius:5px;background:rgba(0,0,0,.55);overflow:hidden}
+#fnQuestBar b{display:block;height:100%;background:linear-gradient(90deg,#2ee6c8,#ffe066);border-radius:5px}
+#fnQuestTxt{margin-top:6px;font-size:12px;font-weight:800;color:#d8ecff;line-height:1.45}
+#fnQuestTxt .fnClaim{color:#ffe066}
+/* --- 左下モード＋PLAYカード --- */
+#fnMode{position:absolute;left:calc(16px + var(--sal,0px));
+  bottom:calc(88px + max(var(--sab,0px),var(--bottom-padding,0px)));
+  width:312px;border-radius:14px;padding:14px 16px 16px;color:#fff;
+  background:linear-gradient(180deg,rgba(16,24,42,.82),rgba(8,13,26,.92));
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 38px rgba(0,0,0,.6);backdrop-filter:blur(5px)}
+#fnModeTitle{font-size:clamp(20px,2.6vw,27px);font-weight:900;font-style:italic;letter-spacing:.03em;line-height:1.08;
+  text-shadow:0 2px 12px rgba(0,0,0,.7)}
+#fnModeSub{margin-top:5px;font-size:12.5px;font-weight:800;color:#c4d8ee;line-height:1.55}
+#fnModeChip{display:inline-block;margin-top:8px;background:rgba(255,255,255,.92);color:#182234;
+  border-radius:7px;padding:5px 11px;font-size:12px;font-weight:900}
+#fnPlayBtn{display:block;width:100%;margin-top:12px;border:none;border-radius:10px;min-height:58px;
+  background:linear-gradient(180deg,#ffe93f,#ffd60a);color:#1d1800;
+  font-size:23px;font-weight:900;font-style:italic;letter-spacing:.14em;
+  box-shadow:0 10px 26px rgba(255,214,10,.35)}
+#fnPlayBtn:active{transform:scale(.98)}
+#fnPlayBtn:disabled{opacity:.65}
+#fnModeChange{display:block;width:100%;margin-top:8px;border:1.5px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.07);color:#e8f2ff;border-radius:9px;min-height:40px;
+  font-size:13px;font-weight:900}
+/* --- 下部モードカード列 --- */
+#fnBottom{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(12px + max(var(--sab,0px),var(--bottom-padding,0px)));
+  display:flex;gap:8px;pointer-events:none}
+#fnBottom button{width:106px;height:60px;border-radius:11px;border:2px solid rgba(255,255,255,.22);
+  color:#fff;text-align:left;padding:7px 10px;box-shadow:0 10px 24px rgba(0,0,0,.5);
+  font-size:13.5px;font-weight:900;line-height:1.2}
+#fnBottom button small{display:block;font-size:9.5px;font-weight:800;color:rgba(255,255,255,.85);margin-top:2px}
+#fnBottom button.sel{border-color:#ffe93f;transform:translateY(-5px);
+  box-shadow:0 0 0 1px #ffe93f,0 14px 28px rgba(0,0,0,.55)}
+/* --- 右下レベルバッジ＋チャット/エモート --- */
+#fnLevel{position:absolute;right:calc(18px + var(--sar,0px));
+  bottom:calc(168px + max(var(--sab,0px),var(--bottom-padding,0px)));
+  text-align:center;pointer-events:none;width:92px}
+#fnLevelBadge{width:66px;height:66px;margin:0 auto;border-radius:50%;
+  border:3px solid var(--accent,#ffd23f);background:rgba(8,16,32,.72);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+  box-shadow:0 10px 26px rgba(0,0,0,.55)}
+#fnLevelBadge small{font-size:10px;font-weight:900;letter-spacing:.18em;color:#ffe9a8;line-height:1}
+#fnLevelBadge b{font-size:25px;font-weight:900;line-height:1.05}
+#fnXpBar{height:7px;border-radius:4px;background:rgba(0,0,0,.6);overflow:hidden;margin-top:7px;
+  border:1px solid rgba(255,255,255,.25)}
+#fnXpBar b{display:block;height:100%;background:linear-gradient(90deg,#b44dff,#ff5c8a)}
+#fnLevelTxt{margin-top:4px;font-size:11px;font-weight:900;color:#e8f2ff;text-shadow:0 2px 8px #000;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fnActions{position:absolute;right:calc(16px + var(--sar,0px));
+  bottom:calc(12px + max(var(--sab,0px),var(--bottom-padding,0px)));
+  display:flex;gap:8px}
+#fnActions button{border:1.5px solid rgba(255,255,255,.3);background:rgba(8,16,32,.72);color:#fff;
+  border-radius:999px;padding:10px 16px;font-size:13.5px;font-weight:900;min-height:44px;
+  backdrop-filter:blur(4px);white-space:nowrap}
+#fnBackBtn{display:none}
+#lobby.fnPanelOpen #fnBackBtn{display:block}
+/* --- ドロワー（既存ロビーパネル） --- */
+#lobby.fnLobby:not(.fnPanelOpen) #lobbyPanel{display:none}
+#lobby.fnLobby.fnPanelOpen #fnQuest,#lobby.fnLobby.fnPanelOpen #fnMode,
+#lobby.fnLobby.fnPanelOpen #fnBottom,#lobby.fnLobby.fnPanelOpen #fnLevel,
+#lobby.fnLobby.fnPanelOpen #fnName{display:none}
+#lobby.fnLobby #lobbyPanel{position:absolute;left:50%;transform:translateX(-50%);
+  top:calc((64px + var(--sat,0px))/var(--uiZoom,1));
+  bottom:calc((10px + max(var(--sab,0px),var(--bottom-padding,0px)))/var(--uiZoom,1));
+  width:min(calc(1180px/var(--uiZoom,1)),calc((100vw - 20px)/var(--uiZoom,1)));
+  max-width:none;max-height:none;margin:0;z-index:6;
+  background:rgba(6,12,24,.93);border:1.5px solid rgba(124,231,255,.4);border-radius:18px;
+  box-shadow:0 24px 60px rgba(0,0,0,.65);backdrop-filter:blur(8px);
+  padding:10px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.maintenanceShown.maintPreview #lobby.fnLobby #lobbyPanel{
+  top:calc((var(--maintH,150px) + 8px)/var(--uiZoom,1))}
+body.maintenanceShown.maintPreview #fnTop,body.maintenanceShown.maintPreview #fnQuest,
+body.maintenanceShown.maintPreview #fnMode,body.maintenanceShown.maintPreview #fnBottom,
+body.maintenanceShown.maintPreview #fnLevel,body.maintenanceShown.maintPreview #fnName,
+body.maintenanceShown.maintPreview #fnActions{display:none}
+/* --- 小さい横画面（スマホ横） --- */
+@media (max-height:540px){
+  #fnTop{padding-top:calc(4px + var(--sat,0px));padding-bottom:10px}
+  #fnMenuBtn,#fnSetBtn{width:40px;height:40px;min-height:40px;font-size:18px}
+  body.fnLobbyOn #notifBell{top:calc(4px + var(--sat,0px));width:40px;height:40px;min-height:40px}
+  #fnTabs button{font-size:13px;padding:5px 8px 4px}
+  #fnCoins{padding:6px 11px;font-size:12.5px;min-height:36px}
+  #fnName{top:calc(50px + var(--sat,0px))}
+  #fnNameMain{font-size:17px}#fnNameSub{font-size:11px}
+  #fnQuest{top:calc(56px + var(--sat,0px));width:196px;padding:9px 12px}
+  #fnQuest .fnQTitle{font-size:18px}
+  #fnQuestTxt{font-size:11px}
+  #fnMode{width:254px;padding:10px 13px 12px;
+    bottom:calc(66px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnModeTitle{font-size:21px}#fnModeSub{font-size:11.5px}
+  #fnPlayBtn{min-height:48px;font-size:19px;margin-top:9px}
+  #fnModeChange{min-height:36px;margin-top:6px}
+  #fnBottom button{width:88px;height:48px;font-size:12px;padding:5px 8px}
+  #fnLevel{bottom:calc(126px + max(var(--sab,0px),var(--bottom-padding,0px)));width:78px}
+  #fnLevelBadge{width:54px;height:54px}#fnLevelBadge b{font-size:20px}
+  #fnActions button{padding:8px 13px;font-size:12.5px;min-height:40px}
+}
+@media (max-height:400px){
+  #fnQuest{width:172px}#fnQuestTxt{display:none}
+  #fnMode{bottom:calc(60px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+  #fnLevelTxt{display:none}
+  #fnNameSub{display:none}
+}
+@media (max-width:1180px){
+  #fnLogo{display:none}
+  #fnBottom button{width:92px}
+  #fnActions button{padding:9px 12px;font-size:12.5px}
+}
+@media (max-width:980px){
+  #fnTabs button{font-size:12px;padding:6px 6px 5px}
+  #fnTabs button small{display:none}
+  #fnBottom button{width:78px;font-size:11.5px}
+  #fnBottom button small{display:none}
+  #fnQuest{width:180px}
+  #fnMode{width:238px}
+}
+@media (max-width:760px){
+  #fnTabs button{font-size:10.5px;padding:6px 4px}
+  #fnCoins .fnCredits{display:none}
+  #fnRight{gap:5px}
+  #fnBellSpace{width:44px}
+  #fnQuest{display:none}
+  #fnMode{width:216px}
+  #fnModeTitle{font-size:19px}
+  #fnBottom{display:none}
+  #fnLevel{bottom:calc(76px + max(var(--sab,0px),var(--bottom-padding,0px)))}
+}
+@media (max-width:640px){
+  #fnTop{flex-wrap:wrap;row-gap:2px}
+  #fnTabs{order:3;flex-basis:100%}
+  #fnTabs button{font-size:9.5px;padding:6px 3px;letter-spacing:0}
+  #fnCoins{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  #fnBottom button.sel{transform:none}
+  #fnEmoteTxt{transition:none}
+}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+var lobby=$("lobby"),panel=$("lobbyPanel");
+if(!lobby||!panel||$("fnShell"))return;
+var L={
+ ja:{battle:"対戦",char:"キャラクター",weapon:"武器・スキン",pass:"実績・報酬",quests:"クエスト",
+  compete:"ランク",career:"プロフィール",daily:"デイリークエスト",questTitle:"クエスト",
+  questDone:function(a,b){return "今日のクエスト "+a+" / "+b+" 完了";},
+  claim:"🎉 報酬を受け取れます！",event:"🎍 ログインボーナスあり",
+  play:"▶ PLAY",hostPlay:"▶ 対戦開始",waitHost:"ホストの開始待ち…",roomPlay:"▶ 部屋を作る／参加",
+  change:"モード・マップ・部屋を変更",chat:"💬 チャット",emote:"😀 エモート",back:"↩ 戻る",
+  ready:"準備OK",notReady:"Not Ready",inRoom:"部屋に入っています",
+  bot:"ボット対戦",online:"オンライン対戦",matches:function(n){return n+"試合";},
+  modes:{solo:["個人戦","ソロ・デスマッチ"],team:["チーム戦","青 vs 赤"],
+   bomb:["爆弾解除","5試合・3勝先取"],car:["カーロード","車をゴールへ"],
+   boss:["鬼3連戦","期間限定ボス"]},
+  menu:"練習・遊び方",settings:"詳細設定",coins:"コイン"},
+ en:{battle:"Battle",char:"Character",weapon:"Weapons & skins",pass:"Rewards",quests:"Quests",
+  compete:"Ranked",career:"Profile",daily:"DAILY QUESTS",questTitle:"QUESTS",
+  questDone:function(a,b){return "Today's quests "+a+" / "+b+" done";},
+  claim:"🎉 Reward ready to claim!",event:"🎍 Login bonus available",
+  play:"▶ PLAY",hostPlay:"▶ START MATCH",waitHost:"Waiting for host…",roomPlay:"▶ Create / join room",
+  change:"Change mode / map / room",chat:"💬 Chat",emote:"😀 Emote",back:"↩ Back",
+  ready:"Ready",notReady:"Not Ready",inRoom:"In a room",
+  bot:"Bot match",online:"Online match",matches:function(n){return n+(n>1?" matches":" match");},
+  modes:{solo:["Free-for-all","Solo deathmatch"],team:["Team battle","Blue vs Red"],
+   bomb:["Bomb defusal","Best of 5"],car:["Carload","Push the car"],
+   boss:["Triple Oni","Limited boss"]},
+  menu:"Practice & help",settings:"Settings",coins:"coins"},
+ zh:{battle:"对战",char:"角色",weapon:"武器·皮肤",pass:"成就·奖励",quests:"任务",
+  compete:"排位",career:"个人资料",daily:"每日任务",questTitle:"任务",
+  questDone:function(a,b){return "今日任务 "+a+" / "+b+" 完成";},
+  claim:"🎉 有奖励可领取！",event:"🎍 有登录奖励",
+  play:"▶ PLAY",hostPlay:"▶ 开始比赛",waitHost:"等待房主开始…",roomPlay:"▶ 创建／加入房间",
+  change:"更改模式·地图·房间",chat:"💬 聊天",emote:"😀 表情",back:"↩ 返回",
+  ready:"已准备",notReady:"Not Ready",inRoom:"已在房间中",
+  bot:"人机战",online:"在线对战",matches:function(n){return n+"局";},
+  modes:{solo:["个人战","单人死斗"],team:["团队战","蓝 vs 红"],
+   bomb:["拆弹模式","5局3胜"],car:["推车模式","把车推到终点"],
+   boss:["鬼三连战","限时Boss"]},
+  menu:"练习·玩法",settings:"详细设置",coins:"金币"},
+ ko:{battle:"대전",char:"캐릭터",weapon:"무기·스킨",pass:"업적·보상",quests:"퀘스트",
+  compete:"랭크",career:"프로필",daily:"데일리 퀘스트",questTitle:"퀘스트",
+  questDone:function(a,b){return "오늘의 퀘스트 "+a+" / "+b+" 완료";},
+  claim:"🎉 보상을 받을 수 있어요!",event:"🎍 로그인 보너스 있음",
+  play:"▶ PLAY",hostPlay:"▶ 대전 시작",waitHost:"호스트 시작 대기 중…",roomPlay:"▶ 방 만들기／참가",
+  change:"모드·맵·방 변경",chat:"💬 채팅",emote:"😀 이모트",back:"↩ 돌아가기",
+  ready:"준비 완료",notReady:"Not Ready",inRoom:"방에 들어가 있음",
+  bot:"봇 대전",online:"온라인 대전",matches:function(n){return n+"경기";},
+  modes:{solo:["개인전","솔로 데스매치"],team:["팀전","블루 vs 레드"],
+   bomb:["폭탄 해제","5경기 3승 선취"],car:["카로드","차를 골로"],
+   boss:["오니 3연전","기간 한정 보스"]},
+  menu:"연습·조작법",settings:"상세 설정",coins:"코인"},
+ es:{battle:"Batalla",char:"Personaje",weapon:"Armas y aspectos",pass:"Recompensas",quests:"Misiones",
+  compete:"Clasificatoria",career:"Perfil",daily:"MISIONES DIARIAS",questTitle:"MISIONES",
+  questDone:function(a,b){return "Misiones de hoy "+a+" / "+b;},
+  claim:"🎉 ¡Recompensa lista!",event:"🎍 Bonus de acceso disponible",
+  play:"▶ PLAY",hostPlay:"▶ INICIAR",waitHost:"Esperando al anfitrión…",roomPlay:"▶ Crear / unirse",
+  change:"Cambiar modo / mapa / sala",chat:"💬 Chat",emote:"😀 Gesto",back:"↩ Volver",
+  ready:"Listo",notReady:"Not Ready",inRoom:"En una sala",
+  bot:"Contra bots",online:"En línea",matches:function(n){return n+(n>1?" partidas":" partida");},
+  modes:{solo:["Todos contra todos","Solitario"],team:["Por equipos","Azul vs Rojo"],
+   bomb:["Desactivar bomba","Al mejor de 5"],car:["Carload","Empuja el coche"],
+   boss:["Triple Oni","Jefe limitado"]},
+  menu:"Práctica y ayuda",settings:"Ajustes",coins:"monedas"}
+};
+function lang(){try{return L[window.__curLang&&window.__curLang()]||L.ja;}catch(e){return L.ja;}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var TABS=[
+ ["play","PLAY","battle"],["locker","LOCKER","char"],["shop","ITEM SHOP","weapon"],
+ ["pass","BATTLE PASS","pass"],["quests","QUESTS","quests"],
+ ["compete","COMPETE","compete"],["career","CAREER","career"]];
+var MODES=[["solo","⚔","linear-gradient(150deg,#1d4e89,#0d2440)"],
+ ["team","👥","linear-gradient(150deg,#1450b4,#7a1626)"],
+ ["bomb","💣","linear-gradient(150deg,#b45a12,#4a2408)"],
+ ["car","🚗","linear-gradient(150deg,#12805c,#07382a)"],
+ ["boss","👹","linear-gradient(150deg,#8f0f2e,#2a0512)"]];
+var shell=document.createElement("div");
+shell.id="fnShell";shell.className="noTr";
+shell.innerHTML=
+ '<div id="fnStageHit" aria-hidden="true"></div>'+
+ '<div id="fnTop">'+
+  '<button id="fnMenuBtn" type="button" aria-label="menu">☰</button>'+
+  '<div id="fnLogo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE</small></div>'+
+  '<nav id="fnTabs" role="tablist"></nav>'+
+  '<div id="fnRight"><button id="fnCoins" type="button"></button><span id="fnBellSpace"></span>'+
+  '<button id="fnSetBtn" type="button" aria-label="settings">⚙</button></div>'+
+ '</div>'+
+ '<div id="fnName"><div id="fnNameMain"></div><div id="fnNameSub"></div><div id="fnEmoteTxt"></div></div>'+
+ '<button id="fnQuest" type="button"><div class="fnQHead"></div><div class="fnQTitle"></div>'+
+  '<div id="fnQuestBar"><b></b></div><div id="fnQuestTxt"></div></button>'+
+ '<div id="fnMode"><div id="fnModeTitle"></div><div id="fnModeSub"></div>'+
+  '<span id="fnModeChip"></span><button id="fnPlayBtn" type="button"></button>'+
+  '<button id="fnModeChange" type="button"></button></div>'+
+ '<div id="fnBottom"></div>'+
+ '<div id="fnLevel"><div id="fnLevelBadge"><small>LVL</small><b></b></div>'+
+  '<div id="fnXpBar"><b></b></div><div id="fnLevelTxt"></div></div>'+
+ '<div id="fnActions"><button id="fnChatBtn" type="button"></button>'+
+  '<button id="fnEmoteBtn" type="button"></button>'+
+  '<button id="fnBackBtn" type="button"></button></div>';
+lobby.insertBefore(shell,panel);
+lobby.classList.add("fnLobby");
+document.body.classList.add("fnLobbyOn");
+var tabBtns={},curTab="play";
+var tabsEl=$("fnTabs");
+TABS.forEach(function(t){
+  var b=document.createElement("button");
+  b.type="button";b.dataset.tab=t[0];b.setAttribute("role","tab");
+  b.innerHTML=esc(t[1])+"<small></small>";
+  b.onclick=function(){onTab(t[0]);};
+  tabsEl.appendChild(b);tabBtns[t[0]]=b;
+});
+var modeBtns={};
+MODES.forEach(function(m){
+  var b=document.createElement("button");
+  b.type="button";b.dataset.mode=m[0];b.style.background=m[2];
+  b.innerHTML=m[1]+" <span></span><small></small>";
+  b.onclick=function(){
+    var seg=$("battleSeg"),target=null;
+    if(seg)Array.prototype.forEach.call(seg.children,function(x){
+      if(x.getAttribute("data-v")===m[0])target=x;});
+    if(target&&!target.disabled){target.click();}
+    else openPanel("battle","setupRow");
+    sync();
+  };
+  $("fnBottom").appendChild(b);modeBtns[m[0]]=b;
+});
+function scrollToId(id){
+  if(!id)return;
+  setTimeout(function(){
+    var el=$(id);if(!el)return;
+    try{panel.scrollTop+=el.getBoundingClientRect().top-
+      panel.getBoundingClientRect().top-64;}catch(e){}
+  },70);
+}
+function openPanel(tab,scrollId){
+  curTab=tab;
+  lobby.classList.add("fnPanelOpen");
+  var map={locker:"char",shop:"weapon",pass:"other",quests:"battle",
+    compete:"battle",career:"other",battle:"battle",tutorial:"tutorial"};
+  try{if(window.__lobbyTabs)window.__lobbyTabs.show(map[tab]||"battle");}catch(e){}
+  scrollToId(scrollId);
+  syncTabs();
+}
+function closePanel(){
+  curTab="play";
+  lobby.classList.remove("fnPanelOpen");
+  syncTabs();sync();
+}
+function onTab(tab){
+  try{audio();tone(760,0.05,0.08,"square");}catch(e){}
+  if(tab==="play"){closePanel();return;}
+  if(tab==="locker")openPanel("locker");
+  else if(tab==="shop")openPanel("shop");
+  else if(tab==="pass")openPanel("pass","achBtn");
+  else if(tab==="quests")openPanel("quests","questPanel");
+  else if(tab==="compete")openPanel("compete","rankedBtn");
+  else if(tab==="career")openPanel("career","extraPanel");
+}
+function syncTabs(){
+  TABS.forEach(function(t){
+    tabBtns[t[0]].classList.toggle("sel",t[0]===curTab);
+    tabBtns[t[0]].setAttribute("aria-selected",t[0]===curTab?"true":"false");
+  });
+}
+$("fnMenuBtn").onclick=function(){
+  try{audio();tone(700,0.05,0.08,"square");}catch(e){}
+  curTab="play";openPanel("tutorial");curTab="play";syncTabs();
+};
+$("fnSetBtn").onclick=function(){
+  try{
+    if(typeof openSettings==="function")openSettings("lobby");
+    else if($("lobbySettingsBtn"))$("lobbySettingsBtn").click();
+  }catch(e){}
+};
+$("fnCoins").onclick=function(){onTab("shop");};
+$("fnQuest").onclick=function(){onTab("quests");};
+$("fnModeChange").onclick=function(){openPanel("battle","setupRow");};
+$("fnBackBtn").onclick=function(){closePanel();};
+$("fnChatBtn").onclick=function(){
+  openPanel("battle","globalChatPanel");
+  setTimeout(function(){
+    var inp=$("globalChatInput");
+    if(inp&&window.matchMedia&&matchMedia("(pointer:fine)").matches){
+      try{inp.focus({preventScroll:true});}catch(e){}
+    }
+  },380);
+};
+var emoteIdx=0,emoteTimer=null;
+$("fnEmoteBtn").onclick=function(){
+  try{
+    var list=(typeof EMOTES!=="undefined"&&EMOTES.length)?EMOTES:[{id:"wave",label:"",emoji:"👋"}];
+    var em=list[emoteIdx%list.length];emoteIdx++;
+    if(typeof previewChar!=="undefined"&&previewChar&&
+       typeof setModelEmote==="function")setModelEmote(previewChar,em.id);
+    if(typeof net!=="undefined"&&net.inRoom&&typeof netSend==="function"){
+      netSend({type:"emote",emote:em.id});
+      netSend({type:"homeEmote",emote:em.id,from:profile.name});
+    }
+    var t=$("fnEmoteTxt");
+    t.textContent=em.emoji+" "+(em.label||"");
+    t.className="on";
+    clearTimeout(emoteTimer);
+    emoteTimer=setTimeout(function(){t.className="";},2150);
+    audio();tone(880,0.09,0.12,"sine");
+  }catch(e){}
+};
+$("fnPlayBtn").onclick=function(){
+  try{
+    if(typeof net!=="undefined"&&net.inRoom){
+      if(net.host&&$("hostStartBtn")){$("hostStartBtn").click();return;}
+      openPanel("battle","onlinePanel");return;
+    }
+    if(typeof isOnline==="function"&&isOnline()){
+      openPanel("battle","onlinePanel");return;
+    }
+    if($("startBtn"))$("startBtn").click();
+  }catch(e){}
+};
+/* 中央キャラをドラッグで回転 */
+(function(){
+  var hit=$("fnStageHit"),drag=false,lastX=0;
+  hit.addEventListener("pointerdown",function(e){
+    drag=true;lastX=e.clientX;
+    try{hit.setPointerCapture(e.pointerId);}catch(_e){}
+  });
+  hit.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    try{if(typeof previewChar!=="undefined"&&previewChar)
+      previewChar.rotation.y+=(e.clientX-lastX)*0.012;}catch(_e){}
+    lastX=e.clientX;
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    hit.addEventListener(ev,function(){drag=false;});
+  });
+})();
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape")return;
+  if(!lobby.classList.contains("fnPanelOpen"))return;
+  if(typeof game!=="undefined"&&game.state!=="lobby")return;
+  var ov=$("settingsOv");
+  if(ov&&ov.className.indexOf("on")>=0)return;
+  closePanel();
+});
+/* ===== 夜の城ステージ（自作3D） ===== */
+var stage=null;
+function buildStage(){
+  if(stage||typeof THREE==="undefined"||typeof scene==="undefined")return;
+  stage=new THREE.Group();
+  stage.position.set(0,0,260);
+  function std(c,r){return new THREE.MeshStandardMaterial(
+    {color:c,roughness:r==null?0.92:r,metalness:0.05});}
+  function box(w,h,d,c,x,y,z,parent){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),std(c));
+    m.position.set(x,y,z);(parent||stage).add(m);return m;
+  }
+  function cyl(rt,rb,h,c,x,y,z,seg){
+    var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||18),std(c));
+    m.position.set(x,y,z);stage.add(m);return m;
+  }
+  /* 夜空ドーム（グラデーション＋星） */
+  var cv=document.createElement("canvas");cv.width=1024;cv.height=512;
+  var g=cv.getContext("2d");
+  var grad=g.createLinearGradient(0,0,0,512);
+  grad.addColorStop(0,"#040918");grad.addColorStop(0.45,"#0e2145");
+  grad.addColorStop(0.72,"#2b4c78");grad.addColorStop(0.82,"#3d628c");
+  grad.addColorStop(1,"#14263f");
+  g.fillStyle=grad;g.fillRect(0,0,1024,512);
+  for(var i=0;i<420;i++){
+    var sx=Math.random()*1024,sy=Math.pow(Math.random(),1.6)*330;
+    g.fillStyle="rgba(255,255,255,"+(0.25+Math.random()*0.75)+")";
+    var sr=Math.random()<0.08?2:1;
+    g.fillRect(sx,sy,sr,sr);
+  }
+  var skyTex=new THREE.CanvasTexture(cv);
+  var sky=new THREE.Mesh(new THREE.CylinderGeometry(46,46,38,36,1,true),
+    new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false}));
+  sky.position.y=13;stage.add(sky);
+  /* 月（画面右上）＋ハロー */
+  function disc(r,c,x,y,z,op){
+    var m=new THREE.Mesh(new THREE.CircleGeometry(r,36),
+      new THREE.MeshBasicMaterial({color:c,transparent:op<1,opacity:op,
+        side:THREE.DoubleSide,fog:false,depthWrite:op>=1}));
+    m.position.set(x,y,z);stage.add(m);return m;
+  }
+  disc(4.6,0x9fc4ee,-16,15.5,40,0.16);
+  disc(2.7,0xeaf2ff,-16,15.5,39.8,1);
+  disc(0.5,0xc9d6ea,-16.9,16.2,39.7,0.8);
+  disc(0.35,0xc9d6ea,-15.2,14.7,39.7,0.8);
+  disc(0.28,0xc9d6ea,-15.7,16.6,39.7,0.7);
+  /* 地面・広場 */
+  var ground=new THREE.Mesh(new THREE.CircleGeometry(46,40),std(0x27334a,0.98));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-0.14;stage.add(ground);
+  var plaza=new THREE.Mesh(new THREE.CircleGeometry(10.5,40),std(0x35445e,0.95));
+  plaza.rotation.x=-Math.PI/2;plaza.position.y=-0.12;stage.add(plaza);
+  [3.4,6.2,9.2].forEach(function(r){
+    var ring=new THREE.Mesh(new THREE.RingGeometry(r,r+0.09,48),
+      new THREE.MeshBasicMaterial({color:0x5a7296,side:THREE.DoubleSide}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=-0.1;stage.add(ring);
+  });
+  /* 台座（中央=光る／左右=空きスロット） */
+  function pedestal(x,z,r,glow){
+    cyl(r,r*1.12,0.14,0x2c3a54,x,-0.07,z,28);
+    var top=new THREE.Mesh(new THREE.CircleGeometry(r*0.92,28),
+      new THREE.MeshBasicMaterial({color:glow?0x6feaff:0x33506e}));
+    top.rotation.x=-Math.PI/2;top.position.set(x,0.012,z);stage.add(top);
+    var ring=new THREE.Mesh(new THREE.RingGeometry(r*0.98,r*1.1,32),
+      new THREE.MeshBasicMaterial({color:glow?0x54e0ff:0x46688c,
+        side:THREE.DoubleSide,transparent:true,opacity:glow?0.95:0.6}));
+    ring.rotation.x=-Math.PI/2;ring.position.set(x,0.016,z);stage.add(ring);
+    if(glow){
+      var halo=new THREE.Mesh(new THREE.CircleGeometry(r*1.65,32),
+        new THREE.MeshBasicMaterial({color:0x35c8ff,transparent:true,opacity:0.3,
+          blending:THREE.AdditiveBlending,depthWrite:false}));
+      halo.rotation.x=-Math.PI/2;halo.position.set(x,0.02,z);stage.add(halo);
+    }
+  }
+  pedestal(0,0,1.08,true);
+  pedestal(-2.75,0.45,0.86,false);pedestal(2.75,0.45,0.86,false);
+  pedestal(-5.4,0.95,0.74,false);pedestal(5.4,0.95,0.74,false);
+  /* 手すり（バラストラード） */
+  box(27,0.16,0.34,0x3a4c6c,0,0.92,4.4);
+  box(27,0.3,0.5,0x2c3a54,0,0.02,4.4);
+  for(var bx=-12.6;bx<=12.61;bx+=1.4)cyl(0.09,0.13,0.78,0x46587a,bx,0.5,4.4,8);
+  /* 生垣・トピアリー・ガーゴイル風石像 */
+  [-9.5,-6.2,6.2,9.5].forEach(function(x){
+    var h=new THREE.Mesh(new THREE.SphereGeometry(1.25,14,10),std(0x1d3a34,1));
+    h.scale.set(1.5,0.72,0.9);h.position.set(x,0.55,5.9);stage.add(h);
+  });
+  [-12.5,12.5].forEach(function(x){
+    var cone=new THREE.Mesh(new THREE.ConeGeometry(0.95,2.6,12),std(0x21453c,1));
+    cone.position.set(x,1.5,5.6);stage.add(cone);
+    cyl(0.42,0.5,0.5,0x33415c,x,0.1,5.6,10);
+  });
+  [-8.3,8.3].forEach(function(x){
+    box(0.9,1.15,0.9,0x2c3a54,x,0.45,4.9);
+    var body=box(0.62,0.85,1.15,0x223350,x,1.42,4.9);
+    body.rotation.x=0.18;
+    var head=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),std(0x223350));
+    head.position.set(x,1.95,4.42);stage.add(head);
+    [-1,1].forEach(function(s){
+      var wing=box(0.12,0.95,0.55,0x1b2942,x+0.42*s,1.85,5.25);
+      wing.rotation.z=0.5*s;
+    });
+  });
+  /* 街灯 */
+  [-4.6,4.6,-10.5,10.5].forEach(function(x){
+    cyl(0.05,0.07,2.3,0x1c2739,x,1.05,3.7,8);
+    var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.17,12,10),
+      new THREE.MeshBasicMaterial({color:0xffd98a}));
+    lamp.position.set(x,2.32,3.7);stage.add(lamp);
+    var halo=new THREE.Mesh(new THREE.CircleGeometry(0.42,20),
+      new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0.22,
+        side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    halo.position.set(x,2.32,3.62);stage.add(halo);
+  });
+  /* 城（シルエット＋窓明かり） */
+  var castle=new THREE.Group();castle.position.z=21;stage.add(castle);
+  function cbox(w,h,d,c,x,y,z){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),std(c,0.96));
+    m.position.set(x,y,z);castle.add(m);return m;
+  }
+  function tower(x,r,h){
+    var t=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.12,h,16),std(0x27395a,0.96));
+    t.position.set(x,h/2,0);castle.add(t);
+    var roof=new THREE.Mesh(new THREE.ConeGeometry(r*1.35,r*1.9,16),std(0x14223c,0.96));
+    roof.position.set(x,h+r*0.92,0);castle.add(roof);
+    var tip=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),
+      new THREE.MeshBasicMaterial({color:0xffd98a}));
+    tip.position.set(x,h+r*1.9,0);castle.add(tip);
+  }
+  cbox(11,10.5,6,0x2a3d60,0,5.25,0);
+  cbox(8.5,7,5,0x243656,-9.6,3.5,0.6);
+  cbox(8.5,7,5,0x243656,9.6,3.5,0.6);
+  cbox(6,4.6,4.4,0x1f3050,-16.4,2.3,1.2);
+  cbox(6,4.6,4.4,0x1f3050,16.4,2.3,1.2);
+  tower(-6.2,1.9,14.5);tower(6.2,1.9,14.5);
+  tower(0,2.5,17.5);
+  tower(-13.6,1.5,10.5);tower(13.6,1.5,10.5);
+  for(var mx=-5;mx<=5.01;mx+=1.25)cbox(0.7,0.85,0.5,0x2a3d60,mx,10.9,-2.8);
+  /* 城門 */
+  cbox(2.6,3.6,0.4,0x0d1830,0,1.8,-3.05);
+  var gateGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.7),
+    new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0.85,
+      side:THREE.DoubleSide}));
+  gateGlow.position.set(0,1.55,-3.28);castle.add(gateGlow);
+  /* 窓明かり */
+  var winCols=[0xffd98a,0xffd98a,0x9fd8ff,0xffb03a];
+  var wins=[[-3.6,8.6],[-1.8,8.6],[1.8,8.6],[3.6,8.6],[-3.6,6.4],[3.6,6.4],
+    [-1.8,4.6],[1.8,4.6],[-9.6,5.4],[-11.4,3.8],[-7.8,3.8],[9.6,5.4],
+    [11.4,3.8],[7.8,3.8],[-16.4,3.2],[16.4,3.2],[0,13.8],[-6.2,11.6],[6.2,11.6]];
+  wins.forEach(function(w,i){
+    var win=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.72),
+      new THREE.MeshBasicMaterial({color:winCols[i%winCols.length],
+        side:THREE.DoubleSide}));
+    var z=w[1]>10?-2.0:(Math.abs(w[0])>13?-1.05:(Math.abs(w[0])>6?-1.95:-3.03));
+    if(Math.abs(w[0])===6.2)z=-1.95;
+    if(w[0]===0&&w[1]>10)z=-2.55;
+    win.position.set(w[0],w[1],z);castle.add(win);
+  });
+  /* 霧（半透明スプライト） */
+  var fcv=document.createElement("canvas");fcv.width=256;fcv.height=64;
+  var fg=fcv.getContext("2d");
+  var fgrad=fg.createRadialGradient(128,32,4,128,32,126);
+  fgrad.addColorStop(0,"rgba(210,230,255,0.85)");
+  fgrad.addColorStop(1,"rgba(210,230,255,0)");
+  fg.fillStyle=fgrad;fg.fillRect(0,0,256,64);
+  var fogTex=new THREE.CanvasTexture(fcv);
+  [[0,1.1,9,34,4.5,0.16],[-7,1.7,14,30,5.5,0.2],[8,2.2,17,34,6.5,0.22],
+   [0,0.55,5.6,26,2.6,0.12]].forEach(function(f){
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:fogTex,
+      transparent:true,opacity:f[5],depthWrite:false}));
+    sp.position.set(f[0],f[1],f[2]);sp.scale.set(f[3],f[4],1);stage.add(sp);
+  });
+  /* ライト（月明かり＋台座のシアン） */
+  stage.add(new THREE.HemisphereLight(0x8fb8e8,0x1c2739,0.62));
+  var moonLight=new THREE.DirectionalLight(0xbdd8ff,1.15);
+  moonLight.position.set(-16,20,-6);
+  moonLight.target.position.set(0,1,4);
+  stage.add(moonLight);stage.add(moonLight.target);
+  var front=new THREE.DirectionalLight(0xd8ecff,0.55);
+  front.position.set(3,6,-10);
+  front.target.position.set(0,1,2);
+  stage.add(front);stage.add(front.target);
+  var cyan=new THREE.PointLight(0x54e0ff,1.5,8);
+  cyan.position.set(0,0.8,-1.1);stage.add(cyan);
+  var warm=new THREE.PointLight(0xffc46b,0.7,13);
+  warm.position.set(0,2.4,3.4);stage.add(warm);
+  scene.add(stage);
+}
+try{buildStage();}catch(e){}
+/* プレビュー再生成後も台座位置へ（鬼キャラ差し替え含む） */
+if(typeof window.refreshPreview==="function"){
+  var origRefresh=window.refreshPreview;
+  window.refreshPreview=function(){
+    var r=origRefresh.apply(this,arguments);
+    try{if(typeof previewChar!=="undefined"&&previewChar)
+      previewChar.position.set(0,0,260);}catch(e){}
+    return r;
+  };
+}
+try{if(typeof refreshPreview==="function")refreshPreview();}catch(e){}
+/* ===== 表示同期 ===== */
+var lastSig="";
+function sync(){
+  var t=lang();
+  try{
+    /* タブ・モードカードのラベル */
+    TABS.forEach(function(tb){
+      var small=tabBtns[tb[0]].querySelector("small");
+      if(small)small.textContent=t[tb[2]];
+    });
+    MODES.forEach(function(m){
+      var b=modeBtns[m[0]];
+      b.querySelector("span").textContent=t.modes[m[0]][0];
+      b.querySelector("small").textContent=t.modes[m[0]][1];
+      b.classList.toggle("sel",typeof sel!=="undefined"&&sel.battleMode===m[0]);
+    });
+    $("fnMenuBtn").title=t.menu;$("fnMenuBtn").setAttribute("aria-label",t.menu);
+    $("fnSetBtn").title=t.settings;$("fnSetBtn").setAttribute("aria-label",t.settings);
+    $("fnChatBtn").textContent=t.chat;
+    $("fnEmoteBtn").textContent=t.emote;
+    $("fnBackBtn").textContent=t.back;
+    $("fnModeChange").textContent=t.change;
+    /* 名前・レベル・コイン */
+    var xp=0,coins=0;
+    try{xp=(window.__saStats&&window.__saStats.xp)||0;
+        coins=(window.__saStats&&window.__saStats.coins)||0;}catch(e){}
+    var lv=Math.floor(Math.sqrt(Math.max(0,xp)/200))+1;
+    var xpCur=200*(lv-1)*(lv-1),xpNext=200*lv*lv;
+    var xpPct=xpNext>xpCur?Math.round((xp-xpCur)/(xpNext-xpCur)*100):0;
+    var name=(typeof profile!=="undefined"&&profile.name)||"Player";
+    var charName="";
+    try{charName=CHARS[sel.char].name;}catch(e){}
+    $("fnNameMain").innerHTML='<span class="fnCrown">👑</span> '+esc(name)+
+      ' <span style="color:#9fd8ff;font-size:13px">Lv'+lv+'</span>';
+    var inRoom=typeof net!=="undefined"&&net.inRoom;
+    var sub=$("fnNameSub");
+    sub.textContent=inRoom?(t.inRoom+" ／ "+(net.host?t.ready:t.notReady)):t.notReady;
+    sub.className=inRoom&&net.host?"ready":"";
+    sub.id="fnNameSub";
+    $("fnLevelBadge").querySelector("b").textContent=lv;
+    $("fnXpBar").querySelector("b").style.width=xpPct+"%";
+    $("fnLevelTxt").textContent=charName;
+    var credits=(typeof profile!=="undefined")?profile.credits:0;
+    $("fnCoins").innerHTML="🪙 <b>"+coins+"</b>"+
+      '<span class="fnCredits">　💰 <b>'+credits+"</b></span>";
+    /* モードカード */
+    var mode=(typeof sel!=="undefined"&&sel.battleMode)||"solo";
+    var modeInfo=t.modes[mode]||t.modes.solo;
+    $("fnModeTitle").textContent=modeInfo[0].toUpperCase();
+    var online=typeof isOnline==="function"&&isOnline();
+    var mapName="";
+    try{mapName=MAPS[sel.map].name;}catch(e){}
+    $("fnModeSub").textContent=(online?t.online:t.bot)+" ／ "+mapName+
+      " ／ "+t.matches(sel.matches)+" ／ "+charName;
+    var chip="";
+    try{chip=window.__rankedLabel?window.__rankedLabel():"";}catch(e){}
+    $("fnModeChip").textContent=chip||modeInfo[1];
+    var play=$("fnPlayBtn");
+    play.textContent=inRoom?(net.host?t.hostPlay:t.waitHost):
+      (online?t.roomPlay:t.play);
+    play.disabled=!!(inRoom&&!net.host);
+    /* クエストカード */
+    var qDone=0,qTotal=0,qClaim=false;
+    try{
+      if(typeof questState!=="undefined"&&questState&&questState.quests){
+        questState.quests.forEach(function(q){
+          var def=(typeof questDef==="function")?questDef(q.id):null;
+          if(!def)return;
+          qTotal++;
+          if(q.claimed||q.progress>=def.target)qDone++;
+          if(!q.claimed&&q.progress>=def.target)qClaim=true;
+        });
+      }
+    }catch(e){}
+    var qCard=$("fnQuest");
+    qCard.querySelector(".fnQHead").textContent=t.daily;
+    qCard.querySelector(".fnQTitle").textContent=t.questTitle;
+    qCard.querySelector("#fnQuestBar b").style.width=
+      (qTotal?Math.round(qDone/qTotal*100):0)+"%";
+    var evBtn=$("nyLoginBtn");
+    var evNote=(evBtn&&!evBtn.disabled)?'<br><span class="fnClaim">'+t.event+"</span>":"";
+    $("fnQuestTxt").innerHTML=esc(t.questDone(qDone,qTotal))+
+      (qClaim?'<br><span class="fnClaim">'+esc(t.claim)+"</span>":"")+evNote;
+    /* ステージ表示（ロビーのみ） */
+    if(stage)stage.visible=(typeof game!=="undefined"&&game.state==="lobby");
+    /* メンテナンスpreview時は既存タブが見えるようドロワーを開く */
+    if(document.body.classList.contains("maintenanceShown")&&
+       document.body.classList.contains("maintPreview")&&
+       !lobby.classList.contains("fnPanelOpen")){
+      lobby.classList.add("fnPanelOpen");
+    }
+  }catch(e){}
+}
+if(typeof window.buildLobby==="function"){
+  var origBuild=window.buildLobby;
+  window.buildLobby=function(){
+    var r=origBuild.apply(this,arguments);
+    sync();return r;
+  };
+}
+if(typeof window.toLobby==="function"){
+  var origToLobby=window.toLobby;
+  window.toLobby=function(){
+    var r=origToLobby.apply(this,arguments);
+    closePanel();
+    return r;
+  };
+}
+syncTabs();sync();
+setInterval(sync,600);
+window.__fnLobby={open:openPanel,close:closePanel,sync:sync,
+  current:function(){return curTab;}};
+})();
+</script>
 </body>
 </html>
