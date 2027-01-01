@@ -1040,7 +1040,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v68</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v69</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -18085,7 +18085,7 @@ function spawnPotions(){
 }
 function potionTaken(pt,fromNet){
   if(!pt||pt.cd>0)return;
-  pt.cd=25;pt.mesh.visible=false;
+  pt.cd=(typeof isBoss==="function"&&isBoss())?15:25;pt.mesh.visible=false; /* v69調整：鬼3連戦中はポーション再出現15秒 */
   if(!fromNet&&typeof isOnline==="function"&&isOnline()&&net.inRoom)
     netSend({type:"potionPickup",id:pt.id});
 }
@@ -23682,9 +23682,9 @@ var L={
  ja:{modeBtn:"👹 鬼3連戦（期間限定）",modeBtnOff:"👹 鬼3連戦（期間限定・終了）",
   modeName:"鬼3連戦",bossName:"赤鬼",mapName:"👹 鬼の巣窟（期間限定）",
   mapDesc:"溶岩と岩場の洞窟・赤鬼ボス戦アリーナ",
-  info:"👹 <b>鬼3連戦（期間限定 12/31〜1/3）</b>：赤鬼→青鬼→黒鬼を続けて倒す超高難易度の協力戦（復活なし・制限時間なし）。味方の人数が多いほど鬼のHP・攻撃力・速度・技の頻度が上がります（攻撃・速度・技頻度・報酬の加算は12人分まで／HPは人数分そのまま）。まず専用マップ「鬼の巣窟」で赤鬼と戦います。赤鬼のスキルは<b>ガードくずし</b>（バリア／シールド無視）・<b>超クリティカル</b>（たまに大ダメージ）・<b>まえのめり</b>（HPが減るほど攻撃力アップ）。技は全23種（こうげき／ぶんまわし／ドクロ割り／れんごくの術／怒りの金棒／悪夢の金棒／鬼の力／金棒スイング／鬼やばスタンプ／ぶっとびフルスイング／こなごなフルスイング／鬼爆弾／鬼時限爆弾／怒りの突進／こんしんの一撃／まもりの構え／衝撃スタンプ／放水の術／大破撃／守護の陣／妖撃破／超・よろい砕き／ガード）。HPが減ると怒り状態になり速く・強く、新しい技を使ってきます。鬼のHPは回復しません。赤い範囲表示を見て避けよう。溶岩に入ると焼けます。勝利3000コイン〜（人数が多いほど増）／敗北150〜800コイン（年越しイベント中は2倍）。味方ボットなし（ソロ、またはオンライン部屋でプレイヤー同士・味方人数無制限）で挑みます。",
+  info:"👹 <b>鬼3連戦（期間限定 12/31〜1/3）</b>：赤鬼→青鬼→黒鬼を続けて倒す高難易度の協力戦（復活なし・制限時間なし／ソロでも上手ければクリア可能、2〜4人なら安定して狙えます）。味方の人数が多いほど鬼のHP・攻撃力・速度・技の頻度が上がります（攻撃・速度・技頻度・報酬の加算は12人分まで／HPは人数分そのまま）。まず専用マップ「鬼の巣窟」で赤鬼と戦います。赤鬼のスキルは<b>ガードくずし</b>（バリア／シールド無視）・<b>超クリティカル</b>（たまに大ダメージ）・<b>まえのめり</b>（HPが減るほど攻撃力アップ）。技は全23種（こうげき／ぶんまわし／ドクロ割り／れんごくの術／怒りの金棒／悪夢の金棒／鬼の力／金棒スイング／鬼やばスタンプ／ぶっとびフルスイング／こなごなフルスイング／鬼爆弾／鬼時限爆弾／怒りの突進／こんしんの一撃／まもりの構え／衝撃スタンプ／放水の術／大破撃／守護の陣／妖撃破／超・よろい砕き／ガード）。HPが減ると怒り状態になり速く・強く、新しい技を使ってきます。鬼のHPは回復しません。赤い範囲表示を見て避けよう。溶岩に入ると焼けます。勝利3000コイン〜（人数が多いほど増）／敗北150〜800コイン（年越しイベント中は2倍）。味方ボットなし（ソロ、またはオンライン部屋でプレイヤー同士・味方人数無制限）で挑みます。",
   phase:["","🔥 怒り状態！","💀 本気！"],appear:"👹 赤鬼が現れた！",
-  appearSub:"超高難易度！全員で協力して倒そう（復活なし・制限時間なし）",
+  appearSub:"高難易度！赤い範囲表示を見て避けながら倒そう（復活なし・制限時間なし）",
   enrage:"🔥 赤鬼が怒った！",enrageSub:"速く・強くなり、新しい技を使ってくる",
   desperate:"💀 赤鬼が本気を出した！",desperateSub:"悪夢の金棒など必殺技に注意",
   win:"赤鬼を倒した！",loseWipe:"全滅…赤鬼に敗れた",loseTime:"時間切れ…赤鬼を倒しきれなかった",
@@ -23703,7 +23703,7 @@ var L={
  en:{modeBtn:"👹 Triple Oni Battle (limited-time)",modeBtnOff:"👹 Triple Oni Battle (ended)",
   modeName:"Triple Oni Battle",bossName:"Red Oni",mapName:"👹 Oni's Lair (limited-time)",
   mapDesc:"Lava cave arena for the Red Oni boss fight",
-  info:"👹 <b>Triple Oni Battle (limited-time Dec 31–Jan 3)</b>: an ultra-hard co-op gauntlet — Red, Blue, then Black Oni back to back (no respawns, no time limit). More allies means more boss HP, attack, speed and technique frequency (attack/speed/frequency/reward scaling caps at 12 allies; HP keeps scaling). First, the Red Oni in its dedicated map, the Oni's Lair. Its skills: <b>Guard Break</b> (ignores barriers/shields), <b>Super Critical</b> (occasional huge damage), <b>Reckless</b> (attack rises as HP falls). All 24 techniques are in, and at low HP it enrages — faster, stronger, with new moves. Watch the red telegraphs and dodge; lava burns. Win 3000+ coins (more with a bigger party) / lose 150–800 (double during the New Year event). No bot allies — solo, or online with other players (unlimited allies).",
+  info:"👹 <b>Triple Oni Battle (limited-time Dec 31–Jan 3)</b>: a hard co-op gauntlet — Red, Blue, then Black Oni back to back (no respawns, no time limit; solo-clearable with skill, steadier with 2-4 players). More allies means more boss HP, attack, speed and technique frequency (attack/speed/frequency/reward scaling caps at 12 allies; HP keeps scaling). First, the Red Oni in its dedicated map, the Oni's Lair. Its skills: <b>Guard Break</b> (ignores barriers/shields), <b>Super Critical</b> (occasional huge damage), <b>Reckless</b> (attack rises as HP falls). All 24 techniques are in, and at low HP it enrages — faster, stronger, with new moves. Watch the red telegraphs and dodge; lava burns. Win 3000+ coins (more with a bigger party) / lose 150–800 (double during the New Year event). No bot allies — solo, or online with other players (unlimited allies).",
   phase:["","🔥 Enraged!","💀 True form!"],appear:"👹 The Red Oni appears!",
   appearSub:"Ultra-hard! Work together (no respawns, no time limit)",
   enrage:"🔥 The Red Oni is enraged!",enrageSub:"Faster, stronger, new techniques",
@@ -23724,9 +23724,9 @@ var L={
  zh:{modeBtn:"👹 鬼三连战（限时）",modeBtnOff:"👹 鬼三连战（已结束）",
   modeName:"鬼三连战",bossName:"赤鬼",mapName:"👹 鬼之巢窟（限时）",
   mapDesc:"熔岩洞窟·赤鬼BOSS战竞技场",
-  info:"👹 <b>鬼三连战（限时 12/31〜1/3）</b>：连续挑战赤鬼→青鬼→黑鬼的超高难度合作战（无复活·无时间限制）。队友人数越多，鬼的HP·攻击力·速度·招式频率越高（攻击·速度·频率·奖励加算以12人封顶／HP按人数继续增加）。先在专用地图「鬼之巢窟」迎战赤鬼。技能：<b>破防</b>（无视护盾）、<b>超暴击</b>、<b>越战越勇</b>（HP越低攻击越高）。共24种招式，HP降低后进入愤怒状态，更快更强并解锁新招。注意红色范围提示躲避，熔岩会烧伤。胜利3000金币起（人数越多越多）／败北150〜800金币（跨年活动双倍）。无机器人队友：单人，或在线与玩家组队（队友人数无上限）。",
+  info:"👹 <b>鬼三连战（限时 12/31〜1/3）</b>：连续挑战赤鬼→青鬼→黑鬼的高难度合作战（无复活·无时间限制／单人熟练可通关，2〜4人更稳）。队友人数越多，鬼的HP·攻击力·速度·招式频率越高（攻击·速度·频率·奖励加算以12人封顶／HP按人数继续增加）。先在专用地图「鬼之巢窟」迎战赤鬼。技能：<b>破防</b>（无视护盾）、<b>超暴击</b>、<b>越战越勇</b>（HP越低攻击越高）。共24种招式，HP降低后进入愤怒状态，更快更强并解锁新招。注意红色范围提示躲避，熔岩会烧伤。胜利3000金币起（人数越多越多）／败北150〜800金币（跨年活动双倍）。无机器人队友：单人，或在线与玩家组队（队友人数无上限）。",
   phase:["","🔥 愤怒状态！","💀 认真模式！"],appear:"👹 赤鬼出现了！",
-  appearSub:"超高难度！全员合作打倒它（无复活·无时间限制）",
+  appearSub:"高难度！看着红色范围提示躲避并打倒它（无复活·无时间限制）",
   enrage:"🔥 赤鬼愤怒了！",enrageSub:"更快更强，新招式解锁",
   desperate:"💀 赤鬼认真了！",desperateSub:"小心必杀技",
   win:"打倒赤鬼了！",loseWipe:"全灭…败给了赤鬼",loseTime:"时间到…未能打倒赤鬼",
@@ -23745,9 +23745,9 @@ var L={
  ko:{modeBtn:"👹 오니 3연전 (기간 한정)",modeBtnOff:"👹 오니 3연전 (종료)",
   modeName:"오니 3연전",bossName:"붉은 오니",mapName:"👹 오니의 소굴 (기간 한정)",
   mapDesc:"용암 동굴·붉은 오니 보스전 아레나",
-  info:"👹 <b>오니 3연전 (기간 한정 12/31〜1/3)</b>: 붉은 오니→푸른 오니→검은 오니를 연속으로 쓰러뜨리는 초고난도 협력전(부활 없음·제한 시간 없음). 아군 인원이 많을수록 오니의 HP·공격력·속도·기술 빈도가 오릅니다(공격·속도·빈도·보상 가산은 12인분까지/HP는 인원수만큼 계속 증가). 먼저 전용 맵 「오니의 소굴」에서 붉은 오니와 싸웁니다. 스킬은 <b>가드 깨기</b>(배리어/실드 무시)·<b>초 크리티컬</b>·<b>막무가내</b>(HP가 줄수록 공격력 상승). 기술은 총 24종, HP가 줄면 분노 상태가 되어 빠르고 강해지며 새 기술을 씁니다. 붉은 범위 표시를 보고 피하세요. 용암에 들어가면 탑니다. 승리 3000코인부터(인원이 많을수록 증가)/패배 150〜800코인(연말 이벤트 중 2배). 봇 아군 없음(솔로, 또는 온라인에서 플레이어끼리·아군 인원 무제한).",
+  info:"👹 <b>오니 3연전 (기간 한정 12/31〜1/3)</b>: 붉은 오니→푸른 오니→검은 오니를 연속으로 쓰러뜨리는 고난도 협력전(부활 없음·제한 시간 없음/솔로도 숙련되면 클리어 가능, 2〜4인이면 안정적). 아군 인원이 많을수록 오니의 HP·공격력·속도·기술 빈도가 오릅니다(공격·속도·빈도·보상 가산은 12인분까지/HP는 인원수만큼 계속 증가). 먼저 전용 맵 「오니의 소굴」에서 붉은 오니와 싸웁니다. 스킬은 <b>가드 깨기</b>(배리어/실드 무시)·<b>초 크리티컬</b>·<b>막무가내</b>(HP가 줄수록 공격력 상승). 기술은 총 24종, HP가 줄면 분노 상태가 되어 빠르고 강해지며 새 기술을 씁니다. 붉은 범위 표시를 보고 피하세요. 용암에 들어가면 탑니다. 승리 3000코인부터(인원이 많을수록 증가)/패배 150〜800코인(연말 이벤트 중 2배). 봇 아군 없음(솔로, 또는 온라인에서 플레이어끼리·아군 인원 무제한).",
   phase:["","🔥 분노 상태!","💀 진심 모드!"],appear:"👹 붉은 오니가 나타났다!",
-  appearSub:"초고난도! 전원이 협력해 쓰러뜨리자 (부활 없음·제한 시간 없음)",
+  appearSub:"고난도! 빨간 범위 표시를 보고 피하면서 쓰러뜨리자 (부활 없음·제한 시간 없음)",
   enrage:"🔥 붉은 오니가 분노했다!",enrageSub:"빠르고 강해지며 새 기술을 쓴다",
   desperate:"💀 붉은 오니가 진심을 냈다!",desperateSub:"필살기에 주의",
   win:"붉은 오니를 쓰러뜨렸다!",loseWipe:"전멸…붉은 오니에게 졌다",loseTime:"시간 종료…쓰러뜨리지 못했다",
@@ -23766,7 +23766,7 @@ var L={
  es:{modeBtn:"👹 Triple Combate Oni (limitado)",modeBtnOff:"👹 Triple Combate Oni (terminado)",
   modeName:"Triple Combate Oni",bossName:"Oni Rojo",mapName:"👹 Guarida del Oni (limitado)",
   mapDesc:"Cueva de lava, arena del jefe Oni Rojo",
-  info:"👹 <b>Triple Combate Oni (limitado 31 dic–3 ene)</b>: cooperativo ultardifícil contra el Oni Rojo, el Azul y el Negro seguidos (sin reaparición, sin límite de tiempo). Cuantos más aliados, más HP, ataque, velocidad y frecuencia de técnicas del oni (ataque/velocidad/frecuencia/recompensa hasta 12 aliados; el HP sigue subiendo). Primero el Oni Rojo en su mapa exclusivo, la Guarida del Oni. Habilidades: <b>Rompeguardia</b> (ignora barreras/escudos), <b>Supercrítico</b> y <b>Temerario</b> (más ataque con menos HP). Las 24 técnicas están incluidas; con poco HP se enfurece: más rápido, más fuerte y con técnicas nuevas. Esquiva las zonas rojas; la lava quema. Victoria 3000+ monedas (más con más aliados) / derrota 150–800 (doble en el evento de Año Nuevo). Sin bots aliados: en solitario o online con jugadores (aliados ilimitados).",
+  info:"👹 <b>Triple Combate Oni (limitado 31 dic–3 ene)</b>: cooperativo difícil contra el Oni Rojo, el Azul y el Negro seguidos (sin reaparición, sin límite de tiempo; superable en solitario con práctica, más estable con 2-4 jugadores). Cuantos más aliados, más HP, ataque, velocidad y frecuencia de técnicas del oni (ataque/velocidad/frecuencia/recompensa hasta 12 aliados; el HP sigue subiendo). Primero el Oni Rojo en su mapa exclusivo, la Guarida del Oni. Habilidades: <b>Rompeguardia</b> (ignora barreras/escudos), <b>Supercrítico</b> y <b>Temerario</b> (más ataque con menos HP). Las 24 técnicas están incluidas; con poco HP se enfurece: más rápido, más fuerte y con técnicas nuevas. Esquiva las zonas rojas; la lava quema. Victoria 3000+ monedas (más con más aliados) / derrota 150–800 (doble en el evento de Año Nuevo). Sin bots aliados: en solitario o online con jugadores (aliados ilimitados).",
   phase:["","🔥 ¡Enfurecido!","💀 ¡Forma real!"],appear:"👹 ¡Aparece el Oni Rojo!",
   appearSub:"¡Ultardifícil! Derrotadlo en equipo (sin reaparición, sin límite de tiempo)",
   enrage:"🔥 ¡El Oni Rojo se enfureció!",enrageSub:"Más rápido, más fuerte, técnicas nuevas",
@@ -23796,11 +23796,11 @@ L.en.aoMapDesc="Waterfall cave arena for the Blue Oni boss fight";
 L.zh.aoMapDesc="瀑布水边洞窟·青鬼BOSS战竞技场";
 L.ko.aoMapDesc="폭포와 물가 동굴·푸른 오니 보스전 아레나";
 L.es.aoMapDesc="Cueva con cascada, arena del Oni Azul";
-L.ja.infoAo="<br>🔵 <b>2連戦</b>：赤鬼を倒すと5秒後に<b>青鬼</b>が出現し、マップも「青鬼の滝壺」へ場面転換します（生存者はHP30%回復）。青鬼は赤鬼より強く、スキルは<b>水あそび</b>（水場で強化・水攻撃強化）・<b>鬼チャージ</b>（溜めで次攻撃強化）・<b>かんつう</b>（壁貫通）。技も全23種（大滝の術／冷徹の金棒／堕落の極み／鬼しゃぼん／水流の術／超・刀狩り／大波の術／武神の陣／超・すね打ち等）。倒せば完全勝利で報酬多め。";
-L.en.infoAo="<br>🔵 <b>Two-round fight</b>: 5 seconds after the Red Oni falls, the <b>Blue Oni</b> appears and the map shifts to the Blue Oni Falls (survivors heal 30%). It is stronger, with <b>Water Play</b> (stronger in water), <b>Oni Charge</b> (charged next attack) and <b>Piercing</b> (through walls), plus its own 23 techniques. Beat it for full victory and a bigger reward.";
-L.zh.infoAo="<br>🔵 <b>二连战</b>：打倒赤鬼5秒后<b>青鬼</b>出现，地图切换为「青鬼瀑布潭」（存活者回复30%HP）。青鬼更强，技能为<b>水戏</b>（水中强化）、<b>鬼蓄力</b>、<b>贯通</b>（穿墙），也有24种招式。打倒即完全胜利，奖励更多。";
-L.ko.infoAo="<br>🔵 <b>2연전</b>: 붉은 오니를 쓰러뜨리면 5초 뒤 <b>푸른 오니</b>가 나타나고 맵도 「푸른 오니 폭포」로 바뀝니다(생존자 HP 30% 회복). 푸른 오니는 더 강하고 스킬은 <b>물놀이</b>(물가에서 강화)·<b>오니 차지</b>(다음 공격 강화)·<b>관통</b>(벽 관통), 기술도 24종. 쓰러뜨리면 완전 승리로 보상이 많습니다.";
-L.es.infoAo="<br>🔵 <b>Doble combate</b>: 5 segundos después de caer el Oni Rojo aparece el <b>Oni Azul</b> y el mapa cambia a su cascada (supervivientes +30% HP). Es más fuerte, con <b>Juego acuático</b>, <b>Carga oni</b> y <b>Perforación</b>, y sus 24 técnicas. Véncelo para la victoria total y mayor recompensa.";
+L.ja.infoAo="<br>🔵 <b>2連戦</b>：赤鬼を倒すと5秒後に<b>青鬼</b>が出現し、マップも「青鬼の滝壺」へ場面転換します（生存者はHP50%回復＋回復キット+2）。青鬼は赤鬼より強く、スキルは<b>水あそび</b>（水場で強化・水攻撃強化）・<b>鬼チャージ</b>（溜めで次攻撃強化）・<b>かんつう</b>（壁貫通）。技も全23種（大滝の術／冷徹の金棒／堕落の極み／鬼しゃぼん／水流の術／超・刀狩り／大波の術／武神の陣／超・すね打ち等）。倒せば完全勝利で報酬多め。";
+L.en.infoAo="<br>🔵 <b>Two-round fight</b>: 5 seconds after the Red Oni falls, the <b>Blue Oni</b> appears and the map shifts to the Blue Oni Falls (survivors heal 50% +2 heal kits). It is stronger, with <b>Water Play</b> (stronger in water), <b>Oni Charge</b> (charged next attack) and <b>Piercing</b> (through walls), plus its own 23 techniques. Beat it for full victory and a bigger reward.";
+L.zh.infoAo="<br>🔵 <b>二连战</b>：打倒赤鬼5秒后<b>青鬼</b>出现，地图切换为「青鬼瀑布潭」（存活者回复50%HP+治疗包x2）。青鬼更强，技能为<b>水戏</b>（水中强化）、<b>鬼蓄力</b>、<b>贯通</b>（穿墙），也有24种招式。打倒即完全胜利，奖励更多。";
+L.ko.infoAo="<br>🔵 <b>2연전</b>: 붉은 오니를 쓰러뜨리면 5초 뒤 <b>푸른 오니</b>가 나타나고 맵도 「푸른 오니 폭포」로 바뀝니다(생존자 HP 50% 회복+회복 키트 2개). 푸른 오니는 더 강하고 스킬은 <b>물놀이</b>(물가에서 강화)·<b>오니 차지</b>(다음 공격 강화)·<b>관통</b>(벽 관통), 기술도 24종. 쓰러뜨리면 완전 승리로 보상이 많습니다.";
+L.es.infoAo="<br>🔵 <b>Doble combate</b>: 5 segundos después de caer el Oni Rojo aparece el <b>Oni Azul</b> y el mapa cambia a su cascada (supervivientes +50% HP +2 botiquines). Es más fuerte, con <b>Juego acuático</b>, <b>Carga oni</b> y <b>Perforación</b>, y sus 24 técnicas. Véncelo para la victoria total y mayor recompensa.";
 L.ja.trans1="赤鬼を倒した！";L.en.trans1="Red Oni defeated!";L.zh.trans1="打倒赤鬼了！";
 L.ko.trans1="붉은 오니를 쓰러뜨렸다!";L.es.trans1="¡Oni Rojo derrotado!";
 L.ja.trans2="…冷たい気配が近づいてくる";L.en.trans2="…a cold presence approaches";
@@ -23809,11 +23809,11 @@ L.es.trans2="…se acerca una presencia fría";
 L.ja.appearAo="🔵 青鬼が現れた！";L.en.appearAo="🔵 The Blue Oni appears!";
 L.zh.appearAo="🔵 青鬼出现了！";L.ko.appearAo="🔵 푸른 오니가 나타났다!";
 L.es.appearAo="🔵 ¡Aparece el Oni Azul!";
-L.ja.appearAoSub="赤鬼より強い…水場に注意して倒そう（生存者HP30%回復）";
-L.en.appearAoSub="Stronger than the Red Oni — watch the water (survivors healed 30%)";
-L.zh.appearAoSub="比赤鬼更强…小心水边（存活者回复30%HP）";
-L.ko.appearAoSub="붉은 오니보다 강하다…물가에 주의 (생존자 HP 30% 회복)";
-L.es.appearAoSub="Más fuerte que el Rojo: cuidado con el agua (supervivientes +30% HP)";
+L.ja.appearAoSub="赤鬼より強い…水場に注意して倒そう（生存者HP50%回復＋回復キット+2）";
+L.en.appearAoSub="Stronger than the Red Oni — watch the water (survivors healed 50% +2 heal kits)";
+L.zh.appearAoSub="比赤鬼更强…小心水边（存活者回复50%HP+治疗包x2）";
+L.ko.appearAoSub="붉은 오니보다 강하다…물가에 주의 (생존자 HP 50% 회복+회복 키트 2개)";
+L.es.appearAoSub="Más fuerte que el Rojo: cuidado con el agua (supervivientes +50% HP +2 botiquines)";
 L.ja.winAo="青鬼を倒して完全勝利！";L.en.winAo="Blue Oni defeated — total victory!";
 L.zh.winAo="打倒青鬼，完全胜利！";L.ko.winAo="푸른 오니를 쓰러뜨려 완전 승리!";
 L.es.winAo="¡Oni Azul derrotado, victoria total!";
@@ -23856,11 +23856,11 @@ L.en.kuroMapDesc="Dark hell arena for the Black Oni final boss";
 L.zh.kuroMapDesc="黑暗紫焰地狱·黑鬼最终BOSS竞技场";
 L.ko.kuroMapDesc="어둠과 보라 불꽃 지옥·검은 오니 최종 보스 아레나";
 L.es.kuroMapDesc="Infierno oscuro, arena del jefe final Oni Negro";
-L.ja.infoKuro="<br>⚫ <b>3連戦</b>：青鬼を倒すと5秒後にラスボス<b>黒鬼</b>が出現し、マップも「漆黒の地獄」へ場面転換します（生存者はHP30%回復）。黒鬼は最強で、スキルは<b>におうだち</b>（ひるまない）・<b>よゆうの風格</b>（HP低下で強化）・<b>超クリティカル</b>。技は全24種（死神の術／鬼爆撃／金棒トルネード／憤怒の紋様／漆黒！漆黒！漆黒！／悪夢の突進／誘い打ち／悪目立ち等）。倒せば完全勝利で最大報酬。";
-L.en.infoKuro="<br>⚫ <b>Three-round fight</b>: 5 seconds after the Blue Oni falls, the final boss <b>Black Oni</b> appears in the Pitch-Black Hell (survivors heal 30%). It is the strongest, with <b>Immovable</b>, <b>Composed Might</b> (stronger as HP falls) and <b>Super Critical</b>, plus 24 techniques. Beat it for total victory and the maximum reward.";
-L.zh.infoKuro="<br>⚫ <b>三连战</b>：打倒青鬼5秒后最终BOSS<b>黑鬼</b>在「漆黑地狱」出现（存活者回复30%HP）。黑鬼最强，技能为<b>仁王立</b>（不畏缩）、<b>从容风范</b>（HP越低越强）、<b>超暴击</b>，招式共25种。打倒即完全胜利，奖励最高。";
-L.ko.infoKuro="<br>⚫ <b>3연전</b>: 푸른 오니를 쓰러뜨리면 5초 뒤 최종 보스 <b>검은 오니</b>가 「칠흑의 지옥」에 나타납니다(생존자 HP 30% 회복). 검은 오니는 최강으로 스킬은 <b>인왕립</b>(움츠러들지 않음)·<b>여유의 풍격</b>(HP 감소 시 강화)·<b>초 크리티컬</b>, 기술 25종. 쓰러뜨리면 완전 승리로 최대 보상.";
-L.es.infoKuro="<br>⚫ <b>Triple combate</b>: 5 segundos después de caer el Oni Azul aparece el jefe final <b>Oni Negro</b> en el Infierno negro (supervivientes +30% HP). Es el más fuerte, con <b>Inamovible</b>, <b>Presencia serena</b> y <b>Super crítico</b>, y 25 técnicas. Véncelo para la victoria total y la recompensa máxima.";
+L.ja.infoKuro="<br>⚫ <b>3連戦</b>：青鬼を倒すと5秒後にラスボス<b>黒鬼</b>が出現し、マップも「漆黒の地獄」へ場面転換します（生存者はHP50%回復＋回復キット+2）。黒鬼は最強で、スキルは<b>におうだち</b>（ひるまない）・<b>よゆうの風格</b>（HP低下で強化）・<b>超クリティカル</b>。技は全24種（死神の術／鬼爆撃／金棒トルネード／憤怒の紋様／漆黒！漆黒！漆黒！／悪夢の突進／誘い打ち／悪目立ち等）。倒せば完全勝利で最大報酬。";
+L.en.infoKuro="<br>⚫ <b>Three-round fight</b>: 5 seconds after the Blue Oni falls, the final boss <b>Black Oni</b> appears in the Pitch-Black Hell (survivors heal 50% +2 heal kits). It is the strongest, with <b>Immovable</b>, <b>Composed Might</b> (stronger as HP falls) and <b>Super Critical</b>, plus 24 techniques. Beat it for total victory and the maximum reward.";
+L.zh.infoKuro="<br>⚫ <b>三连战</b>：打倒青鬼5秒后最终BOSS<b>黑鬼</b>在「漆黑地狱」出现（存活者回复50%HP+治疗包x2）。黑鬼最强，技能为<b>仁王立</b>（不畏缩）、<b>从容风范</b>（HP越低越强）、<b>超暴击</b>，招式共25种。打倒即完全胜利，奖励最高。";
+L.ko.infoKuro="<br>⚫ <b>3연전</b>: 푸른 오니를 쓰러뜨리면 5초 뒤 최종 보스 <b>검은 오니</b>가 「칠흑의 지옥」에 나타납니다(생존자 HP 50% 회복+회복 키트 2개). 검은 오니는 최강으로 스킬은 <b>인왕립</b>(움츠러들지 않음)·<b>여유의 풍격</b>(HP 감소 시 강화)·<b>초 크리티컬</b>, 기술 25종. 쓰러뜨리면 완전 승리로 최대 보상.";
+L.es.infoKuro="<br>⚫ <b>Triple combate</b>: 5 segundos después de caer el Oni Azul aparece el jefe final <b>Oni Negro</b> en el Infierno negro (supervivientes +50% HP +2 botiquines). Es el más fuerte, con <b>Inamovible</b>, <b>Presencia serena</b> y <b>Super crítico</b>, y 25 técnicas. Véncelo para la victoria total y la recompensa máxima.";
 L.ja.trans1Ao="青鬼を倒した！";L.en.trans1Ao="Blue Oni defeated!";L.zh.trans1Ao="打倒青鬼了！";
 L.ko.trans1Ao="푸른 오니를 쓰러뜨렸다!";L.es.trans1Ao="¡Oni Azul derrotado!";
 L.ja.trans2Kuro="…漆黒の闇が迫ってくる";L.en.trans2Kuro="…pitch-black darkness closes in";
@@ -23869,11 +23869,11 @@ L.es.trans2Kuro="…la oscuridad total se acerca";
 L.ja.appearKuro="⚫ 黒鬼が現れた！";L.en.appearKuro="⚫ The Black Oni appears!";
 L.zh.appearKuro="⚫ 黑鬼出现了！";L.ko.appearKuro="⚫ 검은 오니가 나타났다!";
 L.es.appearKuro="⚫ ¡Aparece el Oni Negro!";
-L.ja.appearKuroSub="最強のラスボス…全員で倒そう（生存者HP30%回復）";
-L.en.appearKuroSub="The strongest final boss — take it down together (survivors healed 30%)";
-L.zh.appearKuroSub="最强的最终BOSS…一起打倒它（存活者回复30%HP）";
-L.ko.appearKuroSub="최강의 최종 보스…함께 쓰러뜨리자 (생존자 HP 30% 회복)";
-L.es.appearKuroSub="El jefe final más fuerte: a por él (supervivientes +30% HP)";
+L.ja.appearKuroSub="最強のラスボス…全員で倒そう（生存者HP50%回復＋回復キット+2）";
+L.en.appearKuroSub="The strongest final boss — take it down together (survivors healed 50% +2 heal kits)";
+L.zh.appearKuroSub="最强的最终BOSS…一起打倒它（存活者回复50%HP+治疗包x2）";
+L.ko.appearKuroSub="최강의 최종 보스…함께 쓰러뜨리자 (생존자 HP 50% 회복+회복 키트 2개)";
+L.es.appearKuroSub="El jefe final más fuerte: a por él (supervivientes +50% HP +2 botiquines)";
 L.ja.winKuro="黒鬼を倒して完全勝利！";L.en.winKuro="Black Oni defeated — total victory!";
 L.zh.winKuro="打倒黑鬼，完全胜利！";L.ko.winKuro="검은 오니를 쓰러뜨려 완전 승리!";
 L.es.winKuro="¡Oni Negro derrotado, victoria total!";
@@ -24046,9 +24046,9 @@ function partyN(){return clamp(Math.round(B.party)||1,1,9999);} /* v42: 味方�
    （無制限だと数十人で回避不能な一撃・速度になり、人数が多いほど理不尽になるため。
    HP加算は人数分そのまま＝大人数ほど総HPは増える） */
 function partyScaleN(){return Math.min(partyN(),12);}
-function partyDmgMul(){return 1+0.04*(partyScaleN()-1);}   /* v57弱体化 攻撃力：1人ごとに+4%（最大+44%） */
-function partySpeedMul(){return 1+0.015*(partyScaleN()-1);} /* v57弱体化 速度：1人ごとに+1.5%（最大+16.5%） */
-function partyFreqMul(){return 1/(1+0.05*(partyScaleN()-1));} /* v57弱体化 技の間隔：人数で短縮（12人分まで） */
+function partyDmgMul(){return 1+0.025*(partyScaleN()-1);}  /* v69調整 攻撃力：1人ごとに+2.5%（最大+27.5%） */
+function partySpeedMul(){return 1+0.01*(partyScaleN()-1);}  /* v69調整 速度：1人ごとに+1%（最大+11%） */
+function partyFreqMul(){return 1/(1+0.035*(partyScaleN()-1));} /* v69調整 技の間隔：人数で短縮（12人分まで） */
 function rewardFor(win){
   var base=win?3000:B.oni===3?800:B.oni===2?400:150;
   var mul=1;try{mul=nyRewardMul();}catch(e){}
@@ -24058,20 +24058,20 @@ function atkMul(){
   var pd=partyDmgMul();
   if(B.oni===2){
     /* 青鬼：水あそび（水場で強化）＋鬼チャージ＋鬼の力 */
-    return 1.24*pd*(B.atkT>0?1.3:1)*(inAoWater(B.pos)?1.25:1)*B.chargeMul; /* v57弱体化 */
+    return 1.0*pd*(B.atkT>0?1.22:1)*(inAoWater(B.pos)?1.15:1)*B.chargeMul; /* v69調整 */
   }
   if(B.oni===3){
     /* 黒鬼：よゆうの風格（HP低下で強化）＋鬼の力＋憤怒の紋様 */
-    return 1.36*pd*(1+(1-hpFrac())*0.55)*(B.atkT>0?1.3:1)*(B.funnuT>0?1.22:1); /* v57弱体化 */
+    return 1.08*pd*(1+(1-hpFrac())*0.3)*(B.atkT>0?1.22:1)*(B.funnuT>0?1.15:1); /* v69調整 */
   }
   /* 赤鬼：まえのめり＋鬼の力 */
-  return 1.12*pd*(1+(1-hpFrac())*0.65)*(B.atkT>0?1.3:1); /* v57弱体化 */
+  return 0.92*pd*(1+(1-hpFrac())*0.35)*(B.atkT>0?1.22:1); /* v69調整 */
 }
 function bossSpeed(){
-  var base=[4.7,5.5,6.3][B.phase]*partySpeedMul() /* v57弱体化 */
-    *(B.atkT>0?1.2:1)*(B.stanceT>0?0.45:1);
-  if(B.oni===2)base*=1.05*(inAoWater(B.pos)?1.16:1); /* 水あそび */
-  if(B.oni===3)base*=1.1*(1+(1-hpFrac())*0.22); /* よゆうの風格 */
+  var base=[4.2,4.8,5.4][B.phase]*partySpeedMul() /* v69調整：プレイヤーの通常移動より遅く、引き撃ちで距離を取れる */
+    *(B.atkT>0?1.12:1)*(B.stanceT>0?0.45:1);
+  if(B.oni===2)base*=1.05*(inAoWater(B.pos)?1.1:1); /* 水あそび */
+  if(B.oni===3)base*=1.05*(1+(1-hpFrac())*0.12); /* よゆうの風格 */
   return base;
 }
 function roster(){
@@ -24568,17 +24568,19 @@ function updateTelegraph(now){
 function hurtMe(dmg,knockX,knockZ,knockPow,armorDown,opts){
   if(spectate.on||!player.alive||game.over)return;
   opts=opts||{};
-  if(B.oni===1&&opts.guardBreak)player.shield=0; /* ガードくずし（赤鬼の技のみ）：シールドを砕く */
-  if(armorDown)player._oniDefDownT=8;
-  if(opts.slow)player._oniSlowT=4;
-  if(opts.freeze)player._oniFreezeT=1.4;
-  if(opts.bind)player._oniBindT=2.6;
-  if(opts.atkDown)player._oniAtkDownT=8;
+  var guardBreakHit=B.oni===1&&opts.guardBreak&&!opts.lava;
+  if(guardBreakHit&&player.shieldT>0)player.shieldT=0; /* ガードくずし（赤鬼の技のみ）：バリアを砕く。シールドセルは受け止めた後に砕ける */
+  if(armorDown)player._oniDefDownT=6;
+  if(opts.slow)player._oniSlowT=3;
+  if(opts.freeze)player._oniFreezeT=1.0;
+  if(opts.bind)player._oniBindT=1.8;
+  if(opts.atkDown)player._oniAtkDownT=6;
   var debuffTxt=opts.bind?lang().bind:opts.freeze?lang().freeze
     :opts.atkDown?lang().atkDown:opts.slow?lang().slow:null;
   if(debuffTxt)dmgFloater(new THREE.Vector3(player.pos.x,2.7,player.pos.z),
     debuffTxt,"#54c8ff");
-  damagePlayer(Math.max(1,Math.round(dmg)),"👹 "+oniName(B.oni),null,B.oni===1&&!opts.lava,null,B.pos); /* ガードくずしは赤鬼の技のみ */
+  damagePlayer(Math.max(1,Math.round(dmg)),"👹 "+oniName(B.oni),null,false,null,B.pos);
+  if(guardBreakHit)player.shield=0; /* 受け止めたシールドは砕ける */
   if(knockPow>0&&player.alive){
     player.pos.x=clamp(player.pos.x+knockX*knockPow*0.32,-ARENA+1,ARENA-1);
     player.pos.z=clamp(player.pos.z+knockZ*knockPow*0.32,-ARENA+1,ARENA-1);
@@ -24594,11 +24596,11 @@ function hurtMe(dmg,knockX,knockZ,knockPow,armorDown,opts){
 function hurtBot(b,dmg,knockX,knockZ,knockPow,armorDown,opts){
   if(!b.alive)return;
   opts=opts||{};
-  if(armorDown)b._oniDefDownT=8;
-  if(opts.slow)b._oniSlowT=4;
-  if(opts.freeze)b._oniFreezeT=1.4;
-  if(opts.bind)b._oniBindT=2.6;
-  if(opts.atkDown)b._oniAtkDownT=8;
+  if(armorDown)b._oniDefDownT=6;
+  if(opts.slow)b._oniSlowT=3;
+  if(opts.freeze)b._oniFreezeT=1.0;
+  if(opts.bind)b._oniBindT=1.8;
+  if(opts.atkDown)b._oniAtkDownT=6;
   b.hp-=dmg;b.flashT=0.14;
   if(knockPow>0){
     b.pos.x=clamp(b.pos.x+knockX*knockPow*0.3,-ARENA+1,ARENA-1);
@@ -24620,15 +24622,16 @@ function hurtEntry(e,baseDmg,knockX,knockZ,knockPow,opts){
   if(!e||!e.alive||!e.pos||game.phase!=="play"||game.over)return;
   var dmg=baseDmg*atkMul(); /* まえのめり */
   var crit=false;
-  if(B.oni!==2&&!opts.noCrit&&Math.random()<(B.funnuT>0?0.18:0.10)){dmg*=1.6;crit=true;} /* v57弱体化 */ /* 超クリティカル（赤鬼・黒鬼のみ） */
+  if(B.oni!==2&&!opts.noCrit&&Math.random()<(B.funnuT>0?0.12:0.07)){dmg*=1.45;crit=true;} /* v69調整 */ /* 超クリティカル（赤鬼・黒鬼のみ） */
   var defDownT=e.me?(player._oniDefDownT||0):e.bot?(e.bot._oniDefDownT||0):0;
-  if(defDownT>0)dmg*=1.6;
+  if(defDownT>0)dmg*=1.35;
+  if(dmg>70)dmg=70+(dmg-70)*0.55; /* v69調整：必殺級の重なりでも即死しないソフトキャップ */
   dmg=Math.max(1,Math.round(dmg));
   if(crit){
     dmgFloater(new THREE.Vector3(e.pos.x,2.6,e.pos.z),lang().crit,"#ff4757");
     oniVoice("laugh",distToPlayer());
   }
-  if(opts.water&&B.oni===2)dmg=Math.round(dmg*1.25); /* 水あそび：水攻撃強化 */
+  if(opts.water&&B.oni===2)dmg=Math.round(dmg*1.15); /* 水あそび：水攻撃強化 */
   opts.guardBreak=B.oni===1;
   if(e.me)hurtMe(dmg,knockX,knockZ,knockPow,opts.armorDown,opts);
   else if(e.bot)hurtBot(e.bot,dmg,knockX,knockZ,knockPow,opts.armorDown,opts);
@@ -24671,7 +24674,7 @@ function applyBossDamage(dmg,headshot,point,fromPlayer){
     try{tone(1568,0.09,0.14,"sine");}catch(e){}
     return;
   }
-  if(B.stanceT>0)dmg=Math.max(1,Math.round(dmg*0.35)); /* まもりの構え */
+  if(B.stanceT>0)dmg=Math.max(1,Math.round(dmg*0.5)); /* まもりの構え */
   var absorbed=Math.min(B.shieldHp,dmg); /* 守護の陣 */
   B.shieldHp-=absorbed;dmg-=absorbed;
   B.hp-=dmg;B.flashT=0.1;
@@ -24680,7 +24683,7 @@ function applyBossDamage(dmg,headshot,point,fromPlayer){
   if(B.healChannel>0)B.healDmgTaken+=dmg+absorbed;
   if(B.oni===2&&!B.chargeReady){ /* 鬼チャージ：ダメージを受けて溜まる */
     B.chargeT+=dmg+absorbed;
-    if(B.chargeT>=B.maxHp*0.08){
+    if(B.chargeT>=B.maxHp*0.12){ /* v69調整：鬼チャージの溜まりを遅く */
       B.chargeReady=true;B.chargeT=0;
       dmgFloater(new THREE.Vector3(B.pos.x,4.7,B.pos.z),"⚡ "+lang().charge,"#54c8ff");
       oniVoice("chant",distToPlayer());
@@ -24717,7 +24720,7 @@ function setPhase(ph){
 }
 window.__bossHit=function(dmg,headshot,point,fromPlayer){
   if(!bossOn()||B.state==="dead"||B.state==="transition")return;
-  if(fromPlayer&&player._oniAtkDownT>0)dmg=Math.max(1,Math.round(dmg*0.55)); /* 超・刀狩り */
+  if(fromPlayer&&player._oniAtkDownT>0)dmg=Math.max(1,Math.round(dmg*0.7)); /* 超・刀狩り */
   if(fromPlayer&&typeof myOni==="function"&&myOni()) /* 鬼キャラのパッシブ・鬼の力・超クリティカル */
     dmg=Math.max(1,Math.round(dmg*oniPassiveMul()*oniCritMul()));
   if(typeof isOnline==="function"&&isOnline()&&!net.host
@@ -24754,10 +24757,11 @@ function setupBoss(oni){
   /* 人数スケーリングは1戦目の人数で固定（途中で倒れても弱くならない） */
   if(B.oni===1){B.party=clamp(fighters,1,9999);B.elapsed=0;}
   else if(!B.party)B.party=clamp(fighters,1,9999);
-  /* v57弱体化HP：1人で赤鬼3400、味方1人ごとに+600。青鬼1.4倍・黒鬼1.9倍（HP回復なし） */
-  B.maxHp=Math.round(3400+600*(partyN()-1));
-  if(B.oni===2)B.maxHp=Math.round(B.maxHp*1.4); /* 青鬼は赤鬼より強い */
-  if(B.oni===3)B.maxHp=Math.round(B.maxHp*1.9); /* 黒鬼は最強 */
+  /* v69調整HP：1人で赤鬼2800、味方1人ごとに+1500。青鬼1.32倍・黒鬼1.7倍（HP回復なし）。
+     ソロ実効DPS48想定で赤63秒/青83秒/黒107秒、2人で合計約3.2分・4人で約2.8分（上手い人の目安） */
+  B.maxHp=Math.round(2800+1500*(partyN()-1));
+  if(B.oni===2)B.maxHp=Math.round(B.maxHp*1.32); /* 青鬼は赤鬼より強い */
+  if(B.oni===3)B.maxHp=Math.round(B.maxHp*1.7); /* 黒鬼は最強 */
   B.hp=B.maxHp;B.shieldHp=0;B.phase=0;B.state="idle";B.tech=null;B.techT=0;
   B.cdT=1.0;B.target=null;B.lastTech="";B.atkT=0;B.stanceT=0;B.guardT=0;
   B.healChannel=0;B.healDmgTaken=0;B.flashT=0;B.deadT=0;B.techCd={};
@@ -24834,12 +24838,13 @@ function bossDefeated(){
   },2600);
 }
 function repositionForBlue(){
-  /* 生存者を南側スポーンへ戻し、HP30%回復（倒れた人は復活なし） */
+  /* 生存者を南側スポーンへ戻し、HP50%回復＋回復キット+2（倒れた人は復活なし） */
   var healOnce=B._healedFor!==B.nextOni;B._healedFor=B.nextOni;
   if(player.alive&&!(typeof spectate!=="undefined"&&spectate.on)){
     player.pos.set(0,0,58);player.velY=0;player.grounded=true;
     player.yaw=0;player.pitch=0;
-    if(healOnce)player.hp=Math.min(player.maxHp,player.hp+Math.round(player.maxHp*0.3));
+    if(healOnce){player.hp=Math.min(player.maxHp,player.hp+Math.round(player.maxHp*0.5));
+      try{profile.items.heal=Math.min(5,(profile.items.heal||0)+2);saveProfile();}catch(e){}}
     player._oniBindT=0;player._oniFreezeT=0;player._oniSlowT=0;
     updateHUD();
     if(typeof isOnline==="function"&&isOnline()&&typeof sendStateNow==="function")sendStateNow();
@@ -24848,7 +24853,7 @@ function repositionForBlue(){
     if(!b.alive)return;
     var sp=teamSpawn(0,i);
     b.pos.set(sp[0],0,sp[1]);b.velY=0;b.grounded=true;
-    if(healOnce)b.hp=Math.min(b.maxHp,b.hp+Math.round(b.maxHp*0.3));
+    if(healOnce)b.hp=Math.min(b.maxHp,b.hp+Math.round(b.maxHp*0.5));
     b._oniBindT=0;b._oniFreezeT=0;b._oniSlowT=0;
     updateNameSprite(b.label,b.hp/b.maxHp,(b.shield||0)/100);
   });
@@ -24943,14 +24948,14 @@ function chooseTech(dist){
 }
 function startTech(tech,target){
   B.tech=tech;B.state="windup";
-  B.techT=Math.max(0.34,tech.windup*0.88); /* 予備動作は少し短く（見て避けられる範囲） */
+  B.techT=Math.max(0.42,tech.windup*1.0); /* v69調整：予備動作は定義どおり（赤い範囲を見て避けられる長さ） */
   if(B.oni===2&&B.chargeReady&&tech.dmg){
-    B.chargeReady=false;B.chargeMul=1.6; /* 鬼チャージ：次攻撃強化 */
+    B.chargeReady=false;B.chargeMul=1.35; /* 鬼チャージ：次攻撃強化 */
     feed('<span style="color:#54c8ff">⚡ '+escH(lang().charge)+" "
       +escH(lang().techs[tech.id]||tech.id)+"</span>");
   }else B.chargeMul=1;
   B.lastTech=tech.id;
-  B.techCd[tech.id]=performance.now()/1000+tech.cd*0.7*partyFreqMul(); /* 技頻度アップ＋人数スケーリング */
+  B.techCd[tech.id]=performance.now()/1000+tech.cd*0.85*partyFreqMul(); /* v69調整：技CD＋人数スケーリング */
   B.hitKeys={};
   if(target&&target.pos){
     B.lockX=target.pos.x;B.lockZ=target.pos.z;
@@ -25054,7 +25059,7 @@ function executeTech(){
         {slow:true,atkDown:true,water:true});
       dur=0.6;break;
     case "bushin":
-      B.atkT=11;B.shieldHp=Math.min(B.maxHp*0.2,B.shieldHp+B.maxHp*0.1);
+      B.atkT=8;B.shieldHp=Math.min(B.maxHp*0.12,B.shieldHp+B.maxHp*0.06);
       B.chargeReady=true;dur=0.7;break;
     case "bombing":
       for(var bi2=0;bi2<7;bi2++){
@@ -25066,8 +25071,8 @@ function executeTech(){
     case "tornado":
       B.spinA=0;B.hitKeys={};dur=tech.dur;break;
     case "funnu":
-      B.funnuT=12;B.atkT=Math.max(B.atkT,8);
-      B.shieldHp=Math.min(B.maxHp*0.16,B.shieldHp+B.maxHp*0.06); /* v57弱体化 */
+      B.funnuT=9;B.atkT=Math.max(B.atkT,6);
+      B.shieldHp=Math.min(B.maxHp*0.1,B.shieldHp+B.maxHp*0.04); /* v69調整 */
       dur=0.7;break;
     case "shikkoku":
       darkenEl.style.opacity="0.88";
@@ -25093,7 +25098,7 @@ function executeTech(){
       });
       dur=0.5;break;
     case "warume":
-      B.stanceT=3.5; /* v57: HP回復なし */
+      B.stanceT=2.8; /* v57: HP回復なし */
       aliveEntries().forEach(function(e){
         if(Math.hypot(e.pos.x-B.pos.x,e.pos.z-B.pos.z)<26)
           hurtEntry(e,1,0,0,0,{atkDown:true,noCrit:true});
@@ -25142,11 +25147,11 @@ function executeTech(){
           +" ▸ "+escH(B.target.name)+"</span>");
       }
       dur=0.4;break;
-    case "power": B.atkT=9;dur=0.6;break;
-    case "stance": B.stanceT=4.5;dur=0.5;break;
-    case "guard": B.guardT=2.6;dur=0.5;break;
+    case "power": B.atkT=7;dur=0.6;break;
+    case "stance": B.stanceT=3.5;dur=0.5;break;
+    case "guard": B.guardT=1.8;dur=0.5;break;
     case "guardian":
-      B.shieldHp=Math.min(B.maxHp*0.13,B.shieldHp+B.maxHp*0.09);dur=0.6;break; /* v57弱体化 */
+      B.shieldHp=Math.min(B.maxHp*0.08,B.shieldHp+B.maxHp*0.05);dur=0.6;break; /* v69調整 */
     case "heal": /* v57: 回復量0（念のため） */
       B.healChannel=0;B.healDmgTaken=0;dur=0.3;break;
   }
@@ -25175,7 +25180,7 @@ function authorityTick(dt){
       var wantYaw=Math.atan2(-dx,-dz);
       var dy=wantYaw-B.yaw;
       while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
-      B.yaw+=clamp(dy,-dt*2.2,dt*2.2);
+      B.yaw+=clamp(dy,-dt*1.6,dt*1.6); /* v69調整：横移動でかわせる追尾速度 */
       B.dirX=-Math.sin(B.yaw);B.dirZ=-Math.cos(B.yaw);
     }
     B.techT-=dt;
@@ -25188,7 +25193,7 @@ function authorityTick(dt){
     if(tech){
       if(tech.kind==="spin"||tech.kind==="tornado"){
         B.spinA+=dt*(tech.kind==="tornado"?17:13);
-        moveBoss(dx/(dist||1),dz/(dist||1),(tech.kind==="tornado"?4.1:2.9)*partySpeedMul(),dt);
+        moveBoss(dx/(dist||1),dz/(dist||1),(tech.kind==="tornado"?3.5:2.5)*partySpeedMul(),dt);
         entriesInRadius(B.pos.x,B.pos.z,tech.radius).forEach(function(e){
           var last=B.hitKeys[e.key]||-9;
           if(performance.now()/1000-last>0.55){
@@ -25199,10 +25204,10 @@ function authorityTick(dt){
           }
         });
       }else if(tech.kind==="charge"){
-        moveBoss(B.dirX,B.dirZ,27*partySpeedMul(),dt,true);
+        moveBoss(B.dirX,B.dirZ,23*partySpeedMul(),dt,true);
         burst(new THREE.Vector3(B.pos.x,0.5,B.pos.z),0xb9a08a,3,3,0.08,0.6);
         if(tech.shockEnd&&B.techT<=dt)
-          damageInRadius(B.pos.x,B.pos.z,7,30,10,{slow:true});
+          damageInRadius(B.pos.x,B.pos.z,7,24,10,{slow:true});
         entriesInRadius(B.pos.x,B.pos.z,3.4).forEach(function(e){
           if(B.hitKeys[e.key])return;B.hitKeys[e.key]=true;
           hurtEntry(e,tech.dmg,B.dirX,B.dirZ,tech.knock);
@@ -25231,7 +25236,7 @@ function authorityTick(dt){
     }
     if(B.techT<=0){
       B.state="recover";
-      B.techT=(tech?tech.recover:0.6)*[0.72,0.6,0.48][B.phase]*partyFreqMul();
+      B.techT=(tech?tech.recover:0.6)*[0.95,0.82,0.68][B.phase]*partyFreqMul(); /* v69調整：技後の隙を長く */
       B.pos.y=0;B.healChannel=0;
       if(authority()&&typeof isOnline==="function"&&isOnline())sendBossState();
     }
@@ -25241,7 +25246,7 @@ function authorityTick(dt){
     B.techT-=dt;
     faceToward(dx,dz,dt*3);
     if(B.techT<=0){B.state="idle";B.tech=null;B.chargeMul=1;
-      B.cdT=rand(0.3,0.7)*[0.85,0.68,0.52][B.phase]*partyFreqMul();}
+      B.cdT=rand(0.55,1.0)*[1.0,0.85,0.7][B.phase]*partyFreqMul(); /* v69調整：攻撃間隔 */}
     return;
   }
   /* idle：追跡＋技選択 */
@@ -25322,8 +25327,8 @@ function hazardsTick(dt){
         burst(new THREE.Vector3(b.x,1,b.z),0x9ae2ff,36,7,0.1,1.6);
         ring(new THREE.Vector3(b.x,0,b.z),0x54c8ff,6);
         boomSfx(b.x,b.z);
-        if(authority())damageInRadius(b.x,b.z,6.0,42,8,{bind:true,water:true});
-      }else explodeAt(b.x,b.z,5.6,36,7);
+        if(authority())damageInRadius(b.x,b.z,6.0,34,8,{bind:true,water:true});
+      }else explodeAt(b.x,b.z,5.6,30,7);
     }
   }
   syncBombMeshes(B.bombs);
@@ -25342,7 +25347,7 @@ function hazardsTick(dt){
       var ez=tb.entry&&tb.entry.pos?tb.entry.pos.z:B.lockZ;
       var wasAlive=tb.entry&&tb.entry.alive;
       B.timeBomb=null;clearTelegraph();
-      if(wasAlive)explodeAt(ex,ez,6.2,44,9);
+      if(wasAlive)explodeAt(ex,ez,6.2,36,9);
     }
   }
   /* 衝撃スタンプの波（ジャンプで回避可） */
@@ -25378,10 +25383,10 @@ function hazardsTick(dt){
     if(sel.map===ONI_IDX){
       if(player.alive&&inLava(player.pos)&&!(typeof spectate!=="undefined"&&spectate.on)){
         burst(new THREE.Vector3(player.pos.x,0.6,player.pos.z),0xff6a22,12,3.4,0.08,1.6);
-        hurtMe(13,0,0,0,false,{lava:true});
+        hurtMe(8,0,0,0,false,{lava:true}); /* v69調整：溶岩は0.5秒ごとに8 */
       }
       if(authority())bots.forEach(function(b){
-        if(b.alive&&inLava(b.pos))hurtBot(b,13,0,0,0,false);
+        if(b.alive&&inLava(b.pos))hurtBot(b,8,0,0,0,false);
       });
     }
   }
