@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v48</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v49</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v48</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v49</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v48 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v49 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -6286,6 +6286,11 @@ document.addEventListener("pointerlockchange",function(){
     return;
   }
   if(uiOpen||chatOpen||orientationBlocked||game.phase!=="play")return; /* パネル・チャット・準備フェーズ・縦画面案内中は一時停止しない */
+  /* v49: 通報・投票・鬼技選択など、試合中に開く全画面UIでロックを解除したときも
+     一時停止画面を重ねない（閉じたあと一時停止が残って復活タイマー等が止まる問題） */
+  var ovOpen=["reportOv","extraOv","settingsOv","accountOv","syncOv","voteOv","renameOv","oniTechOv","oniGetOv","maintenanceOv","globalChatOv","notifPanel"].some(function(id){
+    var el=document.getElementById(id);return el&&(" "+el.className+" ").indexOf(" on ")>=0;});
+  if(ovOpen)return;
   if(game.state==="play"&&!IS_TOUCH&&!game.over){
     game.state="paused";player.firing=false;player.ads=false;
     setCursorHidden(false);
@@ -11720,7 +11725,10 @@ $("skinShopBtn").onclick=function(){
   Array.prototype.forEach.call(document.querySelectorAll(".skinBuyBtn"),function(b){
     b.onclick=function(){
       var r=rows[+b.getAttribute("data-i")];
-      if(!r||stats.coins<100)return;
+      /* v49: 連打・高速タップで同じボタンが再実行されても二重課金しない */
+      if(!r||stats.coins<100||b.disabled)return;
+      if(skinUnlocked(r.kind,r.ci,r.si))return;
+      b.disabled=true;
       stats.coins-=100;saveStats();
       profile.unlocked.push(r.kind+":"+r.ci+":"+r.si);saveProfile();
       renderProfile();buildLobby();
@@ -28425,5 +28433,19 @@ window.startGame=function(){
 })();
 </script>
 
+<!-- ===== v49: 全機種（スマホ横/タブレット/PC）で全機能を触って検証し、見つけたバグ修正 =====
+  検証: ロビー全タブ/全ボタン・キャラ/武器/スキン/カスタマイズ・ショップ/
+  アタッチメント/インベントリ・設定全項目（FOV/音量/クロスヘア/キー配置/
+  レイアウト編集/感度/画質/色/言語5種）・フレンド/ホーム/通知/全体チャット・
+  ランキング/実績/クエスト/プロフィール・通報/要望・チュートリアル・観戦・
+  マッチメイキング/ランク（モック通信）・試合中全操作・全モード・リザルト。
+  修正:
+  1) スキン解放（100コイン）の連打で二重課金されるバグ
+     （解放済みチェック＋ボタン即時無効化）。
+  2) 試合中に通報/投票/鬼技選択などの全画面UIを開くと一時停止画面が
+     重なって残り、閉じても復活タイマー等が止まったままになるバグ
+     （オーバーレイ表示中はポインタロック解除で一時停止しない）。
+  機能・仕様・バランスは変更なし。
+-->
 </body>
 </html>
