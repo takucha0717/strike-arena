@@ -1013,7 +1013,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v53</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v54</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1026,7 +1026,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v53</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v54</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1304,7 +1304,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v53 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v54 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -28833,6 +28833,231 @@ timer=setInterval(function(){
 window.__oniNewsV53={seen:seen,shown:function(){return shown;},
   show:function(){shownLang="";render();shown=true;ov.classList.add("on");},
   close:close};
+})();
+</script>
+<!-- ===== v54: 👹鬼専用マップは鬼3連戦モード専用 =====
+     鬼の巣窟／青鬼の滝壺／漆黒の地獄は、鬼3連戦モード以外では
+     選択・投票・プレイできないようにする。
+     1) ロビーのマップ選択: 鬼3連戦以外では鬼マップ3種のカードを非表示。
+        鬼マップが選択されたまま他モードへ切り替えたら、直前の通常マップへ戻す
+        （ホストなら部屋設定も送り直す）。
+     2) マップ投票: 鬼3連戦以外では鬼マップを非表示にし、旧クライアント等からの
+        鬼マップ票は数えない（全票が鬼マップなら通常マップへ寄せる）。
+     3) 開始時ガード: 保存データ（試合復帰）やオンライン設定に鬼マップが
+        残っていても、鬼3連戦以外（個人戦／チーム戦／爆弾解除／カーロード／
+        ランクマッチ／チュートリアル）の開始時に通常マップへ戻す。
+        送信（部屋作成・設定・開始・投票）でも鬼マップを送らない。
+     例外: オンラインで mode が solo/未指定＋鬼マップの通知は、サーバーが
+     mode:"boss" を solo に落とす仕様のため鬼3連戦として扱う（v52の判定を維持。
+     新クライアントは他モードで鬼マップの部屋を作れないので競合しない）。
+     鬼3連戦モードでは従来どおり専用マップ固定。 -->
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function wrap(name,fn){
+  var orig=window[name];
+  if(typeof orig!=="function")return;
+  window[name]=function(){return fn(orig,this,arguments);};
+}
+var ONI_IDS={oni:1,aooni:1,kurooni:1};
+function oniIdxs(){
+  var a=[];
+  try{MAPS.forEach(function(m,i){if(ONI_IDS[m.id])a.push(i);});}catch(e){}
+  return a;
+}
+function isOniIdx(i){return oniIdxs().indexOf(i)>=0;}
+function isOniMap(v){
+  if(v==null)return false;
+  if(typeof v==="string"&&ONI_IDS[v])return true;
+  try{return isOniIdx(mapIndex(v));}catch(e){return false;}
+}
+/* 戻し先は直前に選んでいた通常マップ（なければ廃墟シティ）。
+   期間外の山岳寺院へは戻さない。 */
+var lastNormal=0;
+try{if(typeof sel!=="undefined"&&!isOniIdx(sel.map))lastNormal=sel.map;}catch(e){}
+function remember(i){
+  try{if(typeof i==="number"&&i>=0&&i<MAPS.length&&!isOniIdx(i))lastNormal=i;}catch(e){}
+}
+function fallback(){
+  try{
+    var m=MAPS[lastNormal];
+    if(m&&!ONI_IDS[m.id]){
+      if(m.id==="temple"&&typeof nyEventActive==="function"&&!nyEventActive())return 0;
+      return lastNormal;
+    }
+  }catch(e){}
+  return 0;
+}
+function bossSel(){
+  try{return typeof sel!=="undefined"&&sel.battleMode==="boss";}catch(e){return false;}
+}
+function voteBoss(){
+  try{return bossSel()||!!(typeof net!=="undefined"&&net.vote&&net.vote.mode==="boss");}
+  catch(e){return false;}
+}
+/* オンライン通知の鬼マップを通常マップへ差し替える。
+   mode が team/bomb/car のときだけ（solo/未指定はv52の鬼判定に任せる）。 */
+function sanitizeMsg(msg){
+  try{
+    if(!msg||msg.map==null||!isOniMap(msg.map))return;
+    if(typeof spectate!=="undefined"&&spectate.on)return; /* 観戦は試合に追従 */
+    if(msg.mode==="boss"||msg.mode==null||msg.mode==="solo")return;
+    msg.map=MAPS[fallback()].id;
+  }catch(e){}
+}
+
+/* ---- ロビー: 鬼マップカード非表示＋選択残りの差し戻し ---- */
+wrap("buildLobby",function(orig,self,args){
+  var reset=false;
+  try{
+    if(!bossSel()&&typeof game!=="undefined"
+       &&(game.state==="lobby"||game.state==="over")){
+      if(isOniIdx(sel.map)){sel.map=fallback();reset=true;}
+      else remember(sel.map);
+    }
+  }catch(e){}
+  var r=orig.apply(self,args);
+  try{
+    var row=$("mapRow");
+    if(row)oniIdxs().forEach(function(mi){
+      var card=row.children[mi];if(!card)return;
+      if(bossSel()){card.style.display="";}
+      else{card.style.display="none";card.disabled=true;
+        card.classList.remove("sel");}
+    });
+    if(reset){
+      if(typeof buildMap==="function")buildMap(sel.map);
+      if(typeof refreshPreview==="function")refreshPreview();
+      /* モード切替時に鬼マップで送ってしまった部屋設定を直して送り直す */
+      if(typeof net!=="undefined"&&net.inRoom&&net.host
+         &&typeof sendRoomSettings==="function")sendRoomSettings();
+    }
+  }catch(e){}
+  return r;
+});
+
+/* ---- 投票: 鬼マップ非表示＋鬼マップ票を数えない ---- */
+wrap("renderVote",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{
+    if(!voteBoss()){
+      var grid=$("voteGrid");
+      if(grid)oniIdxs().forEach(function(mi){
+        var b=grid.children[mi];if(!b)return;
+        b.style.display="none";b.disabled=true;b.classList.remove("sel");
+      });
+    }
+  }catch(e){}
+  return r;
+});
+wrap("onVote",function(orig,self,args){
+  try{
+    var msg=args[0];
+    if(msg&&!voteBoss()&&isOniMap(msg.map))return; /* 鬼マップ票は受け付けない */
+  }catch(e){}
+  return orig.apply(self,args);
+});
+wrap("finishVote",function(orig,self,args){
+  try{
+    if(typeof net!=="undefined"&&net.vote&&net.vote.votes){
+      if(voteBoss()){
+        net.vote.votes={__boss:oniIdxs()[0]}; /* 鬼3連戦は専用マップ固定（従来どおり） */
+      }else{
+        Object.keys(net.vote.votes).forEach(function(id){
+          if(isOniIdx(net.vote.votes[id]))delete net.vote.votes[id];
+        });
+        if(isOniIdx(net.vote.mine))net.vote.mine=-1;
+        if(!Object.keys(net.vote.votes).length)
+          net.vote.votes.__oniGuardV54=fallback();
+      }
+    }
+  }catch(e){}
+  return orig.apply(self,args);
+});
+
+/* ---- 開始時ガード: 他モードでは通常マップへ戻す ---- */
+wrap("startGame",function(orig,self,args){
+  try{
+    var opts=args[0]||null;
+    var mode=(opts&&opts.mode)||sel.battleMode;
+    var onlineStart=!!(opts&&opts.players);
+    var mapVal=(opts&&opts.map!=null)?opts.map:sel.map;
+    if(opts&&opts.tutorial){
+      if(isOniMap(mapVal)||isOniIdx(sel.map)){
+        if(opts.map!=null)opts.map=fallback();
+        sel.map=fallback();
+      }
+    }else if(mode==="boss"){
+      if(opts&&opts.map!=null&&!isOniMap(opts.map))opts.map="oni";
+    }else if(onlineStart&&mode==="solo"&&isOniMap(mapVal)
+             &&!(opts&&opts.seriesNext)){
+      /* v52: サーバーが boss→solo に落とした鬼3連戦の開始通知。そのまま任せる */
+    }else{
+      if(opts&&opts.map!=null&&isOniMap(opts.map))opts.map=fallback();
+      if(isOniIdx(sel.map))sel.map=fallback();
+    }
+    remember(sel.map);
+  }catch(e){}
+  return orig.apply(self,args);
+});
+
+/* ---- 送信ガード: 他モードでは鬼マップを送らない ---- */
+wrap("netSend",function(orig,self,args){
+  try{
+    var obj=args[0];
+    if(obj&&typeof obj==="object"&&!bossSel()){
+      if(obj.type==="vote"&&isOniMap(obj.map)&&!voteBoss())return;
+      if(obj.map!=null&&isOniMap(obj.map)&&obj.mode!=="boss"){
+        obj=Object.assign({},obj,{map:MAPS[fallback()].id});
+        return orig.call(self,obj);
+      }
+    }
+  }catch(e){}
+  return orig.apply(self,args);
+});
+
+/* ---- 受信ガード: オンライン設定に残った鬼マップを差し替える ---- */
+wrap("handleNet",function(orig,self,args){
+  try{
+    var msg=args[0];
+    if(msg&&["joined","players","start","voteStart","settings"].indexOf(msg.type)>=0
+       &&!(msg.type==="players"&&typeof game!=="undefined"
+           &&game.state!=="lobby"&&game.state!=="over"))
+      sanitizeMsg(msg);
+  }catch(e){}
+  return orig.apply(self,args);
+});
+wrap("applyRoomSettings",function(orig,self,args){
+  try{
+    if(!(typeof game!=="undefined"&&game.state!=="lobby"&&game.state!=="over"))
+      sanitizeMsg(args[0]);
+  }catch(e){}
+  return orig.apply(self,args);
+});
+wrap("beginVote",function(orig,self,args){
+  try{sanitizeMsg(args[0]);}catch(e){}
+  return orig.apply(self,args);
+});
+/* 保存データ（試合復帰）に残った鬼マップも他モードでは通常マップへ */
+wrap("restoreMatchState",function(orig,self,args){
+  try{
+    if(typeof resumeInfo!=="undefined"&&resumeInfo&&resumeInfo.mode
+       &&resumeInfo.mode!=="boss"&&resumeInfo.mode!=="solo"
+       &&isOniMap(resumeInfo.map))
+      resumeInfo.map=MAPS[fallback()].id;
+  }catch(e){}
+  return orig.apply(self,args);
+});
+
+/* 追加直後にロビーへ反映（鬼マップカードを隠し、選択残りを戻す） */
+try{
+  if(typeof game!=="undefined"&&game.state==="lobby"
+     &&typeof buildLobby==="function")buildLobby();
+}catch(e){}
+/* 検証・保守用フック */
+window.__oniMapGuardV54={isOniMap:isOniMap,fallback:fallback,
+  oniIdxs:oniIdxs,voteBoss:voteBoss};
 })();
 </script>
 </body>
