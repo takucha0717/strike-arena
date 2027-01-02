@@ -1027,7 +1027,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v78</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v79</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1040,7 +1040,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v78</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v79</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1318,7 +1318,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v78 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v79 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -8153,7 +8153,8 @@ function renderWorld(){
     row.className="worldRoom"+(r.private?" private":"");
     var names=Array.isArray(r.names)?r.names.join("、"):"";
     var info=document.createElement("span");
-    info.innerHTML=(r.private?'<span class="wrPrivate">🔒プライベート</span> ':"")
+    info.innerHTML=(r.botMatch?'<span class="wrPrivate">🤖ボット戦</span> '
+        :r.private?'<span class="wrPrivate">🔒プライベート</span> ':"")
       +'<span class="wrMap">'+esc(MAPS[mapIndex(r.map)].name)+"</span> "
       +esc(r.mode==="boss"?"👹鬼4連戦":r.mode==="br"?"👑バトルロワイヤル":r.mode==="car"?"🚗カーロード":r.mode==="bomb"?"💣爆弾解除":r.mode==="team"?"チーム戦":"個人戦")
       +" ／ "+(r.players|0)+"人 ／ 観戦 "+(r.spectators|0)+"人";
@@ -9120,6 +9121,7 @@ function handleNet(msg){
         names:Array.isArray(r.names)?r.names:(plist?plist.map(function(p){
           return (p&&p.name)||"プレイヤー";}):[]),
         mode:r.mode,map:r.map,maxPlayers:r.maxPlayers||r.max||8,
+        botMatch:!!(r.botMatch||r.spectateOnly),
         allowMidJoin:r.allowMidJoin};
     }).filter(function(r){return !!r;});
     world.got=true;renderWorld();
@@ -39406,6 +39408,314 @@ window.__v78={version:"v78",crosshair:function(){
 })();
 </script>
 
+<!-- ===== v79: 試合中の人が観戦一覧に表示されない問題 =====
+     調査結果（全経路）:
+     - クイック/ランク=quickMatchで公開部屋、部屋作成=create（公開/非公開）、
+       ホーム=create（private,home:true）、鬼/BR/爆弾/カーはその部屋のmode。
+       これらはサーバーに部屋ができ、globalStats→renderWorldで
+       試合中・募集中・プライベート（トークン保持時）すべて一覧表示される。
+     - しかしボット戦（通常開始・クイックのボット補充・鬼ソロ・BRボット戦）は
+       startGame()のローカル開始で部屋を作らず、net.mode="bot"のため
+       sendStateNowも送られない。サーバーからはpresenceのオンライン人数だけ
+       見えて rooms=0 / inMatch=0 になり、観戦一覧に出ようがなかった
+       （11:58 status: online3 inMatch0 rooms0 と一致）。
+     修正: ボット戦開始時に観戦専用の非公開部屋（botMatch/spectateOnly,
+     private, allowMidJoin:false, maxPlayers:1）を自動作成し、startを送って
+     試合中として一覧に載せる。自分のstate・射撃・スキル・チャットと、
+     ボット全員の位置/HP（type:"resume"のbotMsg、鬼はbossState）を
+     観戦者へ中継する。観戦側はbotMsgでボットをpeerとして描画する。
+     非公開部屋なので一覧・観戦はサーバーのトークン認可（Official_Taku）
+     を通った場合のみ。切断時はボット戦を止めず再接続して部屋を作り直す。
+     ロビーへ戻る/オンライン開始/チュートリアルで部屋を閉じる。
+     サーバー側で必要な対応（未対応ならそちらで反映）:
+     1) createの botMatch/spectateOnly/maxPlayers:1 を保持し、start受信で
+        started=true として globalStats.rooms と /status の rooms/inMatch
+        に数える（開始済み部屋を一覧から除外しない）。
+     2) 非公開部屋は従来どおりトークン認可（Official_Taku）の
+        globalStats/spectate のみに含め、botMatch もその対象にする。
+        globalStatsの各部屋に botMatch を含めて返す（ラベル表示用）。
+     3) spectate参加者へ部屋の state/shoot/skill/chat と
+        type:"resume"（botMsg/bossMsg）を中継する。
+     4) 観戦専用部屋への通常joinは拒否（allowMidJoin:false/maxPlayers:1）。
+     クライアント単体では実サーバーでの表示・中継は未確認。 -->
+<script>
+(function(){
+"use strict";
+function wrap(name,fn){
+  var orig=window[name];
+  if(typeof orig!=="function")return;
+  window[name]=function(){return fn(orig,this,arguments);};
+}
+var shadow={want:false,pending:false,code:null,tries:0,lastTry:0,
+  prevAmmo:null,prevSkillCd:0,tick:0};
+function hasToken(){
+  try{var a=window.__account&&window.__account.state();
+    return !!(a&&(a.loggedIn||a.hasToken));}catch(e){return false;}
+}
+function inBotMatch(){
+  return game.state==="play"||game.state==="paused"||game.state==="over";
+}
+function roomFields(){
+  return {name:profile.name,character:sel.char,skin:charSkinIdx(sel.char),
+    map:MAPS[sel.map].id,matches:sel.matches,mode:sel.battleMode,
+    prepSec:sel.prepSec,matchMin:sel.matchMin,customSkin:profile.customSkin};
+}
+function ensureShadow(){
+  if(!shadow.want||shadow.code||!inBotMatch())return;
+  var now=Date.now();
+  if(shadow.pending){
+    if(now-shadow.lastTry>12000){ /* createdが返らない：再試行可能に戻す */
+      shadow.pending=false;shadow.lastTry=now;
+      if(shadow.tries>=3)shadow.want=false;
+    }
+    return;
+  }
+  if(now-shadow.lastTry<4000)return; /* 失敗時の連打防止 */
+  if(!hasToken())return; /* 未ログインでは作らない（ログイン画面を出さない） */
+  if(net.inRoom){shadow.want=false;return;} /* 実部屋/ホーム内では作らない */
+  if(net.ws&&net.ws.readyState===1){
+    shadow.pending=true;shadow.tries++;shadow.lastTry=now;
+    var f=roomFields();
+    f.type="create";f.private=true;f.public=false;f.allowMidJoin=false;
+    f.botMatch=true;f.spectateOnly=true;f.started=true;f.maxPlayers=1;
+    netSend(f); /* tokenはnetSendラッパーが付与 */
+  }else if(!net.ws||net.ws.readyState>1){
+    shadow.lastTry=now;
+    try{connectNet(null);}catch(e){} /* プレゼンス接続から作り直す */
+  }
+}
+function cleanupShadow(sendLeave){
+  if(!shadow.want&&!shadow.pending&&!shadow.code)return;
+  if(sendLeave&&shadow.code&&net.ws&&net.ws.readyState===1)
+    netSend({type:"leave"});
+  shadow.want=false;shadow.pending=false;shadow.code=null;shadow.tries=0;
+  if(net.inRoom&&!isOnline()){
+    net.inRoom=false;net.host=false;net.code=null;net.id=null;net.players=[];
+  }
+}
+function streamState(){
+  netSend({type:"state",
+    pos:[Math.round(player.pos.x*100)/100,Math.round(player.pos.y*100)/100,
+      Math.round(player.pos.z*100)/100],
+    yaw:player.yaw,pitch:player.pitch,weapon:player.weapon,view:sel.view,
+    hp:Math.ceil(player.hp),shield:Math.ceil(player.shield),
+    moving:!!player.movingNow,pose:player.pose||"stand",
+    character:sel.char,skin:charSkinIdx(sel.char),
+    weaponSkin:profile.weaponSkin,knifeSkin:profile.knifeSkin,
+    team:player.team,customSkin:profile.customSkin,
+    extMag:extMagLevel(player.weapon),scope:scopeIdOnWeapon(player.weapon),
+    faceYaw:player.faceYaw,firing:!!player.firing,ads:!!player.ads});
+}
+function streamBots(){
+  var list=(typeof bots!=="undefined"?bots:[]).map(function(b){
+    return {n:b.name,w:b.weapon,t:b.team,
+      x:Math.round(b.pos.x*100)/100,y:Math.round(b.pos.y*100)/100,
+      z:Math.round(b.pos.z*100)/100,yaw:Math.round(b.yaw*1000)/1000,
+      hp:Math.ceil(b.hp),mhp:b.maxHp,al:b.alive?1:0,
+      sh:Math.ceil(b.shield||0),po:b.pose||"stand",ki:b.kills||0};
+  });
+  netSend({type:"resume",botMsg:{k:"botSnap",map:MAPS[sel.map].id,
+    mode:sel.battleMode,phase:game.phase,over:!!game.over,
+    final:!!(game.over&&series.current>=series.total),
+    time:Math.round(game.time||0),kills:game.kills||0,
+    teamKills:(game.teamKills||[0,0]).slice(),bots:list}});
+}
+function streamEdges(){
+  /* 射撃：弾数減少を検知して観戦者へトレーサーを送る */
+  var ammo=player.ammo?player.ammo.slice():[];
+  if(shadow.prevAmmo&&game.phase==="play"){
+    for(var i=0;i<ammo.length;i++){
+      if(ammo[i]<shadow.prevAmmo[i]){
+        try{
+          var dir=aimDir(0),org=eyePos().add(dir.clone().multiplyScalar(0.85));
+          netSend({type:"shoot",weapon:i,
+            bigFlash:attachOnWeapon("muzzle",i),
+            extMag:extMagLevel(i),scope:scopeIdOnWeapon(i),
+            origin:[org.x,org.y,org.z],dir:[dir.x,dir.y,dir.z]});
+        }catch(e){}
+        break;
+      }
+    }
+  }
+  shadow.prevAmmo=ammo;
+  /* スキル：CDが跳ね上がったら発動として送る */
+  if(game.phase==="play"&&player.skillCd>shadow.prevSkillCd+1){
+    try{netSend({type:"skill",skill:CHARS[sel.char].id,
+      pos:[player.pos.x,player.pos.y,player.pos.z]});}catch(e){}
+  }
+  shadow.prevSkillCd=player.skillCd||0;
+}
+setInterval(function(){
+  try{
+    if(shadow.want&&inBotMatch())ensureShadow();
+    if(!shadow.code||!net.ws||net.ws.readyState!==1||!inBotMatch())return;
+    shadow.tick++;
+    streamState();streamEdges();
+    if(shadow.tick%2===0){
+      streamBots();
+      /* 鬼ソロ：bossStateはisOnline時のみ送る実装のため、その瞬間だけ
+         online扱いにして同期送信する（ボット戦自体はbotのまま） */
+      if(sel.battleMode==="boss"&&typeof window.sendBossState==="function"){
+        var prevMode=net.mode;net.mode="online";
+        try{window.sendBossState();}catch(e){}
+        net.mode=prevMode;
+      }
+    }
+  }catch(e){}
+},100);
+/* ボット戦開始で観戦部屋を用意／オンライン・チュートリアルでは閉じる */
+wrap("startGame",function(orig,self,args){
+  var opts=args[0]||{};
+  var r=orig.apply(self,args);
+  try{
+    if(game.state==="play"&&!opts.players&&!opts.tutorial&&!spectate.on){
+      if(net.inRoom&&!shadow.code){
+        shadow.want=false; /* ホーム/実部屋内：その部屋自体が一覧に出る */
+      }else{
+        shadow.want=true;
+        if(!shadow.code&&!shadow.pending)shadow.tries=0;
+        shadow.prevAmmo=null;shadow.prevSkillCd=0;
+        if(shadow.code){ /* シリーズ次戦：部屋の設定を更新して継続 */
+          var f=roomFields();f.type="settings";f.botMatch=true;
+          netSend(f);streamBots();
+        }else ensureShadow();
+      }
+    }else if(opts.players||opts.tutorial){
+      cleanupShadow(true);
+    }
+  }catch(e){}
+  return r;
+});
+wrap("toLobby",function(orig,self,args){
+  try{cleanupShadow(true);}catch(e){}
+  return orig.apply(self,args);
+});
+wrap("leaveRoom",function(orig,self,args){
+  try{
+    if(shadow.code||shadow.pending){
+      shadow.want=false;shadow.pending=false;shadow.code=null;shadow.tries=0;
+    }
+  }catch(e){}
+  return orig.apply(self,args);
+});
+/* 切断でボット戦をロビーへ戻さない。部屋だけ作り直す */
+wrap("handleClose",function(orig,self,args){
+  try{
+    if(net.ws===args[0]&&(shadow.want||shadow.pending||shadow.code)){
+      shadow.code=null;shadow.pending=false;shadow.tries=0;
+      shadow.lastTry=Date.now();
+      net.inRoom=false;net.host=false;net.code=null;net.id=null;net.players=[];
+      if(!inBotMatch())shadow.want=false;
+    }
+  }catch(e){}
+  return orig.apply(self,args);
+});
+/* チャットも観戦者へ届ける */
+wrap("sendChat",function(orig,self,args){
+  var r=orig.apply(self,args);
+  try{
+    var text=String(args[0]||"").trim().slice(0,120);
+    if(text&&shadow.code&&net.ws&&net.ws.readyState===1)
+      netSend({type:"chat",text:text});
+  }catch(e){}
+  return r;
+});
+/* 観戦側：ボットスナップショットをpeerとして描画 */
+function applyBotSnap(snap){
+  if(!spectate.on||!snap)return;
+  spectate.started=true;
+  if(snap.mode==="team"||snap.mode==="bomb"||snap.mode==="car"
+     ||snap.mode==="boss"||snap.mode==="br"||snap.mode==="solo")
+    sel.battleMode=snap.mode;
+  if(snap.map&&mapIndex(snap.map)!==sel.map){
+    sel.map=mapIndex(snap.map);buildMap(sel.map);
+  }
+  game.phase="play";
+  if(Array.isArray(snap.teamKills))game.teamKills=snap.teamKills.slice();
+  var seen={};
+  (snap.bots||[]).forEach(function(b,i){
+    var id="bot"+i;seen[id]=1;
+    var p=net.peers[id];
+    if(!p){
+      p=makePeer({id:id,name:b.n||"ボット",
+        character:i%CHARS.length,team:b.t},i+1);
+      p.pos.set(b.x,b.y,b.z);p.targetPos.set(b.x,b.y,b.z);
+      p.yaw=b.yaw;p.targetYaw=b.yaw;p.faceYaw=b.yaw;p.seenState=true;
+    }
+    var dx=b.x-p.targetPos.x,dz=b.z-p.targetPos.z;
+    p.moving=(dx*dx+dz*dz)>0.0025;
+    p.targetPos.set(b.x,b.y,b.z);
+    p.targetYaw=b.yaw;p.faceYaw=b.yaw;
+    p.team=b.t?1:0;p.kills=b.ki|0;p.shield=b.sh|0;
+    p.maxHp=b.mhp||100;
+    var wasAlive=p.alive;
+    p.hp=Math.max(0,Math.min(p.maxHp,b.hp|0));p.alive=!!b.al&&p.hp>0;
+    if(wasAlive&&!p.alive)feed(esc(p.name)+" が倒れました");
+    if(typeof b.w==="number"&&b.w!==p.weapon){
+      p.weapon=clamp(b.w|0,0,5);setCharGun(p.model,p.weapon,0);
+    }
+    if(b.po==="stand"||b.po==="crouch"||b.po==="slide")p.pose=b.po;
+    updateNameSprite(p.label,p.hp/p.maxHp,(p.shield||0)/100);
+  });
+  Object.keys(net.peers).forEach(function(id){
+    if(id.indexOf("bot")===0&&!seen[id])removePeer(id);
+  });
+  /* 本人のキル数をスコア表示へ */
+  Object.keys(net.peers).forEach(function(id){
+    if(id.indexOf("bot")!==0)net.peers[id].kills=snap.kills|0;
+  });
+  if(snap.over&&snap.final&&!spectate.endTimer){
+    centerMsg("🏆 試合終了！","まもなくロビーに戻ります");
+    spectate.endTimer=setTimeout(function(){
+      stopSpectate(true,"試合が終了したためロビーに戻りました。");
+    },4500);
+  }else if(snap.over&&!spectate._botOver){
+    spectate._botOver=true;
+    centerMsg("🏆 試合終了","次の試合も観戦はそのまま続きます");
+  }else if(!snap.over)spectate._botOver=false;
+}
+wrap("handleNet",function(orig,self,args){
+  var msg=args[0];
+  try{
+    if(msg&&msg.type==="resume"&&msg.botMsg&&msg.botMsg.k==="botSnap"){
+      applyBotSnap(msg.botMsg);return;
+    }
+    if(shadow.pending&&msg&&msg.type==="created"){
+      shadow.pending=false;shadow.code=msg.code;
+      net.code=msg.code;net.id=msg.id;net.host=true;net.inRoom=true;
+      net.players=[{id:msg.id,name:profile.name,character:sel.char,host:true}];
+      var f=roomFields();f.type="start";f.botMatch=true;f.spectateOnly=true;
+      netSend(f); /* 試合中として一覧・inMatchに載せる */
+      streamState();streamBots();
+      return; /* ロビー再構築・部屋コード表示はしない */
+    }
+    if(shadow.pending&&msg&&msg.type==="error"){
+      shadow.pending=false;shadow.lastTry=Date.now();
+      if(shadow.tries>=3)shadow.want=false;
+      return; /* 観戦部屋の失敗で試合やログイン画面を止めない */
+    }
+    if(shadow.code&&msg&&(msg.type==="start"||msg.type==="voteStart"
+       ||msg.type==="vote"||msg.type==="players"||msg.type==="ready")){
+      return; /* 自分への開始通知でオンライン試合に化けない */
+    }
+  }catch(e){}
+  return orig.apply(self,args);
+});
+/* 一覧の鮮度：画面復帰時に取り直す */
+document.addEventListener("visibilitychange",function(){
+  try{
+    if(!document.hidden&&game.state==="lobby"){
+      ensurePresence();requestGlobalStats();
+    }
+  }catch(e){}
+});
+window.__v79={version:"v79",shadow:function(){
+  return {want:shadow.want,pending:shadow.pending,code:shadow.code,
+    tries:shadow.tries,inRoom:!!net.inRoom,mode:net.mode,
+    state:game.state};
+}};
+})();
+</script>
 </body>
 </html>
 
