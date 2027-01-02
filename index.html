@@ -1027,7 +1027,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v76</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v77</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1040,7 +1040,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v76</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v77</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1318,7 +1318,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v76 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v77 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -5478,7 +5478,9 @@ function tryFire(){
                  {c:new THREE.Vector3(tg.pos.x,tg.pos.y+3.35,tg.pos.z),r:0.85,head:true},
                  {c:new THREE.Vector3(tg.pos.x,tg.pos.y+0.6,tg.pos.z),r:1.05,head:false}]
         :[{c:new THREE.Vector3(tg.pos.x,tg.pos.y+bodyH(tgLow),tg.pos.z),r:0.52,head:false},
-                 {c:new THREE.Vector3(tg.pos.x,tg.pos.y+headH(tgLow),tg.pos.z),r:0.3,head:true}]; /* しゃがみ/スライドで頭が下がる */
+                 {c:new THREE.Vector3(tg.pos.x,tg.pos.y+headH(tgLow),tg.pos.z),r:0.3,head:true},
+                 /* v77: 脚の当たり判定（以前は膝下を撃っても当たらなかった） */
+                 {c:new THREE.Vector3(tg.pos.x,tg.pos.y+0.45-0.18*Math.min(tgLow||0,1.5),tg.pos.z),r:0.42,head:false}]; /* しゃがみ/スライドで頭が下がる */
       tests.forEach(function(t){
         var toC=new THREE.Vector3().subVectors(t.c,origin);
         var proj=toC.dot(dir);if(proj<0||proj>bestDist)return;
@@ -6323,7 +6325,7 @@ function seriesStandingsHTML(){
 }
 function startGame(opts){
   /* v74: シアター表示中に試合開始が来たら先にシアターを畳む（設定復元を試合設定より前に） */
-  if(window.__v73&&document.body.classList.contains("thOn"))window.__v73.exit();
+  if(window.__v73&&document.body.classList.contains("thTheaterOn"))window.__v73.exit();
   audio();
   if(spectate.on){spectate.on=false;document.body.classList.remove("spectating");
     document.body.classList.remove("freeCam");clearTimeout(spectate.endTimer);}
@@ -10276,8 +10278,16 @@ function loop(now){
       camera.lookAt(0,1.02,260);
       if(viewGun)viewGun.visible=false;
     }else if(game.state==="play"){
-      tickPhase(dt); /* 降下→準備→（オンラインは3秒カウントダウン）→対戦 */
-      updatePlayer(dt);updateBots(dt);updatePins(dt);updateTargets(dt);tickTutorial();
+      /* v77: 低fps端末で降下・移動・タイマーがスローモーションにならないよう、
+         実時間（最大0.2秒）を0.05秒以下のサブステップに分けて進める */
+      var steps=rawDt>0.05?Math.min(4,Math.ceil(Math.min(rawDt,0.2)/0.05)):1;
+      var sdt=steps>1?Math.min(rawDt,0.2)/steps:dt;
+      for(var si=0;si<steps;si++){
+        tickPhase(sdt); /* 降下→準備→（オンラインは3秒カウントダウン）→対戦 */
+        updatePlayer(sdt);updateBots(sdt);
+        if(game.state!=="play")break; /* 試合終了等で状態が変わったら止める */
+      }
+      updatePins(dt);updateTargets(dt);tickTutorial();
       if(isOnline()){
         updatePeers(dt);
         net.sendT-=dt;
@@ -13869,9 +13879,10 @@ function tryVault(dt){
   }catch(e){}
 }
 /* ---- メイン追加ループ ---- */
-var lastAddonT=performance.now(),chipT=0,stepT=0;
+var lastAddonT=performance.now(),chipT=0,stepT=0,addonRawDt=0.016; /* v77 */
 function addonLoop(now){
   requestAnimationFrame(addonLoop);
+  addonRawDt=Math.min(0.2,(now-lastAddonT)/1000);
   var dt=Math.min(0.05,(now-lastAddonT)/1000);lastAddonT=now;
   try{padPoll();}catch(e){}
   try{
@@ -14124,7 +14135,8 @@ function addonLoop(now){
           p._glint.material.opacity=0.45+0.4*Math.sin(now*0.008);
         });
       }
-      updateProjectiles(dt);
+      /* v77: 低fpsでも投げ物の導火線・落下がスローモーションにならないよう実時間で進める */
+      (function(){var rem=addonRawDt;while(rem>0){var s=Math.min(0.05,rem);updateProjectiles(s);rem-=s;}})();
       chipT-=dt;
       if(chipT<=0){chipT=0.5;updateFpsChip();
         var hp=$("hpName");
@@ -28152,10 +28164,10 @@ var TH={on:false,pick:false,oni:1,segs:[],idx:0,phase:"intro",t:0,paused:false,
  saved:null,lastT:0,skillFxDone:false,endShown:false};
 var thStyle=document.createElement("style");
 thStyle.textContent=
-"body.thOn #lobby,body.thOn #hud,body.thOn #touchUI,body.thOn #bossBar,body.thOn #killfeed,"
-+"body.thOn #centerMsg,body.thOn #subMsg,body.thOn #notifBell,body.thOn #maintenanceOv,"
-+"body.thOn #accountOv,body.thOn #rotateOv,body.thOn #bombBar,body.thOn #brBar,body.thOn #carBar,body.thOn #spectateBar,body.thOn #killcamBar{display:none!important}"
-+"body.thOn #game{visibility:visible!important}"
+"body.thTheaterOn #lobby,body.thTheaterOn #hud,body.thTheaterOn #touchUI,body.thTheaterOn #bossBar,body.thTheaterOn #killfeed,"
++"body.thTheaterOn #centerMsg,body.thTheaterOn #subMsg,body.thTheaterOn #notifBell,body.thTheaterOn #maintenanceOv,"
++"body.thTheaterOn #accountOv,body.thTheaterOn #rotateOv,body.thTheaterOn #bombBar,body.thTheaterOn #brBar,body.thTheaterOn #carBar,body.thTheaterOn #spectateBar,body.thTheaterOn #killcamBar{display:none!important}"
++"body.thTheaterOn #game{visibility:visible!important}"
 +"#thRoot{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;pointer-events:none;"
 +"font-family:inherit;color:#fff}"
 +"#thRoot.on{display:flex}"
@@ -28563,7 +28575,7 @@ function thStart(oni){
     bots.length=0;
     sel.battleMode="boss";
     TH.on=true;
-    document.body.classList.add("thOn");
+    document.body.classList.add("thTheaterOn"); /* v77: チームHUDのthOnと衝突しHUD/操作ボタンが消えるため改名 */
     thRoot.className="noTr on";
   }
   thSetupOni(oni);
@@ -28573,7 +28585,7 @@ function thExit(){
   TH.on=false;TH.endShown=false;
   thEnd.className="noTr";thList.className="noTr";thPick.className="noTr";TH.pick=false;
   thRoot.className="noTr";
-  document.body.classList.remove("thOn");
+  document.body.classList.remove("thTheaterOn");
   B.active=false;B.state="idle";B.tech=null;B.bombs=[];B.waves=[];B.timeBomb=null;
   cleanupBossVisuals();
   darkenEl.style.opacity="0";
@@ -37881,7 +37893,13 @@ function shown(el){
 }
 function overlayOn(id){var el=$(id);return !!(el&&el.classList.contains("on"));}
 function syncModalState(){
-  var lobbyModal=overlayOn("settingsOv")||shown($("accountOv"))||shown($("maintenanceOv"))||
+  /* v77: 接続不良/確認中バナー（maintNetDown/maintChecking）とpreview時は
+     ロビーを隠さない（bot戦等オフラインは遊べるため）。全面メンテ時だけ
+     モーダル扱いにする */
+  var maintModal=shown($("maintenanceOv"))&&
+    document.body.classList.contains("maintenanceBlocked")&&
+    !document.body.classList.contains("maintPreview");
+  var lobbyModal=overlayOn("settingsOv")||shown($("accountOv"))||maintModal||
     shown($("syncOv"))||shown($("renameOv"))||shown($("reportOv"))||shown($("extraOv"))||
     shown($("mmPanel"));
   var hudModal=overlayOn("shopOv")||overlayOn("invOv")||overlayOn("emoteOv")||
@@ -39145,6 +39163,33 @@ if(typeof window.applyGfx==="function"){
 }
 window.__v76={version:"v76",detailLevel:detailLevel,
   rebuildDetail:function(){return addDetail(lastMapIdx);}};
+})();
+</script>
+
+<!-- ===== v77: 全機種・全モード総点検のバグ修正 =====
+     1) 鬼/チーム戦で準備OK後にHUD・操作ボタンが消える（thOn衝突は本文で改名済み）
+     2) サーバー接続不良バナーでロビーが隠れてbot戦が始められない（本文で修正済み）
+     3) 低fps端末で降下・移動がスローモーション（本文でサブステップ化済み）
+     4) 脚の当たり判定追加（本文で修正済み）
+     5) メンテナンス表示中にアカウント説明文がログインボタンに切れて重なる
+     6) タブレット等で開始バー要約文が切れる／小スマホで開始ボタンが下端に被る
+     7) 鬼登場スキップボタンが弾薬表示に重なる（タッチ端末） -->
+<style>
+body.maintenanceShown:not(.maintPreview) #accountGuestView .accountNote{display:none}
+#setupSummary{height:auto;max-height:none;overflow:visible;align-self:center;
+  font-size:11.5px;line-height:1.4}
+#lobby.fnLobby #lobbyPanel{padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#startBar{flex:none;margin-bottom:2px}
+@media (orientation:portrait) and (max-width:380px),(orientation:portrait) and (max-height:640px){
+  #lobby.fnLobby #lobbyPanel{top:calc((108px + var(--sat,0px))/var(--effZoom,1))}
+  #v45Banner p{display:none}
+}
+body.touchMode #oniCut .cutSkip{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+</style>
+<script>
+(function(){
+"use strict";
+window.__v77={version:"v77"};
 })();
 </script>
 
