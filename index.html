@@ -1027,7 +1027,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 <!-- LOBBY -->
 <div id="lobby">
   <div id="lobbyTop">
-    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v74</small></div>
+    <div class="logo">STRIKE<span>ARENA</span><small>FPS / TPS BATTLE ・ v76</small></div>
     <div id="lobbyInfo">準備 <b>30秒</b> → 対戦 <b>5:00</b> ／ 先に <b>15キル</b> で勝利<br>ボットと撃ち合うデスマッチ</div>
   </div>
   <div id="lobbyPanel">
@@ -1040,7 +1040,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
         <option value="auto">🌐 自動（国の言語）</option><option value="ja">日本語</option>
         <option value="en">English</option><option value="zh">中文（简体）</option>
         <option value="ko">한국어</option><option value="es">Español</option></select>
-      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v74</span>
+      <span id="verTag" title="バージョン（古い表示のときは再読み込み）" style="font-size:11px;font-weight:900;color:#9fd8ff;border:1px solid rgba(159,216,255,.5);border-radius:999px;padding:2px 8px">v76</span>
     </div>
     <div id="worldPanel">
       <div id="worldHead">
@@ -1318,7 +1318,7 @@ body.xlUI.maintenanceShown.maintPreview #lobbyPanel{max-height:calc((100dvh - va
 
 <!-- 詳細設定（画質／感度／色合い／表示UI） -->
 <div class="overlay" id="settingsOv"><div class="card" id="settingsCard">
-  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v74 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
+  <h2>⚙ 詳細設定</h2><p class="setNote" style="text-align:center">v76 ／ 設定はこの端末（ブラウザ）に保存されます。PC・スマホ・タブレットごとに別々に保存されます。</p>
   <div class="setTabs" id="setTabs">
     <button data-page="gfx" class="sel">🖥 画質</button>
     <button data-page="sens">🎯 感度</button>
@@ -38655,6 +38655,496 @@ setInterval(function(){
   }catch(e){}
 },600);
 window.__v74={version:"v74"};
+})();
+</script>
+
+
+<!-- ===== v75: 勝利画面から戻れない（スマホ）／スナイパーのサイト見づらい 修正 =====
+  1) 結果画面: 勝利ステージ(高さ190px固定)が横画面スマホの低い画面で
+     「もう一度／ロビーに戻る」をカード外へ押し出し、overflow:hiddenで
+     見えず押せなくなっていた。ステージを画面高さに合わせて縮小し、
+     ボタン2つを横並びの固定フッター化。はみ出し検知でさらに圧縮する
+     見張り＋inert解除＋clickが握り潰された場合の再送も追加。
+     鬼入手演出の画像も横画面で縮小し、ボタンは下部に張り付く。
+  2) スコープ: 黒い細線(芯4px)をやめ、明るい黄色の太い芯(6px)+黒縁
+     (合計14px)+水色ミルドット+大きな赤中心ドットに。線はスコープ円の
+     内側だけに収め（画面端まで伸びて壊れて見えるのを解消）、スコープ中は
+     重なっていた通常クロスヘアを消して二重照準にしない。 -->
+<style>
+/* --- 1) 結果画面: ボタン常時表示 --- */
+#resultOv{z-index:165;padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#resultOv .card{width:min(calc(560px/var(--effZoom,1)),calc((100vw - 16px)/var(--effZoom,1)));max-height:calc((100dvh - 16px)/var(--effZoom,1))!important}
+#resultOv .card>#victoryStage{flex:0 1 auto;min-height:0}
+#resultOv .card>#resultDesc{flex:1 1 auto;min-height:0}
+#victoryStage{flex:0 1 auto;min-height:0;overflow:hidden}
+#victoryStage canvas{width:min(300px,calc(72vw/var(--uiZoom,1)),calc(48dvh/var(--uiZoom,1)));
+  height:auto;max-width:100%}
+#resultBtnRow{display:flex;gap:8px;flex:none;margin-top:10px}
+#resultBtnRow .bigBtn,#resultBtnRow .subBtn{flex:1 1 0;width:auto;margin-top:0;
+  min-height:54px;position:relative;z-index:2;pointer-events:auto}
+#resultOv .card>#nextMatchTxt{flex:none;margin:4px 0 0}
+@media (max-height:560px){
+  #resultOv .card{padding:10px 16px}
+  #resultOv .card h2{font-size:23px;margin-bottom:2px}
+  #victoryStage canvas{width:min(190px,calc(64vw/var(--uiZoom,1)),calc(28dvh/var(--uiZoom,1)))}
+  #victoryStage .vLabel{font-size:12px}
+  #resultOv .card p{font-size:12px;line-height:1.5}
+  #resultStats{margin:7px 0 2px}#resultStats div{padding:5px 4px}
+  #resultStats b{font-size:19px}
+  #resultBtnRow{margin-top:7px}
+  #resultBtnRow .bigBtn,#resultBtnRow .subBtn{min-height:48px;padding:9px 6px;font-size:15px}
+  #oniGetImg{width:min(180px,52vw,34dvh)}
+  #oniGetCard{padding:10px 14px}
+  #oniGetEquip,#oniGetClose{position:sticky;bottom:0;z-index:2}
+  #oniGetClose{background:rgba(30,16,24,.97)}
+}
+body.resultCompact #victoryStage canvas{width:min(160px,calc(30dvh/var(--uiZoom,1)))}
+body.resultCompact #victoryStage .vLabel{display:none}
+body.resultCompact #resultStats{display:none}
+/* --- 2) スコープのレティクル（明るい太線＋中心ドット、円内のみ） --- */
+#scope{pointer-events:none;background:
+  radial-gradient(circle at 50% 50%,#ff2d20 0 5.5px,#fff 6.5px 8px,rgba(0,0,0,.9) 9px 10.5px,transparent 12px),
+  radial-gradient(circle at 50% 50%,
+    transparent calc(29.7vmin/var(--effZoom,1)),
+    rgba(255,255,255,.95) calc(30.05vmin/var(--effZoom,1)),
+    rgba(10,14,22,.97) calc(30.7vmin/var(--effZoom,1)),
+    rgba(8,12,22,.6) calc(35vmin/var(--effZoom,1)),
+    rgba(8,12,22,.48) calc(62vmin/var(--effZoom,1)))}
+#scope::before{left:50%;top:50%;width:26px;
+  height:calc(59.4vmin/var(--effZoom,1));transform:translate(-50%,-50%);
+  background:
+    radial-gradient(circle at 50% 50%,#7ce7ff 0 3.4px,rgba(0,0,0,.9) 4.2px 5.4px,transparent 6.4px) center/26px 54px repeat-y,
+    linear-gradient(to right,transparent calc(50% - 7px),
+      rgba(5,8,12,.95) calc(50% - 7px) calc(50% - 3px),
+      #ffe45e calc(50% - 3px) calc(50% + 3px),
+      rgba(5,8,12,.95) calc(50% + 3px) calc(50% + 7px),
+      transparent calc(50% + 7px))}
+#scope::after{left:50%;top:50%;height:26px;
+  width:calc(59.4vmin/var(--effZoom,1));transform:translate(-50%,-50%);
+  background:
+    radial-gradient(circle at 50% 50%,#7ce7ff 0 3.4px,rgba(0,0,0,.9) 4.2px 5.4px,transparent 6.4px) center/54px 26px repeat-x,
+    linear-gradient(to bottom,transparent calc(50% - 7px),
+      rgba(5,8,12,.95) calc(50% - 7px) calc(50% - 3px),
+      #ffe45e calc(50% - 3px) calc(50% + 3px),
+      rgba(5,8,12,.95) calc(50% + 3px) calc(50% + 7px),
+      transparent calc(50% + 7px))}
+/* スコープ中は通常クロスヘアを消す（レティクルと二重になって壊れて見えるため） */
+body.scopeOn #crosshair{display:none!important}
+/* スコープ外ADSのクロスヘアも太く・中心を大きく */
+body.adsAim #crosshair .t,body.adsAim #crosshair .b{width:4px;left:-2px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.8)}
+body.adsAim #crosshair .l,body.adsAim #crosshair .r{height:4px;top:-2px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.8)}
+body.adsAim #crosshair .dot{width:8px;height:8px;left:-4px;top:-4px;
+  background:#ff2d20!important;
+  box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 9px rgba(255,45,32,.95)}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+/* 結果ボタンを横並びフッターへ（縦の占有を半分にして画面内に収める） */
+var again=$("againBtn"),lobby=$("lobbyBtn");
+if(again&&lobby&&again.parentNode&&again.parentNode===lobby.parentNode
+   &&!$("resultBtnRow")){
+  var row=document.createElement("div");row.id="resultBtnRow";
+  again.parentNode.insertBefore(row,again);
+  row.appendChild(again);row.appendChild(lobby);
+  var card=row.closest?row.closest(".card"):null;
+  if(card)card.appendChild(row); /* v68スクロール箱の外＝固定フッター */
+}
+/* 勝利演出スキップ直後のclick握り潰し等で押せなかった場合の保険:
+   結果画面が開いたままなら少し待ってclickを再送する */
+[again,lobby].forEach(function(btn){
+  if(!btn)return;
+  btn.addEventListener("pointerup",function(){
+    [420,950].forEach(function(ms){setTimeout(function(){
+      var ov=$("resultOv");
+      if(ov&&(" "+ov.className+" ").indexOf(" on ")>=0
+         &&typeof game!=="undefined"&&game.state==="over"&&!btn.disabled)
+        btn.click();
+    },ms);});
+  });
+});
+setInterval(function(){
+  try{
+    var sc=$("scope");
+    document.body.classList.toggle("scopeOn",
+      !!(sc&&sc.style.display==="block"));
+    var ov=$("resultOv");
+    var on=!!(ov&&(" "+ov.className+" ").indexOf(" on ")>=0);
+    if(on){
+      if(ov.inert)ov.inert=false; /* 結果画面だけは常に操作可能に */
+      var lb=$("lobbyBtn");
+      if(lb){
+        var r=lb.getBoundingClientRect();
+        if(r.bottom>window.innerHeight+2||r.top<0)
+          document.body.classList.add("resultCompact"); /* 往復でちらつかないよう表示中は維持 */
+      }
+    }else document.body.classList.remove("resultCompact");
+  }catch(e){}
+},400);
+window.__v75={version:"v75"};
+})();
+</script>
+
+
+<!-- ===== v76: 全武器スコープ視界／マップ質感・細部（画質連動）／鬼デバフ見張り =====
+  1) スコープ: SR以外に付けると前が見えない報告への対策。ADS中は武器・
+     スコープ種・FPS/TPSを問わず銃モデルと自キャラを視界から外し、
+     倍率スコープは円形レティクル、ドットは赤ドットで前が見える状態を
+     毎フレーム保証する。
+  2) 質感: 画質設定に連動した細部レイヤーをマップ再構築時に追加。
+     低=追加なし（軽いまま）、中=地面デカール・看板・配管・室外機・街灯、
+     高=窓ガラス・縁取り・電線・樽/コーン増量、最高=さらに増量＋
+     バンプ/異方性/影・トーン強化。判定は付けないので当たり判定は不変。
+  3) 鬼デバフ: 拘束/凍結/鈍足に期限の見張りを付け、鬼切替・遷移中でも
+     期限を過ぎたら必ず解除。死亡・ロビーでも解除する。 -->
+<style>
+#resultOv .card>.v68Scroll{flex:1 1 auto;min-height:0}
+#resultOv .card>#resultBtnRow{flex:none}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+
+/* ---------- 1) 全武器×全スコープでADS時に前が見える ---------- */
+var hidModel=false;
+function scopeGuard(){
+  try{
+    if(typeof player==="undefined"||typeof game==="undefined")return;
+    var scoped=!!(player.ads&&player.alive&&game.state==="play"
+      &&(player.weapon===2||(typeof scopeIdOnWeapon==="function"
+        &&scopeIdOnWeapon(player.weapon))));
+    var zoom=scoped&&typeof scopedZoom==="function"?scopedZoom():0;
+    if(scoped){
+      if(typeof viewGun!=="undefined"&&viewGun)viewGun.visible=false;
+      if(typeof playerModel!=="undefined"&&playerModel&&playerModel.visible){
+        playerModel.visible=false;hidModel=true;
+      }
+      var sc=$("scope");
+      if(sc)sc.style.display=(player.weapon===2||zoom>1.05)?"block":"none";
+      document.body.classList.toggle("scopeOn",
+        !!(sc&&sc.style.display==="block"));
+    }else if(hidModel){
+      hidModel=false;
+      if(typeof playerModel!=="undefined"&&playerModel
+         &&player.alive&&game.state==="play")playerModel.visible=true;
+    }
+  }catch(e){}
+}
+if(typeof window.updateCamera==="function"){
+  var origCam=window.updateCamera;
+  window.updateCamera=function(){var r=origCam.apply(this,arguments);scopeGuard();return r;};
+}
+setInterval(scopeGuard,120);
+
+/* ---------- 3) 鬼デバフ期限の見張り ---------- */
+var debuffKeys=["_oniBindT","_oniFreezeT","_oniSlowT","_oniDefDownT","_oniAtkDownT"];
+var deadlines={},prevVals={};
+setInterval(function(){
+  try{
+    if(typeof player==="undefined")return;
+    var now=performance.now();
+    var clearAll=!player.alive
+      ||(typeof game!=="undefined"&&(game.state==="lobby"||game.state==="over"));
+    debuffKeys.forEach(function(k){
+      var v=player[k]||0;
+      if(clearAll){if(v>0)player[k]=0;deadlines[k]=0;prevVals[k]=0;return;}
+      if(v>(prevVals[k]||0)+0.05)deadlines[k]=now+v*1000+350; /* 付与/更新を検知 */
+      if(v>0&&deadlines[k]&&now>deadlines[k])player[k]=0; /* 期限切れは必ず解除 */
+      if(v>6)player[k]=6; /* 異常値クランプ */
+      prevVals[k]=player[k]||0;
+    });
+    if(typeof bots!=="undefined")bots.forEach(function(b){
+      if(!b.alive)debuffKeys.forEach(function(k){if(b[k]>0)b[k]=0;});
+    });
+  }catch(e){}
+},150);
+
+/* ---------- 2) 画質連動の質感・細部 ---------- */
+function detailLevel(){
+  try{
+    if(typeof gfx==="undefined")return 1;
+    if(gfx.preset==="low"||gfx.shadow==="off"&&gfx.fx<0.6)return 0;
+    if(gfx.preset==="ultra")return 3;
+    if(gfx.preset==="high")return 2;
+    if(gfx.preset==="mid")return 1;
+    if(gfx.preset==="custom")
+      return gfx.shadow==="high"&&gfx.fx>=1?3:gfx.shadow==="mid"||gfx.fx>=0.9?2:1;
+    /* auto: 端末性能で決まる初期値（shadow/fx）に追従 */
+    return gfx.shadow==="high"?3:gfx.shadow==="mid"?2:gfx.shadow==="low"?1:0;
+  }catch(e){return 1;}
+}
+function seeded(seed){var a=seed>>>0||1;return function(){
+  a=(a*1664525+1013904223)>>>0;return a/4294967296;};}
+var noiseTex=null;
+function getNoiseTex(){
+  if(noiseTex)return noiseTex;
+  var cv=document.createElement("canvas");cv.width=cv.height=256;
+  var g=cv.getContext("2d");g.fillStyle="#808080";g.fillRect(0,0,256,256);
+  for(var i=0;i<9000;i++){var v=90+Math.random()*90|0;
+    g.fillStyle="rgb("+v+","+v+","+v+")";
+    g.fillRect(Math.random()*256,Math.random()*256,2,2);}
+  for(var j=0;j<130;j++){g.strokeStyle="rgba(60,60,60,.35)";g.lineWidth=1;
+    g.beginPath();var x=Math.random()*256,y=Math.random()*256;
+    g.moveTo(x,y);g.lineTo(x+(Math.random()-0.5)*46,y+(Math.random()-0.5)*46);g.stroke();}
+  noiseTex=new THREE.CanvasTexture(cv);
+  noiseTex.wrapS=noiseTex.wrapT=THREE.RepeatWrapping;
+  return noiseTex;
+}
+function signTexture(text,bg,fg){
+  var cv=document.createElement("canvas");cv.width=256;cv.height=64;
+  var g=cv.getContext("2d");
+  g.fillStyle=bg;g.fillRect(0,0,256,64);
+  g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(4,4,248,56);
+  g.fillStyle=fg;g.font="900 34px sans-serif";
+  g.textAlign="center";g.textBaseline="middle";g.fillText(text,128,34);
+  var t=new THREE.CanvasTexture(cv);
+  if(THREE.SRGBColorSpace!==undefined)t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+var SIGNS=[["商店","#123a5e","#ffe9a8"],["食堂","#5e1a12","#ffd9a8"],
+  ["武器屋","#1c2a1c","#a8ffb0"],["酒場","#3a1230","#ffb0e0"],
+  ["宿屋","#12303a","#a8ecff"],["市場","#4a3208","#ffe45e"],
+  ["工房","#2a2a3a","#cfd8ff"],["茶屋","#203a12","#d8ffb0"]];
+function addDetail(idx){
+  var lv=detailLevel();
+  try{
+    if(typeof renderer!=="undefined"){
+      renderer.toneMappingExposure=lv>=3?1.22:lv===2?1.17:1.12;
+      if(typeof sun!=="undefined"&&sun.shadow){
+        sun.shadow.radius=lv>=2?4:2;
+        sun.shadow.normalBias=lv>=2?0.02:0.03;
+      }
+    }
+  }catch(e){}
+  if(lv<=0||typeof worldGroup==="undefined"||!worldGroup)return lv;
+  var rnd=seeded(12345+idx*777+lv*13);
+  var grp=new THREE.Group();grp.name="v76detail";
+  var maxAniso=1;
+  try{maxAniso=Math.min(lv>=3?16:lv===2?8:4,
+    renderer.capabilities.getMaxAnisotropy());}catch(e){}
+  /* 既存マテリアルの質感上げ: 異方性＋バンプ（色は変えない） */
+  var bump=getNoiseTex();
+  /* 入れる建物（InstancedMesh・単色）にも窓＋パネルの質感を付ける */
+  var panelCv=document.createElement("canvas");panelCv.width=panelCv.height=256;
+  var pg=panelCv.getContext("2d");
+  pg.fillStyle="#cfd4da";pg.fillRect(0,0,256,256);
+  for(var pi2=0;pi2<2600;pi2++){pg.fillStyle="rgba("+(Math.random()<0.5?"0,0,0":"255,255,255")
+    +","+(Math.random()*0.08)+")";pg.fillRect(Math.random()*256,Math.random()*256,3,3);}
+  pg.strokeStyle="rgba(30,38,48,.45)";pg.lineWidth=3;
+  pg.strokeRect(1,1,254,254);pg.beginPath();pg.moveTo(0,128);pg.lineTo(256,128);
+  pg.moveTo(128,0);pg.lineTo(128,256);pg.stroke();
+  for(var pr=0;pr<2;pr++)for(var pc2=0;pc2<2;pc2++){
+    var wx=26+pc2*128,wy=24+pr*128;
+    pg.fillStyle="rgba(20,28,40,.9)";pg.fillRect(wx-4,wy-4,76,88);
+    var wg2=pg.createLinearGradient(wx,wy,wx,wy+80);
+    wg2.addColorStop(0,"#7d9ab5");wg2.addColorStop(0.5,"#3c546e");wg2.addColorStop(1,"#24344a");
+    pg.fillStyle=wg2;pg.fillRect(wx,wy,68,80);
+    pg.fillStyle="rgba(255,255,255,.4)";pg.fillRect(wx+6,wy+6,20,30);
+    pg.fillStyle="rgba(0,0,0,.45)";pg.fillRect(wx+32,wy,4,80);pg.fillRect(wx,wy+38,68,4);
+    pg.fillStyle="rgba(0,0,0,.25)";pg.fillRect(wx-6,wy+84,80,6);
+  }
+  var panelTex=new THREE.CanvasTexture(panelCv);
+  panelTex.wrapS=panelTex.wrapT=THREE.RepeatWrapping;
+  if(THREE.SRGBColorSpace!==undefined)panelTex.colorSpace=THREE.SRGBColorSpace;
+  panelTex.anisotropy=maxAniso;
+  worldGroup.traverse(function(o){
+    if(!o.isMesh)return;
+    if(o.isInstancedMesh&&o.material&&o.material.isMeshStandardMaterial&&!o.material.map){
+      o.material.map=panelTex;o.material.bumpMap=panelTex;o.material.bumpScale=0.7;
+      o.material.needsUpdate=true;
+    }
+    var ms=Array.isArray(o.material)?o.material:[o.material];
+    ms.forEach(function(m){
+      if(!m||!m.isMeshStandardMaterial)return;
+      if(m.map){m.map.anisotropy=maxAniso;
+        if(lv>=2&&!m.bumpMap){m.bumpMap=m.map;m.bumpScale=0.6;}}
+      else if(lv>=1&&!m.bumpMap){m.bumpMap=bump;m.bumpScale=lv>=3?1.4:0.8;}
+    });
+  });
+  function box(w,h,d,c,x,y,z,rough,metal){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+      new THREE.MeshStandardMaterial({color:c,roughness:rough==null?0.8:rough,
+        metalness:metal||0,bumpMap:bump,bumpScale:0.5}));
+    m.position.set(x,y,z);m.castShadow=lv>=2;m.receiveShadow=true;grp.add(m);return m;
+  }
+  function cyl(rt,rb,h,c,x,y,z,seg,rough,metal){
+    var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||10),
+      new THREE.MeshStandardMaterial({color:c,roughness:rough==null?0.7:rough,
+        metalness:metal||0,bumpMap:bump,bumpScale:0.4}));
+    m.position.set(x,y,z);m.castShadow=lv>=2;m.receiveShadow=true;grp.add(m);return m;
+  }
+  /* 地面デカール: 水たまり・汚れ・マンホール・ペイント（平面・判定なし） */
+  var decalN=[0,46,110,180][lv];
+  var decalGeo=new THREE.CircleGeometry(1,18);
+  var decalMats=[
+    new THREE.MeshStandardMaterial({color:0x2c3e50,roughness:0.15,metalness:0.55,
+      transparent:true,opacity:0.55,polygonOffset:true,polygonOffsetFactor:-2}),
+    new THREE.MeshStandardMaterial({color:0x1c1c1c,roughness:0.95,
+      transparent:true,opacity:0.32,polygonOffset:true,polygonOffsetFactor:-2}),
+    new THREE.MeshStandardMaterial({color:0x3a3f45,roughness:0.55,metalness:0.6,
+      polygonOffset:true,polygonOffsetFactor:-2})];
+  var per=Math.ceil(decalN/3);
+  decalMats.forEach(function(m,mi){
+    var inst=new THREE.InstancedMesh(decalGeo,m,per);
+    var m4=new THREE.Matrix4(),q=new THREE.Quaternion()
+      .setFromEuler(new THREE.Euler(-Math.PI/2,0,0));
+    for(var i=0;i<per;i++){
+      var s=mi===2?0.55:0.8+rnd()*2.6;
+      m4.compose(new THREE.Vector3((rnd()*2-1)*78,0.035+mi*0.004,(rnd()*2-1)*78),
+        q,new THREE.Vector3(s,s*(mi===2?1:0.55+rnd()*0.6),1));
+      inst.setMatrixAt(i,m4);
+    }
+    inst.receiveShadow=true;grp.add(inst);
+  });
+  /* 建物まわり: 看板・配管・室外機・窓ガラス・ドア庇 */
+  var buildings=(typeof BUILDINGS!=="undefined")?BUILDINGS:[];
+  buildings.forEach(function(b,bi){
+    var southZ=b.cz+b.d/2;
+    if(lv>=1){ /* 看板 */
+      var sg=SIGNS[bi%SIGNS.length];
+      box(Math.min(b.w*0.62,6.4)+0.12,1.07,0.1,0x1c242e,b.cx,3.15,southZ+0.1,0.6,0.3);
+      var signTex=signTexture(sg[0],sg[1],sg[2]);
+      var sign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(b.w*0.62,6.4),0.95),
+        new THREE.MeshStandardMaterial({map:signTex,
+          roughness:0.5,emissive:0xffffff,emissiveIntensity:0.16,
+          emissiveMap:signTex}));
+      sign.position.set(b.cx,3.15,southZ+0.17);grp.add(sign);
+      /* 配管（壁際の縦管＋エルボ） */
+      [-1,1].forEach(function(sd){
+        var px=b.cx+sd*(b.w/2-0.35);
+        cyl(0.09,0.09,Math.min(b.h,9),0x8a94a2,px,Math.min(b.h,9)/2,southZ+0.16,8,0.45,0.65);
+        cyl(0.11,0.11,0.22,0x6a7482,px,0.5,southZ+0.16,8,0.45,0.65);
+        if(lv>=2)cyl(0.07,0.07,2.6,0xaab4c2,px,Math.min(b.h,9)-0.4,southZ+0.16,8,0.4,0.7)
+          .rotation.x=0;
+      });
+      /* 室外機 */
+      var acN=lv>=3?3:lv===2?2:1;
+      for(var a=0;a<acN;a++)
+        box(0.95,0.72,0.34,0xc8ccd2,b.cx+(rnd()*2-1)*(b.w/2-1.2),
+          2.1+a*2.9,southZ+0.24,0.6,0.25);
+      /* ドア庇 */
+      box(2.5,0.12,1.0,0x39434f,b.doorOut?b.doorOut.x:b.cx,2.72,southZ+0.5,0.55,0.3)
+        .rotation.x=0.16;
+    }
+    if(lv>=2){ /* 窓ガラス（反射っぽい半透明板を南面に） */
+      var glassMat=new THREE.MeshStandardMaterial({color:0x9fd4ee,roughness:0.08,
+        metalness:0.85,transparent:true,opacity:0.5});
+      var cols=Math.max(2,Math.floor(b.w/3.4));
+      for(var wy=4.1;wy<b.h-0.6;wy+=3.2)
+        for(var ci=0;ci<cols;ci++){
+          var gl=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.1),glassMat);
+          gl.position.set(b.cx-b.w/2+(ci+0.5)*(b.w/cols),wy,southZ+0.03);
+          grp.add(gl);
+          box(1.44,0.08,0.06,0x2c343e,gl.position.x,wy-0.6,southZ+0.05,0.6,0.3);
+        }
+      /* 屋上縁取り＋給水タンク */
+      box(b.w+0.24,0.18,0.24,0x39434f,b.cx,b.h+0.95,southZ-0.14,0.7,0.2);
+      if(bi%2===0)cyl(0.85,0.85,1.5,0x9aa4ae,b.cx-b.w/4,b.h+0.75,b.cz,12,0.55,0.4);
+    }
+  });
+  /* 街灯・電柱・電線・樽・コーン（外周と建物周辺、判定なし） */
+  var lampN=[0,10,16,22][lv];
+  var polePts=[];
+  for(var li=0;li<lampN;li++){
+    var ang=li/lampN*Math.PI*2,rad=52+ (li%3)*11;
+    var lx=Math.cos(ang)*rad,lz=Math.sin(ang)*rad;
+    cyl(0.09,0.12,5.6,0x39434f,lx,2.8,lz,8,0.5,0.6);
+    box(1.5,0.12,0.12,0x39434f,lx-Math.cos(ang)*0.7,5.55,lz-Math.sin(ang)*0.7,0.5,0.6)
+      .rotation.y=-ang;
+    var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),
+      new THREE.MeshBasicMaterial({color:0xffe2a0}));
+    bulb.position.set(lx-Math.cos(ang)*1.35,5.42,lz-Math.sin(ang)*1.35);grp.add(bulb);
+    if(lv>=2){ /* 光の円錐（加算・薄い） */
+      var cone=new THREE.Mesh(new THREE.ConeGeometry(1.9,5.3,16,1,true),
+        new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0.07,
+          blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+      cone.position.set(bulb.position.x,2.75,bulb.position.z);grp.add(cone);
+    }
+    polePts.push(new THREE.Vector3(lx,5.5,lz));
+  }
+  if(lv>=2&&polePts.length>2){ /* 電線（たるみ付きライン） */
+    var lineMat=new THREE.LineBasicMaterial({color:0x141a22,transparent:true,opacity:0.8});
+    for(var pi=0;pi<polePts.length;pi++){
+      var p0=polePts[pi],p1=polePts[(pi+1)%polePts.length];
+      if(p0.distanceTo(p1)>46)continue;
+      var pts=[];
+      for(var t=0;t<=12;t++){
+        var f=t/12,v=p0.clone().lerp(p1,f);
+        v.y-=Math.sin(f*Math.PI)*1.15;pts.push(v);
+      }
+      grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat));
+    }
+  }
+  var propN=[0,26,54,84][lv];
+  var barrelCols=[0x4a7a9a,0x9a5a3a,0x5a8a4a,0x8a8f96,0xb03a3a];
+  for(var qi=0;qi<propN;qi++){
+    var qx=(rnd()*2-1)*76,qz=(rnd()*2-1)*76;
+    if(Math.hypot(qx,qz-30)<9)continue; /* ロビープレビュー周辺は空ける */
+    if(qi%3===0){ /* 樽 */
+      cyl(0.34,0.34,0.92,barrelCols[qi%barrelCols.length],qx,0.46,qz,14,0.5,0.45);
+      cyl(0.36,0.36,0.09,0x2c343e,qx,0.72,qz,14,0.5,0.5);
+      cyl(0.36,0.36,0.09,0x2c343e,qx,0.22,qz,14,0.5,0.5);
+    }else if(qi%3===1){ /* コーン */
+      cyl(0.05,0.3,0.72,0xe8641e,qx,0.36,qz,12,0.7,0);
+      cyl(0.19,0.24,0.16,0xf4f6f8,qx,0.4,qz,12,0.6,0);
+      box(0.56,0.06,0.56,0xc8541a,qx,0.03,qz,0.8,0);
+    }else{ /* 木箱の小物＋板 */
+      box(0.8,0.8,0.8,0x9a6b3f,qx,0.4,qz,0.92,0).rotation.y=rnd()*3;
+      if(lv>=2)box(1.5,0.08,0.34,0x7d5630,qx+0.5,0.72,qz+0.3,0.92,0).rotation.z=0.5;
+    }
+  }
+  /* 雲スプライト（高画質ほど多く） */
+  if(lv>=1){
+    var cloudCv=document.createElement("canvas");cloudCv.width=256;cloudCv.height=128;
+    var cg=cloudCv.getContext("2d");
+    for(var cb=0;cb<16;cb++){
+      var grd=cg.createRadialGradient(40+Math.random()*176,44+Math.random()*40,4,
+        40+Math.random()*176,54+Math.random()*30,52);
+      grd.addColorStop(0,"rgba(255,255,255,.55)");grd.addColorStop(1,"rgba(255,255,255,0)");
+      cg.fillStyle=grd;cg.fillRect(0,0,256,128);
+    }
+    var cloudTex=new THREE.CanvasTexture(cloudCv);
+    var cloudN=[0,7,13,20][lv];
+    for(var cn=0;cn<cloudN;cn++){
+      var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,
+        opacity:0.5+rnd()*0.3,depthWrite:false,fog:false}));
+      var ca=rnd()*Math.PI*2,cr=190+rnd()*130;
+      sp.position.set(Math.cos(ca)*cr,72+rnd()*55,Math.sin(ca)*cr);
+      sp.scale.set(90+rnd()*90,30+rnd()*24,1);grp.add(sp);
+    }
+  }
+  worldGroup.add(grp);
+  try{renderer.shadowMap.needsUpdate=true;}catch(e){}
+  return lv;
+}
+var lastDetail=detailLevel(),lastMapIdx=0;
+if(typeof window.buildMap==="function"){
+  var origBuild=window.buildMap;
+  window.buildMap=function(idx){
+    var r=origBuild.apply(this,arguments);
+    lastMapIdx=idx;lastDetail=detailLevel();
+    try{addDetail(idx);}catch(e){}
+    return r;
+  };
+}
+if(typeof window.applyGfx==="function"){
+  var origGfx=window.applyGfx;
+  window.applyGfx=function(){
+    var r=origGfx.apply(this,arguments);
+    try{
+      if(detailLevel()!==lastDetail&&typeof game!=="undefined"
+         &&game.state==="lobby"&&typeof buildMap==="function")
+        buildMap(lastMapIdx); /* ロビーで画質を変えたら細部も即反映 */
+    }catch(e){}
+    return r;
+  };
+}
+window.__v76={version:"v76",detailLevel:detailLevel,
+  rebuildDetail:function(){return addDetail(lastMapIdx);}};
 })();
 </script>
 
